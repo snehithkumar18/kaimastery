@@ -593,7 +593,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
                   
                   {/* YouTube Link */}
                   <a
-                    href="https://www.youtube.com/@kaimastery"
+                    href="https://www.youtube.com/@kai_mastery"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 rounded-xl bg-[#CC0000] text-white flex flex-col items-center justify-center text-center shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
@@ -756,7 +756,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
 
           <div className="flex items-center gap-4 text-slate-400 font-semibold">
             <a
-              href="https://www.youtube.com/@kaimastery"
+              href="https://www.youtube.com/@kai_mastery"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-red-400 flex items-center gap-1 transition-colors"
