@@ -4,15 +4,15 @@
   "rewrites": [
     {
       "source": "/api/leads/capture",
-      "destination": "/frontend/api/leads/capture.js"
+      "destination": "/api/leads/capture.js"
     },
     {
       "source": "/api/health",
-      "destination": "/frontend/api/health.js"
+      "destination": "/api/health.js"
     },
     {
       "source": "/((?!api/.*).*)",
-      "destination": "/frontend/index.html"
+      "destination": "/index.html"
     }
   ]
 }

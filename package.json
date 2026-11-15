@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "KAI Mastery Calisthenics App (React + Express + Local SQLite)",
   "scripts": {
+    "build": "cd frontend && npm install && npm run build",
     "start:backend": "npm --prefix backend start",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
