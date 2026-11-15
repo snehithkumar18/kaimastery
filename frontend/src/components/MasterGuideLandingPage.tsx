@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Sparkles,
   Mail,
@@ -11,60 +11,83 @@ import {
   ChevronDown,
   Dumbbell,
   Star,
-  ExternalLink
+  ExternalLink,
+  Search,
+  AlertCircle,
+  X,
+  Globe
 } from 'lucide-react';
 import { captureLeadApi } from '../api';
 import { audioEngine } from '../lib/audioEngine';
+import { ALL_COUNTRIES, validatePhoneNumber } from '../content/countryData';
+import type { CountryInfo } from '../content/countryData';
 
 interface MasterGuideLandingPageProps {
   onGoToApp?: () => void;
   onGoToLogin?: () => void;
 }
 
-const COUNTRY_CODES = [
-  { code: '+1', country: 'United States / Canada', flag: '🇺🇸' },
-  { code: '+91', country: 'India', flag: '🇮🇳' },
-  { code: '+44', country: 'United Kingdom', flag: '🇬🇧' },
-  { code: '+61', country: 'Australia', flag: '🇦🇺' },
-  { code: '+971', country: 'United Arab Emirates', flag: '🇦🇪' },
-  { code: '+49', country: 'Germany', flag: '🇩🇪' },
-  { code: '+33', country: 'France', flag: '🇫🇷' },
-  { code: '+81', country: 'Japan', flag: '🇯🇵' },
-  { code: '+55', country: 'Brazil', flag: '🇧🇷' },
-  { code: '+65', country: 'Singapore', flag: '🇸🇬' },
-  { code: '+34', country: 'Spain', flag: '🇪🇸' },
-  { code: '+39', country: 'Italy', flag: '🇮🇹' },
-  { code: '+7', country: 'Russia / Kazakhstan', flag: '🇷🇺' },
-  { code: '+27', country: 'South Africa', flag: '🇿🇦' },
-  { code: '+234', country: 'Nigeria', flag: '🇳🇬' },
-  { code: '+62', country: 'Indonesia', flag: '🇮🇩' },
-  { code: '+63', country: 'Philippines', flag: '🇵🇭' },
-  { code: '+92', country: 'Pakistan', flag: '🇵🇰' },
-  { code: '+880', country: 'Bangladesh', flag: '🇧🇩' },
-  { code: '+52', country: 'Mexico', flag: '🇲🇽' },
-  { code: '+41', country: 'Switzerland', flag: '🇨🇭' },
-  { code: '+31', country: 'Netherlands', flag: '🇳🇱' },
-  { code: '+46', country: 'Sweden', flag: '🇸🇪' },
-  { code: '+47', country: 'Norway', flag: '🇳🇴' },
-  { code: '+64', country: 'New Zealand', flag: '🇳🇿' },
-  { code: '+966', country: 'Saudi Arabia', flag: '🇸🇦' }
-];
+// Red dot component for required fields
+const RequiredIndicator: React.FC = () => (
+  <span className="inline-flex items-center gap-1 ml-1" title="Required field">
+    <span className="w-2 h-2 rounded-full bg-rose-500 inline-block shadow-sm shadow-rose-500/50" />
+    <span className="text-rose-500 font-black text-xs">*</span>
+  </span>
+);
 
 export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
-  onGoToApp,
-  onGoToLogin
+  onGoToApp
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [countryCode, setCountryCode] = useState('+91');
+  const [selectedCountry, setSelectedCountry] = useState<CountryInfo>(ALL_COUNTRIES[0]); // Default: India (+91)
   const [contactNumber, setContactNumber] = useState('');
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const [countrySearch, setCountrySearch] = useState('');
+  const [isCountryPickerOpen, setIsCountryPickerOpen] = useState(false);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  // Close country dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
+        setIsCountryPickerOpen(false);
+      }
+    }
+    if (isCountryPickerOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isCountryPickerOpen]);
+
+  // Filtered countries for search
+  const filteredCountries = useMemo(() => {
+    if (!countrySearch.trim()) return ALL_COUNTRIES;
+    const q = countrySearch.toLowerCase().trim();
+    return ALL_COUNTRIES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.code.includes(q) ||
+        c.iso.toLowerCase().includes(q)
+    );
+  }, [countrySearch]);
+
+  // Real-time phone validation
+  const phoneValidation = useMemo(() => {
+    return validatePhoneNumber(contactNumber, selectedCountry);
+  }, [contactNumber, selectedCountry]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setPhoneTouched(true);
 
     if (!name.trim()) {
       setErrorMessage('Please enter your full name');
@@ -74,8 +97,9 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
       setErrorMessage('Please enter a valid email address');
       return;
     }
-    if (!contactNumber.trim() || contactNumber.length < 6) {
-      setErrorMessage('Please enter a valid phone number');
+
+    if (!phoneValidation.isValid) {
+      setErrorMessage(phoneValidation.message || 'Please enter a valid mobile number format');
       return;
     }
 
@@ -85,8 +109,8 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
       await captureLeadApi({
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        countryCode,
-        contactNumber: contactNumber.trim(),
+        countryCode: selectedCountry.code,
+        contactNumber: phoneValidation.cleaned,
         source: 'instagram'
       });
 
@@ -100,15 +124,13 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
     }
   };
 
-  const selectedCountry = COUNTRY_CODES.find((c) => c.code === countryCode) || COUNTRY_CODES[0];
-
   return (
     <div className="min-h-screen bg-[#F4F3F9] text-slate-900 font-sans selection:bg-purple-200 selection:text-purple-900 overflow-x-hidden">
       
-      {/* Top Floating Header */}
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-purple-100/80 px-4 py-3">
+      {/* Top Floating Header - Note: Sign In button intentionally removed as requested */}
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-purple-100/80 px-4 py-3">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#6D28D9] to-[#8B5CF6] p-0.5 shadow-md shadow-purple-500/20">
               <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center font-black text-[#6D28D9] text-sm">
                 KAI
@@ -120,19 +142,15 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {onGoToLogin && (
-              <button
-                onClick={onGoToLogin}
-                className="text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-full hover:bg-slate-100 transition-all cursor-pointer"
-              >
-                Sign In
-              </button>
-            )}
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[10px] font-black text-emerald-700">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              100% Free Guide Available
+            </span>
             {onGoToApp && (
               <button
                 onClick={onGoToApp}
-                className="text-xs font-black bg-[#111827] text-white px-3.5 py-1.5 rounded-full shadow-md hover:bg-black transition-all cursor-pointer flex items-center gap-1"
+                className="hidden sm:inline-flex items-center gap-1 text-xs font-black bg-[#111827] text-white px-3.5 py-1.5 rounded-full shadow-md hover:bg-black transition-all cursor-pointer"
               >
                 <span>Live App</span>
                 <ArrowRight className="w-3 h-3" />
@@ -158,8 +176,8 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
         </div>
 
         {/* Main Punchy Headline */}
-        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tight leading-[1.1] max-w-3xl">
-          THE BEST SKILL-BASED WORKOUT IN THE WORLD.
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tight leading-[1.1] max-w-4xl">
+          THE BEST SKILL BASED CALISTHENICS WORKOUT GUIDE IN THE WORLD.
         </h1>
 
         <p className="mt-4 text-sm sm:text-base md:text-lg text-slate-600 font-medium max-w-2xl leading-relaxed">
@@ -198,15 +216,17 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
                 
                 {/* Error Banner */}
                 {errorMessage && (
-                  <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
-                    {errorMessage}
+                  <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-500 flex-shrink-0" />
+                    <span>{errorMessage}</span>
                   </div>
                 )}
 
                 {/* Field 1: Full Name */}
                 <div>
-                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
-                    Your Full Name
+                  <label className="text-xs font-extrabold text-slate-700 flex items-center mb-1.5">
+                    <span>Your Full Name</span>
+                    <RequiredIndicator />
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -224,8 +244,9 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
                 {/* Field 2: Email Address */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-extrabold text-slate-700 block">
-                      Email Address
+                    <label className="text-xs font-extrabold text-slate-700 flex items-center">
+                      <span>Email Address</span>
+                      <RequiredIndicator />
                     </label>
                     <span className="text-[10px] font-bold text-[#7C3AED]">
                       Guide sent here 📬
@@ -247,45 +268,158 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
                   </p>
                 </div>
 
-                {/* Field 3: Country Code & Contact Number */}
-                <div>
-                  <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
-                    Country Code & WhatsApp / Phone Number
-                  </label>
+                {/* Field 3: Country Code & Mobile Number */}
+                <div ref={pickerRef} className="relative">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-extrabold text-slate-700 flex items-center">
+                      <span>Country Code & Mobile Number</span>
+                      <RequiredIndicator />
+                    </label>
+                    <span className="text-[10px] font-semibold text-slate-400">
+                      Format verified in real time
+                    </span>
+                  </div>
+
                   <div className="flex gap-2">
                     
-                    {/* Country Code Selector */}
-                    <div className="relative w-36 flex-shrink-0">
-                      <select
-                        value={countryCode}
-                        onChange={(e) => setCountryCode(e.target.value)}
-                        className="w-full appearance-none pl-3 pr-8 py-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:bg-white transition-all cursor-pointer"
-                      >
-                        {COUNTRY_CODES.map((c) => (
-                          <option key={c.code} value={c.code}>
-                            {c.flag} {c.code}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
+                    {/* Country Selector Button */}
+                    <button
+                      type="button"
+                      onClick={() => setIsCountryPickerOpen(!isCountryPickerOpen)}
+                      className="flex-shrink-0 w-36 px-3 py-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100 text-xs font-bold text-slate-800 flex items-center justify-between hover:bg-white hover:border-purple-300 transition-all cursor-pointer"
+                      title="Select Country Code"
+                    >
+                      <span className="flex items-center gap-1.5 truncate">
+                        <span className="text-base leading-none">{selectedCountry.flag}</span>
+                        <span className="font-mono text-xs">{selectedCountry.code}</span>
+                      </span>
+                      <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isCountryPickerOpen ? 'rotate-180' : ''}`} />
+                    </button>
 
-                    {/* Phone Number Input */}
+                    {/* Mobile Number Input */}
                     <div className="relative flex-1">
                       <Phone className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
                       <input
                         type="tel"
                         required
-                        placeholder="Mobile Number"
+                        placeholder={`e.g. ${selectedCountry.example}`}
                         value={contactNumber}
-                        onChange={(e) => setContactNumber(e.target.value)}
-                        className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:bg-white transition-all"
+                        onChange={(e) => {
+                          setContactNumber(e.target.value);
+                          if (!phoneTouched) setPhoneTouched(true);
+                        }}
+                        onBlur={() => setPhoneTouched(true)}
+                        className={`w-full pl-11 pr-10 py-3.5 rounded-2xl bg-[#F8F7FD] border text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white transition-all ${
+                          phoneTouched && contactNumber.trim()
+                            ? phoneValidation.isValid
+                              ? 'border-emerald-400 ring-2 ring-emerald-200'
+                              : 'border-rose-400 ring-2 ring-rose-200'
+                            : 'border-purple-100 focus:ring-2 focus:ring-[#7C3AED]'
+                        }`}
                       />
+                      {/* Status Icon inside input */}
+                      {phoneTouched && contactNumber.trim() && (
+                        <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                          {phoneValidation.isValid ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                          ) : (
+                            <AlertCircle className="w-4 h-4 text-rose-500" />
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <span className="text-[10px] text-slate-400 block mt-1">
-                    Selected: {selectedCountry.flag} {selectedCountry.country} ({countryCode})
-                  </span>
+
+                  {/* Real-time Phone Validation Feedback Message */}
+                  <div className="mt-1.5 min-h-[18px]">
+                    {phoneTouched && contactNumber.trim() ? (
+                      phoneValidation.isValid ? (
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                          <span>Valid {selectedCountry.name} mobile number ✓</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-rose-600">
+                          <AlertCircle className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
+                          <span>{phoneValidation.message}</span>
+                        </div>
+                      )
+                    ) : (
+                      <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-medium">
+                        <Globe className="w-3 h-3 text-slate-400" />
+                        <span>
+                          {selectedCountry.flag} {selectedCountry.name} format: <strong>{selectedCountry.example}</strong> ({selectedCountry.digits ? `${selectedCountry.digits} digits` : '7-15 digits'})
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Searchable Country Picker Dropdown Menu */}
+                  {isCountryPickerOpen && (
+                    <div className="absolute left-0 top-full mt-2 w-full sm:w-80 bg-white rounded-2xl shadow-2xl border border-purple-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      
+                      {/* Search Bar */}
+                      <div className="relative mb-2">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          placeholder="Search country or code (+1, India...)"
+                          value={countrySearch}
+                          onChange={(e) => setCountrySearch(e.target.value)}
+                          autoFocus
+                          className="w-full pl-8 pr-7 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:bg-white"
+                        />
+                        {countrySearch && (
+                          <button
+                            type="button"
+                            onClick={() => setCountrySearch('')}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Countries Scroll List */}
+                      <div className="max-h-56 overflow-y-auto space-y-0.5 pr-1 divide-y divide-slate-50">
+                        {filteredCountries.length > 0 ? (
+                          filteredCountries.map((country) => {
+                            const isSelected = selectedCountry.iso === country.iso && selectedCountry.code === country.code;
+                            return (
+                              <button
+                                key={`${country.iso}-${country.code}-${country.name}`}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedCountry(country);
+                                  setIsCountryPickerOpen(false);
+                                  setCountrySearch('');
+                                }}
+                                className={`w-full px-2.5 py-2 rounded-lg text-left flex items-center justify-between text-xs transition-colors cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-purple-100 text-[#6D28D9] font-black'
+                                    : 'hover:bg-slate-50 text-slate-700 font-medium'
+                                }`}
+                              >
+                                <span className="flex items-center gap-2 truncate">
+                                  <span className="text-base">{country.flag}</span>
+                                  <span className="truncate">{country.name}</span>
+                                </span>
+                                <span className="font-mono text-[11px] font-bold text-slate-500 ml-2">
+                                  {country.code}
+                                </span>
+                              </button>
+                            );
+                          })
+                        ) : (
+                          <div className="py-4 text-center text-xs text-slate-400 font-medium">
+                            No country found for "{countrySearch}"
+                          </div>
+                        )}
+                      </div>
+
+                    </div>
+                  )}
+
                 </div>
 
                 {/* Primary CTA Button */}
@@ -333,7 +467,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
                   </h3>
                 </div>
 
-                {/* The Required Message */}
+                {/* The Required Exact Message */}
                 <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-purple-50 border border-purple-200/90 text-center shadow-sm">
                   <p className="text-sm font-extrabold text-[#6D28D9] leading-snug">
                     Full guide will be sent to you via email soon.
@@ -343,7 +477,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
                   </p>
                 </div>
 
-                {/* Social Channel Links Below Message */}
+                {/* Direct YouTube Channel & Instagram Page Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   
                   {/* YouTube Channel Button */}
@@ -408,7 +542,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Contact Number:</span>
-                    <span className="font-bold text-slate-800">{countryCode} {contactNumber}</span>
+                    <span className="font-bold text-slate-800">{selectedCountry.code} {contactNumber}</span>
                   </div>
                   <div className="pt-1.5 border-t border-purple-100/60 flex items-center justify-between text-[10px] text-emerald-700 font-bold">
                     <span>✓ Stored to local project CSV file</span>
@@ -468,7 +602,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                  <span><strong>The 10-Skill Progression Ladder:</strong> Push-ups $\to$ Squats $\to$ Pull-ups $\to$ Dips $\to$ Elbow Lever $\to$ L-Sit $\to$ Handstand $\to$ Muscle-Up $\to$ Front Lever $\to$ Planche.</span>
+                  <span><strong>The 10-Skill Progression Ladder:</strong> Push-ups &rarr; Squats &rarr; Pull-ups &rarr; Dips &rarr; Elbow Lever &rarr; L-Sit &rarr; Handstand &rarr; Muscle-Up &rarr; Front Lever &rarr; Planche.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
@@ -521,31 +655,33 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[
-              { lvl: 1, name: 'Push-Up', img: '/poses/push_up.png', desc: '15 Clean Reps' },
-              { lvl: 2, name: 'Deep Squat', img: '/poses/squat.png', desc: '20 Deep Reps' },
-              { lvl: 3, name: 'Strict Pull-Up', img: '/poses/pull_up.png', desc: '3 Dead-Hang Reps' },
-              { lvl: 4, name: 'Parallel Dips', img: '/poses/dips.png', desc: '8 Clean Dips' },
-              { lvl: 5, name: 'Elbow Lever', img: '/poses/elbow_lever.png', desc: '5s Horizontal Hold' },
-              { lvl: 6, name: 'L-Sit', img: '/poses/l_sit.png', desc: '10s Full Compression' },
-              { lvl: 7, name: 'Handstand', img: '/poses/handstand.png', desc: '15s Freestanding' },
-              { lvl: 8, name: 'Muscle-Up', img: '/poses/muscle_up.png', desc: '1 Clean Rep' },
-              { lvl: 9, name: 'Front Lever', img: '/poses/front_lever.png', desc: '5s Static Hold' },
-              { lvl: 10, name: 'Full Planche', img: '/poses/planche.png', desc: '3s Apex Mastery' },
+              { level: 1, name: 'Push-up Foundation', badge: 'Level 1', color: 'from-blue-500 to-indigo-600' },
+              { level: 2, name: 'Calisthenics Squat', badge: 'Level 2', color: 'from-blue-500 to-indigo-600' },
+              { level: 3, name: 'Strict Pull-up', badge: 'Level 3', color: 'from-indigo-500 to-purple-600' },
+              { level: 4, name: 'Parallel Bar Dip', badge: 'Level 4', color: 'from-indigo-500 to-purple-600' },
+              { level: 5, name: 'Elbow Lever Balance', badge: 'Level 5', color: 'from-purple-500 to-pink-600' },
+              { level: 6, name: 'Strict L-Sit Hold', badge: 'Level 6', color: 'from-purple-500 to-pink-600' },
+              { level: 7, name: 'Wall Handstand', badge: 'Level 7', color: 'from-pink-500 to-rose-600' },
+              { level: 8, name: 'Bar Muscle-Up', badge: 'Level 8', color: 'from-rose-500 to-amber-600' },
+              { level: 9, name: 'Front Lever Static', badge: 'Level 9', color: 'from-amber-500 to-orange-600' },
+              { level: 10, name: 'Full Planche', badge: 'God Tier', color: 'from-purple-600 via-pink-600 to-amber-500' }
             ].map((skill) => (
               <div
-                key={skill.lvl}
-                className="p-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100 flex flex-col items-center text-center hover:scale-105 transition-all"
+                key={skill.level}
+                className="p-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100 flex flex-col justify-between hover:border-purple-300 transition-all group"
               >
-                <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-900 text-white mb-1.5">
-                  Lvl {skill.lvl}
-                </span>
-                <img
-                  src={skill.img}
-                  alt={skill.name}
-                  className="h-16 w-16 object-contain my-1"
-                />
-                <h4 className="text-xs font-black text-slate-900 mt-1">{skill.name}</h4>
-                <span className="text-[10px] text-purple-600 font-bold">{skill.desc}</span>
+                <div>
+                  <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-gradient-to-r ${skill.color} text-white inline-block mb-1.5`}>
+                    {skill.badge}
+                  </span>
+                  <h5 className="text-xs font-black text-slate-800 leading-snug group-hover:text-[#7C3AED] transition-colors">
+                    {skill.name}
+                  </h5>
+                </div>
+                <div className="mt-2 text-[10px] text-slate-400 font-bold flex items-center gap-1">
+                  <span>Gated Check</span>
+                  <ArrowRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform" />
+                </div>
               </div>
             ))}
           </div>
@@ -553,73 +689,46 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
         </div>
       </section>
 
-      {/* Why This is The Best Skill Based Workout in the World */}
-      <section className="py-12 px-4 max-w-5xl mx-auto">
-        <div className="text-center max-w-xl mx-auto mb-8">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED] block mb-1">
-            Why It Works
+      {/* Social Community Bar at Bottom */}
+      <footer className="bg-[#111827] text-white py-8 px-4 border-t border-purple-900/50">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#6D28D9] to-[#8B5CF6] flex items-center justify-center font-black text-white text-xs">
+              K
+            </div>
+            <span className="font-extrabold text-xs tracking-tight">KAI MASTERY &bull; Calisthenics Academy</span>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs font-bold text-slate-400">
+            <a
+              href="https://www.youtube.com/@kaimastery"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-red-400 flex items-center gap-1 transition-colors"
+            >
+              <span>YouTube</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <span>&bull;</span>
+            <a
+              href="https://www.instagram.com/kaimastery"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-pink-400 flex items-center gap-1 transition-colors"
+            >
+              <span>Instagram</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+
+          <span className="text-[10px] text-slate-500 font-medium">
+            &copy; {new Date().getFullYear()} Kai Mastery. All rights reserved.
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Built on Pure Calisthenics Science
-          </h2>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white p-6 rounded-3xl border border-purple-50 shadow-sm space-y-2">
-            <div className="w-10 h-10 rounded-2xl bg-purple-100 text-[#7C3AED] flex items-center justify-center font-bold">
-              🛡️
-            </div>
-            <h3 className="text-sm font-black text-slate-900">Phase 1: Foundation First</h3>
-            <p className="text-xs text-slate-600 font-medium leading-relaxed">
-              Never attempt advanced levers without wrist, elbow, and scapular tendon conditioning. We build your armor first.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-purple-50 shadow-sm space-y-2">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
-              🔒
-            </div>
-            <h3 className="text-sm font-black text-slate-900">Deterministic Skill Gating</h3>
-            <p className="text-xs text-slate-600 font-medium leading-relaxed">
-              Higher skills remain locked until you pass strict mastery verification. Zero ego-lifting, pure neurological progression.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-purple-50 shadow-sm space-y-2">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-              📈
-            </div>
-            <h3 className="text-sm font-black text-slate-900">Progressive Overload</h3>
-            <p className="text-xs text-slate-600 font-medium leading-relaxed">
-              Volume and intensity calculated automatically. Adds working reps precisely when your body is primed for hypertrophy.
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom CTA Banner */}
-        <div className="mt-10 rounded-[2.5rem] bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#8B5CF6] p-8 text-white text-center shadow-xl shadow-purple-600/25">
-          <h3 className="text-2xl font-black tracking-tight">
-            Ready to claim the Master Skill-Based Guide?
-          </h3>
-          <p className="text-xs text-purple-100 mt-1 max-w-md mx-auto font-medium">
-            Join thousands of calisthenics athletes leveling up daily. Enter your contact details above and receive the guide straight to your email.
-          </p>
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="mt-4 px-6 py-3.5 rounded-full bg-white text-slate-900 font-black text-xs shadow-lg hover:bg-purple-50 transition-all cursor-pointer"
-          >
-            Claim Free Guide Above ↑
-          </button>
-        </div>
-
-      </section>
-
-      {/* Footer */}
-      <footer className="py-6 px-4 border-t border-purple-100 text-center text-xs text-slate-400 font-medium">
-        <p>© 2026 KAI MASTERY • The World's Premier Skill-Based Calisthenics System.</p>
-        <p className="text-[10px] text-slate-400 mt-1">All rights reserved. Delivered directly to your email.</p>
       </footer>
 
     </div>
   );
 };
+
+export default MasterGuideLandingPage;
