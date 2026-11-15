@@ -26,13 +26,75 @@ export default async function handler(req, res) {
     const lead = {
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      countryCode: countryCode || '+1',
+      countryCode: countryCode || '+91',
       contactNumber: contactNumber.trim(),
       source: source || 'instagram',
       createdAt: new Date().toISOString()
     };
 
-    // Forward to external webhook if configured in Vercel environment variables (e.g. Google Sheets, Make, Zapier, Discord)
+    // Helper to escape CSV field safely
+    const escapeCsv = (val) => {
+      const s = String(val == null ? '' : val);
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+
+    // CSV format: id,name,email,country_code,contact_number,source,created_at
+    const timestampId = Date.now();
+    const csvLine = [
+      escapeCsv(timestampId),
+      escapeCsv(lead.name),
+      escapeCsv(lead.email),
+      escapeCsv(lead.countryCode),
+      escapeCsv(lead.contactNumber),
+      escapeCsv(lead.source),
+      escapeCsv(lead.createdAt)
+    ].join(',');
+
+    // 1. Direct GitHub Repository CSV Sync
+    // When GITHUB_TOKEN or GH_TOKEN is provided in Vercel environment variables,
+    // each lead is automatically appended to leads.csv directly in the GitHub repo!
+    const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+    const repoOwner = process.env.GITHUB_REPO_OWNER || 'snehithkumar18';
+    const repoName = process.env.GITHUB_REPO_NAME || 'kaimastery';
+
+    if (ghToken) {
+      try {
+        const fileUrl = `https://api.github.com/repos/${repoOwner}/${repoName}/contents/leads.csv`;
+        const getRes = await fetch(fileUrl, {
+          headers: {
+            'Authorization': `Bearer ${ghToken}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'User-Agent': 'Kai-Mastery-App'
+          }
+        });
+
+        if (getRes.ok) {
+          const fileData = await getRes.json();
+          const existingText = Buffer.from(fileData.content, 'base64').toString('utf-8');
+          const updatedText = existingText.trimEnd() + '\n' + csvLine + '\n';
+
+          await fetch(fileUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${ghToken}`,
+              'Accept': 'application/vnd.github.v3+json',
+              'Content-Type': 'application/json',
+              'User-Agent': 'Kai-Mastery-App'
+            },
+            body: JSON.stringify({
+              message: `feat(leads): new athlete lead from Instagram - ${lead.name}`,
+              content: Buffer.from(updatedText).toString('base64'),
+              sha: fileData.sha,
+              branch: 'main'
+            })
+          });
+        }
+      } catch (ghErr) {
+        console.warn('GitHub leads.csv update warning:', ghErr);
+      }
+    }
+
+    // 2. Forward to external webhook if configured (Google Sheets, Discord, Make, Zapier)
     const webhookUrl = process.env.LEADS_WEBHOOK_URL;
     if (webhookUrl) {
       try {
