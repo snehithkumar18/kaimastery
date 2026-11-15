@@ -7,6 +7,10 @@
       "destination": "/api/leads/capture.js"
     },
     {
+      "source": "/api/leads",
+      "destination": "/api/leads.js"
+    },
+    {
       "source": "/api/health",
       "destination": "/api/health.js"
     },
