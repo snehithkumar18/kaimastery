@@ -75,9 +75,6 @@ export function validateEmailAddress(rawEmail: string): {
   return { isValid: true, message: 'Valid email address ✓', cleaned: trimmed };
 }
 
-// Common fast-tap domain chips
-const COMMON_DOMAINS = ['@gmail.com', '@yahoo.com', '@outlook.com', '@icloud.com'];
-
 // The Complete 10 Gated Skills with all Kai Poses
 const TEN_SKILLS = [
   { level: 1, name: 'Push-up Foundation', badge: 'LEVEL 1', badgeBg: 'bg-blue-600', img: '/poses/push_up.png', cue: 'Core Tendon Prep' },
@@ -144,17 +141,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
   const phoneValidation = useMemo(() => {
     return validatePhoneNumber(contactNumber, selectedCountry);
   }, [contactNumber, selectedCountry]);
-
-  // Handle fast-tap domain chips
-  const handleDomainChipClick = (domain: string) => {
-    const atIndex = email.indexOf('@');
-    if (atIndex !== -1) {
-      setEmail(email.substring(0, atIndex) + domain);
-    } else {
-      setEmail(email.trim() + domain);
-    }
-    setEmailTouched(true);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -357,22 +343,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                           <span>{emailValidation.message}</span>
                         </div>
                       )
-                    ) : (
-                      /* Quick 1-tap domain helper chips */
-                      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                        <span className="text-[10px] text-slate-400 font-semibold">Quick tap:</span>
-                        {COMMON_DOMAINS.map((domain) => (
-                          <button
-                            key={domain}
-                            type="button"
-                            onClick={() => handleDomainChipClick(domain)}
-                            className="text-[10px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded-md border border-purple-200/60 transition-colors cursor-pointer"
-                          >
-                            {domain}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
 
