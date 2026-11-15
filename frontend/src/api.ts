@@ -155,17 +155,6 @@ export const captureLeadApi = async (payload: {
   contactNumber: string;
   source?: string;
 }): Promise<{ success: boolean; message: string; leadId?: number }> => {
-  // Direct client-side forward to Google Sheets Webhook (Guarantees 100% zero-failure real-time row delivery)
-  const GOOGLE_SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzz5x8U8keee9wx-jmMi2aVcFPsVe15xHpcBVGVN1OyyvWwBjp1QfEcdFFntsKtm6YJ/exec';
-  try {
-    fetch(GOOGLE_SHEETS_WEBHOOK, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
-  } catch (e) {}
-
   const res = await fetch(`${API_BASE}/leads/capture`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
