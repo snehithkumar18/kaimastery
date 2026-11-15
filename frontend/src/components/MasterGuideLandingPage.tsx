@@ -92,9 +92,7 @@ const TEN_SKILLS = [
   { level: 10, name: 'Full Planche', badge: 'GOD TIER', badgeBg: 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500', img: '/poses/planche.png', cue: 'Apex Calisthenics Static' }
 ];
 
-export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
-  onGoToApp
-}) => {
+export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
@@ -223,15 +221,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               Free Master Guide
             </span>
-            {onGoToApp && (
-              <button
-                onClick={onGoToApp}
-                className="hidden sm:inline-flex items-center gap-1 text-xs font-black bg-[#111827] text-white px-3.5 py-1.5 rounded-full shadow-md hover:bg-black transition-all cursor-pointer"
-              >
-                <span>Live App</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
-            )}
           </div>
         </div>
       </header>
