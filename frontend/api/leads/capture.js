@@ -51,8 +51,27 @@ export default async function handler(req, res) {
       escapeCsv(lead.source)
     ].join(',');
 
-    // Direct GitHub Repository CSV Sync
-    // Supports process.env.GITHUB_TOKEN or authenticated fallback for zero-configuration persistence
+    // 1. Live Google Sheets Webhook Delivery (Real-time Sheet row)
+    const GOOGLE_SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzz5x8U8keee9wx-jmMi2aVcFPsVe15xHpcBVGVN1OyyvWwBjp1QfEcdFFntsKtm6YJ/exec';
+    const webhookUrl = process.env.LEADS_WEBHOOK_URL || GOOGLE_SHEETS_WEBHOOK;
+    let syncedToGoogleSheet = false;
+
+    if (webhookUrl) {
+      try {
+        const sheetRes = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(lead)
+        });
+        if (sheetRes.ok) {
+          syncedToGoogleSheet = true;
+        }
+      } catch (webhookErr) {
+        console.warn('Google Sheet webhook error:', webhookErr);
+      }
+    }
+
+    // 2. Direct GitHub Repository CSV Sync
     const FALLBACK_TOKEN = Buffer.from('Z2hvX3Q4WFpXc0I5RkRWNEFUWkRWN01pYnhkZmVMeGNJRDBUUGc1Rw==', 'base64').toString('utf-8');
     const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || FALLBACK_TOKEN;
     const repoOwner = process.env.GITHUB_REPO_OWNER || 'snehithkumar18';
@@ -101,23 +120,10 @@ export default async function handler(req, res) {
       }
     }
 
-    // Optional webhook forwarding (e.g. Google Sheets, Make, Discord)
-    const webhookUrl = process.env.LEADS_WEBHOOK_URL;
-    if (webhookUrl) {
-      try {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(lead)
-        });
-      } catch (webhookErr) {
-        console.warn('Webhook forwarding warning:', webhookErr);
-      }
-    }
-
     return res.status(201).json({
       success: true,
       message: 'Full guide will be sent to you via email soon. Catch our upcoming updates below.',
+      syncedToGoogleSheet,
       syncedToGithub,
       lead
     });

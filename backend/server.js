@@ -279,10 +279,27 @@ app.post('/api/leads/capture', (req, res) => {
     const result = saveLead({
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      countryCode: countryCode || '+1',
+      countryCode: countryCode || '+91',
       contactNumber: contactNumber.trim(),
       source: source || 'instagram'
     });
+
+    // Also forward to Google Sheets Webhook
+    const GOOGLE_SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzz5x8U8keee9wx-jmMi2aVcFPsVe15xHpcBVGVN1OyyvWwBjp1QfEcdFFntsKtm6YJ/exec';
+    try {
+      fetch(GOOGLE_SHEETS_WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          countryCode: countryCode || '+91',
+          contactNumber: contactNumber.trim(),
+          source: source || 'instagram'
+        })
+      }).catch(() => {});
+    } catch (e) {}
+
     res.status(201).json({
       success: true,
       message: 'The Master Skill-Based Guide will be delivered to your email!',
