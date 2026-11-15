@@ -1,0 +1,11 @@
+{
+  "name": "kai-mastery-app",
+  "version": "1.0.0",
+  "description": "KAI Mastery Calisthenics App (React + Express + Local SQLite)",
+  "scripts": {
+    "start:backend": "npm --prefix backend start",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}

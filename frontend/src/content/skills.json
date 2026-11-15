@@ -1,0 +1,42 @@
+[
+  {
+    "id": "first_pull_up",
+    "name": "First Strict Pull-Up",
+    "description": "Develop unbreakable grip, scapular control, and the pulling power to master your first clean deadstop pull-up.",
+    "status": "active",
+    "cautions": ["Do not shrug shoulders into ears", "Stop if shoulder impingement occurs"],
+    "stageIds": ["pull_up_s1", "pull_up_s2", "pull_up_s3", "pull_up_s4"],
+    "prerequisiteSkillIds": [],
+    "coachReviewed": true
+  },
+  {
+    "id": "muscle_up",
+    "name": "Bar Muscle-Up",
+    "description": "Explosive pulling velocity and transition mechanics to conquer the bar in one fluid motion.",
+    "status": "active",
+    "cautions": ["Requires solid base of 8+ strict pull-ups", "Protect wrists and anterior delts during transition"],
+    "stageIds": ["muscle_up_s1", "muscle_up_s2", "muscle_up_s3", "muscle_up_s4"],
+    "prerequisiteSkillIds": ["first_pull_up"],
+    "coachReviewed": true
+  },
+  {
+    "id": "handstand",
+    "name": "Freestanding Handstand",
+    "description": "Master balance, wrist conditioning, and overhead alignment for a 30s freestanding hold.",
+    "status": "active",
+    "cautions": ["Warm up wrists thoroughly", "Bail safely via pirouette or side wheel"],
+    "stageIds": ["handstand_s1", "handstand_s2", "handstand_s3", "handstand_s4"],
+    "prerequisiteSkillIds": [],
+    "coachReviewed": true
+  },
+  {
+    "id": "l_sit",
+    "name": "L-Sit Hold",
+    "description": "Build straight-arm shoulder depression, core compression, and quad endurance.",
+    "status": "active",
+    "cautions": ["Lock elbows completely", "Avoid lower back rounding under fatigue"],
+    "stageIds": ["l_sit_s1", "l_sit_s2", "l_sit_s3", "l_sit_s4"],
+    "prerequisiteSkillIds": [],
+    "coachReviewed": true
+  }
+]

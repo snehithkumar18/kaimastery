@@ -1,0 +1,117 @@
+// Web Audio & Speech Engine for Kai Mastery
+
+class AudioEngine {
+  private ctx: AudioContext | null = null;
+  private isMuted: boolean = false;
+
+  private getContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  public setMuted(muted: boolean) {
+    this.isMuted = muted;
+  }
+
+  public toggleMute(): boolean {
+    this.isMuted = !this.isMuted;
+    return this.isMuted;
+  }
+
+  public getMuted(): boolean {
+    return this.isMuted;
+  }
+
+  /**
+   * Crisp synthetic beep tone
+   */
+  public playTone(freq: number = 880, duration: number = 0.12, type: OscillatorType = 'sine') {
+    if (this.isMuted) return;
+    try {
+      const ctx = this.getContext();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  /**
+   * Countdown tick (3, 2, 1)
+   */
+  public playCountdownTick(isFinal: boolean = false) {
+    if (isFinal) {
+      // High triumphant chime
+      this.playTone(1046.5, 0.35, 'triangle'); // C6
+    } else {
+      // Short prep tick
+      this.playTone(659.25, 0.12, 'sine'); // E5
+    }
+  }
+
+  /**
+   * Success / Level Up Fanfare
+   */
+  public playSuccessFanfare() {
+    if (this.isMuted) return;
+    try {
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        setTimeout(() => {
+          this.playTone(freq, 0.22, 'triangle');
+        }, idx * 110);
+      });
+    } catch (_) {}
+  }
+
+  /**
+   * Spoken voice cue from Kai Sensei
+   */
+  public speakKai(text: string) {
+    if (this.isMuted) return;
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+
+    try {
+      window.speechSynthesis.cancel(); // Stop any pending speech
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.05; // Slightly athletic cadence
+      utterance.pitch = 0.95; // Confident, calm tone
+      utterance.volume = 0.85;
+
+      // Pick an english voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(
+        (v) => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('David'))
+      );
+      if (preferred) {
+        utterance.voice = preferred;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    } catch (_) {}
+  }
+}
+
+export const audioEngine = new AudioEngine();

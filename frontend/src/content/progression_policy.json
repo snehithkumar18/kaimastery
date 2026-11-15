@@ -1,0 +1,9 @@
+{
+  "exposuresRequired": 3,
+  "rpeHigh": 8,
+  "missedTargetsToRegress": 2,
+  "windowSize": 4,
+  "daysSkippedToRestart": 10,
+  "maxVariablesChangedPerStep": 1,
+  "coachReviewed": true
+}

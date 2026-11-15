@@ -1,0 +1,160 @@
+[
+  {
+    "id": "template_pullup_s1",
+    "name": "Grip & Scapula Ignition Session",
+    "pattern": "Grip & Scapular Conditioning",
+    "estimatedMinutes": 25,
+    "blocks": [
+      {
+        "exerciseId": "ex_dead_hang",
+        "role": "warmup",
+        "sets": 3,
+        "holdSecMin": 15,
+        "holdSecMax": 25,
+        "restSec": 60,
+        "priority": 1
+      },
+      {
+        "exerciseId": "ex_scap_pull",
+        "role": "skill",
+        "sets": 4,
+        "repsMin": 6,
+        "repsMax": 8,
+        "restSec": 90,
+        "priority": 1
+      },
+      {
+        "exerciseId": "ex_inverted_row",
+        "role": "strength",
+        "sets": 3,
+        "repsMin": 8,
+        "repsMax": 10,
+        "restSec": 90,
+        "priority": 2
+      }
+    ]
+  },
+  {
+    "id": "template_pullup_s2",
+    "name": "Eccentric Strength & Horizontal Pull",
+    "pattern": "Vertical Eccentric & Row",
+    "estimatedMinutes": 30,
+    "blocks": [
+      {
+        "exerciseId": "ex_scap_pull",
+        "role": "warmup",
+        "sets": 2,
+        "repsMin": 6,
+        "repsMax": 8,
+        "restSec": 60,
+        "priority": 1
+      },
+      {
+        "exerciseId": "ex_eccentric_neg",
+        "role": "skill",
+        "sets": 4,
+        "repsMin": 3,
+        "repsMax": 4,
+        "restSec": 120,
+        "priority": 1
+      },
+      {
+        "exerciseId": "ex_inverted_row",
+        "role": "strength",
+        "sets": 3,
+        "repsMin": 8,
+        "repsMax": 12,
+        "restSec": 90,
+        "priority": 2
+      },
+      {
+        "exerciseId": "ex_dead_hang",
+        "role": "support",
+        "sets": 2,
+        "holdSecMin": 25,
+        "holdSecMax": 35,
+        "restSec": 60,
+        "priority": 3
+      }
+    ]
+  },
+  {
+    "id": "template_pullup_s3",
+    "name": "First Pull-Up Apex Session",
+    "pattern": "Strict Pull-Up Overload",
+    "estimatedMinutes": 35,
+    "blocks": [
+      {
+        "exerciseId": "ex_scap_pull",
+        "role": "warmup",
+        "sets": 2,
+        "repsMin": 5,
+        "repsMax": 6,
+        "restSec": 60,
+        "priority": 1
+      },
+      {
+        "exerciseId": "ex_strict_pullup",
+        "role": "skill",
+        "sets": 5,
+        "repsMin": 1,
+        "repsMax": 2,
+        "restSec": 150,
+        "priority": 1
+      },
+      {
+        "exerciseId": "ex_eccentric_neg",
+        "role": "strength",
+        "sets": 3,
+        "repsMin": 2,
+        "repsMax": 3,
+        "restSec": 120,
+        "priority": 2
+      },
+      {
+        "exerciseId": "ex_inverted_row",
+        "role": "support",
+        "sets": 3,
+        "repsMin": 10,
+        "repsMax": 12,
+        "restSec": 90,
+        "priority": 3
+      }
+    ]
+  },
+  {
+    "id": "template_pullup_s4",
+    "name": "Volume & Strict Cycling Session",
+    "pattern": "High Volume Strict Pull",
+    "estimatedMinutes": 35,
+    "blocks": [
+      {
+        "exerciseId": "ex_strict_pullup",
+        "role": "skill",
+        "sets": 5,
+        "repsMin": 3,
+        "repsMax": 5,
+        "restSec": 150,
+        "priority": 1
+      },
+      {
+        "exerciseId": "ex_inverted_row",
+        "role": "strength",
+        "sets": 4,
+        "repsMin": 10,
+        "repsMax": 12,
+        "restSec": 90,
+        "priority": 2
+      },
+      {
+        "exerciseId": "ex_dead_hang",
+        "role": "support",
+        "sets": 3,
+        "holdSecMin": 40,
+        "holdSecMax": 60,
+        "restSec": 60,
+        "priority": 3
+      }
+    ]
+  }
+]

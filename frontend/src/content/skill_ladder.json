@@ -1,0 +1,572 @@
+[
+  {
+    "id": "push_up",
+    "level": 1,
+    "name": "Push-Up Mastery",
+    "category": "Upper Body Push",
+    "question": "Can you do 15 Push-Ups?",
+    "formCriteria": [
+      "Chest touches floor or comes within 1 inch",
+      "Elbows track backward at 45 degrees, never flared at 90",
+      "Body forms a rigid plank without sagging hips"
+    ],
+    "masteryThreshold": "15 Clean Reps",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 15,
+      "instructions": "Perform continuous chest-to-floor push-ups with locked core."
+    },
+    "workoutGuide": {
+      "tagline": "The foundational pushing pillar of all upper-body calisthenics.",
+      "focusMuscles": ["Pectoralis Major", "Triceps Brachii", "Anterior Deltoid", "Core Bracing"],
+      "foundation": {
+        "title": "Push-Up Foundation: Joint Resilience & Core Bracing",
+        "whyFoundationFirst": "Before pressing your full bodyweight horizontally, your wrists, rotator cuff tendons, and abdominal wall must be conditioned. Without this foundation, sagging lower back and shoulder impingement occur.",
+        "prerequisites": [
+          "Wrist Flexion & Extension Resilience (3x45s)",
+          "High Plank Hollow Body Hold (3x30s)",
+          "Scapular Push-Up Protraction (3x12 reps)",
+          "Bench / Countertop Incline Push-Ups (3x10 reps)"
+        ],
+        "session": {
+          "title": "Push-Up Foundation & Joint Conditioning",
+          "estimatedMinutes": 20,
+          "exercises": [
+            { "name": "Wrist Mobility & Loading Rocks", "sets": 3, "dose": "45s mobility", "rest": "30s", "cue": "Spread fingers wide on floor; gently rock shoulders over fingertips." },
+            { "name": "Scapular Push-Up Protraction", "sets": 3, "dose": "12 reps", "rest": "60s", "cue": "Arms remain locked like steel; push shoulder blades away from spine." },
+            { "name": "High Plank Hollow Core Hold", "sets": 3, "dose": "30s hold", "rest": "60s", "cue": "Squeeze glutes and tuck pelvis under; resist lower back arching." },
+            { "name": "Elevated Bench / Incline Push-Ups", "sets": 3, "dose": "10 reps", "rest": "60s", "cue": "Elbows tucked 45 degrees; lower with control to touch chest." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Incline Push-Ups on Bench (3x12)" },
+        { "step": 2, "name": "Knee Push-Ups with Full Range (3x10)" },
+        { "step": 3, "name": "Eccentric Negative Push-Ups (4x5s descent)" },
+        { "step": 4, "name": "Standard Chest-to-Floor Push-Ups (Goal: 15 reps)" }
+      ],
+      "session": {
+        "title": "Push-Up Volume & Motor Patterning",
+        "estimatedMinutes": 20,
+        "exercises": [
+          { "name": "Incline / Knee Push-Up Primer", "sets": 3, "dose": "10-12 reps", "rest": "60s", "cue": "Elbows tucked 45 degrees, never flared wide." },
+          { "name": "Strict Tempo Push-Ups", "sets": 4, "dose": "Max clean reps", "rest": "90s", "cue": "Lower 2s, explode up 1s, hold lockout 1s." },
+          { "name": "Plank Shoulder Taps", "sets": 3, "dose": "20 reps total", "rest": "60s", "cue": "Lock pelvis to prevent rotational sway." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "squat",
+    "level": 2,
+    "name": "Deep Bodyweight Squat",
+    "category": "Lower Body & Mobility",
+    "question": "Can you do 20 Deep Squats?",
+    "formCriteria": [
+      "Hip crease dips below top of knees (below parallel)",
+      "Heels stay glued to the floor throughout entire range",
+      "Torso remains upright with neutral spine"
+    ],
+    "masteryThreshold": "20 Deep Reps",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 20,
+      "instructions": "Full depth squats with heels flat and knees tracking toes."
+    },
+    "workoutGuide": {
+      "tagline": "Connective tissue resilience, ankle dorsiflexion, and knee longevity.",
+      "focusMuscles": ["Quadriceps", "Gluteus Maximus", "Hamstrings", "Ankle Flexors"],
+      "foundation": {
+        "title": "Squat Foundation: Ankle Dorsiflexion & Hip Capsule Mobility",
+        "whyFoundationFirst": "Deep squats require ankle dorsiflexion and pelvic stability. If you cannot squat deeply without lifting heels or rounding your spine, forcing reps causes knee irritation. We condition joint mobility first.",
+        "prerequisites": [
+          "Wall Ankle Dorsiflexion Mobilization (3x15 / side)",
+          "Supine Glute Bridges (3x15 reps with 2s hold)",
+          "Pole / Doorframe Counterbalanced Deep Squat Hold (3x30s)",
+          "Box Squat to Parallel (3x12 reps)"
+        ],
+        "session": {
+          "title": "Lower Kinetic Chain & Ankle Foundation",
+          "estimatedMinutes": 20,
+          "exercises": [
+            { "name": "Wall Ankle Dorsiflexion Mobilization", "sets": 3, "dose": "12 reps / leg", "rest": "30s", "cue": "Heel stays pinned to ground; drive knee over middle toes." },
+            { "name": "Glute Activation Bridges", "sets": 3, "dose": "15 reps (2s hold)", "rest": "45s", "cue": "Drive through heels, squeeze glutes hard at the apex." },
+            { "name": "Doorframe Assisted Deep Squat Hold", "sets": 3, "dose": "30s hold", "rest": "60s", "cue": "Hold onto frame for balance; sit deep between hips with tall spine." },
+            { "name": "Controlled Box Squats", "sets": 3, "dose": "12 reps", "rest": "60s", "cue": "Gently tap chair or box with hips, then drive upward explosively." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Supported Counterbalance Squats (3x15)" },
+        { "step": 2, "name": "Box Squats to Parallel (3x12)" },
+        { "step": 3, "name": "Deep ATG Pause Squats (3x10 with 3s hold)" },
+        { "step": 4, "name": "Consecutive Deep Squats (Goal: 20 reps)" }
+      ],
+      "session": {
+        "title": "Lower Body Mobility & Kinetic Chain",
+        "estimatedMinutes": 20,
+        "exercises": [
+          { "name": "Deep Goblet / Bodyweight Pause Squats", "sets": 4, "dose": "12 reps (2s pause)", "rest": "60s", "cue": "Open hips with elbows at bottom; drive through midfoot." },
+          { "name": "Reverse Lunges", "sets": 3, "dose": "10 reps / leg", "rest": "60s", "cue": "90 degree angles in both knees; knee gently kisses floor." },
+          { "name": "Tibialis & Calf Raises", "sets": 3, "dose": "15 reps", "rest": "45s", "cue": "Full extension at top; ankle tendon conditioning." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pull_up",
+    "level": 3,
+    "name": "Strict Dead-Hang Pull-Up",
+    "category": "Vertical Pull",
+    "question": "Can you do 3 Strict Pull-Ups?",
+    "formCriteria": [
+      "Dead hang with arms fully straight at the bottom",
+      "Chin clears above the bar at top",
+      "Zero kicking, kipping, or swinging of legs"
+    ],
+    "masteryThreshold": "3 Strict Reps",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 3,
+      "instructions": "Full dead-hang pull-ups, chin over bar, no kipping."
+    },
+    "workoutGuide": {
+      "tagline": "The ultimate test of upper-body relative strength and pulling mechanics.",
+      "focusMuscles": ["Latissimus Dorsi", "Biceps Brachii", "Brachioradialis", "Lower Traps"],
+      "foundation": {
+        "title": "Pull-Up Foundation: Grip Tendon & Scapular Depression",
+        "whyFoundationFirst": "Hanging your entire bodyweight places 100% load on elbow tendons and grip flexors. Before pulling, you must build scapular depression and forearm tolerance to prevent golfer's elbow.",
+        "prerequisites": [
+          "Passive to Active Dead Hang (3x30s)",
+          "Scapular Shrugs / Pull-Downs (3x10 reps)",
+          "Inverted Australian Rows on Low Bar (3x10 reps)",
+          "Bicep Isometric Bar Hold (3x15s)"
+        ],
+        "session": {
+          "title": "Pull-Up Scapular & Tendon Foundation",
+          "estimatedMinutes": 25,
+          "exercises": [
+            { "name": "Active Scapular Dead Hang", "sets": 4, "dose": "25-30s hold", "rest": "90s", "cue": "Elbows straight; pull shoulder blades down into back pockets." },
+            { "name": "Inverted Low-Bar Australian Rows", "sets": 4, "dose": "8-10 reps", "rest": "90s", "cue": "Pull chest to bar; squeeze shoulder blades together at apex." },
+            { "name": "Isometric Chin-Over-Bar Hold", "sets": 3, "dose": "10-15s hold", "rest": "90s", "cue": "Step up to top; clamp elbows to ribs with chin above bar." },
+            { "name": "Slow 5-Second Pull-Up Negatives", "sets": 3, "dose": "3 reps (5s descent)", "rest": "120s", "cue": "Resist gravity smoothly all the way down to dead hang." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Dead Hang Grip Conditioning (3x30s)" },
+        { "step": 2, "name": "Scapular Pull-Downs (4x8 reps)" },
+        { "step": 3, "name": "Inverted Bodyweight Australian Rows (3x10)" },
+        { "step": 4, "name": "Slow Eccentric Pull-Up Negatives (4x5s)" }
+      ],
+      "session": {
+        "title": "Pulling Power & Scapular Depression",
+        "estimatedMinutes": 25,
+        "exercises": [
+          { "name": "Active Scapular Pull-Downs", "sets": 4, "dose": "8 reps", "rest": "90s", "cue": "Elbows pinned straight; drive shoulder blades into back pockets." },
+          { "name": "Controlled 5-Second Negatives", "sets": 4, "dose": "3 reps", "rest": "120s", "cue": "Step to top, resist descent evenly from chin to full dead hang." },
+          { "name": "Inverted Rows on Low Bar", "sets": 3, "dose": "10 reps", "rest": "90s", "cue": "Squeeze upper back shoulder blades together at apex." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dips",
+    "level": 4,
+    "name": "Parallel Bar Dips",
+    "category": "Upper Body Push",
+    "question": "Can you do 8 Parallel Dips?",
+    "formCriteria": [
+      "Elbows reach at least 90-degree flexion at bottom",
+      "Full arm lockout at the top of every rep",
+      "Shoulders depressed away from ears, torso slightly leaned forward"
+    ],
+    "masteryThreshold": "8 Clean Dips",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 8,
+      "instructions": "Lower to 90 degrees and press to full lockout on parallel bars."
+    },
+    "workoutGuide": {
+      "tagline": "Massive tricep, chest, and anterior shoulder overload.",
+      "focusMuscles": ["Triceps", "Lower Pectorals", "Anterior Deltoids", "Serratus Anterior"],
+      "foundation": {
+        "title": "Dip Foundation: Support Hold & Sternoclavicular Stability",
+        "whyFoundationFirst": "Dips load the sternoclavicular joints, collarbones, and triceps tendons heavily. Attempting dips without straight-arm support stability can strain the chest cartilage. We build the locked support foundation first.",
+        "prerequisites": [
+          "Parallel Bar Straight-Arm Support Hold (3x30s)",
+          "Straight-Arm Scapular Depression Shrugs (3x12)",
+          "Bench Dips with Knees Bent (3x12)",
+          "Controlled 4-Second Negative Dips (3x4)"
+        ],
+        "session": {
+          "title": "Parallel Support & Tricep Foundation",
+          "estimatedMinutes": 25,
+          "exercises": [
+            { "name": "Parallel Bar Lockout Support Hold", "sets": 4, "dose": "25-30s hold", "rest": "60s", "cue": "Push bars downward; depress shoulders actively away from ears." },
+            { "name": "Straight-Arm Scapular Shrugs on Bars", "sets": 3, "dose": "10-12 reps", "rest": "60s", "cue": "Sink shoulders toward ears, then press violently downward." },
+            { "name": "Elevated Feet Bench Dips", "sets": 3, "dose": "12 reps", "rest": "60s", "cue": "Keep back close to bench; lower to 90 degrees and lockout." },
+            { "name": "Eccentric Negative Dips", "sets": 3, "dose": "4 reps (4s descent)", "rest": "90s", "cue": "Step onto box, lower with control to 90 degrees, step back up." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Parallel Bar Support Hold (3x30s)" },
+        { "step": 2, "name": "Bench Dips with Elevated Feet (3x12)" },
+        { "step": 3, "name": "Resistance Band Assisted Dips (3x8)" },
+        { "step": 4, "name": "Unassisted Full Range Dips (Goal: 8 reps)" }
+      ],
+      "session": {
+        "title": "Dip Mechanics & Tricep Overload",
+        "estimatedMinutes": 25,
+        "exercises": [
+          { "name": "Parallel Bar Support Hold", "sets": 3, "dose": "25s hold", "rest": "60s", "cue": "Push bars downward, depress shoulders away from neck." },
+          { "name": "Eccentric Dip Negatives", "sets": 4, "dose": "4 reps (4s descent)", "rest": "90s", "cue": "Control descent to 90 degrees, step back up onto box." },
+          { "name": "Diamond Floor Push-Ups", "sets": 3, "dose": "10 reps", "rest": "60s", "cue": "Thumbs and index fingers touching under sternum." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elbow_lever",
+    "level": 5,
+    "name": "The Elbow Lever",
+    "category": "Balance & Leverage",
+    "question": "Can you do an Elbow Lever?",
+    "formCriteria": [
+      "Elbows firmly planted into the pelvic crest / abdomen",
+      "Legs and torso elevated horizontally off the floor",
+      "Balanced on hands with zero foot contact for at least 5 seconds"
+    ],
+    "masteryThreshold": "5 Seconds Hold",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 5,
+      "instructions": "Place hands turned outward, tuck elbows into hips, elevate feet."
+    },
+    "workoutGuide": {
+      "tagline": "The entry gate to straight-arm horizontal calisthenics leverage.",
+      "focusMuscles": ["Wrist Flexors", "Posterior Chain", "Lower Back", "Core Stabilizers"],
+      "foundation": {
+        "title": "Elbow Lever Foundation: Wrist Matrix & Posterior Fulcrum",
+        "whyFoundationFirst": "Balancing your entire horizontal bodyweight on your elbows forces extreme wrist extension and lumbar hyperextension. Practicing the lever without wrist conditioning and lower-back arch strength will sprain the wrists.",
+        "prerequisites": [
+          "Wrist Extension Flex Matrix (3x60s)",
+          "Bent-Arm Frog Stand / Crow Hold (3x20s)",
+          "Prone Superman Spinal Arch (3x15 reps with 2s hold)",
+          "Tuck Elbow Lever with Feet Supported (3x10s)"
+        ],
+        "session": {
+          "title": "Elbow Lever Fulcrum & Wrist Conditioning",
+          "estimatedMinutes": 25,
+          "exercises": [
+            { "name": "Wrist Flexibility Matrix & Palms-Down Rock", "sets": 3, "dose": "45s mobility", "rest": "30s", "cue": "Turn fingers toward knees; rock hips gently back to load wrists." },
+            { "name": "Frog Stand / Crow Balance Primer", "sets": 4, "dose": "15-20s hold", "rest": "60s", "cue": "Place knees on outside of triceps; lean forward until feet float." },
+            { "name": "Prone Superman Arch Extensions", "sets": 3, "dose": "12 reps (3s hold)", "rest": "60s", "cue": "Lift chest and thighs together; engage glutes and spinal erectors." },
+            { "name": "Tuck Elbow Lever with Toes Grounded", "sets": 4, "dose": "10s hold", "rest": "60s", "cue": "Wedge elbows into hips; lean forward, lightly tapping toes." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Wrist Conditioning & Flexion Drills (3x1 min)" },
+        { "step": 2, "name": "Tuck Elbow Lever with Knees to Chest (3x8s)" },
+        { "step": 3, "name": "Straddle Elbow Lever with Wide Legs (3x5s)" },
+        { "step": 4, "name": "Full Straight Leg Elbow Lever (Goal: 5s hold)" }
+      ],
+      "session": {
+        "title": "Elbow Lever Fulcrum Calibration",
+        "estimatedMinutes": 25,
+        "exercises": [
+          { "name": "Wrist Flexibility Primer", "sets": 3, "dose": "45s mobility", "rest": "30s", "cue": "Rock back and forth with fingers facing knees." },
+          { "name": "Tuck Elbow Lever Balance Holds", "sets": 5, "dose": "5-8s hold", "rest": "60s", "cue": "Breathe into belly; rest elbows directly on anterior pelvic rim." },
+          { "name": "Reverse Hyper / Superman Extension", "sets": 3, "dose": "12 reps (2s hold)", "rest": "60s", "cue": "Engage glutes and erector spinae to keep legs horizontal." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "l_sit",
+    "level": 6,
+    "name": "L-Sit Compression",
+    "category": "Core & Compression",
+    "question": "Can you do a 10s L-Sit?",
+    "formCriteria": [
+      "Arms locked dead straight with shoulders depressed",
+      "Legs elevated parallel to the floor with knees locked",
+      "Butt pushed forward between hands, not sagging back"
+    ],
+    "masteryThreshold": "10 Seconds Hold",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 10,
+      "instructions": "Elevate body with straight arms, extend legs horizontally."
+    },
+    "workoutGuide": {
+      "tagline": "Unforgiving core compression and straight-arm scapular depression.",
+      "focusMuscles": ["Hip Flexors (Psoas)", "Rectus Abdominis", "Triceps", "Lats"],
+      "foundation": {
+        "title": "L-Sit Foundation: Active Pike Compression & Scapular Lockout",
+        "whyFoundationFirst": "L-Sit failure is rarely lack of abdominal strength; it is weak hip flexor compression (psoas) and inability to depress the scapulae. Forcing an L-Sit causes quad cramps and elbow bending. We train floor pike compression first.",
+        "prerequisites": [
+          "Seated Floor Pike Leg Compression Lifts (3x15 reps)",
+          "Parallette Straight-Arm Tuck Hold (3x20s)",
+          "Hollow Body Floor Hold (3x45s)",
+          "Hanging Knee-to-Chest Raises (3x12 reps)"
+        ],
+        "session": {
+          "title": "L-Sit Pike Compression & Scapular Lockout",
+          "estimatedMinutes": 25,
+          "exercises": [
+            { "name": "Seated Pike Leg Compression Pulses", "sets": 4, "dose": "12-15 reps", "rest": "60s", "cue": "Hands flat on floor past knees; pulse straight legs up without leaning back." },
+            { "name": "Parallette / Chair Tuck L-Sit Support", "sets": 4, "dose": "15-20s hold", "rest": "90s", "cue": "Lock elbows like iron; press shoulders down; tuck knees to chest." },
+            { "name": "Hanging Knee-to-Chest Compression", "sets": 3, "dose": "10 reps", "rest": "60s", "cue": "From dead hang, compress knees up to touch chest without swinging." },
+            { "name": "Hollow Body Core Squeeze Hold", "sets": 3, "dose": "30-45s hold", "rest": "60s", "cue": "Flatten lumbar spine firmly into floor; point toes and reach overhead." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Seated Floor Pike Leg Lifts (3x15)" },
+        { "step": 2, "name": "Tuck L-Sit on Parallettes (3x12s)" },
+        { "step": 3, "name": "One-Leg Extended L-Sit (3x8s / leg)" },
+        { "step": 4, "name": "Full Straight-Leg L-Sit (Goal: 10s hold)" }
+      ],
+      "session": {
+        "title": "L-Sit Compression & Scapular Depression",
+        "estimatedMinutes": 25,
+        "exercises": [
+          { "name": "Seated Pike Leg Compression Lifts", "sets": 3, "dose": "12 reps", "rest": "60s", "cue": "Hands past knees on floor; compress thighs into ribs." },
+          { "name": "Tuck L-Sit Holds", "sets": 4, "dose": "10-15s hold", "rest": "90s", "cue": "Lock elbows completely; drive shoulders straight down." },
+          { "name": "Single Leg Alternating L-Sit", "sets": 3, "dose": "8s / side", "rest": "60s", "cue": "Point toes; keep quadriceps flexed to lock knees." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "handstand",
+    "level": 7,
+    "name": "Freestanding Handstand",
+    "category": "Vertical Balance",
+    "question": "Can you do a 15s Handstand?",
+    "formCriteria": [
+      "Freestanding balance with zero wall or spotter contact",
+      "Shoulders elevated actively into ears (open shoulder angle)",
+      "Straight line through wrists, shoulders, hips, and pointed toes"
+    ],
+    "masteryThreshold": "15 Seconds Freestanding Hold",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 15,
+      "instructions": "Kick up into freestanding balance, maintain straight line."
+    },
+    "workoutGuide": {
+      "tagline": "Total body awareness, balance neuro-circuitry, and overhead alignment.",
+      "focusMuscles": ["Anterior Deltoids", "Trapezius", "Forearms (Finger Camber)", "Core"],
+      "foundation": {
+        "title": "Handstand Foundation: Shoulder Flexion & Wall Alignment",
+        "whyFoundationFirst": "Kicking up into a handstand without 180-degree overhead shoulder mobility forces an arched 'banana handstand', which damages the lower back and makes balancing impossible. We condition shoulder elevation and wall alignment first.",
+        "prerequisites": [
+          "Overhead Shoulder Flexion Wall Opener (3x45s)",
+          "Elevated Pike Push-Up Holds (3x30s)",
+          "Chest-to-Wall Handstand Hold (4x25s)",
+          "Wrist Camber Floor Gripping Drill (3x45s)"
+        ],
+        "session": {
+          "title": "Handstand Alignment & Overhead Foundation",
+          "estimatedMinutes": 30,
+          "exercises": [
+            { "name": "Overhead Shoulder Flexion Lat & Pec Opener", "sets": 3, "dose": "45s stretch", "rest": "30s", "cue": "Hands on chair or wall; drop head through arms to open shoulder angle." },
+            { "name": "Elevated Box Pike Shoulder Shrugs", "sets": 4, "dose": "25-30s hold", "rest": "60s", "cue": "Feet elevated; hips over wrists; actively push floor away into ears." },
+            { "name": "Chest-to-Wall Strict Alignment Hold", "sets": 4, "dose": "20-30s hold", "rest": "90s", "cue": "Face the wall; nose and toes touching only; pull ribs in tight." },
+            { "name": "Fingertip Camber Grip Pulses", "sets": 3, "dose": "45s conditioning", "rest": "45s", "cue": "Grip floor with fingertips like talons to build micro-correction reflexes." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Chest-to-Wall Handstand Hold (4x30s)" },
+        { "step": 2, "name": "Wall Bail-Out Pirouette Practice (3x5 bails)" },
+        { "step": 3, "name": "Heel Pulls & Toe Pulls off Wall (3x8 reps)" },
+        { "step": 4, "name": "Freestanding Kick-Up & Hold (Goal: 15s)" }
+      ],
+      "session": {
+        "title": "Handstand Balance & Alignment Drills",
+        "estimatedMinutes": 30,
+        "exercises": [
+          { "name": "Chest-to-Wall Tight Body Hold", "sets": 4, "dose": "30s hold", "rest": "60s", "cue": "Nose and toes on wall only; elevate shoulders into ears." },
+          { "name": "Scissor Kick-Ups to Balance Point", "sets": 5, "dose": "5 kick attempts", "rest": "60s", "cue": "Grip floor with fingertips (camber position); look between hands." },
+          { "name": "Hollow Body Floor Hold", "sets": 3, "dose": "45s", "rest": "60s", "cue": "Flatten lumbar spine completely into floor." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "muscle_up",
+    "level": 8,
+    "name": "Bar Muscle-Up",
+    "category": "Explosive Power",
+    "question": "Can you do a Bar Muscle-Up?",
+    "formCriteria": [
+      "Both elbows transition over the bar simultaneously (no chicken-winging)",
+      "Strict chest-to-bar explosion into forward lean dip",
+      "Full lockout on straight-bar dip at the top"
+    ],
+    "masteryThreshold": "1 Clean Symmetrical Rep",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 1,
+      "instructions": "Explosive pull into transition and straight-bar dip press."
+    },
+    "workoutGuide": {
+      "tagline": "The holy grail of explosive pulling speed and transition mechanics.",
+      "focusMuscles": ["Lats (High Velocity)", "Biceps", "Triceps", "Wrist Flexors"],
+      "foundation": {
+        "title": "Muscle-Up Foundation: Explosive Pull & Straight-Bar Dips",
+        "whyFoundationFirst": "A muscle-up is not a regular pull-up. Attempting a muscle-up without explosive sternum-to-bar velocity causes athletes to throw one elbow over first ('chicken-wing'), tearing rotator cuff tendons. We build high velocity and bar dip foundation first.",
+        "prerequisites": [
+          "Explosive High Pull-Ups to Sternum (4x4 reps)",
+          "Straight-Bar Dips on Single Bar (4x8 reps)",
+          "Low-Bar Jumping Wrist Transition Drills (3x6 reps)",
+          "False Grip / Deep Bar Grip Conditioning (3x20s)"
+        ],
+        "session": {
+          "title": "Explosive Velocity & Transition Foundation",
+          "estimatedMinutes": 30,
+          "exercises": [
+            { "name": "Explosive Sternum-to-Bar Pull-Ups", "sets": 5, "dose": "3-4 explosive reps", "rest": "120s", "cue": "Pull with maximal velocity; aim sternum or navel toward the bar." },
+            { "name": "Straight-Bar Dip Press", "sets": 4, "dose": "6-8 reps", "rest": "90s", "cue": "Lean torso forward over the bar; press downward to full tricep lockout." },
+            { "name": "Low-Bar Jumping Transition Holds", "sets": 4, "dose": "4 reps", "rest": "90s", "cue": "Jump from box, practice rolling wrists over bar into dip position." },
+            { "name": "Active Hollow Body Pull-Overs on Bar", "sets": 3, "dose": "8 reps", "rest": "60s", "cue": "Build the kinetic arc needed for the muscle-up path." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Explosive Chest-to-Bar Pull-Ups (4x5)" },
+        { "step": 2, "name": "Straight Bar Dips (4x8 reps)" },
+        { "step": 3, "name": "Resistance Band Assisted Muscle-Ups (3x3)" },
+        { "step": 4, "name": "Strict Unassisted Bar Muscle-Up (Goal: 1 clean rep)" }
+      ],
+      "session": {
+        "title": "Explosive Speed & Transition Power",
+        "estimatedMinutes": 30,
+        "exercises": [
+          { "name": "Explosive High Pull-Ups (Chest-to-Bar)", "sets": 5, "dose": "3 reps (max speed)", "rest": "120s", "cue": "Pull slightly back and down; aim sternum toward bar." },
+          { "name": "Straight-Bar Dip Press", "sets": 4, "dose": "6-8 reps", "rest": "90s", "cue": "Lean torso forward over bar; press to full tricep lockout." },
+          { "name": "Banded Transition Drills on Low Bar", "sets": 3, "dose": "4 reps", "rest": "90s", "cue": "Roll wrists rapidly over top of the bar at apex." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "front_lever",
+    "level": 9,
+    "name": "The Front Lever",
+    "category": "Elite Pulling",
+    "question": "Can you do a Front Lever?",
+    "formCriteria": [
+      "Arms locked 100% straight from shoulders to wrists",
+      "Body completely horizontal and parallel to floor",
+      "Scapulae retracted and depressed under bar"
+    ],
+    "masteryThreshold": "5 Seconds Horizontal Hold",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 5,
+      "instructions": "Pull into horizontal alignment under bar with straight arms."
+    },
+    "workoutGuide": {
+      "tagline": "Extreme straight-arm horizontal pulling strength and lat tension.",
+      "focusMuscles": ["Latissimus Dorsi", "Teres Major", "Core", "Posterior Deltoids"],
+      "foundation": {
+        "title": "Front Lever Foundation: Scapular Lat Retraction & Dragon Flags",
+        "whyFoundationFirst": "The front lever creates an enormous lever arm on the distal biceps and lat insertions. Forcing a lever without straight-arm scapular retraction and core anti-extension will strain the elbow joint. We condition the straight-arm pulling foundation first.",
+        "prerequisites": [
+          "Straight-Arm Scapular Lat Pulls (4x10 reps)",
+          "Dragon Flag Negatives on Bench/Floor (3x6 reps)",
+          "Tuck Front Lever Hold with Flat Back (4x10s)",
+          "Active Hollow Body Dead Hang (3x30s)"
+        ],
+        "session": {
+          "title": "Front Lever Leverage & Lat Foundation",
+          "estimatedMinutes": 30,
+          "exercises": [
+            { "name": "Straight-Arm Scapular Lat Pulls", "sets": 4, "dose": "8-10 reps", "rest": "90s", "cue": "Lock elbows straight; pull down hard on bar to elevate torso slightly." },
+            { "name": "Tuck Front Lever Static Hold", "sets": 4, "dose": "8-12s hold", "rest": "90s", "cue": "Pull knees into chest; keep back completely flat and horizontal." },
+            { "name": "Dragon Flag Eccentric Negatives", "sets": 3, "dose": "5-6 reps", "rest": "90s", "cue": "Lower entire body as a rigid rod, pivoting only on upper back." },
+            { "name": "Inverted Hang to Tuck Drop Control", "sets": 3, "dose": "4 reps", "rest": "90s", "cue": "Control the descent from vertical inverted hang to horizontal tuck." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Tuck Front Lever Hold (4x12s)" },
+        { "step": 2, "name": "Advanced Tuck Front Lever (3x8s)" },
+        { "step": 3, "name": "Straddle Front Lever (3x5s)" },
+        { "step": 4, "name": "Full Straight-Leg Front Lever (Goal: 5s hold)" }
+      ],
+      "session": {
+        "title": "Straight-Arm Lat Leverage Overload",
+        "estimatedMinutes": 30,
+        "exercises": [
+          { "name": "Advanced Tuck Front Lever Holds", "sets": 4, "dose": "8-10s hold", "rest": "120s", "cue": "Flat back; lock elbows straight; pull down hard on bar." },
+          { "name": "Front Lever Negative Lowers", "sets": 4, "dose": "3 reps (4s descent)", "rest": "120s", "cue": "Inverted hang to horizontal; fight gravity on descent." },
+          { "name": "Dragon Flags on Bench / Floor", "sets": 3, "dose": "6-8 reps", "rest": "90s", "cue": "Pivot on upper back only; keep legs in straight rod." }
+        ]
+      }
+    }
+  },
+  {
+    "id": "planche",
+    "level": 10,
+    "name": "The Full Planche",
+    "category": "Elite Pushing",
+    "question": "Can you do a Full Planche?",
+    "formCriteria": [
+      "Arms locked straight with elbow pits rotated forward",
+      "Scapulae maximally protracted (upper back rounded)",
+      "Legs extended horizontally in line with shoulders"
+    ],
+    "masteryThreshold": "3 Seconds Full Planche Hold",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 3,
+      "instructions": "Lean forward on parallettes or floor, elevating legs horizontally."
+    },
+    "workoutGuide": {
+      "tagline": "The undisputed pinnacle of straight-arm pushing and shoulder leverage.",
+      "focusMuscles": ["Anterior Deltoids", "Biceps Tendon", "Serratus Anterior", "Lower Back"],
+      "foundation": {
+        "title": "Planche Foundation: Scapular Protraction & Bicep Tendon Resilience",
+        "whyFoundationFirst": "The planche places 2-3 times bodyweight torque on the distal bicep tendons and anterior deltoids. Attempting to hold a planche without months of scapular protraction and bicep tendon conditioning causes severe tendonitis or rupture. We forge the tendon foundation first.",
+        "prerequisites": [
+          "Planche Lean with Extreme Protraction (4x20s)",
+          "Scapular Push-Up Protraction Pulses (4x15 reps)",
+          "Straight-Arm Bicep Tendon Raises (3x12 reps)",
+          "Elevated Tuck Planche on Parallettes (4x8s)"
+        ],
+        "session": {
+          "title": "Planche Protraction & Tendon Foundation",
+          "estimatedMinutes": 35,
+          "exercises": [
+            { "name": "Scapular Push-Up Protraction Pulses", "sets": 4, "dose": "12-15 reps", "rest": "60s", "cue": "Lock elbows completely; drive upper back toward ceiling at top." },
+            { "name": "Aggressive Planche Leans on Parallettes", "sets": 4, "dose": "15-20s hold", "rest": "90s", "cue": "Shoulders pushed forward past wrists; protract scapulae; lock elbows." },
+            { "name": "Straight-Arm Bicep Tendon Dumbbell Raises", "sets": 3, "dose": "10-12 reps", "rest": "60s", "cue": "Arms locked straight; slow controlled raises to eye level." },
+            { "name": "Tuck Planche Parallette Holds", "sets": 4, "dose": "6-8s hold", "rest": "90s", "cue": "Lift hips to shoulder height with knees tucked tightly into chest." }
+          ]
+        }
+      },
+      "progressionSteps": [
+        { "step": 1, "name": "Planche Lean Holds with Protraction (4x20s)" },
+        { "step": 2, "name": "Tuck Planche on Parallettes (4x10s)" },
+        { "step": 3, "name": "Straddle Planche Hold (3x5s)" },
+        { "step": 4, "name": "Full Planche Mastery (Goal: 3s hold)" }
+      ],
+      "session": {
+        "title": "Anterior Deltoid & Scapular Protraction",
+        "estimatedMinutes": 35,
+        "exercises": [
+          { "name": "Aggressive Planche Leans (Feet on Floor)", "sets": 4, "dose": "15s hold", "rest": "90s", "cue": "Push ground away, round upper back (protraction), lean forward." },
+          { "name": "Tuck Planche Holds on Parallettes", "sets": 5, "dose": "6-8s hold", "rest": "120s", "cue": "Elbow pits facing forward; knees tucked tight to chest." },
+          { "name": "Straight-Arm Dumbbell / Plate Front Raises", "sets": 3, "dose": "10 reps (slow)", "rest": "60s", "cue": "Condition biceps tendon and distal anterior delt." }
+        ]
+      }
+    }
+  }
+]

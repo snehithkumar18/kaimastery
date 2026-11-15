@@ -1,0 +1,157 @@
+[
+  {
+    "id": "pull_up_s1",
+    "skillId": "first_pull_up",
+    "order": 1,
+    "name": "Hang & Scapula Awakening",
+    "rankTitle": "Grip Initiate",
+    "summary": "Build tendon resilience, forearm grip endurance, and active scapular depression.",
+    "entryCriteria": [],
+    "exitCriteria": [
+      { "testId": "test_dead_hang_30s", "comparator": "gte", "value": 30, "unit": "seconds" },
+      { "testId": "test_scap_shrugs_8", "comparator": "gte", "value": 8, "unit": "reps", "requireCleanForm": true }
+    ],
+    "focus": ["Grip strength", "Scapular depression", "Tendon adaptation"],
+    "nextStageId": "pull_up_s2",
+    "workoutTemplateId": "template_pullup_s1",
+    "coachReviewed": true
+  },
+  {
+    "id": "pull_up_s2",
+    "skillId": "first_pull_up",
+    "order": 2,
+    "name": "Controlled Negatives & Rows",
+    "rankTitle": "Shadow Trainee",
+    "summary": "Train supramaximal pulling strength through slow eccentric descent and horizontal rows.",
+    "entryCriteria": [{ "testId": "test_dead_hang_30s", "comparator": "gte", "value": 30, "unit": "seconds" }],
+    "exitCriteria": [
+      { "testId": "test_pullup_negative_5s", "comparator": "gte", "value": 5, "unit": "seconds", "requireCleanForm": true },
+      { "testId": "test_inverted_rows_10", "comparator": "gte", "value": 10, "unit": "reps", "requireCleanForm": true }
+    ],
+    "focus": ["Eccentric overload", "Latissimus activation", "Core stiffness"],
+    "regressionStageId": "pull_up_s1",
+    "nextStageId": "pull_up_s3",
+    "workoutTemplateId": "template_pullup_s2",
+    "coachReviewed": true
+  },
+  {
+    "id": "pull_up_s3",
+    "skillId": "first_pull_up",
+    "order": 3,
+    "name": "The First Strict Repetition",
+    "rankTitle": "Iron Ascendant",
+    "summary": "Bridge the gap between banded assistance and your first unassisted deadstop pull-up.",
+    "entryCriteria": [{ "testId": "test_pullup_negative_5s", "comparator": "gte", "value": 5, "unit": "seconds" }],
+    "exitCriteria": [{ "testId": "test_strict_pullup_1", "comparator": "gte", "value": 1, "unit": "reps", "requireCleanForm": true }],
+    "focus": ["Initial pull initiation", "Apex chin clearance", "Deadstop control"],
+    "regressionStageId": "pull_up_s2",
+    "nextStageId": "pull_up_s4",
+    "workoutTemplateId": "template_pullup_s3",
+    "coachReviewed": true
+  },
+  {
+    "id": "pull_up_s4",
+    "skillId": "first_pull_up",
+    "order": 4,
+    "name": "Volume & Bar Mastery",
+    "rankTitle": "Kai Beast",
+    "summary": "Chain multiple strict reps together with explosive mechanics and zero kipping.",
+    "entryCriteria": [{ "testId": "test_strict_pullup_1", "comparator": "gte", "value": 1, "unit": "reps" }],
+    "exitCriteria": [{ "testId": "test_strict_pullup_5", "comparator": "gte", "value": 5, "unit": "reps", "requireCleanForm": true }],
+    "focus": ["Rep cycling", "Aerobic pulling capacity", "L-sit pull-up prep"],
+    "regressionStageId": "pull_up_s3",
+    "workoutTemplateId": "template_pullup_s4",
+    "coachReviewed": true
+  },
+
+  {
+    "id": "muscle_up_s1",
+    "skillId": "muscle_up",
+    "order": 1,
+    "name": "High Explosive Pulls",
+    "rankTitle": "Chest-to-Bar Vanguard",
+    "summary": "Generate the explosive pulling velocity needed to pull the bar to your sternum.",
+    "entryCriteria": [{ "testId": "test_strict_pullup_5", "comparator": "gte", "value": 5, "unit": "reps" }],
+    "exitCriteria": [{ "testId": "test_chest_to_bar_3", "comparator": "gte", "value": 3, "unit": "reps", "requireCleanForm": true }],
+    "focus": ["Explosive pulling", "C-curve bar path", "Lat burst power"],
+    "nextStageId": "muscle_up_s2",
+    "workoutTemplateId": "template_pullup_s4",
+    "coachReviewed": true
+  },
+  {
+    "id": "muscle_up_s2",
+    "skillId": "muscle_up",
+    "order": 2,
+    "name": "Bar Dip & Transition Mechanics",
+    "rankTitle": "Transition Master",
+    "summary": "Master the straight-bar dip and wrist turnover at the apex of the pull.",
+    "entryCriteria": [{ "testId": "test_chest_to_bar_3", "comparator": "gte", "value": 3, "unit": "reps" }],
+    "exitCriteria": [{ "testId": "test_straight_bar_dips_8", "comparator": "gte", "value": 8, "unit": "reps", "requireCleanForm": true }],
+    "focus": ["Wrist shift", "Straight bar dipping", "Low chest clearance"],
+    "regressionStageId": "muscle_up_s1",
+    "nextStageId": "muscle_up_s3",
+    "workoutTemplateId": "template_pullup_s4",
+    "coachReviewed": true
+  },
+
+  {
+    "id": "handstand_s1",
+    "skillId": "handstand",
+    "order": 1,
+    "name": "Wrist & Hollow Body Foundation",
+    "rankTitle": "Balance Initiate",
+    "summary": "Condition wrists and reinforce pelvis hollow body alignment for overhead stability.",
+    "entryCriteria": [],
+    "exitCriteria": [
+      { "testId": "test_hollow_body_45s", "comparator": "gte", "value": 45, "unit": "seconds", "requireCleanForm": true },
+      { "testId": "test_wall_walk_hold_30s", "comparator": "gte", "value": 30, "unit": "seconds", "requireCleanForm": true }
+    ],
+    "focus": ["Wrist flexion tolerance", "Posterior pelvic tilt", "Shoulder elevation"],
+    "nextStageId": "handstand_s2",
+    "workoutTemplateId": "template_pullup_s1",
+    "coachReviewed": true
+  },
+  {
+    "id": "handstand_s2",
+    "skillId": "handstand",
+    "order": 2,
+    "name": "Chest-To-Wall Vertical Holds",
+    "rankTitle": "Vertical Ascendant",
+    "summary": "Align ankles, hips, and shoulders in one seamless vertical line against the wall.",
+    "entryCriteria": [{ "testId": "test_wall_walk_hold_30s", "comparator": "gte", "value": 30, "unit": "seconds" }],
+    "exitCriteria": [{ "testId": "test_chest_to_wall_60s", "comparator": "gte", "value": 60, "unit": "seconds", "requireCleanForm": true }],
+    "focus": ["Shoulder push", "Fingertip camber control", "Bail-out pirouette"],
+    "regressionStageId": "handstand_s1",
+    "workoutTemplateId": "template_pullup_s1",
+    "coachReviewed": true
+  },
+
+  {
+    "id": "l_sit_s1",
+    "skillId": "l_sit",
+    "order": 1,
+    "name": "Support Hold & Scapular Depression",
+    "rankTitle": "Compression Novice",
+    "summary": "Develop straight-arm shoulder depression on parallel bars or floor.",
+    "entryCriteria": [],
+    "exitCriteria": [{ "testId": "test_support_hold_45s", "comparator": "gte", "value": 45, "unit": "seconds", "requireCleanForm": true }],
+    "focus": ["Scapular depression", "Elbow lockout", "Core bracing"],
+    "nextStageId": "l_sit_s2",
+    "workoutTemplateId": "template_pullup_s1",
+    "coachReviewed": true
+  },
+  {
+    "id": "l_sit_s2",
+    "skillId": "l_sit",
+    "order": 2,
+    "name": "Tuck L-Sit & Single Leg Hold",
+    "rankTitle": "Iron Core Trainee",
+    "summary": "Compress knees to chest while maintaining elevated shoulder depression.",
+    "entryCriteria": [{ "testId": "test_support_hold_45s", "comparator": "gte", "value": 45, "unit": "seconds" }],
+    "exitCriteria": [{ "testId": "test_tuck_lsit_20s", "comparator": "gte", "value": 20, "unit": "seconds", "requireCleanForm": true }],
+    "focus": ["Hip flexor compression", "Active shoulder depression", "Anti-sagging"],
+    "regressionStageId": "l_sit_s1",
+    "workoutTemplateId": "template_pullup_s1",
+    "coachReviewed": true
+  }
+]
