@@ -13,12 +13,18 @@ import {
   Search,
   AlertCircle,
   X,
-  Globe
+  Globe,
+  Play,
+  Volume2,
+  Activity,
+  Zap,
+  Eye
 } from 'lucide-react';
 import { captureLeadApi } from '../api';
 import { audioEngine } from '../lib/audioEngine';
 import { ALL_COUNTRIES, validatePhoneNumber } from '../content/countryData';
 import type { CountryInfo } from '../content/countryData';
+import { BiomechanicsVideoPlayer } from './kai/BiomechanicsVideoPlayer';
 
 interface MasterGuideLandingPageProps {
   onGoToApp?: () => void;
@@ -30,7 +36,7 @@ const RequiredIndicator: React.FC = () => (
   <span className="text-rose-500 font-bold ml-1 text-sm leading-none" title="Required">*</span>
 );
 
-// Comprehensive Email Verification Engine (gmail, yahoo, outlook, icloud, and all valid providers)
+// Comprehensive Email Verification Engine (RFC 5322 compliant)
 export function validateEmailAddress(rawEmail: string): {
   isValid: boolean;
   message: string;
@@ -41,7 +47,6 @@ export function validateEmailAddress(rawEmail: string): {
     return { isValid: false, message: 'Email address is required', cleaned: '' };
   }
 
-  // Standard RFC 5322 compliant regex
   const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
   if (!trimmed.includes('@')) {
@@ -75,18 +80,152 @@ export function validateEmailAddress(rawEmail: string): {
   return { isValid: true, message: 'Valid email address ✓', cleaned: trimmed };
 }
 
-// The Complete 10 Gated Skills with all Kai Poses
-const TEN_SKILLS = [
-  { level: 1, name: 'Push-up Foundation', badge: 'LEVEL 1', badgeBg: 'bg-blue-600', img: '/poses/push_up.png', cue: 'Core Tendon Prep' },
-  { level: 2, name: 'Calisthenics Squat', badge: 'LEVEL 2', badgeBg: 'bg-blue-600', img: '/poses/squat.png', cue: 'Leg & Ankle Drive' },
-  { level: 3, name: 'Strict Pull-up', badge: 'LEVEL 3', badgeBg: 'bg-indigo-600', img: '/poses/pull_up.png', cue: 'Lats & Grip Strength' },
-  { level: 4, name: 'Parallel Bar Dip', badge: 'LEVEL 4', badgeBg: 'bg-indigo-600', img: '/poses/dips.png', cue: 'Triceps & Chest Drive' },
-  { level: 5, name: 'Elbow Lever Balance', badge: 'LEVEL 5', badgeBg: 'bg-purple-600', img: '/poses/elbow_lever.png', cue: 'Core Horizontal Static' },
-  { level: 6, name: 'Strict L-Sit Hold', badge: 'LEVEL 6', badgeBg: 'bg-purple-600', img: '/poses/l_sit.png', cue: 'Scapular Depression' },
-  { level: 7, name: 'Wall Handstand', badge: 'LEVEL 7', badgeBg: 'bg-pink-600', img: '/poses/handstand.png', cue: 'Vertical Balance Line' },
-  { level: 8, name: 'Bar Muscle-Up', badge: 'LEVEL 8', badgeBg: 'bg-rose-600', img: '/poses/muscle_up.png', cue: 'Explosive Pull-to-Dip' },
-  { level: 9, name: 'Front Lever Static', badge: 'LEVEL 9', badgeBg: 'bg-amber-600', img: '/poses/front_lever.png', cue: 'Latissimus Isometric' },
-  { level: 10, name: 'Full Planche', badge: 'GOD TIER', badgeBg: 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500', img: '/poses/planche.png', cue: 'Apex Calisthenics Static' }
+export interface SkillItem {
+  level: number;
+  name: string;
+  badge: string;
+  badgeBg: string;
+  img: string;
+  cue: string;
+  animClass: string;
+  tempo: string;
+  primaryMuscles: string[];
+  angleCue: string;
+  voiceCue: string;
+}
+
+// The Complete 10 Gated Skills with all Kai Poses, Biomechanics, and Dynamic Movement Keyframes
+const TEN_SKILLS: SkillItem[] = [
+  {
+    level: 1,
+    name: 'Push-up Foundation',
+    badge: 'LEVEL 1',
+    badgeBg: 'bg-blue-600',
+    img: '/poses/push_up.png',
+    cue: 'Core Tendon Prep',
+    animClass: 'animate-exercise-pushup',
+    tempo: '3-1-1 Tempo',
+    primaryMuscles: ['Chest (Pectorals)', 'Triceps Brachii', 'Core Plank'],
+    angleCue: '45° Elbow Flare • 180° Straight Spine',
+    voiceCue: 'Lock your core solid like an iron plank. Lower under control for 3 seconds, keep elbows tucked at 45 degrees, and drive through the palms.'
+  },
+  {
+    level: 2,
+    name: 'Calisthenics Squat',
+    badge: 'LEVEL 2',
+    badgeBg: 'bg-blue-600',
+    img: '/poses/squat.png',
+    cue: 'Leg & Ankle Drive',
+    animClass: 'animate-exercise-squat',
+    tempo: '3-1-1 Tempo',
+    primaryMuscles: ['Quadriceps', 'Glutes', 'Hamstrings', 'Ankles'],
+    angleCue: 'Below 90° Knee Depth • Flat Soles',
+    voiceCue: 'Break at the hips and knees simultaneously. Drop below parallel with flat heels, then explode up through your midfoot.'
+  },
+  {
+    level: 3,
+    name: 'Strict Pull-up',
+    badge: 'LEVEL 3',
+    badgeBg: 'bg-indigo-600',
+    img: '/poses/pull_up.png',
+    cue: 'Lats & Grip Strength',
+    animClass: 'animate-exercise-pullup',
+    tempo: '3-1-1 Tempo',
+    primaryMuscles: ['Latissimus Dorsi', 'Biceps', 'Rhomboids', 'Forearms'],
+    angleCue: 'Full Dead Hang to Chin Over Bar',
+    voiceCue: 'Depress your shoulder blades first. Drive elbows down to your pockets until your chin clears the bar cleanly without kicking.'
+  },
+  {
+    level: 4,
+    name: 'Parallel Bar Dip',
+    badge: 'LEVEL 4',
+    badgeBg: 'bg-indigo-600',
+    img: '/poses/dips.png',
+    cue: 'Triceps & Chest Drive',
+    animClass: 'animate-exercise-dips',
+    tempo: '3-1-1 Tempo',
+    primaryMuscles: ['Triceps', 'Lower Chest', 'Anterior Deltoids'],
+    angleCue: '90° Elbow Flexion • Neutral Scapula',
+    voiceCue: 'Lean slightly forward, lower until shoulders are below elbows, and press through triceps to a crisp, locked-out top position.'
+  },
+  {
+    level: 5,
+    name: 'Elbow Lever Balance',
+    badge: 'LEVEL 5',
+    badgeBg: 'bg-purple-600',
+    img: '/poses/elbow_lever.png',
+    cue: 'Core Horizontal Static',
+    animClass: 'animate-exercise-elbowlever',
+    tempo: 'Isometric Hold',
+    primaryMuscles: ['Core & Abdominals', 'Lower Back', 'Forearm Flexors'],
+    angleCue: '180° Horizontal Plane • Neutral Neck',
+    voiceCue: 'Anchor elbows firmly into your anterior superior iliac crest. Shift weight forward slowly until legs lift off the ground effortlessly.'
+  },
+  {
+    level: 6,
+    name: 'Strict L-Sit Hold',
+    badge: 'LEVEL 6',
+    badgeBg: 'bg-purple-600',
+    img: '/poses/l_sit.png',
+    cue: 'Scapular Depression',
+    animClass: 'animate-exercise-lsit',
+    tempo: 'Isometric Hold',
+    primaryMuscles: ['Abdominals', 'Hip Flexors', 'Triceps', 'Serratus'],
+    angleCue: '90° Hip Angle • Locked Knees & Toes',
+    voiceCue: 'Depress your scapula with maximum force to elevate hips. Lock your knees completely straight and point toes forward.'
+  },
+  {
+    level: 7,
+    name: 'Wall Handstand',
+    badge: 'LEVEL 7',
+    badgeBg: 'bg-pink-600',
+    img: '/poses/handstand.png',
+    cue: 'Vertical Balance Line',
+    animClass: 'animate-exercise-handstand',
+    tempo: 'Isometric Balance',
+    primaryMuscles: ['Shoulders (Deltoids)', 'Trapezius', 'Core', 'Wrists'],
+    angleCue: '180° Shoulder Lockout • Hollow Body',
+    voiceCue: 'Push the floor away actively through your shoulders. Squeeze glutes and tuck your ribs to create one solid, straight stack.'
+  },
+  {
+    level: 8,
+    name: 'Bar Muscle-Up',
+    badge: 'LEVEL 8',
+    badgeBg: 'bg-rose-600',
+    img: '/poses/muscle_up.png',
+    cue: 'Explosive Pull-to-Dip',
+    animClass: 'animate-exercise-muscleup',
+    tempo: 'Explosive Drive',
+    primaryMuscles: ['Lats', 'Chest', 'Triceps', 'Explosive Fast-Twitch'],
+    angleCue: 'Curved Pull Trajectory • Rapid Wrist Turn',
+    voiceCue: 'Pull explosively towards your sternum, whip your chest over the bar in a micro-fraction of a second, and press out the dip.'
+  },
+  {
+    level: 9,
+    name: 'Front Lever Static',
+    badge: 'LEVEL 9',
+    badgeBg: 'bg-amber-600',
+    img: '/poses/front_lever.png',
+    cue: 'Latissimus Isometric',
+    animClass: 'animate-exercise-frontlever',
+    tempo: 'Isometric Hold',
+    primaryMuscles: ['Latissimus Dorsi', 'Posterior Deltoids', 'Core', 'Glutes'],
+    angleCue: '180° Horizontal Straight Body Line',
+    voiceCue: 'Pull straight down against the bar with locked arms. Engage lats and glutes to keep your body completely parallel to the earth.'
+  },
+  {
+    level: 10,
+    name: 'Full Planche',
+    badge: 'GOD TIER',
+    badgeBg: 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500',
+    img: '/poses/planche.png',
+    cue: 'Apex Calisthenics Static',
+    animClass: 'animate-exercise-planche',
+    tempo: 'Apex Static Hold',
+    primaryMuscles: ['Anterior Deltoids', 'Bicep Tendons', 'Serratus', 'Core'],
+    angleCue: 'Forward Shoulder Lean • Scapular Protraction',
+    voiceCue: 'Protracted shoulders, straight arm lock, lean deeply past wrists until your body levitates horizontally. The pinnacle of calisthenics.'
+  }
 ];
 
 export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () => {
@@ -102,6 +241,14 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Active showcase exercise for the Hero right column spotlight
+  const [spotlightIndex, setSpotlightIndex] = useState(4); // Default to Elbow Lever (Level 5)
+
+  // Interactive Exercise Biomechanics Modal State
+  const [activeModalSkill, setActiveModalSkill] = useState<SkillItem | null>(null);
+  const [modalViewTab, setModalViewTab] = useState<'animation' | 'video'>('animation');
+  const [isKaiSpeaking, setIsKaiSpeaking] = useState(false);
 
   const pickerRef = useRef<HTMLDivElement>(null);
 
@@ -184,26 +331,44 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
     }
   };
 
+  const handlePlayVoice = (text: string) => {
+    setIsKaiSpeaking(true);
+    audioEngine.speakKai(text);
+    setTimeout(() => setIsKaiSpeaking(false), 4500);
+  };
+
+  const scrollToForm = () => {
+    setActiveModalSkill(null);
+    const formElement = document.getElementById('lead-form-card');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+      const nameInput = document.getElementById('athlete-name-input');
+      if (nameInput) (nameInput as HTMLInputElement).focus();
+    }
+  };
+
+  const currentSpotlight = TEN_SKILLS[spotlightIndex] || TEN_SKILLS[4];
+
   return (
-    <div className="min-h-screen bg-[#F4F3F9] text-slate-900 font-sans selection:bg-purple-200 selection:text-purple-900 overflow-x-hidden">
+    <div className="min-h-screen w-full max-w-full bg-[#F4F3F9] text-slate-900 font-sans selection:bg-purple-200 selection:text-purple-900 overflow-x-hidden">
       
-      {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-purple-100/80 px-4 py-3">
+      {/* Top Header - Safe border & Mobile padding */}
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-purple-100/90 px-3 sm:px-6 py-3 w-full">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#6D28D9] to-[#8B5CF6] p-0.5 shadow-md shadow-purple-500/20">
-              <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center font-black text-[#6D28D9] text-sm">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#6D28D9] to-[#8B5CF6] p-0.5 shadow-md shadow-purple-500/20">
+              <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center font-black text-[#6D28D9] text-xs sm:text-sm">
                 KAI
               </div>
             </div>
             <div>
-              <span className="font-black text-slate-900 text-sm tracking-tight block">KAI MASTERY</span>
-              <span className="text-[9px] text-[#7C3AED] font-extrabold uppercase tracking-wider block">Calisthenics System</span>
+              <span className="font-black text-slate-900 text-xs sm:text-sm tracking-tight block">KAI MASTERY</span>
+              <span className="text-[8px] sm:text-[9px] text-[#7C3AED] font-extrabold uppercase tracking-wider block">Calisthenics System</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[10px] font-black text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[9px] sm:text-[10px] font-black text-emerald-700">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               Free Master Guide
             </span>
@@ -211,35 +376,38 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative px-4 pt-6 pb-10 sm:pt-10 sm:pb-14 max-w-5xl mx-auto flex flex-col items-center text-center">
+      {/* Hero Section - Full width on mobile with clean margins and visible borders */}
+      <section className="relative px-3 sm:px-6 pt-5 pb-8 sm:pt-10 sm:pb-14 max-w-5xl mx-auto flex flex-col items-center text-center w-full">
         
         {/* Glow backdrop circles */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl pointer-events-none -z-10" />
-        <div className="absolute top-40 left-1/3 w-64 h-64 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none -z-10" />
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-80 sm:w-96 h-80 sm:h-96 bg-purple-400/20 rounded-full blur-3xl pointer-events-none -z-10" />
+        <div className="absolute top-40 left-1/3 w-56 sm:w-64 h-56 sm:h-64 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none -z-10" />
 
         {/* Exclusive Athlete Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-purple-100 to-indigo-100 border border-purple-200/80 mb-3 shadow-sm">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-purple-100 to-indigo-100 border border-purple-200/90 mb-3 shadow-sm">
           <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#6D28D9]">
+          <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-[#6D28D9]">
             Instagram Athlete Exclusive • Free Access
           </span>
         </div>
 
         {/* Main Punchy Headline */}
-        <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] max-w-4xl">
+        <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.18] max-w-4xl px-1">
           THE BEST SKILL BASED CALISTHENICS WORKOUT GUIDE IN THE WORLD.
         </h1>
 
-        <p className="mt-2 text-xs sm:text-sm text-slate-600 font-semibold max-w-xl">
-          Master the elbow lever, muscle-up, and full planche. Complete guide delivered to your email.
+        <p className="mt-2 text-xs sm:text-sm text-slate-600 font-semibold max-w-xl px-2">
+          Master the elbow lever, muscle-up, and full planche. Complete guide delivered directly to your email.
         </p>
 
-        {/* Dual Column Layout: Form + Visual Hero Preview */}
-        <div className="mt-6 sm:mt-8 w-full grid grid-cols-1 md:grid-cols-12 gap-6 items-start text-left">
+        {/* Dual Column Layout: Form + Interactive Animated Showcase */}
+        <div className="mt-6 sm:mt-8 w-full grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-start text-left">
           
-          {/* Left Column: Form Card with Real-Time Validation */}
-          <div className="md:col-span-7 bg-white rounded-[2rem] p-5 sm:p-7 shadow-[0_20px_50px_-15px_rgba(109,40,217,0.12)] border border-purple-100 relative">
+          {/* Left Column: Form Card with Complete Visible Borders */}
+          <div
+            id="lead-form-card"
+            className="md:col-span-7 bg-white rounded-2xl sm:rounded-[2rem] p-4 sm:p-7 shadow-lg shadow-purple-500/5 border-2 border-purple-200/90 relative w-full"
+          >
             
             <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-100">
               <div>
@@ -247,7 +415,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                   <Sparkles className="w-3.5 h-3.5 text-[#7C3AED]" />
                   Instant Email Delivery
                 </span>
-                <h3 className="text-lg font-black text-slate-900 mt-0.5">
+                <h3 className="text-base sm:text-lg font-black text-slate-900 mt-0.5">
                   Get The Master Guide
                 </h3>
               </div>
@@ -274,14 +442,15 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     <RequiredIndicator />
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2" />
                     <input
+                      id="athlete-name-input"
                       type="text"
                       required
                       placeholder="e.g. Alex Mercer"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full pl-11 pr-4 py-3 rounded-xl bg-[#F8F7FD] border border-purple-100 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:bg-white transition-all"
+                      className="w-full pl-10 sm:pl-11 pr-4 py-3 rounded-xl bg-[#F8F7FD] border-2 border-purple-100 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#7C3AED] focus:bg-white transition-all"
                     />
                   </div>
                 </div>
@@ -298,7 +467,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     </span>
                   </div>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       required
@@ -309,12 +478,12 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                         if (!emailTouched) setEmailTouched(true);
                       }}
                       onBlur={() => setEmailTouched(true)}
-                      className={`w-full pl-11 pr-10 py-3 rounded-xl bg-[#F8F7FD] border text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white transition-all ${
+                      className={`w-full pl-10 sm:pl-11 pr-10 py-3 rounded-xl bg-[#F8F7FD] border-2 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white transition-all ${
                         emailTouched && email.trim()
                           ? emailValidation.isValid
-                            ? 'border-emerald-400 ring-2 ring-emerald-200'
-                            : 'border-rose-400 ring-2 ring-rose-200'
-                          : 'border-purple-100 focus:ring-2 focus:ring-[#7C3AED]'
+                            ? 'border-emerald-400 ring-2 ring-emerald-100'
+                            : 'border-rose-400 ring-2 ring-rose-100'
+                          : 'border-purple-100 focus:border-[#7C3AED]'
                       }`}
                     />
                     {/* Live Email Status Icon */}
@@ -347,11 +516,11 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                   </div>
                 </div>
 
-                {/* Field 3: Country Code & Mobile Number with Live Verification */}
+                {/* Field 3: Country Code & Mobile Number (Responsive Mobile Layout) */}
                 <div ref={pickerRef} className="relative">
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-extrabold text-slate-700 flex items-center">
-                      <span>Country Code & Mobile Number</span>
+                      <span>Country Code & Mobile</span>
                       <RequiredIndicator />
                     </label>
                     <span className="text-[10px] font-semibold text-slate-400">
@@ -359,25 +528,25 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     </span>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 w-full">
                     
                     {/* Country Selector Button */}
                     <button
                       type="button"
                       onClick={() => setIsCountryPickerOpen(!isCountryPickerOpen)}
-                      className="flex-shrink-0 w-32 px-3 py-3 rounded-xl bg-[#F8F7FD] border border-purple-100 text-xs font-bold text-slate-800 flex items-center justify-between hover:bg-white hover:border-purple-300 transition-all cursor-pointer"
+                      className="flex-shrink-0 w-28 sm:w-32 px-2.5 sm:px-3 py-3 rounded-xl bg-[#F8F7FD] border-2 border-purple-100 text-xs font-bold text-slate-800 flex items-center justify-between hover:bg-white hover:border-purple-300 transition-all cursor-pointer"
                       title="Select Country Code"
                     >
-                      <span className="flex items-center gap-1.5 truncate">
+                      <span className="flex items-center gap-1 truncate">
                         <span className="text-base leading-none">{selectedCountry.flag}</span>
                         <span className="font-mono text-xs">{selectedCountry.code}</span>
                       </span>
                       <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isCountryPickerOpen ? 'rotate-180' : ''}`} />
                     </button>
 
-                    {/* Mobile Number Input */}
-                    <div className="relative flex-1">
-                      <Phone className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                    {/* Mobile Number Input with min-w-0 for mobile wrap safety */}
+                    <div className="relative flex-1 min-w-0">
+                      <Phone className="w-4 h-4 text-slate-400 absolute left-3 sm:left-4 top-1/2 -translate-y-1/2" />
                       <input
                         type="tel"
                         required
@@ -388,17 +557,17 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                           if (!phoneTouched) setPhoneTouched(true);
                         }}
                         onBlur={() => setPhoneTouched(true)}
-                        className={`w-full pl-11 pr-10 py-3 rounded-xl bg-[#F8F7FD] border text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white transition-all ${
+                        className={`w-full pl-9 sm:pl-11 pr-8 sm:pr-10 py-3 rounded-xl bg-[#F8F7FD] border-2 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white transition-all ${
                           phoneTouched && contactNumber.trim()
                             ? phoneValidation.isValid
-                              ? 'border-emerald-400 ring-2 ring-emerald-200'
-                              : 'border-rose-400 ring-2 ring-rose-200'
-                            : 'border-purple-100 focus:ring-2 focus:ring-[#7C3AED]'
+                              ? 'border-emerald-400 ring-2 ring-emerald-100'
+                              : 'border-rose-400 ring-2 ring-rose-100'
+                            : 'border-purple-100 focus:border-[#7C3AED]'
                         }`}
                       />
                       {/* Live Phone Status Icon */}
                       {phoneTouched && contactNumber.trim() && (
-                        <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                           {phoneValidation.isValid ? (
                             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                           ) : (
@@ -415,7 +584,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                       phoneValidation.isValid ? (
                         <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
-                          <span>Valid {selectedCountry.name} mobile number ✓</span>
+                          <span>Valid {selectedCountry.name} mobile ✓</span>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1.5 text-[11px] font-bold text-rose-600">
@@ -433,9 +602,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
 
                   {/* Searchable Country Picker Dropdown Menu */}
                   {isCountryPickerOpen && (
-                    <div className="absolute left-0 top-full mt-2 w-full sm:w-80 bg-white rounded-2xl shadow-2xl border border-purple-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                      
-                      {/* Search Bar */}
+                    <div className="absolute left-0 top-full mt-2 w-full sm:w-80 bg-white rounded-2xl shadow-2xl border-2 border-purple-200 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <div className="relative mb-2">
                         <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
@@ -457,7 +624,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                         )}
                       </div>
 
-                      {/* Countries Scroll List */}
                       <div className="max-h-56 overflow-y-auto space-y-0.5 pr-1 divide-y divide-slate-50">
                         {filteredCountries.length > 0 ? (
                           filteredCountries.map((country) => {
@@ -493,7 +659,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                           </div>
                         )}
                       </div>
-
                     </div>
                   )}
 
@@ -538,8 +703,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                   </h3>
                 </div>
 
-                {/* Exact Required Message */}
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-purple-50 border border-purple-200/90 text-center shadow-sm">
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-purple-50 border-2 border-purple-200/90 text-center shadow-sm">
                   <p className="text-xs sm:text-sm font-extrabold text-[#6D28D9] leading-snug">
                     Full guide will be sent to you via email soon.
                   </p>
@@ -550,8 +714,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
 
                 {/* Direct Social Links */}
                 <div className="grid grid-cols-2 gap-2.5 pt-1">
-                  
-                  {/* YouTube Link */}
                   <a
                     href="https://www.youtube.com/@kai_mastery"
                     target="_blank"
@@ -564,7 +726,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     <span className="text-[11px] font-black">YouTube Channel ▶</span>
                   </a>
 
-                  {/* Instagram Link */}
                   <a
                     href="https://www.instagram.com/kaimastery"
                     target="_blank"
@@ -576,10 +737,8 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     </svg>
                     <span className="text-[11px] font-black">Instagram Page 📷</span>
                   </a>
-
                 </div>
 
-                {/* Stored confirmation */}
                 <div className="pt-2 text-[10px] text-emerald-700 font-bold flex items-center justify-center gap-1">
                   <span>✓ Contact details securely saved to leads.csv</span>
                 </div>
@@ -588,50 +747,93 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
 
           </div>
 
-          {/* Right Column: Visual Codex Card */}
-          <div className="md:col-span-5 space-y-4">
+          {/* Right Column: Live Interactive Exercise Spotlight with Real Motion Keyframes */}
+          <div className="md:col-span-5 space-y-3 sm:space-y-4 w-full">
             
-            {/* Visual Master Codex Card */}
-            <div className="rounded-[2rem] bg-gradient-to-br from-[#111827] via-[#1E1B4B] to-[#111827] p-5 text-white shadow-xl relative overflow-hidden border border-purple-900/40">
+            <div className="rounded-2xl sm:rounded-[2rem] bg-gradient-to-br from-[#111827] via-[#1E1B4B] to-[#111827] p-4 sm:p-5 text-white shadow-xl relative overflow-hidden border-2 border-purple-800/60 w-full">
               
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                  Calisthenics Codex
+              {/* Header Badges */}
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1">
+                  <Activity className="w-3 h-3 text-emerald-400" />
+                  Live Biomechanics Loop
                 </span>
-                <span className="text-[10px] font-black text-amber-400">
-                  100% Free Guide
-                </span>
-              </div>
-
-              {/* Big Kai Pose Visual */}
-              <div className="my-3 rounded-2xl bg-white/5 border border-white/10 p-3 flex flex-col items-center justify-center relative">
-                <img
-                  src="/poses/elbow_lever.png"
-                  alt="Kai Elbow Lever"
-                  className="h-36 sm:h-40 object-contain drop-shadow-[0_12px_24px_rgba(124,58,237,0.5)]"
-                />
-                <span className="mt-2 text-[11px] font-black text-purple-200 tracking-wide">
-                  Master the Elbow Lever Balance
+                <span className="text-[10px] font-black text-amber-400 flex items-center gap-1">
+                  <Zap className="w-3 h-3 fill-amber-400 text-amber-400" />
+                  60 FPS Rep Engine
                 </span>
               </div>
 
-              {/* Visual Skill Pills Grid */}
+              {/* Dynamic Animated Movement Stage */}
+              <div
+                onClick={() => setActiveModalSkill(currentSpotlight)}
+                className="my-2 rounded-2xl bg-gradient-to-b from-purple-950/40 to-black/60 border border-purple-500/30 p-3 flex flex-col items-center justify-center relative cursor-pointer group overflow-hidden"
+              >
+                {/* Laser scan line overlay */}
+                <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#22C55E] to-transparent animate-laser-scan pointer-events-none z-20" />
+
+                {/* Ambient Muscle Aura Pulse */}
+                <div className="absolute inset-4 bg-purple-500/25 rounded-full blur-2xl animate-aura-pulse pointer-events-none" />
+
+                {/* Real-time Angle Floating Tag */}
+                <div className="absolute top-2.5 left-2.5 z-20 px-2 py-0.5 rounded-md bg-black/70 border border-purple-400/40 text-[9px] font-mono font-bold text-emerald-300">
+                  {currentSpotlight.angleCue}
+                </div>
+
+                {/* Animated Kai Pose */}
+                <div className="relative w-full h-40 sm:h-44 flex items-center justify-center py-2 z-10">
+                  <img
+                    src={currentSpotlight.img}
+                    alt={currentSpotlight.name}
+                    className={`max-h-full max-w-full object-contain filter drop-shadow-[0_12px_24px_rgba(124,58,237,0.55)] ${currentSpotlight.animClass} group-hover:scale-105 transition-transform duration-300`}
+                  />
+                </div>
+
+                {/* Tap to inspect badge */}
+                <div className="w-full mt-1 flex items-center justify-between text-[10px] text-purple-200 font-bold z-10 px-1">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                    <span>{currentSpotlight.name}</span>
+                  </span>
+                  <span className="text-amber-300 group-hover:underline flex items-center gap-0.5">
+                    <span>Tap for Video & Form</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </div>
+
+              {/* Quick Switcher Tabs for 4 Apex Exercises */}
+              <div className="grid grid-cols-4 gap-1.5 mt-3 pt-2 border-t border-white/10">
+                {[
+                  { idx: 9, name: 'Planche' },
+                  { idx: 4, name: 'Elbow Lever' },
+                  { idx: 7, name: 'Muscle-Up' },
+                  { idx: 8, name: 'Front Lever' }
+                ].map((item) => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    onClick={() => setSpotlightIndex(item.idx)}
+                    className={`py-1.5 px-1 rounded-xl text-[10px] font-black transition-all cursor-pointer truncate ${
+                      spotlightIndex === item.idx
+                        ? 'bg-purple-600 text-white shadow-md'
+                        : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+
+              {/* Cadence & Form Feature Chips */}
               <div className="grid grid-cols-2 gap-2 mt-3">
-                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span className="text-xs font-bold text-slate-200">Zero Wrist Pain</span>
+                <div className="p-2 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[11px] font-bold text-slate-200">Zero Joint Strain</span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-purple-400" />
-                  <span className="text-xs font-bold text-slate-200">Strict Muscle-Up</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-pink-400" />
-                  <span className="text-xs font-bold text-slate-200">Handstand Balance</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-amber-400" />
-                  <span className="text-xs font-bold text-slate-200">Full Planche Hold</span>
+                <div className="p-2 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
+                  <span className="text-[11px] font-bold text-slate-200">Strict Form Cues</span>
                 </div>
               </div>
 
@@ -643,11 +845,11 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
 
       </section>
 
-      {/* The 10-Level Gated Skill Ladder with ALL KAI POSES (100% Responsive: Mobile, iPad & Laptops) */}
-      <section className="bg-white py-12 px-4 border-t border-purple-100">
-        <div className="max-w-6xl mx-auto">
+      {/* The 10-Level Gated Skill Ladder with DYNAMIC EXERCISE ANIMATIONS & INTERACTIVE PREVIEW */}
+      <section className="bg-white py-10 sm:py-14 px-3 sm:px-6 border-t-2 border-purple-100/90 w-full">
+        <div className="max-w-6xl mx-auto w-full">
           
-          <div className="text-center max-w-xl mx-auto mb-8">
+          <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED] block mb-1">
               Scientific Progression Architecture
             </span>
@@ -655,20 +857,24 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
               The 10-Level Gated Skill Ladder
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-              Every skill requires mastering the foundation first. Zero guesswork, zero injuries.
+              Tap any exercise below to watch the live anime biomechanics animation, video demo, and cadence tempo!
             </p>
           </div>
 
-          {/* 10-Skill Grid: 2 cols on mobile, 3 on sm, 4 on md (iPad), 5 on lg/laptop */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+          {/* 10-Skill Grid: 2 cols on mobile, 3 on sm, 4 on md, 5 on lg/desktop */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 w-full">
             {TEN_SKILLS.map((skill) => (
               <div
                 key={skill.level}
-                className="p-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100/90 flex flex-col items-center text-center justify-between hover:border-purple-300 hover:shadow-xl hover:shadow-purple-500/10 hover:bg-white transition-all group"
+                onClick={() => setActiveModalSkill(skill)}
+                className="p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white border-2 border-purple-200/90 hover:border-[#7C3AED] flex flex-col items-center text-center justify-between shadow-sm hover:shadow-xl hover:shadow-purple-500/10 transition-all group cursor-pointer relative overflow-hidden"
               >
+                {/* Laser Scanline Beam on Hover/Active */}
+                <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#7C3AED] to-transparent animate-laser-scan opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+
                 {/* Level Badge Header */}
-                <div className="w-full flex items-center justify-between mb-1">
-                  <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-white ${skill.badgeBg} shadow-sm`}>
+                <div className="w-full flex items-center justify-between mb-1 z-10">
+                  <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-white ${skill.badgeBg} shadow-sm`}>
                     {skill.badge}
                   </span>
                   <span className="text-[9px] font-extrabold text-slate-400">
@@ -676,27 +882,31 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                   </span>
                 </div>
 
-                {/* Kai Pose Image - High Impact Visual */}
-                <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative">
-                  <div className="absolute inset-2 bg-purple-200/20 rounded-full blur-xl group-hover:bg-purple-300/30 transition-all pointer-events-none" />
+                {/* Kai Pose Image with Dynamic Movement Keyframe Animation */}
+                <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10">
+                  <div className="absolute inset-2 bg-purple-200/25 rounded-full blur-xl group-hover:bg-purple-300/40 transition-all pointer-events-none" />
                   <img
                     src={skill.img}
                     alt={`Kai Sensei ${skill.name}`}
-                    className="max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-110 transition-transform duration-300 relative z-10"
+                    className={`max-h-full max-w-full object-contain drop-shadow-md ${skill.animClass} group-hover:scale-110 transition-transform duration-300 relative z-10`}
                     loading="lazy"
                   />
                 </div>
 
-                {/* Skill Name & Gated Check */}
-                <div className="w-full pt-2 border-t border-slate-100">
+                {/* Skill Name & Interactive Animation CTA */}
+                <div className="w-full pt-2 border-t border-slate-100 z-10">
                   <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight group-hover:text-[#7C3AED] transition-colors line-clamp-1">
                     {skill.name}
                   </h4>
-                  <div className="mt-1 text-[10px] text-slate-400 font-bold flex items-center justify-center gap-1 group-hover:text-[#7C3AED] transition-colors">
-                    <span>Gated Check</span>
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                  
+                  {/* Animated Live Form Badge */}
+                  <div className="mt-1.5 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-[#7C3AED] font-extrabold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>Watch Animation</span>
+                    <Play className="w-2.5 h-2.5 fill-current" />
                   </div>
                 </div>
+
               </div>
             ))}
           </div>
@@ -704,8 +914,170 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
         </div>
       </section>
 
+      {/* Interactive Biomechanics Exercise Modal */}
+      {activeModalSkill && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="w-full max-w-lg bg-white rounded-3xl border-2 border-purple-200 shadow-2xl p-4 sm:p-6 my-auto text-left relative overflow-hidden">
+            
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+              <div className="flex items-center gap-2">
+                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-white ${activeModalSkill.badgeBg}`}>
+                  {activeModalSkill.badge}
+                </span>
+                <h3 className="text-base sm:text-lg font-black text-slate-900">
+                  {activeModalSkill.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModalSkill(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* View Mode Toggle: Kinematic Anime Animation vs Live Video Biomechanics */}
+            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl mb-3">
+              <button
+                type="button"
+                onClick={() => setModalViewTab('animation')}
+                className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  modalViewTab === 'animation'
+                    ? 'bg-white text-[#6D28D9] shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Activity className="w-3.5 h-3.5" />
+                <span>Kinematic Animation</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setModalViewTab('video')}
+                className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  modalViewTab === 'video'
+                    ? 'bg-white text-[#6D28D9] shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Video Biomechanics</span>
+              </button>
+            </div>
+
+            {/* Animation Tab Content */}
+            {modalViewTab === 'animation' ? (
+              <div className="space-y-3">
+                {/* Movement Stage */}
+                <div className="rounded-2xl bg-gradient-to-b from-[#111827] via-[#1E1B4B] to-[#111827] p-4 text-white relative overflow-hidden flex flex-col items-center justify-center min-h-[200px] border border-purple-500/30">
+                  {/* Laser scanline */}
+                  <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#22C55E] to-transparent animate-laser-scan pointer-events-none" />
+
+                  {/* Muscle Aura */}
+                  <div className="absolute inset-4 bg-purple-500/20 rounded-full blur-2xl animate-aura-pulse pointer-events-none" />
+
+                  {/* Dynamic Pose Image */}
+                  <div className="relative w-full h-36 flex items-center justify-center z-10">
+                    <img
+                      src={activeModalSkill.img}
+                      alt={activeModalSkill.name}
+                      className={`max-h-full max-w-full object-contain filter drop-shadow-[0_12px_24px_rgba(124,58,237,0.6)] ${activeModalSkill.animClass}`}
+                    />
+                  </div>
+
+                  {/* Biomechanics HUD Overlay */}
+                  <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] font-mono text-purple-200 z-10">
+                    <span className="bg-black/60 px-2 py-0.5 rounded border border-white/10 font-bold text-emerald-400">
+                      📐 {activeModalSkill.angleCue}
+                    </span>
+                    <span className="bg-black/60 px-2 py-0.5 rounded border border-white/10 font-bold text-amber-300">
+                      ⏱ {activeModalSkill.tempo}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Animated Rep Progression Guide */}
+                <div className="p-3 rounded-2xl bg-[#F8F7FD] border border-purple-100 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-extrabold text-slate-800">
+                    <span className="flex items-center gap-1">
+                      <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                      <span>Cadence Rhythm Engine</span>
+                    </span>
+                    <span className="text-[#6D28D9]">3s Descent • 1s Hold • 1s Drive</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden relative">
+                    <div className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500 animate-pulse w-full" />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Video Tab Content */
+              <div className="rounded-2xl overflow-hidden border border-purple-200">
+                <BiomechanicsVideoPlayer
+                  skillName={activeModalSkill.name}
+                  formCue={activeModalSkill.voiceCue}
+                  videoSrc="/videos/demo_movement.mp4"
+                  posterSrc={activeModalSkill.img}
+                  className="w-full h-64"
+                />
+              </div>
+            )}
+
+            {/* Target Muscle Activations */}
+            <div className="mt-3">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1.5">
+                Primary Muscle Firings
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {activeModalSkill.primaryMuscles.map((muscle) => (
+                  <span
+                    key={muscle}
+                    className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#6D28D9] border border-purple-200/80 text-xs font-bold"
+                  >
+                    {muscle}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Kai Sensei Voice Coaching Box */}
+            <div className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200/80 flex items-start gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-[#6D28D9] text-white flex items-center justify-center font-black text-xs flex-shrink-0 mt-0.5">
+                KAI
+              </div>
+              <div className="flex-1">
+                <p className="text-xs text-slate-700 font-semibold leading-relaxed">
+                  "{activeModalSkill.voiceCue}"
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handlePlayVoice(activeModalSkill.voiceCue)}
+                  className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#6D28D9] hover:underline cursor-pointer"
+                >
+                  <Volume2 className={`w-3.5 h-3.5 ${isKaiSpeaking ? 'animate-bounce text-emerald-600' : ''}`} />
+                  <span>{isKaiSpeaking ? 'Kai Sensei is Speaking...' : 'Hear Audio Coaching'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Action CTA inside Modal */}
+            <button
+              type="button"
+              onClick={scrollToForm}
+              className="w-full mt-4 py-3 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#8B5CF6] text-white font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <span>GET COMPLETE PROGRESSION IN FREE GUIDE</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+          </div>
+        </div>
+      )}
+
       {/* Footer */}
-      <footer className="bg-[#111827] text-white py-6 px-4 border-t border-purple-900/50">
+      <footer className="bg-[#111827] text-white py-6 px-3 sm:px-6 border-t-2 border-purple-900/50 w-full">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-[#6D28D9] to-[#8B5CF6] flex items-center justify-center font-black text-white text-xs">
