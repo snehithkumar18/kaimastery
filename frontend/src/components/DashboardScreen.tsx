@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import type { User, SkillLadderItem } from '../types';
-import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets } from 'lucide-react';
+import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils } from 'lucide-react';
 import { getKaiLine } from '../content';
 import skillLadderData from '../content/skill_ladder.json';
 import { KaiSenseiCard } from './kai/KaiSenseiCard';
@@ -31,6 +31,9 @@ const TrainingSettingsModal = lazy(() =>
 const HydrationTracker = lazy(() =>
   import('./kai/HydrationTracker').then((m) => ({ default: m.HydrationTracker }))
 );
+const NutritionMacroCalculator = lazy(() =>
+  import('./kai/NutritionMacroCalculator').then((m) => ({ default: m.NutritionMacroCalculator }))
+);
 
 function ComponentFallback({ text }: { text: string }) {
   return (
@@ -48,7 +51,7 @@ interface DashboardScreenProps {
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialUser, onLogout }) => {
   const [user, setUser] = useState<User>(initialUser);
-  const [activeTab, setActiveTab] = useState<'today' | 'ladder' | 'exercises' | 'hydration' | 'history'>('today');
+  const [activeTab, setActiveTab] = useState<'today' | 'ladder' | 'nutrition' | 'hydration' | 'exercises' | 'history'>('today');
   const [isWorkoutActive, setIsWorkoutActive] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeWorkoutPlan, setActiveWorkoutPlan] = useState<any>(null);
@@ -224,7 +227,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
         />
 
         {/* Tab Switcher Pills (Responsive & Clean) */}
-        <div className="p-1 bg-white rounded-full flex items-center mb-4 border border-purple-100 shadow-sm overflow-x-auto">
+        <div className="p-1 bg-white rounded-full flex items-center mb-4 border border-purple-100 shadow-sm overflow-x-auto gap-1">
           <button
             onClick={() => setActiveTab('today')}
             className={`flex-1 py-2 px-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
@@ -244,13 +247,22 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             <span>Ladder</span>
           </button>
           <button
+            onClick={() => setActiveTab('nutrition')}
+            className={`flex-1 py-2 px-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
+              activeTab === 'nutrition' ? 'bg-[#7C3AED] text-white shadow-md' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Utensils className="w-3.5 h-3.5 flex-shrink-0 text-purple-300" />
+            <span>Diet</span>
+          </button>
+          <button
             onClick={() => setActiveTab('hydration')}
             className={`flex-1 py-2 px-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
               activeTab === 'hydration' ? 'bg-[#0284C7] text-white shadow-md' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <Droplets className="w-3.5 h-3.5 flex-shrink-0 text-sky-400" />
-            <span>Hydration</span>
+            <span>Water</span>
           </button>
           <button
             onClick={() => setActiveTab('exercises')}
@@ -307,6 +319,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             {/* Daily Tendon Hydration Tracker Card */}
             <Suspense fallback={null}>
               <HydrationTracker isCompact />
+            </Suspense>
+
+            {/* Daily Calisthenics Macro & Energy Card */}
+            <Suspense fallback={null}>
+              <NutritionMacroCalculator isCompact />
             </Suspense>
 
             {/* Target Skill Overview Card - Foundation First */}
@@ -394,6 +411,13 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
               onVerifyMastery={handleVerifyMastery}
               onRetakeDiagnostic={handleRetakeDiagnostic}
             />
+          </Suspense>
+        )}
+
+        {/* TAB: PERSONALIZED NUTRITION & MACROS */}
+        {activeTab === 'nutrition' && (
+          <Suspense fallback={<ComponentFallback text="Calibrating Athlete Macros & Diet..." />}>
+            <NutritionMacroCalculator />
           </Suspense>
         )}
 
