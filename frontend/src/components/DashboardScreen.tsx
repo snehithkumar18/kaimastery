@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import type { User, SkillLadderItem } from '../types';
-import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award } from 'lucide-react';
+import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets } from 'lucide-react';
 import { getKaiLine } from '../content';
 import skillLadderData from '../content/skill_ladder.json';
 import { KaiSenseiCard } from './kai/KaiSenseiCard';
@@ -28,6 +28,9 @@ const OverloadAdaptationCard = lazy(() =>
 const TrainingSettingsModal = lazy(() =>
   import('./kai/TrainingSettingsModal').then((m) => ({ default: m.TrainingSettingsModal }))
 );
+const HydrationTracker = lazy(() =>
+  import('./kai/HydrationTracker').then((m) => ({ default: m.HydrationTracker }))
+);
 
 function ComponentFallback({ text }: { text: string }) {
   return (
@@ -45,7 +48,7 @@ interface DashboardScreenProps {
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialUser, onLogout }) => {
   const [user, setUser] = useState<User>(initialUser);
-  const [activeTab, setActiveTab] = useState<'today' | 'ladder' | 'exercises' | 'history'>('today');
+  const [activeTab, setActiveTab] = useState<'today' | 'ladder' | 'exercises' | 'hydration' | 'history'>('today');
   const [isWorkoutActive, setIsWorkoutActive] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeWorkoutPlan, setActiveWorkoutPlan] = useState<any>(null);
@@ -220,42 +223,51 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           subtext={`Focusing strictly on Level ${activeSkill.level}: ${activeSkill.name}. Next skills remain locked until mastery.`}
         />
 
-        {/* Tab Switcher Pills */}
-        <div className="p-1 bg-white rounded-full flex items-center mb-4 border border-purple-100 shadow-sm">
+        {/* Tab Switcher Pills (Responsive & Clean) */}
+        <div className="p-1 bg-white rounded-full flex items-center mb-4 border border-purple-100 shadow-sm overflow-x-auto">
           <button
             onClick={() => setActiveTab('today')}
-            className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 py-2 px-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
               activeTab === 'today' ? 'bg-[#111827] text-white shadow-md' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Activity className="w-3.5 h-3.5" />
+            <Activity className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Today</span>
           </button>
           <button
             onClick={() => setActiveTab('ladder')}
-            className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 py-2 px-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
               activeTab === 'ladder' ? 'bg-[#111827] text-white shadow-md' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Compass className="w-3.5 h-3.5" />
-            <span>Skill Ladder</span>
+            <Compass className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>Ladder</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('hydration')}
+            className={`flex-1 py-2 px-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
+              activeTab === 'hydration' ? 'bg-[#0284C7] text-white shadow-md' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Droplets className="w-3.5 h-3.5 flex-shrink-0 text-sky-400" />
+            <span>Hydration</span>
           </button>
           <button
             onClick={() => setActiveTab('exercises')}
-            className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 py-2 px-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
               activeTab === 'exercises' ? 'bg-[#111827] text-white shadow-md' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Dumbbell className="w-3.5 h-3.5" />
+            <Dumbbell className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Guide</span>
           </button>
           <button
             onClick={() => setActiveTab('history')}
-            className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 py-2 px-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
               activeTab === 'history' ? 'bg-[#111827] text-white shadow-md' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Trophy className="w-3.5 h-3.5" />
+            <Trophy className="w-3.5 h-3.5 flex-shrink-0" />
             <span>History</span>
           </button>
         </div>
@@ -290,6 +302,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
                 totalSessions={stats.totalSessions}
                 currentSkillName={activeSkill.name}
               />
+            </Suspense>
+
+            {/* Daily Tendon Hydration Tracker Card */}
+            <Suspense fallback={null}>
+              <HydrationTracker isCompact />
             </Suspense>
 
             {/* Target Skill Overview Card - Foundation First */}
@@ -377,6 +394,13 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
               onVerifyMastery={handleVerifyMastery}
               onRetakeDiagnostic={handleRetakeDiagnostic}
             />
+          </Suspense>
+        )}
+
+        {/* TAB: TENDON HYDRATION & WATER TRACKER */}
+        {activeTab === 'hydration' && (
+          <Suspense fallback={<ComponentFallback text="Loading Tendon Hydration Engine..." />}>
+            <HydrationTracker />
           </Suspense>
         )}
 

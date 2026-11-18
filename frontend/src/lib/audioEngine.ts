@@ -71,6 +71,49 @@ class AudioEngine {
   }
 
   /**
+   * Water Droplet / Hydration Sip Sound
+   */
+  public playWaterDrop() {
+    if (this.isMuted) return;
+    try {
+      const ctx = this.getContext();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      // Pitch ramp simulating a water bubble / droplet
+      osc.frequency.setValueAtTime(580, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
+
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start();
+      osc.stop(ctx.currentTime + 0.18);
+    } catch (_) {}
+  }
+
+  /**
+   * Hydration Daily Goal Milestone Chime
+   */
+  public playWaterGoalComplete() {
+    if (this.isMuted) return;
+    try {
+      const notes = [659.25, 783.99, 1046.5, 1318.5]; // E5, G5, C6, E6
+      notes.forEach((freq, idx) => {
+        setTimeout(() => {
+          this.playTone(freq, 0.25, 'sine');
+        }, idx * 100);
+      });
+    } catch (_) {}
+  }
+
+  /**
    * Success / Level Up Fanfare
    */
   public playSuccessFanfare() {
