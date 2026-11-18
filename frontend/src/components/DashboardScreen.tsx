@@ -1,9 +1,10 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import type { User, SkillLadderItem } from '../types';
 import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils } from 'lucide-react';
 import { getKaiLine } from '../content';
 import skillLadderData from '../content/skill_ladder.json';
 import { KaiSenseiCard } from './kai/KaiSenseiCard';
+import { calculateAthleteXp } from '../content/hunterRank';
 import {
   logWorkoutApi,
   getWorkoutHistoryApi,
@@ -75,6 +76,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
 
   const [history, setHistory] = useState<any[]>([]);
   const [stats, setStats] = useState({ totalSessions: 0, totalSets: 0 });
+
+  const { totalXp, currentRank, progressPercent } = useMemo(() => {
+    return calculateAthleteXp(stats.totalSessions, masteredSkillIds.length, user.streak_days || 1);
+  }, [stats.totalSessions, masteredSkillIds.length, user.streak_days]);
 
   const refreshHistory = () => {
     if (token) {
@@ -217,6 +222,35 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             >
               <LogOut className="w-4 h-4" />
             </button>
+          </div>
+        </div>
+
+        {/* Anime Hunter Rank & System XP Bar */}
+        <div className="mb-3.5 px-3.5 py-2.5 rounded-2xl bg-[#111827] text-white shadow-lg border border-purple-900/60 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider ${currentRank.badgeBg} shadow-sm`}>
+              RANK {currentRank.rank}
+            </span>
+            <div>
+              <span className="text-xs font-black text-slate-100 block leading-tight">
+                {currentRank.title}
+              </span>
+              <span className="text-[10px] text-purple-300 font-bold block mt-0.5">
+                {totalXp.toLocaleString()} XP • {progressPercent}% to Next Rank
+              </span>
+            </div>
+          </div>
+
+          <div className="w-24 sm:w-28 flex flex-col items-end gap-1">
+            <span className="text-[9px] font-mono font-bold text-amber-400">
+              {progressPercent}%
+            </span>
+            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden border border-white/10">
+              <div
+                className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-amber-400 transition-all duration-500"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
           </div>
         </div>
 

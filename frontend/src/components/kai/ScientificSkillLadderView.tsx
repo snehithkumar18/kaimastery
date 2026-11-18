@@ -3,6 +3,8 @@ import type { SkillLadderItem } from '../../types';
 import skillLadderData from '../../content/skill_ladder.json';
 import { SkillIllustration } from './SkillIllustration';
 import { Lock, Award, ChevronRight, RotateCcw, ShieldCheck, Sparkles, Dumbbell } from 'lucide-react';
+import { getHunterRank } from '../../content/hunterRank';
+import { SkillBenchmarkModal } from './SkillBenchmarkModal';
 
 interface ScientificSkillLadderViewProps {
   activeSkillId: string;
@@ -25,21 +27,10 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
   const activeSkill = ladder.find((s) => s.id === activeSkillId) || ladder[0];
   const activeIndex = ladder.findIndex((s) => s.id === activeSkill.id);
   const nextSkill = activeIndex + 1 < ladder.length ? ladder[activeIndex + 1] : undefined;
+  const currentRank = getHunterRank(activeSkill.level);
 
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
-  const [testScore, setTestScore] = useState(activeSkill.testBenchmark.target);
   const [activePhase, setActivePhase] = useState<'foundation' | 'peak'>('foundation');
-
-  const handleTestSubmit = () => {
-    if (testScore >= activeSkill.testBenchmark.target) {
-      alert(`🎉 Breakthrough Verified! You mastered ${activeSkill.name} with ${testScore} ${activeSkill.testBenchmark.type}! Level ${activeSkill.level + 1} (${nextSkill?.name || 'Grandmaster'}) is now UNLOCKED!`);
-      setIsTestModalOpen(false);
-      onVerifyMastery(activeSkill.id, nextSkill?.id);
-    } else {
-      alert(`Keep training! Your score of ${testScore} is below the required mastery benchmark of ${activeSkill.testBenchmark.target} ${activeSkill.testBenchmark.type}. Follow your daily workout guide to build tendon strength.`);
-      setIsTestModalOpen(false);
-    }
-  };
 
   const currentRoutine = activePhase === 'foundation'
     ? activeSkill.workoutGuide.foundation.session
@@ -51,10 +42,14 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
       {/* Active Focus Skill Card */}
       <div className="bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] rounded-[2.5rem] p-6 text-white shadow-xl shadow-purple-600/20 relative overflow-hidden">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 flex items-center gap-1 shadow-sm">
-            <ShieldCheck className="w-3 h-3 text-slate-900" />
-            Phase 1: Foundation First
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className={`text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${currentRank.badgeBg} shadow-sm`}>
+              HUNTER RANK {currentRank.rank}
+            </span>
+            <span className="text-[10px] font-bold text-purple-200">
+              {currentRank.title}
+            </span>
+          </div>
           <span className="text-xs font-bold text-purple-200">
             {masteredSkillIds.length} Mastered
           </span>
@@ -273,7 +268,10 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
                   </div>
 
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${getHunterRank(skill.level).badgeBg}`}>
+                        Rank {getHunterRank(skill.level).rank}
+                      </span>
                       <h4 className="text-xs font-bold text-slate-900">
                         Level {skill.level}: {skill.name}
                       </h4>
@@ -301,61 +299,17 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
         </div>
       </div>
 
-      {/* Mastery Verification Test Modal */}
+      {/* Interactive Benchmark Verification Engine */}
       {isTestModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-sm p-6 text-center space-y-4 shadow-2xl">
-            <div className="w-14 h-14 rounded-full bg-purple-100 text-[#7C3AED] flex items-center justify-center mx-auto">
-              <Award className="w-7 h-7" />
-            </div>
-
-            <h3 className="text-lg font-black text-slate-900">
-              Verify {activeSkill.name}
-            </h3>
-            <p className="text-xs text-slate-500 font-medium">
-              Target Benchmark: <span className="font-bold text-slate-800">{activeSkill.masteryThreshold}</span>
-            </p>
-
-            {/* Stepper Input */}
-            <div className="bg-[#F8F7FD] p-4 rounded-2xl border border-purple-100">
-              <span className="text-xs font-bold text-slate-600 block mb-2">
-                Your Performed Score ({activeSkill.testBenchmark.type}):
-              </span>
-              <div className="flex items-center justify-center gap-4">
-                <button
-                  onClick={() => setTestScore((s) => Math.max(0, s - 1))}
-                  className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-800 font-black text-base cursor-pointer"
-                >
-                  -
-                </button>
-                <span className="text-3xl font-black text-slate-900 w-12">
-                  {testScore}
-                </span>
-                <button
-                  onClick={() => setTestScore((s) => s + 1)}
-                  className="w-10 h-10 rounded-xl bg-[#7C3AED] text-white font-black text-base cursor-pointer"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2 pt-2">
-              <button
-                onClick={handleTestSubmit}
-                className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white font-bold text-xs shadow-lg shadow-purple-600/25 cursor-pointer"
-              >
-                Submit Score & Unlock Next Level
-              </button>
-              <button
-                onClick={() => setIsTestModalOpen(false)}
-                className="w-full py-2.5 rounded-full text-slate-500 font-bold text-xs hover:text-slate-800 cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
+        <SkillBenchmarkModal
+          skill={activeSkill}
+          nextSkill={nextSkill}
+          onSuccess={(currId, nxtId) => {
+            onVerifyMastery(currId, nxtId);
+            setIsTestModalOpen(false);
+          }}
+          onClose={() => setIsTestModalOpen(false)}
+        />
       )}
 
     </div>

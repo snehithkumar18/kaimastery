@@ -129,6 +129,54 @@ class AudioEngine {
   }
 
   /**
+   * Anime Hunter Rank Up & Benchmark Fanfare
+   */
+  public playRankUpFanfare() {
+    if (this.isMuted) return;
+    try {
+      const chords = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]; // C5, E5, G5, C6, E6, G6
+      chords.forEach((freq, idx) => {
+        setTimeout(() => {
+          this.playTone(freq, 0.35, 'triangle');
+        }, idx * 90);
+      });
+    } catch (_) {}
+  }
+
+  /**
+   * Rhythmic Metronome Cadence Tick (3-1-1 tempo)
+   */
+  public playMetronomeTick(isAccent: boolean = false) {
+    if (this.isMuted) return;
+    try {
+      const freq = isAccent ? 880 : 440;
+      this.playTone(freq, 0.08, 'sine');
+    } catch (_) {}
+  }
+
+  /**
+   * Quick Whoosh sound effect
+   */
+  public playWhoosh() {
+    if (this.isMuted) return;
+    try {
+      const ctx = this.getContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.15);
+    } catch (_) {}
+  }
+
+  /**
    * Spoken voice cue from Kai Sensei
    */
   public speakKai(text: string) {
