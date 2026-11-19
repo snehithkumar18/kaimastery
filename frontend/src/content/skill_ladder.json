@@ -17,41 +17,44 @@
       "instructions": "Perform continuous chest-to-floor push-ups with locked core."
     },
     "workoutGuide": {
-      "tagline": "The foundational pushing pillar of all upper-body calisthenics.",
-      "focusMuscles": ["Pectoralis Major", "Triceps Brachii", "Anterior Deltoid", "Core Bracing"],
+      "tagline": "The combined full-body foundation: Push, Pull, Core & Squat before entering D-Rank skill training.",
+      "focusMuscles": ["Pectoralis Major", "Triceps Brachii", "Latissimus Dorsi", "Core Bracing", "Quadriceps"],
       "foundation": {
-        "title": "Push-Up Foundation: Joint Resilience & Core Bracing",
-        "whyFoundationFirst": "Before pressing your full bodyweight horizontally, your wrists, rotator cuff tendons, and abdominal wall must be conditioned. Without this foundation, sagging lower back and shoulder impingement occur.",
+        "title": "E-Rank Iron Foundation (Combined Kinetic Chain)",
+        "whyFoundationFirst": "Before entering D-Rank skill training (Pull-Ups, Levers, Handstands), your entire kinetic chain—wrists, lats, chest, spine, and knees—must be conditioned together. This combined routine creates the unbreakable armor needed to prevent tendonitis.",
         "prerequisites": [
-          "Wrist Flexion & Extension Resilience (3x45s)",
+          "Wrist Flexion & Extension Loading (3x45s)",
+          "Passive Bar Hang (3x30s decompressed)",
           "High Plank Hollow Body Hold (3x30s)",
-          "Scapular Push-Up Protraction (3x12 reps)",
-          "Bench / Countertop Incline Push-Ups (3x10 reps)"
+          "Bench / Countertop Incline Push-Ups (3x10 reps)",
+          "Flat-Footed Deep Squat Mobility (3x45s hold)"
         ],
         "session": {
-          "title": "Push-Up Foundation & Joint Conditioning",
-          "estimatedMinutes": 20,
+          "title": "E-Rank Iron Armor: Combined Foundation",
+          "estimatedMinutes": 25,
           "exercises": [
-            { "name": "Wrist Mobility & Loading Rocks", "sets": 3, "dose": "45s mobility", "rest": "30s", "cue": "Spread fingers wide on floor; gently rock shoulders over fingertips." },
-            { "name": "Scapular Push-Up Protraction", "sets": 3, "dose": "12 reps", "rest": "60s", "cue": "Arms remain locked like steel; push shoulder blades away from spine." },
-            { "name": "High Plank Hollow Core Hold", "sets": 3, "dose": "30s hold", "rest": "60s", "cue": "Squeeze glutes and tuck pelvis under; resist lower back arching." },
-            { "name": "Elevated Bench / Incline Push-Ups", "sets": 3, "dose": "10 reps", "rest": "60s", "cue": "Elbows tucked 45 degrees; lower with control to touch chest." }
+            { "name": "Passive Bar Dead Hang", "sets": 3, "dose": "45s hang", "rest": "45s", "cue": "Wrap thumbs tight around bar; decompress spine and wake up lats." },
+            { "name": "Elevated / Incline Push-Ups", "sets": 3, "dose": "10-12 reps", "rest": "60s", "cue": "Elbows tucked 45 degrees; lower chest with control to bench." },
+            { "name": "Inverted Australian Rows", "sets": 3, "dose": "10 reps", "rest": "60s", "cue": "Straight body plank; pull lower chest to bar and squeeze shoulder blades." },
+            { "name": "High Plank Hollow Core Hold", "sets": 3, "dose": "30s hold", "rest": "45s", "cue": "Squeeze glutes and tuck pelvis under; zero lower back sag." },
+            { "name": "Deep Bodyweight Squats", "sets": 3, "dose": "15 deep reps", "rest": "60s", "cue": "Heels pinned flat, knees track over toes, hips below parallel." }
           ]
         }
       },
       "progressionSteps": [
-        { "step": 1, "name": "Incline Push-Ups on Bench (3x12)" },
-        { "step": 2, "name": "Knee Push-Ups with Full Range (3x10)" },
-        { "step": 3, "name": "Eccentric Negative Push-Ups (4x5s descent)" },
-        { "step": 4, "name": "Standard Chest-to-Floor Push-Ups (Goal: 15 reps)" }
+        { "step": 1, "name": "Incline Push-Ups & Active Bar Hangs (3x12 / 45s)" },
+        { "step": 2, "name": "Knee Push-Ups & Inverted Rows Combo (3x10 / 10)" },
+        { "step": 3, "name": "Eccentric Negative Push-Ups & Hollow Planks (4x5s)" },
+        { "step": 4, "name": "Standard Chest-to-Floor Push-Ups (Goal: 15 strict reps)" }
       ],
       "session": {
-        "title": "Push-Up Volume & Motor Patterning",
-        "estimatedMinutes": 20,
+        "title": "E-Rank Iron Graduation Volume",
+        "estimatedMinutes": 25,
         "exercises": [
-          { "name": "Incline / Knee Push-Up Primer", "sets": 3, "dose": "10-12 reps", "rest": "60s", "cue": "Elbows tucked 45 degrees, never flared wide." },
-          { "name": "Strict Tempo Push-Ups", "sets": 4, "dose": "Max clean reps", "rest": "90s", "cue": "Lower 2s, explode up 1s, hold lockout 1s." },
-          { "name": "Plank Shoulder Taps", "sets": 3, "dose": "20 reps total", "rest": "60s", "cue": "Lock pelvis to prevent rotational sway." }
+          { "name": "Strict Deadstop Push-Ups", "sets": 4, "dose": "12-15 reps", "rest": "90s", "cue": "Chest to deck, 3-1-1 cadence, lockout apex with protracted scapula." },
+          { "name": "Inverted Rows & Scapular Pulls", "sets": 3, "dose": "10 reps + 8 scap pulls", "rest": "75s", "cue": "Full horizontal pull with locked core and depressed shoulders." },
+          { "name": "Deep Bodyweight Squats", "sets": 3, "dose": "20 deep reps", "rest": "60s", "cue": "Full depth below parallel, explode up through mid-foot." },
+          { "name": "Hollow-Body Floor Hold", "sets": 3, "dose": "35s hold", "rest": "45s", "cue": "Lower back glued to floor like steel; pointed toes." }
         ]
       }
     }
