@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import type { SkillLadderItem } from '../../types';
 import skillLadderData from '../../content/skill_ladder.json';
 import { SkillIllustration } from './SkillIllustration';
-import { Lock, Award, ChevronRight, RotateCcw, ShieldCheck, Sparkles, Dumbbell } from 'lucide-react';
+import { Lock, Award, ChevronRight, RotateCcw, ShieldCheck, Sparkles, Dumbbell, Activity, X } from 'lucide-react';
 import { getHunterRank } from '../../content/hunterRank';
 import { SkillBenchmarkModal } from './SkillBenchmarkModal';
+import { BiomechanicsMuscleLab } from './BiomechanicsMuscleLab';
 
 interface ScientificSkillLadderViewProps {
   activeSkillId: string;
@@ -30,6 +31,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
   const currentRank = getHunterRank(activeSkill.level);
 
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+  const [showMuscleLab, setShowMuscleLab] = useState(false);
   const [activePhase, setActivePhase] = useState<'foundation' | 'peak'>('foundation');
 
   const currentRoutine = activePhase === 'foundation'
@@ -96,14 +98,24 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
           </button>
         </div>
 
-        {/* Start Workout Button */}
-        <button
-          onClick={() => onStartSkillWorkout(activeSkill)}
-          className="w-full py-4 rounded-full bg-[#111827] text-white font-bold text-sm shadow-xl shadow-slate-900/30 flex items-center justify-center gap-2 hover:bg-black active:scale-[0.98] transition-all cursor-pointer"
-        >
-          <Dumbbell className="w-4 h-4 fill-white" />
-          <span>Launch Foundation Workout ({activeSkill.name})</span>
-        </button>
+        {/* Start Workout Button & Form Lab Toggle */}
+        <div className="space-y-2 mt-2">
+          <button
+            onClick={() => onStartSkillWorkout(activeSkill)}
+            className="w-full py-4 rounded-full bg-[#111827] text-white font-bold text-sm shadow-xl shadow-slate-900/30 flex items-center justify-center gap-2 hover:bg-black active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <Dumbbell className="w-4 h-4 fill-white" />
+            <span>Launch Foundation Workout ({activeSkill.name})</span>
+          </button>
+
+          <button
+            onClick={() => setShowMuscleLab(true)}
+            className="w-full py-2.5 rounded-full bg-white/15 hover:bg-white/20 border border-white/25 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all"
+          >
+            <Activity className="w-3.5 h-3.5 text-amber-300" />
+            <span>Inspect Biomechanics & Right vs Wrong Form</span>
+          </button>
+        </div>
       </div>
 
       {/* Dedicated Scientific Workout Guide for Current Skill */}
@@ -310,6 +322,31 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
           }}
           onClose={() => setIsTestModalOpen(false)}
         />
+      )}
+
+      {/* Biomechanics Muscle Lab Fullscreen Modal */}
+      {showMuscleLab && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto">
+          <div className="w-full max-w-2xl relative my-auto">
+            <button
+              onClick={() => setShowMuscleLab(false)}
+              className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center border border-slate-700 cursor-pointer shadow-lg"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <BiomechanicsMuscleLab
+              initialExerciseId={activeSkill.id}
+              onLaunchWorkout={() => {
+                setShowMuscleLab(false);
+                onStartSkillWorkout(activeSkill);
+              }}
+              onTestBenchmark={() => {
+                setShowMuscleLab(false);
+                setIsTestModalOpen(true);
+              }}
+            />
+          </div>
+        </div>
       )}
 
     </div>

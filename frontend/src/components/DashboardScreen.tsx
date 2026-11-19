@@ -35,6 +35,9 @@ const HydrationTracker = lazy(() =>
 const NutritionMacroCalculator = lazy(() =>
   import('./kai/NutritionMacroCalculator').then((m) => ({ default: m.NutritionMacroCalculator }))
 );
+const BiomechanicsMuscleLab = lazy(() =>
+  import('./kai/BiomechanicsMuscleLab').then((m) => ({ default: m.BiomechanicsMuscleLab }))
+);
 
 function ComponentFallback({ text }: { text: string }) {
   return (
@@ -304,8 +307,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
               activeTab === 'exercises' ? 'bg-[#111827] text-white shadow-md' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Dumbbell className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>Guide</span>
+            <Dumbbell className="w-3.5 h-3.5 flex-shrink-0 text-amber-400" />
+            <span>Form Lab</span>
           </button>
           <button
             onClick={() => setActiveTab('history')}
@@ -462,105 +465,119 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           </Suspense>
         )}
 
-        {/* TAB 3: COMPLETE SCIENTIFIC WORKOUT GUIDE */}
+        {/* TAB 3: FITONOMY-GRADE FORM & MUSCLE LAB + SCIENTIFIC WORKOUT GUIDE */}
         {activeTab === 'exercises' && (
-          <div className="bg-white rounded-[2rem] p-5 sm:p-6 border border-purple-50 shadow-sm space-y-4">
-            
-            {/* Guide Phase Switcher */}
-            <div className="p-1 bg-[#F4F3F9] rounded-2xl flex items-center border border-purple-100">
-              <button
-                onClick={() => setGuidePhase('foundation')}
-                className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                  guidePhase === 'foundation'
-                    ? 'bg-[#111827] text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-                <span>1. Foundation Phase</span>
-              </button>
-              <button
-                onClick={() => setGuidePhase('peak')}
-                className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                  guidePhase === 'peak'
-                    ? 'bg-[#111827] text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <Award className="w-3.5 h-3.5 text-[#7C3AED]" />
-                <span>2. Peak Progression</span>
-              </button>
-            </div>
+          <div className="space-y-4">
+            <Suspense fallback={<ComponentFallback text="Loading Biomechanics & Muscle Lab..." />}>
+              <BiomechanicsMuscleLab
+                initialExerciseId={activeSkill.id}
+                onLaunchWorkout={(_name) => {
+                  setActiveWorkoutPlan(activeSkill.workoutGuide.session);
+                  setIsWorkoutActive(true);
+                }}
+                onTestBenchmark={() => {
+                  setActiveTab('ladder');
+                }}
+              />
+            </Suspense>
 
-            <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED]">
-                Level {activeSkill.level} • {guidePhase === 'foundation' ? 'Prerequisites & Tendon Conditioning' : 'Peak Skill Progression'}
-              </span>
-              <h3 className="text-base font-black text-slate-900 mt-0.5">
-                {guidePhase === 'foundation' ? activeSkill.workoutGuide.foundation.session.title : activeSkill.workoutGuide.session.title}
-              </h3>
-              <p className="text-xs text-slate-500 font-medium mt-1">
-                {activeSkill.workoutGuide.tagline}
-              </p>
-            </div>
+            <div className="bg-white rounded-[2rem] p-5 sm:p-6 border border-purple-50 shadow-sm space-y-4">
+              {/* Guide Phase Switcher */}
+              <div className="p-1 bg-[#F4F3F9] rounded-2xl flex items-center border border-purple-100">
+                <button
+                  onClick={() => setGuidePhase('foundation')}
+                  className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                    guidePhase === 'foundation'
+                      ? 'bg-[#111827] text-white shadow-sm'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                  <span>1. Foundation Phase</span>
+                </button>
+                <button
+                  onClick={() => setGuidePhase('peak')}
+                  className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                    guidePhase === 'peak'
+                      ? 'bg-[#111827] text-white shadow-sm'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
+                >
+                  <Award className="w-3.5 h-3.5 text-[#7C3AED]" />
+                  <span>2. Peak Progression</span>
+                </button>
+              </div>
 
-            {/* Why Foundation First Box (if in Foundation) */}
-            {guidePhase === 'foundation' && (
-              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-600" />
-                  Why Foundation First:
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED]">
+                  Level {activeSkill.level} • {guidePhase === 'foundation' ? 'Prerequisites & Tendon Conditioning' : 'Peak Skill Progression'}
                 </span>
-                <p className="text-xs text-amber-950 font-medium leading-relaxed">
-                  {activeSkill.workoutGuide.foundation.whyFoundationFirst}
+                <h3 className="text-base font-black text-slate-900 mt-0.5">
+                  {guidePhase === 'foundation' ? activeSkill.workoutGuide.foundation.session.title : activeSkill.workoutGuide.session.title}
+                </h3>
+                <p className="text-xs text-slate-500 font-medium mt-1">
+                  {activeSkill.workoutGuide.tagline}
                 </p>
               </div>
-            )}
 
-            {/* Session Exercises */}
-            <div className="space-y-3">
-              <span className="text-xs font-bold text-slate-800 block">
-                {guidePhase === 'foundation' ? 'Foundation Drills:' : 'Peak Working Sets:'}
-              </span>
-              {(guidePhase === 'foundation'
-                ? activeSkill.workoutGuide.foundation.session.exercises
-                : activeSkill.workoutGuide.session.exercises
-              ).map((ex, i) => (
-                <div key={i} className="p-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100/60 flex items-start justify-between">
-                  <div className="space-y-0.5">
-                    <span className="text-xs font-bold text-slate-900 block">
-                      {i + 1}. {ex.name}
-                    </span>
-                    <p className="text-[11px] text-slate-500 font-medium">
-                      💡 {ex.cue}
-                    </p>
-                  </div>
-                  <div className="text-right flex-shrink-0 ml-3">
-                    <span className="text-xs font-black text-[#7C3AED] block">{ex.sets} sets</span>
-                    <span className="text-[10px] font-bold text-slate-400">{ex.dose}</span>
-                  </div>
+              {/* Why Foundation First Box (if in Foundation) */}
+              {guidePhase === 'foundation' && (
+                <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-amber-600" />
+                    Why Foundation First:
+                  </span>
+                  <p className="text-xs text-amber-950 font-medium leading-relaxed">
+                    {activeSkill.workoutGuide.foundation.whyFoundationFirst}
+                  </p>
                 </div>
-              ))}
-            </div>
+              )}
 
-            {/* Progression Steps Breakdown (if in Peak mode) */}
-            {guidePhase === 'peak' && (
-              <div className="pt-2 border-t border-slate-100">
-                <span className="text-xs font-bold text-slate-800 block mb-2">
-                  Step-by-Step Skill Progression:
+              {/* Session Exercises */}
+              <div className="space-y-3">
+                <span className="text-xs font-bold text-slate-800 block">
+                  {guidePhase === 'foundation' ? 'Foundation Drills:' : 'Peak Working Sets:'}
                 </span>
-                <div className="space-y-1.5">
-                  {activeSkill.workoutGuide.progressionSteps.map((step, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-slate-600 font-medium">
-                      <span className="w-5 h-5 rounded-full bg-purple-100 text-[#7C3AED] text-[10px] font-bold flex items-center justify-center flex-shrink-0">
-                        {step.step}
+                {(guidePhase === 'foundation'
+                  ? activeSkill.workoutGuide.foundation.session.exercises
+                  : activeSkill.workoutGuide.session.exercises
+                ).map((ex, i) => (
+                  <div key={i} className="p-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100/60 flex items-start justify-between">
+                    <div className="space-y-0.5">
+                      <span className="text-xs font-bold text-slate-900 block">
+                        {i + 1}. {ex.name}
                       </span>
-                      <span>{step.name}</span>
+                      <p className="text-[11px] text-slate-500 font-medium">
+                        💡 {ex.cue}
+                      </p>
                     </div>
-                  ))}
-                </div>
+                    <div className="text-right flex-shrink-0 ml-3">
+                      <span className="text-xs font-black text-[#7C3AED] block">{ex.sets} sets</span>
+                      <span className="text-[10px] font-bold text-slate-400">{ex.dose}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
-            )}
+
+              {/* Progression Steps Breakdown (if in Peak mode) */}
+              {guidePhase === 'peak' && (
+                <div className="pt-2 border-t border-slate-100">
+                  <span className="text-xs font-bold text-slate-800 block mb-2">
+                    Step-by-Step Skill Progression:
+                  </span>
+                  <div className="space-y-1.5">
+                    {activeSkill.workoutGuide.progressionSteps.map((step, i) => (
+                      <div key={i} className="flex items-center gap-2 text-xs text-slate-600 font-medium">
+                        <span className="w-5 h-5 rounded-full bg-purple-100 text-[#7C3AED] text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                          {step.step}
+                        </span>
+                        <span>{step.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
