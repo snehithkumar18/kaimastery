@@ -49,6 +49,8 @@ export interface SkillLadderItem {
   question: string;
   formCriteria: string[];
   masteryThreshold: string;
+  youtubeTutorialUrl?: string;
+  youtubeTutorialTitle?: string;
   testBenchmark: {
     type: 'reps' | 'seconds';
     target: number;
