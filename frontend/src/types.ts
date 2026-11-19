@@ -68,3 +68,37 @@ export interface SkillLadderItem {
     };
   };
 }
+
+export interface SkillComboExercise {
+  name: string;
+  sets: number;
+  dose: string;
+  tempo: string;
+  rest: string;
+  cue: string;
+  targetMuscles: string[];
+  animation?: {
+    id: string;
+    loopGif?: string | null;
+    youtubeUrl?: string | null;
+  };
+}
+
+export interface SkillComboTrack {
+  id: string;
+  tier: string;
+  tierTitle: string;
+  title: string;
+  pairingType: string;
+  skills: string[];
+  biomechanicalRationale: string;
+  masteryBenchmark: {
+    target: string;
+    criteria: string;
+  };
+  workout: {
+    phase1_jointPrep: SkillComboExercise[];
+    phase2_skillAndStrength: SkillComboExercise[];
+    phase3_coreArmor: SkillComboExercise[];
+  };
+}

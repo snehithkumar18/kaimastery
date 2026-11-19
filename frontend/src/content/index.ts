@@ -5,6 +5,8 @@ import assessmentsData from './assessments.json';
 import templatesData from './templates.json';
 import policyData from './progression_policy.json';
 import kaiLinesData from './kai_lines.json';
+import skillCombosData from './skill_combos.json';
+import type { SkillComboTrack } from '../types';
 
 import type {
   Skill,
@@ -46,3 +48,11 @@ export const getKaiLine = (context: keyof typeof kaiLinesData, index: number = 0
   if (lines.length === 0) return 'Form before ego.';
   return lines[index % lines.length];
 };
+
+export const getSkillCombos = (tier?: string): SkillComboTrack[] => {
+  const combos = skillCombosData as SkillComboTrack[];
+  return tier ? combos.filter((c) => c.tier.toLowerCase() === tier.toLowerCase()) : combos;
+};
+
+export const getSkillCombo = (id: string): SkillComboTrack | undefined =>
+  (skillCombosData as SkillComboTrack[]).find((c) => c.id === id);

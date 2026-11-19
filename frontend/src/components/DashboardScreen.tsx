@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
-import type { User, SkillLadderItem } from '../types';
-import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils } from 'lucide-react';
+import type { User, SkillLadderItem, SkillComboTrack } from '../types';
+import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils, Zap } from 'lucide-react';
 import { getKaiLine } from '../content';
 import skillLadderData from '../content/skill_ladder.json';
 import { KaiSenseiCard } from './kai/KaiSenseiCard';
@@ -38,6 +38,9 @@ const NutritionMacroCalculator = lazy(() =>
 const BiomechanicsMuscleLab = lazy(() =>
   import('./kai/BiomechanicsMuscleLab').then((m) => ({ default: m.BiomechanicsMuscleLab }))
 );
+const HunterComboTrackView = lazy(() =>
+  import('./kai/HunterComboTrackView').then((m) => ({ default: m.HunterComboTrackView }))
+);
 
 function ComponentFallback({ text }: { text: string }) {
   return (
@@ -60,6 +63,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeWorkoutPlan, setActiveWorkoutPlan] = useState<any>(null);
   const [guidePhase, setGuidePhase] = useState<'foundation' | 'peak'>('foundation');
+  const [ladderSubView, setLadderSubView] = useState<'ladder' | 'combos'>('ladder');
   
   const token = localStorage.getItem('kai_auth_token') || '';
 
@@ -430,25 +434,94 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           </div>
         )}
 
-        {/* TAB 2: SCIENTIFIC SKILL LADDER (GATED ROADMAP) */}
+        {/* TAB 2: SCIENTIFIC SKILL LADDER & SPECIALIZED COMBOS */}
         {activeTab === 'ladder' && (
-          <Suspense fallback={<ComponentFallback text="Loading Scientific Skill Ladder..." />}>
-            <ScientificSkillLadderView
-              activeSkillId={activeSkill.id}
-              masteredSkillIds={masteredSkillIds}
-              onStartSkillWorkout={(skill) => {
-                setActiveWorkoutPlan({
-                  title: skill.workoutGuide.foundation.session.title,
-                  phaseName: `Level ${skill.level} Foundation`,
-                  estimatedMinutes: skill.workoutGuide.foundation.session.estimatedMinutes,
-                  exercises: skill.workoutGuide.foundation.session.exercises
-                });
-                setIsWorkoutActive(true);
-              }}
-              onVerifyMastery={handleVerifyMastery}
-              onRetakeDiagnostic={handleRetakeDiagnostic}
-            />
-          </Suspense>
+          <div className="space-y-3">
+            {/* Sub-View Switcher Pills */}
+            <div className="p-1 bg-white rounded-2xl flex items-center border border-purple-100 shadow-sm">
+              <button
+                onClick={() => setLadderSubView('ladder')}
+                className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  ladderSubView === 'ladder'
+                    ? 'bg-[#111827] text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5 text-purple-400" />
+                <span>Single Skill Ladder</span>
+              </button>
+              <button
+                onClick={() => setLadderSubView('combos')}
+                className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  ladderSubView === 'combos'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5 text-amber-400" />
+                <span>⚔️ Multi-Skill Combos</span>
+              </button>
+            </div>
+
+            {ladderSubView === 'ladder' ? (
+              <Suspense fallback={<ComponentFallback text="Loading Scientific Skill Ladder..." />}>
+                <ScientificSkillLadderView
+                  activeSkillId={activeSkill.id}
+                  masteredSkillIds={masteredSkillIds}
+                  onStartSkillWorkout={(skill) => {
+                    setActiveWorkoutPlan({
+                      title: skill.workoutGuide.foundation.session.title,
+                      phaseName: `Level ${skill.level} Foundation`,
+                      estimatedMinutes: skill.workoutGuide.foundation.session.estimatedMinutes,
+                      exercises: skill.workoutGuide.foundation.session.exercises
+                    });
+                    setIsWorkoutActive(true);
+                  }}
+                  onVerifyMastery={handleVerifyMastery}
+                  onRetakeDiagnostic={handleRetakeDiagnostic}
+                />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<ComponentFallback text="Calibrating Multi-Skill Tracks..." />}>
+                <HunterComboTrackView
+                  currentTier={`Rank ${currentRank.rank}`}
+                  onLaunchComboWorkout={(combo: SkillComboTrack) => {
+                    const combinedExercises = [
+                      ...combo.workout.phase1_jointPrep.map((ex) => ({
+                        name: ex.name,
+                        sets: ex.sets,
+                        dose: ex.dose,
+                        rest: ex.rest,
+                        cue: ex.cue
+                      })),
+                      ...combo.workout.phase2_skillAndStrength.map((ex) => ({
+                        name: ex.name,
+                        sets: ex.sets,
+                        dose: ex.dose,
+                        rest: ex.rest,
+                        cue: ex.cue
+                      })),
+                      ...combo.workout.phase3_coreArmor.map((ex) => ({
+                        name: ex.name,
+                        sets: ex.sets,
+                        dose: ex.dose,
+                        rest: ex.rest,
+                        cue: ex.cue
+                      }))
+                    ];
+
+                    setActiveWorkoutPlan({
+                      title: combo.title,
+                      phaseName: `${combo.tier} Specialized Combo`,
+                      estimatedMinutes: 30,
+                      exercises: combinedExercises
+                    });
+                    setIsWorkoutActive(true);
+                  }}
+                />
+              </Suspense>
+            )}
+          </div>
         )}
 
         {/* TAB: PERSONALIZED NUTRITION & MACROS */}

@@ -1,0 +1,660 @@
+[
+  {
+    "id": "combo_e_iron_armor",
+    "tier": "E-Rank",
+    "tierTitle": "Iron Novice",
+    "title": "The Full-Body Iron Armor (All-In-One Kinetic Foundation)",
+    "pairingType": "Full-Body Kinetic Balance",
+    "skills": ["Push-Up Mastery", "Passive Decompression", "Deep Squat", "Core Hollow Body"],
+    "biomechanicalRationale": "Before isolating specific skills, the kinetic chain requires simultaneous connective tissue adaptation. Push, pull, core, and lower chain must be forged together to prevent unilateral tendonitis.",
+    "masteryBenchmark": {
+      "target": "15 Clean Push-Ups + 45s Hang + 20 Deep Squats",
+      "criteria": "Chest to deck, 45° elbows, neutral lumbar hollow body, hips below knees"
+    },
+    "workout": {
+      "phase1_jointPrep": [
+        {
+          "name": "Wrist Loading & Carpal Rocks",
+          "sets": 3,
+          "dose": "45s mobility",
+          "tempo": "Controlled rocking",
+          "rest": "30s",
+          "cue": "Spread fingers wide; rock shoulders over fingertips to condition carpal tunnel.",
+          "targetMuscles": ["Wrist Flexors", "Carpal Ligaments"],
+          "animation": { "id": "wrist_rocks", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Passive Bar Dead Hang",
+          "sets": 3,
+          "dose": "45-60s hold",
+          "tempo": "Isometric dead hang",
+          "rest": "45s",
+          "cue": "Thumbs wrapped tight; allow gravity to decompress lumbar and thoracic spine.",
+          "targetMuscles": ["Forearm Flexors", "Thoracic Spine", "Lats"],
+          "animation": { "id": "dead_hang", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase2_skillAndStrength": [
+        {
+          "name": "Strict Deadstop Push-Ups",
+          "sets": 4,
+          "dose": "12-15 reps (or 1 rep in reserve)",
+          "tempo": "3-1-1 (3s down, 1s deadstop, 1s drive)",
+          "rest": "90s",
+          "cue": "Elbows tucked 45 degrees; full chest-to-deck with protracted push at apex.",
+          "targetMuscles": ["Pectoralis Major", "Triceps Brachii", "Anterior Deltoid"],
+          "animation": { "id": "push_up", "loopGif": "/poses/kai_pushup_loop.gif", "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Inverted Australian Rows",
+          "sets": 3,
+          "dose": "10-12 clean reps",
+          "tempo": "2-1-2 (2s pull, 1s squeeze at bar, 2s lower)",
+          "rest": "75s",
+          "cue": "Rigid body line; pull sternum to bar and pinch shoulder blades together.",
+          "targetMuscles": ["Rhomboids", "Mid Traps", "Latissimus Dorsi", "Biceps"],
+          "animation": { "id": "inverted_row", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Deep Bodyweight Squats",
+          "sets": 3,
+          "dose": "20 deep reps",
+          "tempo": "2-1-1 (2s descent, 1s at bottom, explode up)",
+          "rest": "60s",
+          "cue": "Heels glued flat; hip crease below knees with upright tall spine.",
+          "targetMuscles": ["Quadriceps", "Gluteus Maximus", "Ankle Dorsiflexors"],
+          "animation": { "id": "squat", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase3_coreArmor": [
+        {
+          "name": "High Plank Hollow-Body Hold",
+          "sets": 3,
+          "dose": "35-45s hold",
+          "tempo": "Isometric max tension",
+          "rest": "45s",
+          "cue": "Posterior pelvic tilt: clench glutes, ribs pulled to hips, push floor away.",
+          "targetMuscles": ["Rectus Abdominis", "Transverse Abdominis", "Serratus Anterior"],
+          "animation": { "id": "hollow_plank", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "combo_d_bar_warrior",
+    "tier": "D-Rank",
+    "tierTitle": "Bar Warrior",
+    "title": "The Bar Apex (Strict Pull-Up & Parallel Bar Dips Combo)",
+    "pairingType": "Vertical Antagonist (Pull + Push)",
+    "skills": ["Strict Deadstop Pull-Up", "Parallel Bar Dips"],
+    "biomechanicalRationale": "Vertical pulling (Lats/Biceps) paired with vertical depression pressing (Triceps/Lower Pectorals) balances glenohumeral joint shear forces while doubling upper body volume.",
+    "masteryBenchmark": {
+      "target": "8 Strict Pull-Ups + 12 Clean Dips",
+      "criteria": "Full dead hang to chin over bar, dips to 90° with active scapular depression"
+    },
+    "workout": {
+      "phase1_jointPrep": [
+        {
+          "name": "Active Scapular Pull-Downs",
+          "sets": 4,
+          "dose": "8 reps (2s hold at apex)",
+          "tempo": "2-2-1 (2s pull down, 2s isometric squeeze, 1s relax)",
+          "rest": "60s",
+          "cue": "Keep arms locked straight like steel; drive shoulder blades into back pockets.",
+          "targetMuscles": ["Lower Trapezius", "Latissimus Dorsi", "Rhomboids"],
+          "animation": { "id": "scap_pull", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Parallel Bar Support Hold",
+          "sets": 3,
+          "dose": "35s hold",
+          "tempo": "Isometric max depression",
+          "rest": "45s",
+          "cue": "Lock elbows completely; push shoulders as far away from ears as possible.",
+          "targetMuscles": ["Pectoralis Minor", "Lower Trapezius", "Triceps"],
+          "animation": { "id": "bar_support", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase2_skillAndStrength": [
+        {
+          "name": "Strict Deadstop Pull-Ups",
+          "sets": 4,
+          "dose": "5-8 reps (or 5s slow eccentric negatives)",
+          "tempo": "2-1-2 (Explode up, 1s chin over bar, 2s controlled descent)",
+          "rest": "90s",
+          "cue": "Zero leg swing; drive elbows down and back, pull chest to bar.",
+          "targetMuscles": ["Latissimus Dorsi", "Biceps Brachii", "Brachialis"],
+          "animation": { "id": "pull_up", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Parallel Bar Dips",
+          "sets": 4,
+          "dose": "8-12 reps",
+          "tempo": "3-1-1 (3s down to 90°, 1s pause, 1s explosive drive)",
+          "rest": "90s",
+          "cue": "Lean torso slightly forward 15°; keep forearms vertical and elbows tracking back.",
+          "targetMuscles": ["Lower Pectoralis", "Triceps Brachii", "Anterior Deltoids"],
+          "animation": { "id": "dips", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Inverted Rows to Sternum",
+          "sets": 3,
+          "dose": "10-12 reps",
+          "tempo": "2-1-2",
+          "rest": "60s",
+          "cue": "Pull elbows high and wide to hit rear delts and rhomboids.",
+          "targetMuscles": ["Rear Deltoids", "Rhomboids", "Mid Traps"],
+          "animation": { "id": "inverted_row_sternum", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase3_coreArmor": [
+        {
+          "name": "Diamond Push-Ups (Tricep Burnout)",
+          "sets": 3,
+          "dose": "Max reps till failure",
+          "tempo": "Continuous tempo",
+          "rest": "60s",
+          "cue": "Thumbs and index fingers touching under sternum; lock elbows at top.",
+          "targetMuscles": ["Triceps Lateral Head", "Inner Pectorals"],
+          "animation": { "id": "diamond_pushup", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Dead Hang with Active Hollow Legs",
+          "sets": 3,
+          "dose": "40s hold",
+          "tempo": "Isometric",
+          "rest": "45s",
+          "cue": "Hanging with legs slightly forward in hollow posture to decompress spine.",
+          "targetMuscles": ["Forearm Flexors", "Core"],
+          "animation": { "id": "hollow_hang", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "combo_d_inverted_core",
+    "tier": "D-Rank",
+    "tierTitle": "Bar Warrior",
+    "title": "The Inverted Core (Wall Handstand & Hanging Leg Raise Combo)",
+    "pairingType": "Vertical Alignment + Active Compression",
+    "skills": ["Chest-to-Wall Handstand", "Hanging Leg Raises / L-Prep"],
+    "biomechanicalRationale": "Overhead scapular elevation (trapezius/deltoids) paired with hanging pelvic compression (rectus abdominis/psoas) conditions inverted spatial awareness and core strength.",
+    "masteryBenchmark": {
+      "target": "45s Chest-to-Wall Handstand + 10 Strict Hanging Leg Raises",
+      "criteria": "Toes pointed, zero banana arch, toes touching bar without swing"
+    },
+    "workout": {
+      "phase1_jointPrep": [
+        {
+          "name": "Cambered Claw Wrist Conditioning",
+          "sets": 3,
+          "dose": "45s holds",
+          "tempo": "Isometric",
+          "rest": "30s",
+          "cue": "First knuckles elevated; press fingertips firmly into floor to build balance brakes.",
+          "targetMuscles": ["Forearm Flexors", "Palmar Aponeurosis"],
+          "animation": { "id": "claw_wrists", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Scapular Wall Slides & Elevation",
+          "sets": 3,
+          "dose": "12 slow reps",
+          "tempo": "2-2-2",
+          "rest": "45s",
+          "cue": "Keep forearms flat against wall; slide hands up into full Y-elevation.",
+          "targetMuscles": ["Serratus Anterior", "Upper Trapezius"],
+          "animation": { "id": "wall_slides", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase2_skillAndStrength": [
+        {
+          "name": "Chest-to-Wall Handstand Hold",
+          "sets": 4,
+          "dose": "30-45s hold",
+          "tempo": "Isometric bone stacking",
+          "rest": "90s",
+          "cue": "Only nose and toes touch wall; hollow ribs in, push shoulders to ears.",
+          "targetMuscles": ["Anterior Deltoids", "Upper Trapezius", "Core Bracing"],
+          "animation": { "id": "wall_handstand", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Hanging Knee-to-Armpits / Straight Leg Raises",
+          "sets": 4,
+          "dose": "10-12 strict reps",
+          "tempo": "2-1-2 (2s curl up, 1s pause, 2s lower)",
+          "rest": "75s",
+          "cue": "Do not swing; curl pelvis up and compress knees to chest.",
+          "targetMuscles": ["Rectus Abdominis", "Iliopsoas", "Grip"],
+          "animation": { "id": "hanging_leg_raise", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Elevated Box Pike Push-Ups",
+          "sets": 4,
+          "dose": "8-10 reps",
+          "tempo": "3-1-1",
+          "rest": "90s",
+          "cue": "Hips stacked over shoulders; head travels forward to form a tripod with hands.",
+          "targetMuscles": ["Anterior Deltoids", "Triceps", "Clavicular Pec"],
+          "animation": { "id": "pike_pushup", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase3_coreArmor": [
+        {
+          "name": "Seated Pike Floor Compression Pulses",
+          "sets": 4,
+          "dose": "15 pulses (2s hold at peak)",
+          "tempo": "Pulse tempo",
+          "rest": "45s",
+          "cue": "Hands on floor next to knees; lift straight legs using pure abdominal compression.",
+          "targetMuscles": ["Hip Flexors (Psoas)", "Lower Rectus Abdominis"],
+          "animation": { "id": "pike_pulses", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "combo_c_lever_awakening",
+    "tier": "C-Rank",
+    "tierTitle": "Lever Specialist",
+    "title": "The Lever Awakening (Tuck Front Lever & Tuck Planche Combo)",
+    "pairingType": "Straight-Arm Antagonist (Horizontal Pull + Horizontal Push)",
+    "skills": ["Tuck Front Lever", "Tuck Planche"],
+    "biomechanicalRationale": "The gold standard of straight-arm gymnastics development: Horizontal straight-arm lat depression (Front Lever) directly balances horizontal straight-arm anterior deltoid protraction (Planche).",
+    "masteryBenchmark": {
+      "target": "15s Tuck Front Lever + 15s Tuck Planche Hold",
+      "criteria": "Completely locked straight elbows, back parallel to floor, protracted upper back in planche"
+    },
+    "workout": {
+      "phase1_jointPrep": [
+        {
+          "name": "German Hang / Skin The Cat Bicep Prehab",
+          "sets": 3,
+          "dose": "25-30s hold",
+          "tempo": "Gentle isometric stretch",
+          "rest": "60s",
+          "cue": "Rotate through rings/bar into deep extension; condition distal bicep tendons safely.",
+          "targetMuscles": ["Biceps Brachii Tendons", "Anterior Capsule"],
+          "animation": { "id": "german_hang", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Planche Lean Wrist Protraction Rocks",
+          "sets": 3,
+          "dose": "10 reps (3s hold at forward lean)",
+          "tempo": "Controlled hold",
+          "rest": "45s",
+          "cue": "Locked arms; lean shoulders past wrists and dome upper back to ceiling.",
+          "targetMuscles": ["Serratus Anterior", "Wrist Extensors"],
+          "animation": { "id": "planche_lean", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase2_skillAndStrength": [
+        {
+          "name": "Tuck Front Lever Isometric Hold",
+          "sets": 5,
+          "dose": "10-15s hold",
+          "tempo": "Max isometric tension",
+          "rest": "90s",
+          "cue": "Elbows locked; pull down on bar like a straight-arm pullover, hips level with shoulders.",
+          "targetMuscles": ["Latissimus Dorsi", "Teres Major", "Core"],
+          "animation": { "id": "tuck_front_lever", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Tuck Planche Hold (Parallettes / Floor)",
+          "sets": 5,
+          "dose": "10-15s hold",
+          "tempo": "Max isometric tension",
+          "rest": "90s",
+          "cue": "Lean forward; push floor away hard into protraction, lift knees to chest.",
+          "targetMuscles": ["Anterior Deltoids", "Bicep Tendons", "Serratus"],
+          "animation": { "id": "tuck_planche", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Pseudo Planche Push-Ups (Lean Forward)",
+          "sets": 4,
+          "dose": "8-10 reps",
+          "tempo": "3-1-1",
+          "rest": "90s",
+          "cue": "Hands at waist level; maintain forward lean throughout entire push-up rep.",
+          "targetMuscles": ["Anterior Deltoids", "Pectorals", "Triceps"],
+          "animation": { "id": "pseudo_planche_pushup", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Straight-Arm Lat Scapular Pulldown Pulls",
+          "sets": 3,
+          "dose": "10 reps",
+          "tempo": "2-2-2",
+          "rest": "60s",
+          "cue": "Locked straight arms; sweep bar down to thighs using pure lats.",
+          "targetMuscles": ["Latissimus Dorsi", "Rear Delts"],
+          "animation": { "id": "straight_arm_pulldown", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase3_coreArmor": [
+        {
+          "name": "Dragon Flag Negatives (Bruce Lee Lever)",
+          "sets": 3,
+          "dose": "5 reps (4s slow descent)",
+          "tempo": "4s eccentric",
+          "rest": "75s",
+          "cue": "Pivot only on upper back; body forms a rigid straight spear lowering to bench.",
+          "targetMuscles": ["Full Abdominal Wall", "Hip Flexors", "Lats"],
+          "animation": { "id": "dragon_flag", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "combo_c_compression_titans",
+    "tier": "C-Rank",
+    "tierTitle": "Lever Specialist",
+    "title": "The Compression Titans (Floor L-Sit & Horizontal Elbow Lever Combo)",
+    "pairingType": "Compression Hold + Fulcrum Balance",
+    "skills": ["Floor L-Sit Hold", "Horizontal Elbow Lever"],
+    "biomechanicalRationale": "Extreme pelvic active compression (L-Sit) combined with wrist conditioning and posterior fulcrum balance (Elbow Lever) develops iron abdominal and tendon endurance.",
+    "masteryBenchmark": {
+      "target": "25s Floor L-Sit + 30s Horizontal Elbow Lever",
+      "criteria": "Hips elevated off floor, locked knees, pointed toes, steady horizontal hold"
+    },
+    "workout": {
+      "phase1_jointPrep": [
+        {
+          "name": "Wrist Supination & Pronation Flexion",
+          "sets": 3,
+          "dose": "45s mobility",
+          "tempo": "Controlled",
+          "rest": "30s",
+          "cue": "Gently condition wrists in reverse angle to prepare for elbow lever fulcrum.",
+          "targetMuscles": ["Wrist Flexors", "Brachioradialis"],
+          "animation": { "id": "wrist_supination", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase2_skillAndStrength": [
+        {
+          "name": "Floor / Parallettes L-Sit Hold",
+          "sets": 5,
+          "dose": "15-25s hold",
+          "tempo": "Isometric",
+          "rest": "75s",
+          "cue": "Push hands through floor; elevate hips forward and point toes with locked quads.",
+          "targetMuscles": ["Rectus Abdominis", "Iliopsoas", "Triceps Depressors"],
+          "animation": { "id": "l_sit", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Horizontal Elbow Lever Hold",
+          "sets": 4,
+          "dose": "20-30s hold",
+          "tempo": "Isometric balance",
+          "rest": "60s",
+          "cue": "Rest elbows into abdominal crease; lean forward until legs float horizontally.",
+          "targetMuscles": ["Erector Spinae", "Wrist Tendons", "Gluteus"],
+          "animation": { "id": "elbow_lever", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Parallel Bar L-Sit Dips",
+          "sets": 3,
+          "dose": "6-8 reps",
+          "tempo": "2-1-2",
+          "rest": "90s",
+          "cue": "Hold 90° leg position while performing dips on parallel bars.",
+          "targetMuscles": ["Triceps", "Lower Chest", "Core"],
+          "animation": { "id": "l_sit_dips", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase3_coreArmor": [
+        {
+          "name": "Seated Straddle Compression Lifts",
+          "sets": 4,
+          "dose": "12 reps",
+          "tempo": "Controlled pulses",
+          "rest": "45s",
+          "cue": "Straddle legs wide; place hands between knees and lift feet off floor.",
+          "targetMuscles": ["Hip Flexors", "Obliques"],
+          "animation": { "id": "straddle_lifts", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "combo_b_explosive_apex",
+    "tier": "B-Rank",
+    "tierTitle": "Vertical Apex",
+    "title": "The Explosive Apex (Strict Muscle-Up & Freestanding Handstand Combo)",
+    "pairingType": "Explosive Pull-Press + Inverted Spatial Balance",
+    "skills": ["Strict Bar Muscle-Up", "Freestanding Handstand (30s)"],
+    "biomechanicalRationale": "Combines high-velocity pulling power and simultaneous wrist roll (Muscle-Up) with micro-adjusting fingertip balance and shoulder elevation (Handstand).",
+    "masteryBenchmark": {
+      "target": "3 Strict Muscle-Ups (Zero Kip) + 30s Freestanding Handstand",
+      "criteria": "Both wrists roll over bar simultaneously, handstand within 1-meter radius"
+    },
+    "workout": {
+      "phase1_jointPrep": [
+        {
+          "name": "False-Grip Hang & Wrist Roll Drills",
+          "sets": 3,
+          "dose": "30s hold + 6 transitions",
+          "tempo": "Controlled",
+          "rest": "45s",
+          "cue": "Rest wrists over bar; condition the tendon threshold needed for the transition.",
+          "targetMuscles": ["Wrist Flexors", "Forearm Flexors"],
+          "animation": { "id": "false_grip", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase2_skillAndStrength": [
+        {
+          "name": "Freestanding Handstand Practice",
+          "sets": 6,
+          "dose": "20-30s hold attempts (Quality over fatigue)",
+          "tempo": "Isometric balance",
+          "rest": "75s",
+          "cue": "Kick up with control; claw floor with fingertips, gaze between thumbs.",
+          "targetMuscles": ["Anterior Deltoids", "Upper Traps", "Forearm Brakes"],
+          "animation": { "id": "handstand", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "High Explosive Chest-to-Waist Pull-Ups",
+          "sets": 5,
+          "dose": "3-5 explosive reps (Max velocity)",
+          "tempo": "Explode upward 0.5s",
+          "rest": "120s",
+          "cue": "Pull in a curved C-arc; drive bar down toward navel with maximum intent.",
+          "targetMuscles": ["Latissimus Dorsi", "Teres Major", "Biceps"],
+          "animation": { "id": "explosive_pullup", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Straight-Bar Dips (Deep Chest Touch)",
+          "sets": 4,
+          "dose": "8-10 reps",
+          "tempo": "2-1-1",
+          "rest": "90s",
+          "cue": "Descend until sternum touches the bar; press up to full lockout.",
+          "targetMuscles": ["Triceps", "Lower Pectorals"],
+          "animation": { "id": "straight_bar_dip", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Wall Handstand Push-Ups (Full Depth)",
+          "sets": 4,
+          "dose": "5-8 reps",
+          "tempo": "3-1-1",
+          "rest": "90s",
+          "cue": "Head touches floor in front of hands; press upward into full shrug.",
+          "targetMuscles": ["Anterior Deltoids", "Triceps", "Trapezius"],
+          "animation": { "id": "wall_hspu", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase3_coreArmor": [
+        {
+          "name": "Russian Dip Bar Transitions",
+          "sets": 3,
+          "dose": "6 reps",
+          "tempo": "Controlled transition",
+          "rest": "60s",
+          "cue": "Drop forearms onto parallel bars, roll up into dip extension.",
+          "targetMuscles": ["Tricep Tendons", "Pectorals"],
+          "animation": { "id": "russian_dip", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "combo_a_static_titans",
+    "tier": "A-Rank",
+    "tierTitle": "Static Titan",
+    "title": "The Static Titans (Full Front Lever & Straddle Planche Combo)",
+    "pairingType": "Elite Straight-Arm Antagonist (Pull + Push)",
+    "skills": ["Full Front Lever (10s)", "Straddle Planche (8s)"],
+    "biomechanicalRationale": "The ultimate horizontal static rivalry: 180° straight-arm lat pull force against extreme anterior deltoid straight-arm press force.",
+    "masteryBenchmark": {
+      "target": "10s Full Front Lever + 8s Straddle Planche",
+      "criteria": "Completely horizontal beam line, locked straight arms, zero hip sag"
+    },
+    "workout": {
+      "phase1_jointPrep": [
+        {
+          "name": "Heavy Bicep Tendon Curls (Straight-Arm Resilience)",
+          "sets": 3,
+          "dose": "12 reps",
+          "tempo": "3-1-2",
+          "rest": "60s",
+          "cue": "Condition distal bicep tendons for the immense shear load of straight-arm planches.",
+          "targetMuscles": ["Distal Bicep Tendon", "Brachialis"],
+          "animation": { "id": "bicep_prehab", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase2_skillAndStrength": [
+        {
+          "name": "Full Front Lever Isometric Hold",
+          "sets": 5,
+          "dose": "6-10s hold",
+          "tempo": "Max isometric tension",
+          "rest": "120s",
+          "cue": "Lock elbows like iron; pull bar down toward hips, body 100% horizontal.",
+          "targetMuscles": ["Latissimus Dorsi", "Core", "Teres Major"],
+          "animation": { "id": "front_lever", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Straddle Planche Hold (Floor / Parallettes)",
+          "sets": 5,
+          "dose": "5-8s hold",
+          "tempo": "Max isometric tension",
+          "rest": "120s",
+          "cue": "Lean shoulders past wrists; maximum protraction, legs spread wide with locked knees.",
+          "targetMuscles": ["Anterior Deltoids", "Bicep Tendons", "Serratus"],
+          "animation": { "id": "straddle_planche", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Front Lever Pull-Ups (Horizontal Rows)",
+          "sets": 4,
+          "dose": "4-6 reps",
+          "tempo": "2-1-2",
+          "rest": "90s",
+          "cue": "Hold horizontal body and pull chest into the bar.",
+          "targetMuscles": ["Lats", "Rhomboids", "Biceps"],
+          "animation": { "id": "front_lever_pullup", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Planche Lean Push-Ups (Forward Angle)",
+          "sets": 4,
+          "dose": "6-8 reps",
+          "tempo": "3-1-1",
+          "rest": "90s",
+          "cue": "Keep extreme forward lean; press upward into full protraction.",
+          "targetMuscles": ["Anterior Deltoids", "Triceps", "Pecs"],
+          "animation": { "id": "planche_lean_pushup", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase3_coreArmor": [
+        {
+          "name": "Weighted Dragon Flag Holds",
+          "sets": 3,
+          "dose": "15s hold",
+          "tempo": "Isometric",
+          "rest": "60s",
+          "cue": "Lock core like a bridge; resist any hip hinge.",
+          "targetMuscles": ["Core", "Glutes"],
+          "animation": { "id": "weighted_dragon_flag", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "combo_s_shadow_monarch",
+    "tier": "S-Rank",
+    "tierTitle": "Shadow Monarch (God Tier)",
+    "title": "The God Tier Apex (Full Planche & One-Arm Handstand / Victorian)",
+    "pairingType": "The Apex of Human Levitation",
+    "skills": ["Full Planche (10s)", "One-Arm Handstand (OAHS 10s)"],
+    "biomechanicalRationale": "The ultimate pinnacle of relative strength: Legs glued full planche horizontal levitation combined with single-palm vertical equilibrium.",
+    "masteryBenchmark": {
+      "target": "10s Full Planche + 10s OAHS (Each Palm)",
+      "criteria": "Zero leg separation, locked straight arms, unassisted single-palm balance"
+    },
+    "workout": {
+      "phase1_jointPrep": [
+        {
+          "name": "Extreme Wrist & Finger Tendon Loading",
+          "sets": 3,
+          "dose": "45s holds",
+          "tempo": "Controlled isometric",
+          "rest": "60s",
+          "cue": "Prepare wrists for single-point balance and full horizontal leverage.",
+          "targetMuscles": ["Wrist Flexors", "Collagen Sheaths"],
+          "animation": { "id": "extreme_wrist_prep", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase2_skillAndStrength": [
+        {
+          "name": "Full Planche Isometric Hold (Parallettes / Floor)",
+          "sets": 5,
+          "dose": "5-8s hold",
+          "tempo": "Max neurological tension",
+          "rest": "150s",
+          "cue": "Legs glued together, toes pointed, maximum protraction, shoulders far forward.",
+          "targetMuscles": ["Anterior Deltoids", "Biceps Brachii Tendons", "Core"],
+          "animation": { "id": "full_planche", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "One-Arm Handstand (OAHS) Balance Sets",
+          "sets": 6,
+          "dose": "5-10s hold attempts / arm",
+          "tempo": "Balance focus",
+          "rest": "90s",
+          "cue": "Shift weight over one palm; lock shoulder capsule, control balance via fingertips.",
+          "targetMuscles": ["Anterior Deltoid", "Rotator Cuff", "Upper Traps"],
+          "animation": { "id": "oahs", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Full Planche Push-Ups (Negative / Full)",
+          "sets": 4,
+          "dose": "3-5 reps",
+          "tempo": "3-1-1",
+          "rest": "120s",
+          "cue": "Lower in full horizontal line; drive back up to protracted planche lock.",
+          "targetMuscles": ["Anterior Deltoids", "Pectorals", "Triceps"],
+          "animation": { "id": "planche_pushup", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        },
+        {
+          "name": "Victorian Cross / High Inverted Rows",
+          "sets": 4,
+          "dose": "4-6 reps",
+          "tempo": "2-2-2",
+          "rest": "120s",
+          "cue": "Pull elbows down behind hips while suspended under dip bars/rings.",
+          "targetMuscles": ["Lats", "Posterior Delts", "Triceps Long Head"],
+          "animation": { "id": "victorian_pull", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ],
+      "phase3_coreArmor": [
+        {
+          "name": "The Manna Pelvic Compression Hold",
+          "sets": 4,
+          "dose": "8-10s hold",
+          "tempo": "Max compression",
+          "rest": "75s",
+          "cue": "Elevate pelvis past hands, press legs flat overhead toward ceiling.",
+          "targetMuscles": ["Triceps Depressors", "Abdominal Wall", "Hip Flexors"],
+          "animation": { "id": "manna", "loopGif": null, "youtubeUrl": "https://www.youtube.com/@kaimastery" }
+        }
+      ]
+    }
+  }
+]
