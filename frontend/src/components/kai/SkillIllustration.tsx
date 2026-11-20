@@ -8,7 +8,7 @@ interface SkillIllustrationProps {
 export const SkillIllustration: React.FC<SkillIllustrationProps> = ({ skillId, className = 'w-full h-52' }) => {
   const [imageError, setImageError] = useState(false);
 
-  const imageSrc = `/poses/${skillId}.png`;
+  const imageSrc = skillId === 'push_up' ? '/poses/kai_pushup_loop.gif' : `/poses/${skillId}.png`;
 
   return (
     <div className={`relative rounded-3xl bg-gradient-to-b from-[#F5F3FF] to-[#EDE9FE] border border-purple-200/80 p-3 flex flex-col items-center justify-center overflow-hidden shadow-inner ${className}`}>

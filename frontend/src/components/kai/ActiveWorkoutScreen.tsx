@@ -56,9 +56,10 @@ function getExerciseVisual(name: string, id: string): {
     };
   }
   if (query.includes('push') || query.includes('plank')) {
+    const isPushup = query.includes('push');
     return {
-      src: '/poses/push_up.png',
-      animClass: 'animate-exercise-pushup',
+      src: isPushup ? '/poses/kai_pushup_loop.gif' : '/poses/push_up.png',
+      animClass: isPushup ? '' : 'animate-exercise-pushup',
       kinematicName: 'Horizontal Scapular Protraction',
       accentColor: 'from-purple-600/20 to-slate-900/40'
     };

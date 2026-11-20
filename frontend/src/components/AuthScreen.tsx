@@ -63,6 +63,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthSuccess, onBackToL
     }
   };
 
+  const handleInstantDemoHunter = async () => {
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      const res = await loginApi('hunter@kaimastery.com', 'demo123');
+      setSuccessMessage('Entering Kai Mastery Vault as Shadow Hunter...');
+      setTimeout(() => {
+        onAuthSuccess(res.user, res.token);
+      }, 400);
+    } catch {
+      // fallback
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F4F3F9] flex items-center justify-center p-4 sm:p-6 lg:p-10 font-sans selection:bg-[#7C3AED] selection:text-white">
       {/* Outer Glow / Ambient Lighting */}
@@ -324,6 +340,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthSuccess, onBackToL
                   )}
                 </button>
               </div>
+
+              {/* Instant Guest / Demo Hunter Divider & Button */}
+              <div className="relative flex py-2 items-center">
+                <div className="flex-grow border-t border-slate-200"></div>
+                <span className="flex-shrink mx-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">or instant access</span>
+                <div className="flex-grow border-t border-slate-200"></div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleInstantDemoHunter}
+                disabled={isLoading}
+                className="w-full py-3.5 rounded-full bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 active:scale-[0.98] text-white font-black text-xs tracking-wide shadow-md shadow-purple-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <Flame className="w-4 h-4 text-amber-300" />
+                <span>Enter Instant Hunter Demo (No Password) →</span>
+              </button>
             </form>
 
             {/* Quick Switcher Prompt */}
