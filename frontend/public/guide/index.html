@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kai Calisthenics Foundation Guide — E-Rank Iron Armor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=Space+Grotesk:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090D16;
+      --card: #111827;
+      --card-border: #1F2937;
+      --accent: #E11D48;
+      --accent-glow: rgba(225, 29, 72, 0.35);
+      --purple: #8B5CF6;
+      --text: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --gold: #F59E0B;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+    header {
+      background: linear-gradient(180deg, rgba(225,29,72,0.15) 0%, rgba(9,13,22,0) 100%);
+      padding: 40px 20px 20px;
+      text-align: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(24px, 5vw, 36px);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    h1 span {
+      background: linear-gradient(90deg, #FF4D6D, #F43F5E, #FB7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 580px;
+      margin: 0 auto 16px;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .section-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+    }
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #FFF;
+    }
+    .law-item {
+      background: #0B0F19;
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+    .law-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #FDA4AF;
+      margin-bottom: 4px;
+    }
+    .law-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .skill-box {
+      background: #0B0F19;
+      border: 1px solid #1E293B;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .skill-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .skill-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFF;
+    }
+    .skill-tag {
+      background: rgba(225, 29, 72, 0.2);
+      color: #FB7185;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(225, 29, 72, 0.4);
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+      text-align: center;
+    }
+    .metric-pill {
+      background: #151D2F;
+      padding: 8px 4px;
+      border-radius: 8px;
+    }
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .metric-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFF;
+      margin-top: 2px;
+    }
+    .cue-list {
+      list-style: none;
+      font-size: 12.5px;
+      color: #D1D5DB;
+      margin-top: 8px;
+    }
+    .cue-list li {
+      margin-bottom: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .cue-list li::before {
+      content: '⚡';
+      color: var(--accent);
+    }
+    .locked-tier {
+      background: linear-gradient(135deg, rgba(30,27,75,0.7) 0%, rgba(17,24,39,0.9) 100%);
+      border: 2px dashed rgba(139,92,246,0.4);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 30px;
+    }
+    .lock-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+    .locked-tier h3 {
+      font-size: 18px;
+      font-weight: 900;
+      color: #C4B5FD;
+      margin-bottom: 6px;
+    }
+    .locked-tier p {
+      font-size: 13px;
+      color: #A5B4FC;
+      max-width: 480px;
+      margin: 0 auto 16px;
+    }
+    .cta-btn {
+      display: inline-block;
+      width: 100%;
+      background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
+      color: white;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 14px;
+      text-align: center;
+      padding: 14px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      transition: all 0.2s;
+    }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.5);
+    }
+    .secondary-btn {
+      display: inline-block;
+      width: 100%;
+      background: #1F2937;
+      color: #D1D5DB;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      border: 1px solid #374151;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">Official Hunter Blueprint</div>
+    <h1>KAI CALISTHENICS <span>MASTER GUIDE</span></h1>
+    <p class="subtitle">E-Rank Iron Armor Foundation & Biomechanical Mastery</p>
+    <a href="/guide/kai_calisthenics_foundation_guide.pdf" download="kai_calisthenics_foundation_guide.pdf" class="secondary-btn" style="max-width: 280px; margin: 0 auto; display: block;">
+      📥 Download PDF Copy (Printable)
+    </a>
+  </header>
+
+  <div class="container">
+    
+    <!-- 3 Iron Laws -->
+    <div class="section-card">
+      <h2>⚖️ The 3 Biomechanical Iron Laws</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+        90% of beginners fail to unlock advanced skills because they build bad movement patterns. Master these three laws before loading volume.
+      </p>
+
+      <div class="law-item">
+        <div class="law-title">1. The 45-Degree Arrow Trajectory</div>
+        <div class="law-desc">Never flare your elbows 90° outwards. Tucking humerus at 45° keeps the rotator cuff intact and routes torque directly through the sternal pectoralis.</div>
+      </div>
+
+      <div class="law-item">
+        <div class="law-title">2. Posterior Pelvic Tilt (Hollow Body Armor)</div>
+        <div class="law-desc">Squeeze glutes hard and rotate hips backward. A zero-sag spine is the foundational posture for Planche, Levers, and Handstands.</div>
+      </div>
+
+      <div class="law-item">
+        <div class="law-title">3. The 3-1-1 Controlled Tempo</div>
+        <div class="law-desc">3s controlled eccentric descent, 1s deadstop pause at maximum stretch, 1s explosive concentric push. Builds thick connective tendon density.</div>
+      </div>
+    </div>
+
+    <!-- E-Rank Skills -->
+    <div class="section-card">
+      <h2>⚔️ E-Rank Core Skill Set</h2>
+
+      <div class="skill-box">
+        <div class="skill-header">
+          <span class="skill-name">Skill #1: Deadstop Chest Push-Up</span>
+          <span class="skill-tag">Push / Horizontal</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-pill">
+            <div class="metric-label">Target Volume</div>
+            <div class="metric-val">4 Sets × 8-12</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Tempo</div>
+            <div class="metric-val">3-1-1 Strict</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Rest</div>
+            <div class="metric-val">90s</div>
+          </div>
+        </div>
+        <ul class="cue-list">
+          <li>Screw palms into the floor to activate external lat rotational stability.</li>
+          <li>Descend for 3 slow seconds until chest taps ground.</li>
+          <li>Pause 1 second without relaxing tension, then drive through palms to lockout.</li>
+        </ul>
+      </div>
+
+      <div class="skill-box">
+        <div class="skill-header">
+          <span class="skill-name">Skill #2: Dead Hang & Scapular Pull</span>
+          <span class="skill-tag">Pull / Vertical</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-pill">
+            <div class="metric-label">Target Volume</div>
+            <div class="metric-val">3 Sets × 30-45s</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Decompression</div>
+            <div class="metric-val">Spinal Stretch</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Rest</div>
+            <div class="metric-val">60s</div>
+          </div>
+        </div>
+        <ul class="cue-list">
+          <li>Overhand grip on high bar, arms shoulder-width apart.</li>
+          <li>Pull shoulder blades down and back without bending elbows.</li>
+          <li>Builds grip endurance and shoulder girdle durability required for Pull-Ups.</li>
+        </ul>
+      </div>
+
+      <div class="skill-box">
+        <div class="skill-header">
+          <span class="skill-name">Skill #3: Deep Goblet/Bodyweight Squat</span>
+          <span class="skill-tag">Legs / Kinetic Chain</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-pill">
+            <div class="metric-label">Target Volume</div>
+            <div class="metric-val">3 Sets × 15 Reps</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Depth</div>
+            <div class="metric-val">Below Parallel</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">Rest</div>
+            <div class="metric-val">60s</div>
+          </div>
+        </div>
+        <ul class="cue-list">
+          <li>Drive knees outward in line with second toe.</li>
+          <li>Achieve full ankle dorsiflexion and bottom range control.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Locked Tiers Hook -->
+    <div class="locked-tier">
+      <div class="lock-icon">🔒</div>
+      <h3>Higher Hunter Ranks Locked</h3>
+      <p>
+        D-Rank (Strict Pull-Ups & Korean Dips), C-Rank (Front & Back Levers), B-Rank (Clean Bar Muscle-Up & Free Handstand), and S-Rank (Full Planche) require real-time form benchmark evaluation.
+      </p>
+      <a href="/" class="cta-btn">
+        ⚡ Launch Kai Mastery App & Unlock D-Rank
+      </a>
+      <a href="https://www.youtube.com/@kai_mastery" target="_blank" class="secondary-btn">
+        Watch Complete Video Breakdowns on YouTube
+      </a>
+    </div>
+
+  </div>
+
+</body>
+</html>

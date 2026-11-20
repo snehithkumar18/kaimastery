@@ -228,7 +228,7 @@ const TEN_SKILLS: SkillItem[] = [
   }
 ];
 
-export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () => {
+export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ onGoToApp }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
@@ -703,13 +703,43 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                   </h3>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-purple-50 border-2 border-purple-200/90 text-center shadow-sm">
-                  <p className="text-xs sm:text-sm font-extrabold text-[#6D28D9] leading-snug">
-                    Full guide will be sent to you via email soon.
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-purple-50 border-2 border-purple-200/90 text-center shadow-sm space-y-3">
+                  <p className="text-sm font-black text-[#6D28D9] leading-snug">
+                    Your E-Rank Foundation Guide is Ready!
                   </p>
-                  <p className="text-[11px] font-bold text-slate-600 mt-1">
-                    Catch our upcoming updates below:
-                  </p>
+                  
+                  {/* Action 1: Instant PDF Download */}
+                  <a
+                    href="/guide/kai_calisthenics_foundation_guide.pdf"
+                    download="kai_calisthenics_foundation_guide.pdf"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-rose-600/30 active:scale-[0.98] transition-all"
+                  >
+                    <span>📥 Download Foundation Guide (PDF)</span>
+                  </a>
+
+                  {/* Action 2: Read Online Instantly */}
+                  <a
+                    href="/guide/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border-2 border-purple-300 hover:bg-purple-50 text-purple-900 font-extrabold text-xs shadow-sm transition-all"
+                  >
+                    <span>📖 Read Online (Instant Mobile Web Reader) ↗</span>
+                  </a>
+
+                  {/* Action 3: App Launch */}
+                  <button
+                    onClick={() => {
+                      if (onGoToApp) {
+                        onGoToApp();
+                      } else {
+                        window.location.href = '/';
+                      }
+                    }}
+                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-xs tracking-wider flex items-center justify-center gap-1.5 shadow transition-all cursor-pointer"
+                  >
+                    <span>⚡ Enter Kai Mastery App (Unlock D-Rank) →</span>
+                  </button>
                 </div>
 
                 {/* Direct Social Links */}
