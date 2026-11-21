@@ -41,6 +41,8 @@ const BiomechanicsMuscleLab = lazy(() =>
 const HunterComboTrackView = lazy(() =>
   import('./kai/HunterComboTrackView').then((m) => ({ default: m.HunterComboTrackView }))
 );
+import { HunterAwakeningModal } from './kai/HunterAwakeningModal';
+import { InstallPwaBanner } from './kai/InstallPwaBanner';
 
 function ComponentFallback({ text }: { text: string }) {
   return (
@@ -83,6 +85,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
 
   const [history, setHistory] = useState<any[]>([]);
   const [stats, setStats] = useState({ totalSessions: 0, totalSets: 0 });
+  const [awakeningData, setAwakeningData] = useState<{ level: number; skillName?: string } | null>(null);
 
   const { totalXp, currentRank, progressPercent } = useMemo(() => {
     return calculateAthleteXp(stats.totalSessions, masteredSkillIds.length, user.streak_days || 1);
@@ -130,6 +133,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
       if (token) {
         const res = await verifyMasteryApi(token, { currentSkillId, nextSkillId });
         setUser(res.user);
+      }
+      const targetId = nextSkillId || currentSkillId;
+      const targetSkill = ladder.find((s) => s.id === targetId);
+      if (targetSkill) {
+        setAwakeningData({
+          level: targetSkill.level,
+          skillName: targetSkill.name
+        });
       }
     } catch (err: any) {
       console.error('Verify error:', err);
@@ -193,6 +204,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
     <div className="min-h-screen bg-[#F4F3F9] flex flex-col items-center p-4 sm:p-6 font-sans">
       <div className="w-full max-w-[440px] sm:max-w-[460px] pb-24">
         
+        {/* PWA Mobile Add-to-Home-Screen Install Banner */}
+        <InstallPwaBanner />
+
         {/* Top Header */}
         <div className="flex items-center justify-between py-4 px-2">
           <div className="flex items-center gap-3">
@@ -746,6 +760,15 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
               token={token}
             />
           </Suspense>
+        )}
+
+        {/* Anime Hunter Rank Up & Awakening Protocol Modal */}
+        {awakeningData && (
+          <HunterAwakeningModal
+            level={awakeningData.level}
+            unlockedSkillName={awakeningData.skillName}
+            onClose={() => setAwakeningData(null)}
+          />
         )}
 
       </div>

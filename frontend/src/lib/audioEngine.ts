@@ -1,8 +1,28 @@
-// Web Audio & Speech Engine for Kai Mastery
+// Web Audio & Speech Engine for Kai Mastery with Exact BrianNeural Voicepacks
+
+export type KaiVoiceCue =
+  | 'workout_start'
+  | 'pushup_cue'
+  | 'squat_cue'
+  | 'pullup_cue'
+  | 'dips_cue'
+  | 'elbow_lever_cue'
+  | 'lsit_cue'
+  | 'handstand_cue'
+  | 'muscleup_cue'
+  | 'front_lever_cue'
+  | 'planche_cue'
+  | 'rest_10s'
+  | 'set_complete'
+  | 'workout_finished'
+  | 'awakening_level_up'
+  | 'countdown_ready'
+  | 'form_discomfort_warning';
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = false;
+  private currentAudio: HTMLAudioElement | null = null;
 
   private getContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -20,15 +40,66 @@ class AudioEngine {
 
   public setMuted(muted: boolean) {
     this.isMuted = muted;
+    if (muted && this.currentAudio) {
+      this.currentAudio.pause();
+    }
   }
 
   public toggleMute(): boolean {
     this.isMuted = !this.isMuted;
+    if (this.isMuted && this.currentAudio) {
+      this.currentAudio.pause();
+    }
     return this.isMuted;
   }
 
   public getMuted(): boolean {
     return this.isMuted;
+  }
+
+  /**
+   * Play exact video narrator voice (en-US-BrianNeural) generated audio cue
+   */
+  public playKaiVoice(cue: KaiVoiceCue, fallbackText?: string): Promise<void> {
+    if (this.isMuted) return Promise.resolve();
+
+    return new Promise((resolve) => {
+      try {
+        if (this.currentAudio) {
+          this.currentAudio.pause();
+          this.currentAudio = null;
+        }
+
+        const audio = new Audio(`/audio/voice/${cue}.mp3`);
+        audio.volume = 0.95;
+        this.currentAudio = audio;
+
+        audio.onended = () => {
+          this.currentAudio = null;
+          resolve();
+        };
+
+        audio.onerror = () => {
+          this.currentAudio = null;
+          if (fallbackText) {
+            this.speakKai(fallbackText);
+          }
+          resolve();
+        };
+
+        audio.play().catch(() => {
+          if (fallbackText) {
+            this.speakKai(fallbackText);
+          }
+          resolve();
+        });
+      } catch {
+        if (fallbackText) {
+          this.speakKai(fallbackText);
+        }
+        resolve();
+      }
+    });
   }
 
   /**
@@ -62,10 +133,8 @@ class AudioEngine {
    */
   public playCountdownTick(isFinal: boolean = false) {
     if (isFinal) {
-      // High triumphant chime
       this.playTone(1046.5, 0.35, 'triangle'); // C6
     } else {
-      // Short prep tick
       this.playTone(659.25, 0.12, 'sine'); // E5
     }
   }
@@ -83,7 +152,6 @@ class AudioEngine {
       const gain = ctx.createGain();
 
       osc.type = 'sine';
-      // Pitch ramp simulating a water bubble / droplet
       osc.frequency.setValueAtTime(580, ctx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
 
@@ -134,12 +202,18 @@ class AudioEngine {
   public playRankUpFanfare() {
     if (this.isMuted) return;
     try {
-      const chords = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]; // C5, E5, G5, C6, E6, G6
+      // Play dramatic anime awakening chord sequence
+      const chords = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]; // C5 to G6
       chords.forEach((freq, idx) => {
         setTimeout(() => {
           this.playTone(freq, 0.35, 'triangle');
         }, idx * 90);
       });
+
+      // Voice prompt: exact BrianNeural awakening
+      setTimeout(() => {
+        this.playKaiVoice('awakening_level_up');
+      }, 500);
     } catch (_) {}
   }
 
@@ -177,24 +251,23 @@ class AudioEngine {
   }
 
   /**
-   * Spoken voice cue from Kai Sensei
+   * Fallback spoken voice cue
    */
   public speakKai(text: string) {
     if (this.isMuted) return;
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
 
     try {
-      window.speechSynthesis.cancel(); // Stop any pending speech
+      window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.05; // Slightly athletic cadence
-      utterance.pitch = 0.95; // Confident, calm tone
+      utterance.rate = 1.05;
+      utterance.pitch = 0.95;
       utterance.volume = 0.85;
 
-      // Pick an english voice if available
       const voices = window.speechSynthesis.getVoices();
       const preferred = voices.find(
-        (v) => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('David'))
+        (v) => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Brian') || v.name.includes('Google') || v.name.includes('David'))
       );
       if (preferred) {
         utterance.voice = preferred;

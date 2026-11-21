@@ -19,6 +19,22 @@ import {
 } from 'lucide-react';
 import { BiomechanicsVideoPlayer } from './BiomechanicsVideoPlayer';
 import { audioEngine } from '../../lib/audioEngine';
+import type { KaiVoiceCue } from '../../lib/audioEngine';
+
+function getVoiceCueForExercise(name: string): KaiVoiceCue {
+  const n = name.toLowerCase();
+  if (n.includes('push') || n.includes('plank')) return 'pushup_cue';
+  if (n.includes('squat') || n.includes('lunge')) return 'squat_cue';
+  if (n.includes('pull') || n.includes('hang') || n.includes('row')) return 'pullup_cue';
+  if (n.includes('dip')) return 'dips_cue';
+  if (n.includes('elbow') || (n.includes('lever') && n.includes('elbow'))) return 'elbow_lever_cue';
+  if (n.includes('l-sit') || n.includes('lsit') || n.includes('compression')) return 'lsit_cue';
+  if (n.includes('handstand') || n.includes('pike') || n.includes('overhead')) return 'handstand_cue';
+  if (n.includes('muscle')) return 'muscleup_cue';
+  if (n.includes('front lever') || n.includes('lever')) return 'front_lever_cue';
+  if (n.includes('planche')) return 'planche_cue';
+  return 'pushup_cue';
+}
 
 export interface ActiveWorkoutPlan {
   title: string;
@@ -209,9 +225,9 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
   const currentBlock = blocks[currentBlockIndex] || blocks[0];
   const visual = getExerciseVisual(currentBlock.name, currentBlock.id);
 
-  // Announce workout start
+  // Announce workout start with video-exact voice
   useEffect(() => {
-    audioEngine.speakKai(`${phaseLabel}. Form and tendon integrity before ego.`);
+    audioEngine.playKaiVoice('workout_start', `${phaseLabel}. Form and tendon integrity before ego.`);
   }, []);
 
   // Main session timer interval
@@ -223,11 +239,13 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
 
       if (isResting && !isTimerPaused) {
         setRestSecondsRemaining((prev) => {
-          if (prev <= 4 && prev > 1) {
+          if (prev === 10) {
+            audioEngine.playKaiVoice('rest_10s', 'Ten seconds remaining.');
+          } else if (prev <= 4 && prev > 1) {
             audioEngine.playCountdownTick(false);
           } else if (prev === 1) {
             audioEngine.playCountdownTick(true);
-            audioEngine.speakKai('Rest complete. Lock in!');
+            audioEngine.playKaiVoice('countdown_ready', 'Rest complete. Lock in!');
             setIsResting(false);
             return 0;
           }
@@ -320,7 +338,7 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
       setCurrentSetNumber((prev) => prev + 1);
       setRestSecondsRemaining(currentBlock.restSec);
       setIsResting(true);
-      audioEngine.speakKai('Set logged. Sip water and breathe deep.');
+      audioEngine.playKaiVoice('set_complete', 'Set logged. Sip water and breathe deep.');
     } else {
       // Move to next exercise block
       if (currentBlockIndex < blocks.length - 1) {
@@ -329,19 +347,20 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
         setCurrentSetNumber(1);
         setRestSecondsRemaining(blocks[nextIndex].restSec);
         setIsResting(true);
-        audioEngine.speakKai(`Exercise complete. Next: ${blocks[nextIndex].name}`);
+        const nextCue = getVoiceCueForExercise(blocks[nextIndex].name);
+        audioEngine.playKaiVoice(nextCue, `Exercise complete. Next: ${blocks[nextIndex].name}`);
       } else {
         // Entire workout finished!
         setIsWorkoutCompleted(true);
         audioEngine.playSuccessFanfare();
-        audioEngine.speakKai('Session complete! Outstanding calisthenics discipline.');
+        audioEngine.playKaiVoice('workout_finished', 'Session complete! Outstanding calisthenics discipline.');
       }
     }
   };
 
   const handlePainStop = () => {
     setDiscomfortReported(true);
-    audioEngine.speakKai('Joint protection triggered. Ending session safely.');
+    audioEngine.playKaiVoice('form_discomfort_warning', 'Joint protection triggered. Ending session safely.');
     alert('Discomfort flagged. Kai safety engine activated: session will now close cleanly to protect your joints.');
     onFinishWorkout({
       durationSeconds: elapsedTotalSeconds,
@@ -489,13 +508,26 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
             </div>
           </div>
 
-          {/* Sensei Form Cue Banner */}
-          <div className="relative z-10 mt-3 p-2.5 rounded-2xl bg-black/40 border border-slate-800 text-xs text-slate-300 flex items-start gap-2">
-            <span className="text-base leading-none">🥋</span>
-            <div className="flex-1 text-[11px] leading-tight">
-              <span className="font-extrabold text-purple-300">Kai Sensei Cue:</span>{' '}
-              <span className="text-slate-300">{currentBlock.cue}</span>
+          {/* Sensei Form Cue Banner with exact BrianNeural voice audio trigger */}
+          <div className="relative z-10 mt-3 p-2.5 rounded-2xl bg-black/50 border border-slate-800 text-xs text-slate-300 flex items-center justify-between gap-2">
+            <div className="flex items-start gap-2 flex-1">
+              <span className="text-base leading-none">🥋</span>
+              <div className="text-[11px] leading-tight">
+                <span className="font-extrabold text-purple-300">Kai Sensei Cue:</span>{' '}
+                <span className="text-slate-300">{currentBlock.cue}</span>
+              </div>
             </div>
+            <button
+              onClick={() => {
+                const cue = getVoiceCueForExercise(currentBlock.name);
+                audioEngine.playKaiVoice(cue, currentBlock.cue);
+              }}
+              title="Play Kai Video Voice (BrianNeural)"
+              className="px-2 py-1 rounded-xl bg-purple-900/60 hover:bg-purple-800 text-purple-200 border border-purple-500/40 flex items-center gap-1 text-[10px] font-black shrink-0 transition-colors cursor-pointer shadow-sm"
+            >
+              <Volume2 className="w-3.5 h-3.5 text-amber-300" />
+              <span>Voice</span>
+            </button>
           </div>
         </div>
 
