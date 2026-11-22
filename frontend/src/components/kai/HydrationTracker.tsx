@@ -51,6 +51,7 @@ export const HydrationTracker: React.FC<HydrationTrackerProps> = ({
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [customGoalInput, setCustomGoalInput] = useState(recommendedGoal.toString());
   const [recentAdd, setRecentAdd] = useState<number | null>(null);
+  const [showAlertBanner, setShowAlertBanner] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -100,6 +101,25 @@ export const HydrationTracker: React.FC<HydrationTrackerProps> = ({
       }
     } catch (_) {}
   }, [todayKey, recommendedGoal]);
+
+  // Periodic Hydration Reminder Engine (Every 45 mins if enabled)
+  useEffect(() => {
+    if (!remindersEnabled) return;
+
+    const interval = setInterval(() => {
+      setShowAlertBanner(true);
+      audioEngine.playWaterDrop();
+      audioEngine.speakKai('Tendon hydration alert. Drink water to protect joint elasticity.');
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification('💧 Kai Tendon Hydration Alert', {
+          body: 'Time to drink 250ml water! Maintain collagen elasticity.',
+          icon: '/favicon.svg'
+        });
+      }
+    }, 45 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, [remindersEnabled]);
 
   // Persist updates
   const saveState = (newMl: number, newGoal: number, newReminders: boolean, newStreak: number) => {
@@ -326,6 +346,43 @@ export const HydrationTracker: React.FC<HydrationTrackerProps> = ({
         </div>
       )}
 
+      {/* Active Hydration Alert Banner */}
+      {showAlertBanner && (
+        <div className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-sky-600 text-white shadow-lg flex items-center justify-between gap-3 relative z-10 animate-in fade-in">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <Droplets className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider block text-sky-100">
+                Tendon Hydration Alert
+              </span>
+              <p className="text-xs font-bold leading-tight">
+                Drink 250ml water now to maintain joint collagen elasticity!
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={() => {
+                handleAddWater(250);
+                setShowAlertBanner(false);
+              }}
+              className="px-3 py-1.5 rounded-xl bg-white text-sky-800 font-black text-xs shadow hover:bg-sky-50 transition-all cursor-pointer"
+            >
+              Drink 250ml
+            </button>
+            <button
+              onClick={() => setShowAlertBanner(false)}
+              className="p-1 text-white/80 hover:text-white rounded-lg transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main Hydration Display: Circular Ring + Quick Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center my-3 relative z-10">
         
@@ -489,28 +546,43 @@ export const HydrationTracker: React.FC<HydrationTrackerProps> = ({
       {/* Bottom Controls: Notifications Toggle + Kai Audio Voice */}
       <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between text-xs relative z-10">
         
-        {/* Water Reminder Toggle */}
-        <button
-          type="button"
-          onClick={toggleReminders}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
-            remindersEnabled
-              ? 'bg-sky-50 border-sky-300 text-sky-800'
-              : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          {remindersEnabled ? (
-            <>
-              <Bell className="w-3.5 h-3.5 text-sky-600 animate-bounce" />
-              <span>Hydration Reminders ON</span>
-            </>
-          ) : (
-            <>
-              <BellOff className="w-3.5 h-3.5 text-slate-400" />
-              <span>Enable Reminders</span>
-            </>
-          )}
-        </button>
+        {/* Water Reminder Toggle & Test Alert */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleReminders}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
+              remindersEnabled
+                ? 'bg-sky-50 border-sky-300 text-sky-800'
+                : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            {remindersEnabled ? (
+              <>
+                <Bell className="w-3.5 h-3.5 text-sky-600 animate-bounce" />
+                <span>Reminders ON</span>
+              </>
+            ) : (
+              <>
+                <BellOff className="w-3.5 h-3.5 text-slate-400" />
+                <span>Enable Reminders</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowAlertBanner(true);
+              audioEngine.playWaterDrop();
+              audioEngine.speakKai('Tendon hydration alert. Drink water to protect joint elasticity.');
+            }}
+            title="Test Hydration Audio & Visual Alert"
+            className="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-800 text-[10px] font-bold transition-colors cursor-pointer"
+          >
+            Test Alert 🔔
+          </button>
+        </div>
 
         {/* Coach Voice Feedback Button */}
         <button

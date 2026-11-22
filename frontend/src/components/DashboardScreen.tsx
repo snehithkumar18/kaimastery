@@ -35,6 +35,9 @@ const HydrationTracker = lazy(() =>
 const NutritionMacroCalculator = lazy(() =>
   import('./kai/NutritionMacroCalculator').then((m) => ({ default: m.NutritionMacroCalculator }))
 );
+const DailyNutritionScanner = lazy(() =>
+  import('./kai/DailyNutritionScanner').then((m) => ({ default: m.DailyNutritionScanner }))
+);
 const BiomechanicsMuscleLab = lazy(() =>
   import('./kai/BiomechanicsMuscleLab').then((m) => ({ default: m.BiomechanicsMuscleLab }))
 );
@@ -66,6 +69,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
   const [activeWorkoutPlan, setActiveWorkoutPlan] = useState<any>(null);
   const [guidePhase, setGuidePhase] = useState<'foundation' | 'peak'>('foundation');
   const [ladderSubView, setLadderSubView] = useState<'ladder' | 'combos'>('ladder');
+  const [nutritionSubView, setNutritionSubView] = useState<'scanner' | 'calculator'>('scanner');
   
   const token = localStorage.getItem('kai_auth_token') || '';
 
@@ -538,11 +542,45 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           </div>
         )}
 
-        {/* TAB: PERSONALIZED NUTRITION & MACROS */}
+        {/* TAB: PERSONALIZED NUTRITION, CALORIE SCANNER & MACROS */}
         {activeTab === 'nutrition' && (
-          <Suspense fallback={<ComponentFallback text="Calibrating Athlete Macros & Diet..." />}>
-            <NutritionMacroCalculator />
-          </Suspense>
+          <div className="space-y-3">
+            {/* Sub-View Switcher Pills */}
+            <div className="flex items-center gap-1.5 p-1 bg-white rounded-2xl border border-purple-200 shadow-sm">
+              <button
+                onClick={() => setNutritionSubView('scanner')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  nutritionSubView === 'scanner'
+                    ? 'bg-purple-600 text-white shadow-md'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Utensils className="w-3.5 h-3.5" />
+                <span>Food Scanner & Swaps 📸</span>
+              </button>
+              <button
+                onClick={() => setNutritionSubView('calculator')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  nutritionSubView === 'calculator'
+                    ? 'bg-purple-600 text-white shadow-md'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" />
+                <span>Macro Calculator ⚖️</span>
+              </button>
+            </div>
+
+            {nutritionSubView === 'scanner' ? (
+              <Suspense fallback={<ComponentFallback text="Loading Food & Nutrition Scanner..." />}>
+                <DailyNutritionScanner />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<ComponentFallback text="Calibrating Athlete Macros & Diet..." />}>
+                <NutritionMacroCalculator />
+              </Suspense>
+            )}
+          </div>
         )}
 
         {/* TAB: TENDON HYDRATION & WATER TRACKER */}
