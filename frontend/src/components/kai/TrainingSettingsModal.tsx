@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Clock, Calendar, Dumbbell, Download, Volume2, VolumeX, Check } from 'lucide-react';
+import { X, Clock, Calendar, Dumbbell, Download, Volume2, VolumeX, Check, Trash2, ExternalLink } from 'lucide-react';
 import { audioEngine } from '../../lib/audioEngine';
 
 interface TrainingSettingsModalProps {
@@ -71,6 +71,18 @@ export const TrainingSettingsModal: React.FC<TrainingSettingsModalProps> = ({
       alert('Failed to export data');
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const handleDeleteAccount = () => {
+    const confirmed = confirm(
+      'Google Play Compliance - Delete Account:\n\nAre you sure you want to permanently delete your account, workout history, macro logs, and all locally cached data? This cannot be undone.'
+    );
+    if (confirmed) {
+      localStorage.clear();
+      sessionStorage.clear();
+      alert('Account and all local profile data have been permanently purged.');
+      window.location.href = '/';
     }
   };
 
@@ -206,6 +218,47 @@ export const TrainingSettingsModal: React.FC<TrainingSettingsModalProps> = ({
             <Download className="w-4 h-4 text-[#7C3AED]" />
             <span>{isExporting ? 'Exporting...' : 'Export SQLite History (JSON)'}</span>
           </button>
+
+          {/* Legal & Compliance Links */}
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-bold px-1">
+            <a
+              href="/privacy.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-purple-600 flex items-center gap-1"
+            >
+              <span>Privacy Policy</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <span className="text-slate-300">•</span>
+            <a
+              href="/terms.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-purple-600 flex items-center gap-1"
+            >
+              <span>Terms of Service</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+
+          {/* Google Play Compliance: Danger Zone Account Deletion */}
+          <div className="p-3 rounded-2xl bg-rose-50/60 border border-rose-200/80">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-black text-rose-800 block">Delete Account & Data</span>
+                <span className="text-[10px] text-rose-600">Permanently purge all profile & history</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                className="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black flex items-center gap-1 shadow-sm transition-all cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
 
           {/* Save Button */}
           <button

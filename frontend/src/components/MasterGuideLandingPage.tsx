@@ -1116,7 +1116,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
             <span className="font-extrabold tracking-tight">KAI MASTERY</span>
           </div>
 
-          <div className="flex items-center gap-4 text-slate-400 font-semibold">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-slate-400 font-semibold text-[11px]">
             <a
               href="https://www.youtube.com/@kai_mastery"
               target="_blank"
@@ -1135,6 +1135,24 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
             >
               <span>Instagram</span>
               <ExternalLink className="w-3 h-3" />
+            </a>
+            <span>&bull;</span>
+            <a
+              href="/privacy.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-purple-400 transition-colors"
+            >
+              <span>Privacy Policy</span>
+            </a>
+            <span>&bull;</span>
+            <a
+              href="/terms.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-purple-400 transition-colors"
+            >
+              <span>Terms</span>
             </a>
           </div>
 
