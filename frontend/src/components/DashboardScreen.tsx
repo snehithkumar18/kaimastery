@@ -38,6 +38,15 @@ const NutritionMacroCalculator = lazy(() =>
 const DailyNutritionScanner = lazy(() =>
   import('./kai/DailyNutritionScanner').then((m) => ({ default: m.DailyNutritionScanner }))
 );
+const DailyHunterQuests = lazy(() =>
+  import('./kai/DailyHunterQuests').then((m) => ({ default: m.DailyHunterQuests }))
+);
+const HunterStatusSheet = lazy(() =>
+  import('./kai/HunterStatusSheet').then((m) => ({ default: m.HunterStatusSheet }))
+);
+const ConsistencyHeatmap = lazy(() =>
+  import('./kai/ConsistencyHeatmap').then((m) => ({ default: m.ConsistencyHeatmap }))
+);
 const BiomechanicsMuscleLab = lazy(() =>
   import('./kai/BiomechanicsMuscleLab').then((m) => ({ default: m.BiomechanicsMuscleLab }))
 );
@@ -366,6 +375,13 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
                 </div>
               </div>
             </div>
+
+            {/* Daily Solo Leveling System Quests */}
+            <Suspense fallback={null}>
+              <DailyHunterQuests
+                workoutsLoggedToday={stats.totalSessions > 0 ? 1 : 0}
+              />
+            </Suspense>
 
             {/* Progressive Overload Adaptation Proposal */}
             <Suspense fallback={null}>
@@ -706,15 +722,32 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           </div>
         )}
 
-        {/* TAB 4: WORKOUT HISTORY & LOGS */}
+        {/* TAB 4: HUNTER STATUS WINDOW, CONSISTENCY MATRIX & LOGS */}
         {activeTab === 'history' && (
-          <div className="space-y-3">
-            <div className="px-2">
+          <div className="space-y-4">
+            {/* Solo Leveling Holographic Hunter Status Window */}
+            <Suspense fallback={<ComponentFallback text="Calibrating Hunter Status Window..." />}>
+              <HunterStatusSheet
+                user={user}
+                totalSessions={stats.totalSessions}
+                masteredCount={masteredSkillIds.length}
+              />
+            </Suspense>
+
+            {/* 28-Day Consistency Matrix Heatmap */}
+            <Suspense fallback={null}>
+              <ConsistencyHeatmap
+                history={history}
+                streakDays={user.streak_days || 1}
+              />
+            </Suspense>
+
+            <div className="px-2 pt-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#7C3AED]">
-                Archive & Evidence
+                Combat Evidence
               </span>
               <h3 className="text-base font-extrabold text-slate-900">
-                Workout History ({history.length})
+                Workout Session Logs ({history.length})
               </h3>
             </div>
 
@@ -727,7 +760,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
                 <div key={item.id} className="bg-white rounded-2xl p-4 border border-purple-50 shadow-sm flex items-center justify-between">
                   <div>
                     <h4 className="text-xs font-bold text-slate-900">{item.template_name}</h4>
-                    <span className="text-[10px] text-slate-400">{item.completed_at}</span>
+                    <span className="text-[10px] text-slate-400">{item.completed_at || item.created_at}</span>
                   </div>
                   <div className="text-right">
                     <span className="text-xs font-bold text-[#7C3AED] block">{item.sets_completed} Sets</span>
