@@ -105,6 +105,10 @@ class AudioEngine {
   /**
    * Crisp synthetic beep tone
    */
+  public playChime(freq: number = 880) {
+    this.playTone(freq, 0.12, 'sine');
+  }
+
   public playTone(freq: number = 880, duration: number = 0.12, type: OscillatorType = 'sine') {
     if (this.isMuted) return;
     try {

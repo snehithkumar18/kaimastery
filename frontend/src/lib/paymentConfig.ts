@@ -1,0 +1,229 @@
+/**
+ * KAI MASTERY - Unified Payment & Paywall Configuration
+ * Dual-Engine Architecture:
+ * - India: Cashfree Payments (0% UPI fee, 1-tap PhonePe/GPay, 15-min INR settlement)
+ * - International: Dodo Payments (1-tap Apple Pay/Face ID, 150+ currencies, 100% global VAT/tax handled)
+ */
+
+export type PaymentRegion = 'IN' | 'INTL';
+export type ProTier = 'hunter_pass' | 'monarch_lifetime';
+
+export interface PricingPlan {
+  id: ProTier;
+  title: string;
+  tagline: string;
+  badge?: string;
+  popular?: boolean;
+  price: {
+    IN: {
+      currency: 'INR';
+      symbol: '₹';
+      original: number;
+      discounted: number;
+      savingsPercent: number;
+    };
+    INTL: {
+      currency: 'USD';
+      symbol: '$';
+      original: number;
+      discounted: number;
+      savingsPercent: number;
+    };
+  };
+  features: string[];
+}
+
+export const PRO_TIERS: PricingPlan[] = [
+  {
+    id: 'hunter_pass',
+    title: 'Hunter Pro Awakening Pass',
+    tagline: 'Complete access to all 10 Calisthenics Mastery Tiers & Brian Neural Voice',
+    badge: 'MOST POPULAR',
+    popular: true,
+    price: {
+      IN: {
+        currency: 'INR',
+        symbol: '₹',
+        original: 1999,
+        discounted: 499,
+        savingsPercent: 75,
+      },
+      INTL: {
+        currency: 'USD',
+        symbol: '$',
+        original: 49.99,
+        discounted: 14.99,
+        savingsPercent: 70,
+      },
+    },
+    features: [
+      'Unlock all 10 Calisthenics Mastery Levels (Push-Up to Planche & Lever)',
+      '17-Track Official Brian Neural AI Voicepack Coach in real-time sets',
+      'Interactive 3D Biomechanics & Muscle Activation Radar',
+      'Unlimited Calorie & Nutrient Scanner with Hunter Clean Food Swaps',
+      'Active 45-Min Tendon Hydration Audio Reminders',
+      '28-Day Consistency Matrix Heatmap & Solo Leveling Rank HUD',
+      'Certificate of Hunter Rank Awakening',
+    ],
+  },
+  {
+    id: 'monarch_lifetime',
+    title: 'Shadow Monarch Lifetime',
+    tagline: 'Permanent lifetime access to all future skills, AI updates & VIP status',
+    badge: 'BEST VALUE',
+    popular: false,
+    price: {
+      IN: {
+        currency: 'INR',
+        symbol: '₹',
+        original: 5999,
+        discounted: 1499,
+        savingsPercent: 75,
+      },
+      INTL: {
+        currency: 'USD',
+        symbol: '$',
+        original: 129.99,
+        discounted: 39.99,
+        savingsPercent: 69,
+      },
+    },
+    features: [
+      'Everything in Hunter Pro Awakening Pass included for life',
+      'Permanent S-Rank VIP Badge on Hunter Status Sheet',
+      'Direct priority calibration queue with Kai Sensei Engine',
+      'Early access to all upcoming Calisthenics Combo Tracks',
+      'Zero recurring renewal fees forever',
+    ],
+  },
+];
+
+/**
+ * Auto-detect user region based on browser timezone and locale
+ */
+export function detectUserRegion(): PaymentRegion {
+  try {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (
+      timeZone === 'Asia/Kolkata' ||
+      timeZone === 'Asia/Calcutta' ||
+      timeZone.startsWith('Asia/Colombo')
+    ) {
+      return 'IN';
+    }
+
+    const languages = navigator.languages || [navigator.language];
+    for (const lang of languages) {
+      if (lang.endsWith('-IN') || lang === 'hi' || lang === 'te' || lang === 'ta') {
+        return 'IN';
+      }
+    }
+  } catch (_) {
+    // fallback to India default if unable to inspect
+  }
+
+  // Default to IN if unsure, or INTL for non-Indian timezones
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if (tz.includes('Europe') || tz.includes('America') || tz.includes('London') || tz.includes('Amsterdam')) {
+    return 'INTL';
+  }
+
+  return 'IN';
+}
+
+const LOCAL_STORAGE_PRO_KEY = 'kai_hunter_pro_pass';
+const LOCAL_STORAGE_PRO_TIER_KEY = 'kai_hunter_pro_tier';
+
+export function isUserPro(): boolean {
+  if (typeof window === 'undefined') return false;
+  return localStorage.getItem(LOCAL_STORAGE_PRO_KEY) === 'true';
+}
+
+export function getUserProTier(): ProTier | null {
+  if (typeof window === 'undefined') return null;
+  return (localStorage.getItem(LOCAL_STORAGE_PRO_TIER_KEY) as ProTier) || null;
+}
+
+export function setUserProStatus(isPro: boolean, tier: ProTier = 'hunter_pass'): void {
+  if (typeof window === 'undefined') return;
+  if (isPro) {
+    localStorage.setItem(LOCAL_STORAGE_PRO_KEY, 'true');
+    localStorage.setItem(LOCAL_STORAGE_PRO_TIER_KEY, tier);
+  } else {
+    localStorage.removeItem(LOCAL_STORAGE_PRO_KEY);
+    localStorage.removeItem(LOCAL_STORAGE_PRO_TIER_KEY);
+  }
+}
+
+/**
+ * Cashfree configuration & checkout launcher
+ */
+export interface CashfreeCheckoutOptions {
+  tier: ProTier;
+  customerName: string;
+  customerEmail: string;
+  customerPhone?: string;
+  onSuccess?: () => void;
+  onFailure?: (error: any) => void;
+}
+
+export async function launchCashfreeCheckout(options: CashfreeCheckoutOptions): Promise<void> {
+  const plan = PRO_TIERS.find((p) => p.id === options.tier) || PRO_TIERS[0];
+  const amount = plan.price.IN.discounted;
+
+  // Custom Cashfree Payment Link or API endpoint
+  const cashfreePaymentLink = import.meta.env.VITE_CASHFREE_PAYMENT_LINK || '';
+
+  if (cashfreePaymentLink) {
+    // If a payment link is provided in environment variables, redirect to it
+    const url = new URL(cashfreePaymentLink);
+    url.searchParams.set('customer_name', options.customerName);
+    url.searchParams.set('customer_email', options.customerEmail);
+    url.searchParams.set('amount', amount.toString());
+    window.location.href = url.toString();
+    return;
+  }
+
+  // Fallback demo/sandbox simulator for instant activation
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      setUserProStatus(true, options.tier);
+      if (options.onSuccess) options.onSuccess();
+      resolve();
+    }, 1200);
+  });
+}
+
+/**
+ * Dodo Payments configuration & checkout launcher
+ */
+export interface DodoCheckoutOptions {
+  tier: ProTier;
+  customerEmail?: string;
+  onSuccess?: () => void;
+  onFailure?: (error: any) => void;
+}
+
+export async function launchDodoCheckout(options: DodoCheckoutOptions): Promise<void> {
+  const plan = PRO_TIERS.find((p) => p.id === options.tier) || PRO_TIERS[0];
+  const dodoCheckoutUrl = import.meta.env.VITE_DODO_PAYMENTS_URL || '';
+
+  if (dodoCheckoutUrl) {
+    const url = new URL(dodoCheckoutUrl);
+    if (options.customerEmail) {
+      url.searchParams.set('email', options.customerEmail);
+    }
+    url.searchParams.set('tier', plan.id);
+    window.location.href = url.toString();
+    return;
+  }
+
+  // Fallback demo/sandbox simulator
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      setUserProStatus(true, options.tier);
+      if (options.onSuccess) options.onSuccess();
+      resolve();
+    }, 1200);
+  });
+}

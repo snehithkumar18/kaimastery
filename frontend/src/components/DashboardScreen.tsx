@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import type { User, SkillLadderItem, SkillComboTrack } from '../types';
-import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils, Zap } from 'lucide-react';
+import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils, Zap, Crown } from 'lucide-react';
 import { getKaiLine } from '../content';
 import skillLadderData from '../content/skill_ladder.json';
 import { KaiSenseiCard } from './kai/KaiSenseiCard';
@@ -54,6 +54,8 @@ const HunterComboTrackView = lazy(() =>
   import('./kai/HunterComboTrackView').then((m) => ({ default: m.HunterComboTrackView }))
 );
 import { HunterAwakeningModal } from './kai/HunterAwakeningModal';
+import { HunterProPassModal } from './kai/HunterProPassModal';
+import { isUserPro } from '../lib/paymentConfig';
 import { InstallPwaBanner } from './kai/InstallPwaBanner';
 
 function ComponentFallback({ text }: { text: string }) {
@@ -75,6 +77,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
   const [activeTab, setActiveTab] = useState<'today' | 'ladder' | 'nutrition' | 'hydration' | 'exercises' | 'history'>('today');
   const [isWorkoutActive, setIsWorkoutActive] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isPaywallOpen, setIsPaywallOpen] = useState(false);
+  const [isProUser, setIsProUser] = useState(() => isUserPro());
   const [activeWorkoutPlan, setActiveWorkoutPlan] = useState<any>(null);
   const [guidePhase, setGuidePhase] = useState<'foundation' | 'peak'>('foundation');
   const [ladderSubView, setLadderSubView] = useState<'ladder' | 'combos'>('ladder');
@@ -242,6 +246,25 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           </div>
 
           <div className="flex items-center gap-2">
+            {isProUser ? (
+              <button
+                onClick={() => setIsPaywallOpen(true)}
+                title="Hunter Pro Pass Active"
+                className="px-2.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md shadow-amber-500/20 flex items-center gap-1 cursor-pointer hover:brightness-105 active:scale-95 transition-all"
+              >
+                <Crown className="w-3.5 h-3.5 fill-current" />
+                <span>PRO</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setIsPaywallOpen(true)}
+                title="Unlock Hunter Pro Pass"
+                className="px-2.5 py-2 rounded-2xl bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-500 text-white font-black text-[10px] uppercase tracking-wider shadow-md shadow-purple-500/30 flex items-center gap-1 hover:brightness-110 active:scale-95 transition-all cursor-pointer animate-pulse"
+              >
+                <Zap className="w-3.5 h-3.5 fill-current text-yellow-300" />
+                <span>PRO</span>
+              </button>
+            )}
             <button
               onClick={() => setIsSettingsOpen(true)}
               title="Training & Equipment Settings"
@@ -841,6 +864,17 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             onClose={() => setAwakeningData(null)}
           />
         )}
+
+        {/* Dual-Engine Hunter Pro Pass Modal (Cashfree India + Dodo International) */}
+        <HunterProPassModal
+          isOpen={isPaywallOpen}
+          onClose={() => setIsPaywallOpen(false)}
+          customerName={user.name}
+          customerEmail={user.email}
+          onUnlockSuccess={() => {
+            setIsProUser(true);
+          }}
+        />
 
       </div>
     </div>

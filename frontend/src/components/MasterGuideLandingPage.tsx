@@ -25,6 +25,7 @@ import { audioEngine } from '../lib/audioEngine';
 import { ALL_COUNTRIES, validatePhoneNumber } from '../content/countryData';
 import type { CountryInfo } from '../content/countryData';
 import { BiomechanicsVideoPlayer } from './kai/BiomechanicsVideoPlayer';
+import { HunterProPassModal } from './kai/HunterProPassModal';
 
 interface MasterGuideLandingPageProps {
   onGoToApp?: () => void;
@@ -237,6 +238,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [isCountryPickerOpen, setIsCountryPickerOpen] = useState(false);
+  const [isPaywallOpen, setIsPaywallOpen] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -368,6 +370,13 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsPaywallOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-400 text-slate-950 font-black text-[9px] sm:text-[10px] uppercase tracking-wider shadow-sm hover:brightness-105 active:scale-95 transition-all cursor-pointer animate-pulse"
+            >
+              <Zap className="w-3.5 h-3.5 fill-current" />
+              <span>Hunter Pro Pass</span>
+            </button>
             <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[9px] sm:text-[10px] font-black text-emerald-700">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               Free Master Guide
@@ -1161,6 +1170,14 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
           </span>
         </div>
       </footer>
+
+      {/* Dual Engine Hunter Pro Pass Paywall (Cashfree India + Dodo International) */}
+      <HunterProPassModal
+        isOpen={isPaywallOpen}
+        onClose={() => setIsPaywallOpen(false)}
+        customerName={name || 'Hunter'}
+        customerEmail={email || ''}
+      />
 
     </div>
   );
