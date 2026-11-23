@@ -99,8 +99,8 @@ export const AssessmentModal: React.FC<AssessmentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-[2.5rem] w-full max-w-lg p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-lg p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto border border-slate-200">
         
         {/* Close Button */}
         <button
@@ -225,7 +225,7 @@ export const AssessmentModal: React.FC<AssessmentModalProps> = ({
               {currentTestIndex < tests.length - 1 ? (
                 <button
                   onClick={() => setCurrentTestIndex(currentTestIndex + 1)}
-                  className="flex-1 py-3.5 rounded-full bg-[#111827] text-white text-xs font-bold hover:bg-black cursor-pointer"
+                  className="flex-1 py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold cursor-pointer shadow-sm"
                 >
                   Next Benchmark
                 </button>
@@ -286,7 +286,7 @@ export const AssessmentModal: React.FC<AssessmentModalProps> = ({
 
             <button
               onClick={onClose}
-              className="w-full py-3.5 rounded-full bg-[#111827] text-white text-xs font-bold hover:bg-black mt-4 cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold mt-4 cursor-pointer shadow-sm"
             >
               Done & Return to Dojo
             </button>

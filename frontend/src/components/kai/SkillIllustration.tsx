@@ -135,16 +135,16 @@ export const SkillIllustration: React.FC<SkillIllustrationProps> = ({
               onUnlockClick();
             }
           }}
-          className="absolute inset-0 z-20 bg-slate-950/45 backdrop-blur-[1.5px] flex flex-col items-center justify-center p-2 text-center transition-all hover:bg-slate-950/55 cursor-pointer group"
+          className="absolute inset-0 z-20 bg-slate-900/30 backdrop-blur-[1px] flex flex-col items-center justify-center p-2 text-center transition-all hover:bg-slate-900/40 cursor-pointer group"
         >
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/40 mb-1.5 group-hover:scale-110 transition-transform">
-            <Lock className="w-5 h-5 text-slate-950 fill-slate-950" />
+          <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 flex items-center justify-center shadow-sm mb-1 group-hover:scale-105 transition-transform">
+            <Lock className="w-4 h-4 text-amber-800" />
           </div>
-          <span className="text-[11px] font-black uppercase tracking-wider text-amber-300 drop-shadow flex items-center gap-1">
-            <span>🔒 PRO PASS REQUIRED</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-white flex items-center gap-1 drop-shadow">
+            PRO PASS REQUIRED
           </span>
-          <span className="text-[9px] text-white/90 font-bold mt-0.5">
-            Level {level || 5}+ Toughest Feat • Tap to Unlock
+          <span className="text-[9px] text-white/90 font-medium mt-0.5">
+            Level {level || 5}+ Feat • Tap to Unlock
           </span>
         </div>
       )}

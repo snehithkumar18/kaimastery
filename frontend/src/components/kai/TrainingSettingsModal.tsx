@@ -97,7 +97,7 @@ export const TrainingSettingsModal: React.FC<TrainingSettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-[2.5rem] w-full max-w-md p-6 sm:p-7 shadow-2xl relative max-h-[90vh] overflow-y-auto font-sans">
+      <div className="bg-white rounded-2xl w-full max-w-md p-6 sm:p-7 shadow-2xl relative max-h-[90vh] overflow-y-auto font-sans border border-slate-200">
         
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
@@ -155,8 +155,8 @@ export const TrainingSettingsModal: React.FC<TrainingSettingsModalProps> = ({
                   onClick={() => setDuration(mins)}
                   className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     duration === mins
-                      ? 'bg-[#111827] text-white shadow-sm'
-                      : 'bg-[#F6F5FC] text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#7C3AED] text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
                   {mins}m

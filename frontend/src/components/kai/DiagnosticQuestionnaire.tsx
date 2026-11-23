@@ -45,7 +45,7 @@ export const DiagnosticQuestionnaire: React.FC<DiagnosticQuestionnaireProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#F4F3F9] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto font-sans">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto font-sans">
       <div className="w-full max-w-[420px] sm:max-w-[440px] my-auto">
         
         {/* Top Header */}
@@ -68,7 +68,7 @@ export const DiagnosticQuestionnaire: React.FC<DiagnosticQuestionnaireProps> = (
 
         {!identifiedTargetSkill ? (
           /* Step-By-Step Diagnostic Question Card */
-          <div className="bg-white rounded-[2.5rem] p-6 shadow-[0_20px_50px_-15px_rgba(109,40,217,0.12)] border border-purple-50">
+          <div className="bg-white rounded-2xl p-6 shadow-xl border border-slate-200">
             
             {/* Category / Level Tag */}
             <div className="flex items-center justify-between mb-2">
@@ -105,7 +105,7 @@ export const DiagnosticQuestionnaire: React.FC<DiagnosticQuestionnaireProps> = (
             <div className="grid grid-cols-2 gap-3 pt-1">
               <button
                 onClick={handleAnswerYes}
-                className="py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer"
+                className="py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>YES</span>
@@ -113,7 +113,7 @@ export const DiagnosticQuestionnaire: React.FC<DiagnosticQuestionnaireProps> = (
 
               <button
                 onClick={handleAnswerNo}
-                className="py-3.5 rounded-full bg-[#111827] hover:bg-black text-white font-extrabold text-sm shadow-xl shadow-slate-900/10 flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer"
+                className="py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer"
               >
                 <XCircle className="w-4 h-4" />
                 <span>NO</span>
@@ -123,7 +123,7 @@ export const DiagnosticQuestionnaire: React.FC<DiagnosticQuestionnaireProps> = (
           </div>
         ) : (
           /* Calibration Result: FOUNDATION FIRST REQUIRED! */
-          <div className="bg-white rounded-[2.5rem] p-6 shadow-[0_20px_50px_-15px_rgba(109,40,217,0.15)] border border-purple-50 text-center">
+          <div className="bg-white rounded-2xl p-6 shadow-xl border border-slate-200 text-center">
             
             <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-2 shadow-md shadow-amber-500/15">
               <ShieldCheck className="w-7 h-7" />
@@ -184,7 +184,7 @@ export const DiagnosticQuestionnaire: React.FC<DiagnosticQuestionnaireProps> = (
             {/* Primary Action Button */}
             <button
               onClick={handleConfirmFocusSkill}
-              className="w-full py-4 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white font-bold text-sm shadow-xl shadow-purple-600/30 flex items-center justify-center gap-2 transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
             >
               <Dumbbell className="w-4 h-4" />
               <span>Start {identifiedTargetSkill.name} Foundation</span>

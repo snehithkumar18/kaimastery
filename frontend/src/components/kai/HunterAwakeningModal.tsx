@@ -29,36 +29,28 @@ export const HunterAwakeningModal: React.FC<HunterAwakeningModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      {/* Background Energy Vortex */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
-        <div
-          className={`w-[480px] h-[480px] rounded-full bg-gradient-to-tr ${rank.auraGradient} opacity-20 blur-[100px] animate-pulse`}
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent" />
-      </div>
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
       {/* Main Awakening Dialogue Card */}
-      <div className="relative w-full max-w-md bg-[#090D16] border-2 border-purple-500/40 rounded-3xl p-6 sm:p-7 shadow-[0_0_50px_rgba(124,58,237,0.4)] text-center text-white overflow-hidden">
+      <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-2xl text-center text-slate-900 overflow-hidden">
         
-        {/* Top Cyber System Header */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-950/80 border border-purple-400/30 text-[10px] font-black tracking-widest text-purple-300 uppercase mb-4 shadow-sm">
-          <Zap className="w-3 h-3 text-amber-400 animate-bounce" />
-          <span>SYSTEM AWAKENING PROTOCOL</span>
+        {/* Top Header */}
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-[10px] font-bold tracking-wider text-[#7C3AED] uppercase mb-4 shadow-sm">
+          <Zap className="w-3.5 h-3.5 text-[#7C3AED]" />
+          <span>RANK PROMOTION ACHIEVED</span>
         </div>
 
-        {/* Solo Leveling Rank Emblem */}
+        {/* Rank Emblem */}
         <div className="relative my-3 flex items-center justify-center">
           <div
-            className={`w-24 h-24 rounded-3xl bg-gradient-to-tr ${rank.auraGradient} flex items-center justify-center shadow-[0_0_30px_rgba(225,29,72,0.5)] border-2 border-white/20 transform transition-transform duration-500 ${
-              showGlow ? 'scale-105 rotate-0' : 'scale-90 -rotate-6'
+            className={`w-20 h-20 rounded-2xl bg-[#7C3AED] text-white flex items-center justify-center shadow-lg transform transition-transform duration-500 ${
+              showGlow ? 'scale-105' : 'scale-95'
             }`}
           >
             <div className="text-center">
-              <span className="text-[11px] font-black uppercase tracking-wider block text-white/80">
+              <span className="text-[10px] font-bold uppercase tracking-wider block text-purple-200">
                 RANK
               </span>
-              <span className="text-5xl font-black text-white tracking-tighter drop-shadow-md">
+              <span className="text-4xl font-black text-white tracking-tight">
                 {rank.rank}
               </span>
             </div>
@@ -66,27 +58,27 @@ export const HunterAwakeningModal: React.FC<HunterAwakeningModalProps> = ({
         </div>
 
         {/* Rank Title & Hunter Subtitle */}
-        <h2 className="text-2xl font-black tracking-tight text-white mt-2">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 mt-2">
           {rank.title}
         </h2>
-        <p className="text-xs font-bold text-purple-300 tracking-wide uppercase mt-0.5">
+        <p className="text-xs font-semibold text-purple-700 tracking-wide uppercase mt-0.5">
           Hunter Level {level} Breakthrough
         </p>
 
         {/* Kai Sensei Voice Line Callout */}
-        <div className="mt-4 p-3 rounded-2xl bg-[#111827] border border-purple-900/50 text-left flex items-start gap-3">
+        <div className="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-left flex items-start gap-3">
           <button
             onClick={handlePlayVoice}
             title="Replay Voice Alert"
-            className="w-8 h-8 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 text-purple-300 flex items-center justify-center shrink-0 border border-purple-500/30 transition-all cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-purple-100 hover:bg-purple-200 text-[#7C3AED] flex items-center justify-center shrink-0 border border-purple-200 transition-all cursor-pointer"
           >
-            <Volume2 className="w-4 h-4 text-purple-200" />
+            <Volume2 className="w-4 h-4" />
           </button>
-          <div className="flex-1 text-xs text-slate-300 leading-snug">
-            <span className="text-[10px] font-black uppercase text-purple-400 block tracking-wider">
-              Kai Voice Notification (BrianNeural)
+          <div className="flex-1 text-xs text-slate-600 leading-snug">
+            <span className="text-[10px] font-bold uppercase text-[#7C3AED] block tracking-wider">
+              Coach Audio Briefing
             </span>
-            <span className="italic font-medium text-slate-200">
+            <span className="italic font-medium text-slate-800">
               "{rank.quote}"
             </span>
           </div>
@@ -94,31 +86,31 @@ export const HunterAwakeningModal: React.FC<HunterAwakeningModalProps> = ({
 
         {/* Stat Upgrades Table */}
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <div className="p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800">
-            <span className="text-[9px] font-bold text-slate-400 uppercase block">Tendon Armor</span>
-            <span className="text-xs font-black text-emerald-400 mt-0.5 block">+15% Tensile</span>
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[9px] font-semibold text-slate-500 uppercase block">Tendon Armor</span>
+            <span className="text-xs font-bold text-emerald-700 mt-0.5 block">+15% Tensile</span>
           </div>
-          <div className="p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800">
-            <span className="text-[9px] font-bold text-slate-400 uppercase block">Scapula Lat</span>
-            <span className="text-xs font-black text-amber-400 mt-0.5 block">+20% Torque</span>
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[9px] font-semibold text-slate-500 uppercase block">Scapula Lat</span>
+            <span className="text-xs font-bold text-amber-700 mt-0.5 block">+20% Torque</span>
           </div>
-          <div className="p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800">
-            <span className="text-[9px] font-bold text-slate-400 uppercase block">Core Beam</span>
-            <span className="text-xs font-black text-purple-400 mt-0.5 block">+25% Rigidity</span>
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[9px] font-semibold text-slate-500 uppercase block">Core Beam</span>
+            <span className="text-xs font-bold text-[#7C3AED] mt-0.5 block">+25% Rigidity</span>
           </div>
         </div>
 
         {/* Unlocked Skill Tag */}
         {unlockedSkillName && (
-          <div className="mt-4 p-2.5 rounded-2xl bg-gradient-to-r from-purple-900/30 to-indigo-900/30 border border-purple-500/30 flex items-center justify-between text-left">
+          <div className="mt-4 p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 flex items-center justify-between text-left">
             <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-amber-400 shrink-0" />
+              <Award className="w-4 h-4 text-[#7C3AED] shrink-0" />
               <div>
-                <span className="text-[10px] font-bold text-slate-400 block uppercase">Unlocked Skill</span>
-                <span className="text-xs font-black text-white">{unlockedSkillName}</span>
+                <span className="text-[10px] font-semibold text-slate-500 block uppercase">Unlocked Skill</span>
+                <span className="text-xs font-bold text-slate-900">{unlockedSkillName}</span>
               </div>
             </div>
-            <span className="text-[10px] font-black text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30">
+            <span className="text-[10px] font-bold text-emerald-800 px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300">
               ACTIVE
             </span>
           </div>
@@ -128,10 +120,10 @@ export const HunterAwakeningModal: React.FC<HunterAwakeningModalProps> = ({
         <div className="mt-5">
           <button
             onClick={onClose}
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-purple-700 hover:from-rose-500 hover:to-purple-600 active:scale-[0.98] text-white font-black text-sm tracking-wide shadow-lg shadow-purple-900/40 flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-sm tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
-            <Flame className="w-4 h-4 text-amber-300" />
-            <span>CLAIM AWAKENING & CONTINUE</span>
+            <Flame className="w-4 h-4 fill-current text-amber-300" />
+            <span>Confirm Rank & Continue</span>
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>

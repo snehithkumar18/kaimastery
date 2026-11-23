@@ -46,65 +46,65 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
     <div className="space-y-5">
       
       {/* Active Focus Skill Card */}
-      <div className="bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] rounded-[2.5rem] p-6 text-white shadow-xl shadow-purple-600/20 relative overflow-hidden">
+      <div className="bg-white rounded-xl p-5 text-slate-900 shadow-sm border border-slate-200 relative">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
-            <span className={`text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${currentRank.badgeBg} shadow-sm`}>
-              HUNTER RANK {currentRank.rank}
+            <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${currentRank.badgeBg}`}>
+              RANK {currentRank.rank}
             </span>
-            <span className="text-[10px] font-bold text-purple-200">
+            <span className="text-[10px] font-semibold text-slate-500">
               {currentRank.title}
             </span>
           </div>
-          <span className="text-xs font-bold text-purple-200">
+          <span className="text-xs font-semibold text-[#7C3AED]">
             {masteredSkillIds.length} Mastered
           </span>
         </div>
 
-        <h2 className="text-2xl font-black tracking-tight mt-1">
+        <h2 className="text-xl font-bold tracking-tight mt-1 text-slate-900">
           {activeSkill.name}
         </h2>
-        <p className="text-xs text-purple-100/90 font-medium mt-1 leading-relaxed">
+        <p className="text-xs text-slate-600 font-normal mt-1 leading-relaxed">
           {activeSkill.workoutGuide.tagline}
         </p>
 
         {/* Visual Illustration of Active Skill */}
-        <div className="my-3 rounded-2xl bg-white/10 p-1">
+        <div className="my-3 rounded-xl border border-slate-200 overflow-hidden bg-slate-50 p-1">
           <SkillIllustration
             skillId={activeSkill.id}
             level={activeSkill.level}
             isLocked={activeSkill.level >= 5 && !isPro}
             onUnlockClick={() => setIsPaywallOpen(true)}
-            className="w-full h-40 bg-white/95"
+            className="w-full h-40 bg-white"
           />
         </div>
 
-        {/* Kai Biomechanics Rule Banner */}
-        <div className="my-3 p-3 rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 text-left space-y-1">
-          <span className="text-[10px] text-amber-300 font-extrabold uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-amber-300" />
-            Kai's Foundation Rule
+        {/* Coach Biomechanics Rule Banner */}
+        <div className="my-3 p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-left space-y-1">
+          <span className="text-[10px] text-amber-800 font-bold uppercase tracking-wider flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-amber-600" />
+            Coach Foundation Rule
           </span>
-          <p className="text-[11px] text-purple-50 leading-relaxed font-medium">
+          <p className="text-[11px] text-slate-700 leading-relaxed font-normal">
             {activeSkill.workoutGuide.foundation.whyFoundationFirst}
           </p>
         </div>
 
         {/* Mastery Threshold Box */}
-        <div className="my-3 p-3.5 rounded-2xl bg-black/20 backdrop-blur-md border border-white/15 flex items-center justify-between">
+        <div className="my-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-purple-200 uppercase tracking-wider font-bold block">
+            <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block">
               Required to Unlock Next Skill:
             </span>
-            <span className="text-sm font-black text-amber-300">
+            <span className="text-sm font-bold text-slate-900">
               {activeSkill.masteryThreshold}
             </span>
           </div>
           <button
             onClick={() => setIsTestModalOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-white text-slate-900 text-xs font-black shadow-md hover:bg-purple-50 transition-all cursor-pointer"
+            className="px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs font-semibold shadow-sm hover:bg-slate-50 transition-all cursor-pointer"
           >
-            Verify Mastery 🏆
+            Verify Mastery
           </button>
         </div>
 
@@ -113,15 +113,15 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
           {activeSkill.level >= 5 && !isPro ? (
             <button
               onClick={() => setIsPaywallOpen(true)}
-              className="w-full py-4 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-sm shadow-sm flex items-center justify-center gap-2 hover:bg-amber-100 transition-all cursor-pointer"
             >
-              <Lock className="w-4 h-4 text-slate-950 fill-slate-950" />
-              <span>Unlock Level {activeSkill.level} with Hunter Pro Pass</span>
+              <Lock className="w-4 h-4 text-amber-900" />
+              <span>Unlock Level {activeSkill.level} with Pro Membership</span>
             </button>
           ) : (
             <button
               onClick={() => onStartSkillWorkout(activeSkill)}
-              className="w-full py-4 rounded-full bg-[#111827] text-white font-bold text-sm shadow-xl shadow-slate-900/30 flex items-center justify-center gap-2 hover:bg-black active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Dumbbell className="w-4 h-4 fill-white" />
               <span>Launch Foundation Workout ({activeSkill.name})</span>
@@ -130,35 +130,35 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
 
           <button
             onClick={() => setShowMuscleLab(true)}
-            className="w-full py-2.5 rounded-full bg-white/15 hover:bg-white/20 border border-white/25 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all"
+            className="w-full py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm"
           >
-            <Activity className="w-3.5 h-3.5 text-amber-300" />
-            <span>Inspect Biomechanics & Right vs Wrong Form</span>
+            <Activity className="w-3.5 h-3.5 text-[#7C3AED]" />
+            <span>Inspect Biomechanics & Form Standards</span>
           </button>
         </div>
       </div>
 
       {/* Dedicated Scientific Workout Guide for Current Skill */}
-      <div className="bg-white rounded-[2rem] p-5 sm:p-6 border border-purple-50 shadow-sm space-y-4">
+      <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
         
         {/* Phase Toggle Pills */}
-        <div className="p-1 bg-[#F4F3F9] rounded-2xl flex items-center border border-purple-100">
+        <div className="p-1 bg-slate-100 rounded-xl flex items-center border border-slate-200">
           <button
             onClick={() => setActivePhase('foundation')}
-            className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
               activePhase === 'foundation'
-                ? 'bg-[#111827] text-white shadow-sm'
+                ? 'bg-white text-slate-900 shadow-sm'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
             <span>1. Foundation Drills</span>
           </button>
           <button
             onClick={() => setActivePhase('peak')}
-            className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
               activePhase === 'peak'
-                ? 'bg-[#111827] text-white shadow-sm'
+                ? 'bg-white text-slate-900 shadow-sm'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
@@ -203,7 +203,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
         {/* Target Muscles */}
         <div className="flex flex-wrap gap-1.5">
           {activeSkill.workoutGuide.focusMuscles.map((muscle, i) => (
-            <span key={i} className="px-2 py-0.5 rounded-lg bg-[#F6F5FC] text-slate-600 text-[10px] font-bold border border-purple-100/60">
+            <span key={i} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold border border-slate-200">
               {muscle}
             </span>
           ))}
@@ -212,18 +212,18 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
         {/* Step-by-Step Exercise Routine */}
         <div className="space-y-2.5 pt-1">
           {currentRoutine.exercises.map((ex, idx) => (
-            <div key={idx} className="p-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100/60 flex items-start justify-between">
+            <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between">
               <div className="space-y-0.5">
                 <span className="text-xs font-bold text-slate-900 block">
                   {idx + 1}. {ex.name}
                 </span>
-                <p className="text-[11px] text-slate-500 font-medium">
-                  💡 <span className="font-semibold text-slate-700">Form:</span> {ex.cue}
+                <p className="text-[11px] text-slate-600 font-normal">
+                  <span className="font-semibold text-slate-800">Form:</span> {ex.cue}
                 </p>
               </div>
               <div className="text-right flex-shrink-0 ml-3">
-                <span className="text-xs font-black text-[#7C3AED] block">{ex.sets} sets</span>
-                <span className="text-[10px] font-bold text-slate-400">{ex.dose}</span>
+                <span className="text-xs font-bold text-[#7C3AED] block">{ex.sets} sets</span>
+                <span className="text-[10px] font-medium text-slate-400">{ex.dose}</span>
               </div>
             </div>
           ))}
@@ -385,11 +385,11 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
 
       {/* Biomechanics Muscle Lab Fullscreen Modal */}
       {showMuscleLab && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto">
           <div className="w-full max-w-2xl relative my-auto">
             <button
               onClick={() => setShowMuscleLab(false)}
-              className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center border border-slate-700 cursor-pointer shadow-lg"
+              className="absolute top-4 right-4 z-20 w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center border border-slate-200 cursor-pointer shadow-sm"
             >
               <X className="w-4 h-4" />
             </button>

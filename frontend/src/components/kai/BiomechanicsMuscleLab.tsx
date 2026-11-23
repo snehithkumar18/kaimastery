@@ -359,7 +359,7 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
   };
 
   return (
-    <div className="w-full rounded-[2.5rem] bg-[#0A0D18] border border-purple-900/40 p-4 sm:p-6 text-slate-100 shadow-2xl overflow-hidden font-sans">
+    <div className="w-full rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 text-slate-900 shadow-sm overflow-hidden font-sans">
       
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-purple-900/40 gap-3">
@@ -373,10 +373,10 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
               Level {selectedExercise.level}
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
             Biomechanical Form & Muscle Lab
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Anatomical muscle recruitment, tendon loads, and Right vs. Wrong mistake prevention.
           </p>
         </div>
@@ -403,8 +403,8 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
             onClick={() => setSelectedId(ex.id)}
             className={`px-3.5 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedId === ex.id
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30 scale-102 border border-purple-400/40'
-                : 'bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 hover:border-purple-900/50'
+                ? 'bg-[#7C3AED] text-white shadow-sm border border-purple-600'
+                : 'bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-300'
             }`}
           >
             <span>{ex.name}</span>
@@ -414,13 +414,13 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
       </div>
 
       {/* Mode Sub-Navigation Tabs */}
-      <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-900/90 rounded-2xl border border-slate-800 my-3">
+      <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 my-3">
         <button
           onClick={() => setActiveTab('form')}
           className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             activeTab === 'form'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-500 hover:text-slate-900'
           }`}
         >
           <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
@@ -430,8 +430,8 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
           onClick={() => setActiveTab('muscles')}
           className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             activeTab === 'muscles'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-500 hover:text-slate-900'
           }`}
         >
           <Zap className="w-3.5 h-3.5 text-amber-400" />
@@ -441,8 +441,8 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
           onClick={() => setActiveTab('biomechanics')}
           className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             activeTab === 'biomechanics'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-500 hover:text-slate-900'
           }`}
         >
           <Layers className="w-3.5 h-3.5 text-cyan-400" />
@@ -550,7 +550,7 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
       {activeTab === 'muscles' && (
         <div className="space-y-4 pt-1 animate-fadeIn">
           {/* Front / Back Toggle & Tendon Rating */}
-          <div className="flex items-center justify-between bg-slate-900/90 p-3 rounded-2xl border border-slate-800">
+          <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-400">Anatomy Perspective:</span>
               <div className="flex gap-1 p-0.5 bg-black/60 rounded-xl border border-slate-700">
@@ -674,7 +674,7 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
 
               <div className="space-y-2.5">
                 {selectedExercise.activationPercentages.map((item, idx) => (
-                  <div key={idx} className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1">
+                  <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                     <div className="flex items-center justify-between text-xs font-black">
                       <span className="text-slate-200">{item.muscle}</span>
                       <span className="text-amber-400 font-mono">{item.percent}%</span>
@@ -715,7 +715,7 @@ export const BiomechanicsMuscleLab: React.FC<BiomechanicsMuscleLabProps> = ({
       {/* TAB 3: TENDON ADAPTATION & JOINT DYNAMICS */}
       {activeTab === 'biomechanics' && (
         <div className="space-y-3 pt-1 animate-fadeIn">
-          <div className="p-4 rounded-3xl bg-slate-900/90 border border-purple-500/30 space-y-3">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-purple-400" />
               <h4 className="text-sm font-black text-white">

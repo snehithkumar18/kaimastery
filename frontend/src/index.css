@@ -10,7 +10,7 @@
     overflow-x: hidden;
   }
   body {
-    background-color: #f6f5fc;
+    background-color: #ffffff;
     color: #0f172a;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -33,11 +33,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d8b4fe;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a855f7;
+  background: #94a3b8;
 }
 
 /* Biomechanical Kinematic Exercise Keyframe Animations */

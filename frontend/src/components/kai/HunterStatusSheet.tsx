@@ -76,83 +76,79 @@ export const HunterStatusSheet: React.FC<HunterStatusSheetProps> = ({
   return (
     <div className="space-y-4 text-left">
       
-      {/* Holographic Hunter Status Sheet */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#090D16] border-2 border-purple-500/40 text-white shadow-[0_0_40px_rgba(124,58,237,0.3)] relative overflow-hidden">
-        {/* Holographic Cyan & Violet Scanlines */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(124,58,237,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(14,165,233,0.05)_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
-        <div className="absolute top-0 right-0 w-56 h-56 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Top Hunter Emblem & Title */}
-        <div className="flex items-center justify-between mb-4 relative z-10 border-b border-purple-900/60 pb-3">
+      {/* Hunter Status Sheet */}
+      <div className="p-5 sm:p-6 rounded-xl bg-white border border-slate-200 text-slate-900 shadow-sm relative overflow-hidden">
+        {/* Top Header & Title */}
+        <div className="flex items-center justify-between mb-4 relative z-10 border-b border-slate-100 pb-3">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-purple-400 block">
-              STATUS WINDOW • SYSTEM v2.6
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#7C3AED] block">
+              STATUS OVERVIEW
             </span>
-            <h3 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2 mt-0.5">
               <span>{user.name}</span>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${rank.badgeBg} shadow-sm`}>
+              <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${rank.badgeBg} shadow-sm`}>
                 RANK {rank.rank}
               </span>
             </h3>
-            <span className="text-xs font-bold text-amber-400">
+            <span className="text-xs font-semibold text-amber-800">
               Title: "{rank.title}"
             </span>
           </div>
 
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-700 via-indigo-700 to-rose-700 p-0.5 shadow-lg border border-white/20 flex items-center justify-center shrink-0">
-            <span className="text-2xl font-black text-white">{rank.rank}</span>
+          <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center shrink-0">
+            <span className="text-xl font-bold text-[#7C3AED]">{rank.rank}</span>
           </div>
         </div>
 
-        {/* RPG Attributes Grid */}
+        {/* Attributes Grid */}
         <div className="grid grid-cols-2 gap-2.5 relative z-10 mb-4">
-          <div className="p-3 rounded-2xl bg-slate-900/80 border border-purple-500/30">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black text-rose-400 uppercase">STR (Strength)</span>
-              <span className="text-sm font-black text-white">{stats.str}</span>
+              <span className="text-[10px] font-bold text-rose-700 uppercase">STR (Strength)</span>
+              <span className="text-sm font-bold text-slate-900">{stats.str}</span>
             </div>
-            <p className="text-[9px] text-slate-400 font-medium mt-0.5">Tendon tensile pushing & pulling load</p>
-            <div className="w-full h-1 bg-slate-950 rounded-full mt-2 overflow-hidden">
-              <div className="h-full bg-rose-500" style={{ width: `${Math.min(100, stats.str)}%` }} />
+            <p className="text-[9px] text-slate-500 font-medium mt-0.5">Tendon tensile pushing & pulling load</p>
+            <div className="w-full h-1 bg-slate-200 rounded-full mt-2 overflow-hidden">
+              <div className="h-full bg-rose-600" style={{ width: `${Math.min(100, stats.str)}%` }} />
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-slate-900/80 border border-purple-500/30">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black text-amber-400 uppercase">AGI (Agility)</span>
-              <span className="text-sm font-black text-white">{stats.agi}</span>
+              <span className="text-[10px] font-bold text-amber-700 uppercase">AGI (Agility)</span>
+              <span className="text-sm font-bold text-slate-900">{stats.agi}</span>
             </div>
-            <p className="text-[9px] text-slate-400 font-medium mt-0.5">Kinetic velocity & transition power</p>
-            <div className="w-full h-1 bg-slate-950 rounded-full mt-2 overflow-hidden">
-              <div className="h-full bg-amber-500" style={{ width: `${Math.min(100, stats.agi)}%` }} />
+            <p className="text-[9px] text-slate-500 font-medium mt-0.5">Kinetic velocity & transition power</p>
+            <div className="w-full h-1 bg-slate-200 rounded-full mt-2 overflow-hidden">
+              <div className="h-full bg-amber-600" style={{ width: `${Math.min(100, stats.agi)}%` }} />
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-slate-900/80 border border-purple-500/30">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black text-sky-400 uppercase">VIT (Vitality)</span>
-              <span className="text-sm font-black text-white">{stats.vit}</span>
+              <span className="text-[10px] font-bold text-sky-700 uppercase">VIT (Vitality)</span>
+              <span className="text-sm font-bold text-slate-900">{stats.vit}</span>
             </div>
-            <p className="text-[9px] text-slate-400 font-medium mt-0.5">Synovial hydration & fascial health</p>
-            <div className="w-full h-1 bg-slate-950 rounded-full mt-2 overflow-hidden">
-              <div className="h-full bg-sky-500" style={{ width: `${Math.min(100, stats.vit)}%` }} />
+            <p className="text-[9px] text-slate-500 font-medium mt-0.5">Synovial hydration & fascial health</p>
+            <div className="w-full h-1 bg-slate-200 rounded-full mt-2 overflow-hidden">
+              <div className="h-full bg-sky-600" style={{ width: `${Math.min(100, stats.vit)}%` }} />
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-slate-900/80 border border-purple-500/30">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black text-purple-400 uppercase">END (Endurance)</span>
-              <span className="text-sm font-black text-white">{stats.end}</span>
+              <span className="text-[10px] font-bold text-purple-700 uppercase">END (Endurance)</span>
+              <span className="text-sm font-bold text-slate-900">{stats.end}</span>
             </div>
-            <p className="text-[9px] text-slate-400 font-medium mt-0.5">Hollow-body anti-extension rigidity</p>
-            <div className="w-full h-1 bg-slate-950 rounded-full mt-2 overflow-hidden">
-              <div className="h-full bg-purple-500" style={{ width: `${Math.min(100, stats.end)}%` }} />
+            <p className="text-[9px] text-slate-500 font-medium mt-0.5">Hollow-body anti-extension rigidity</p>
+            <div className="w-full h-1 bg-slate-200 rounded-full mt-2 overflow-hidden">
+              <div className="h-full bg-purple-600" style={{ width: `${Math.min(100, stats.end)}%` }} />
             </div>
           </div>
         </div>
 
-        {/* Hunter System Quote */}
-        <div className="p-3 rounded-2xl bg-black/50 border border-purple-900/50 text-xs text-slate-300 italic relative z-10">
+        {/* Coach Quote */}
+        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 italic relative z-10">
           "{rank.quote}"
         </div>
       </div>

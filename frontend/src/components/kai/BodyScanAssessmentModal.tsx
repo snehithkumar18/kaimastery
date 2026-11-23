@@ -309,12 +309,9 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-[#0B0F19] text-white rounded-[2.5rem] w-full max-w-xl p-5 sm:p-7 shadow-2xl border border-purple-500/40 relative overflow-hidden my-auto font-sans">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200">
+      <div className="bg-white text-slate-900 rounded-2xl w-full max-w-xl p-5 sm:p-7 shadow-2xl border border-slate-200 relative overflow-hidden my-auto font-sans">
         
-        {/* Holographic Background Glow */}
-        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-
         {/* Modal Close Button */}
         <button
           type="button"
@@ -322,21 +319,21 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
             stopCamera();
             onClose();
           }}
-          className="absolute right-4 top-4 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-slate-700 z-20"
+          className="absolute right-4 top-4 w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border border-slate-200 z-20"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Header */}
-        <div className="text-center mb-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-900/80 text-amber-300 border border-amber-400/30 inline-flex items-center gap-1 shadow-sm">
-            <Sparkles className="w-3 h-3 text-amber-300" />
+        <div className="text-center mb-5">
+          <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-50 text-[#7C3AED] border border-purple-200 inline-flex items-center gap-1 shadow-sm">
+            <Sparkles className="w-3 h-3 text-[#7C3AED]" />
             <span>AI Kinetic Body Scan & Prescription</span>
           </span>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight mt-1 text-white">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight mt-1.5 text-slate-900">
             Calibrate Diet, Water & Steps
           </h2>
-          <p className="text-xs text-slate-400 font-medium mt-0.5">
+          <p className="text-xs text-slate-500 font-medium mt-1">
             Calisthenics body composition blueprint tailored strictly to your height, weight & leverage.
           </p>
         </div>
@@ -346,9 +343,9 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
           <div className="space-y-4">
             
             {/* Visual Body Scan Capture Card */}
-            <div className="relative rounded-2xl bg-slate-900/90 border border-purple-500/30 p-3 overflow-hidden text-center">
+            <div className="relative rounded-xl bg-slate-50 border border-slate-200 p-4 overflow-hidden text-center">
               {isCameraActive ? (
-                <div className="relative w-full h-44 rounded-xl overflow-hidden bg-black flex items-center justify-center">
+                <div className="relative w-full h-44 rounded-lg overflow-hidden bg-slate-900 flex items-center justify-center">
                   <video
                     ref={videoRef}
                     autoPlay
@@ -356,40 +353,39 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
                     muted
                     className="w-full h-full object-cover transform -scale-x-100"
                   />
-                  {/* Holographic Laser Grid Overlay */}
-                  <div className="absolute inset-0 border-2 border-purple-500/50 pointer-events-none">
-                    <div className="absolute left-0 right-0 top-1/2 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-laser-scan" />
-                    <div className="absolute inset-x-8 inset-y-4 border border-cyan-400/40 rounded-lg pointer-events-none" />
+                  {/* Visual alignment frame */}
+                  <div className="absolute inset-0 border border-purple-400/50 pointer-events-none">
+                    <div className="absolute inset-x-8 inset-y-4 border border-purple-300/60 rounded-lg pointer-events-none" />
                   </div>
                   <button
                     type="button"
                     onClick={handleCapturePhoto}
-                    className="absolute bottom-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-black shadow-lg cursor-pointer hover:brightness-110 flex items-center gap-1.5"
+                    className="absolute bottom-2 px-4 py-1.5 rounded-lg bg-[#7C3AED] text-white text-xs font-semibold shadow-md cursor-pointer hover:bg-purple-700 flex items-center gap-1.5"
                   >
                     <Camera className="w-3.5 h-3.5" />
-                    <span>Capture & Scan Pose</span>
+                    <span>Capture Pose</span>
                   </button>
                 </div>
               ) : scannedImage ? (
-                <div className="relative w-full h-36 rounded-xl overflow-hidden bg-black flex items-center justify-center">
+                <div className="relative w-full h-36 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
                   <img src={scannedImage} alt="Scanned Physique" className="w-full h-full object-contain" />
-                  <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black">
+                  <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-semibold">
                     Photo Captured
                   </div>
                 </div>
               ) : (
-                <div className="py-4 px-2 space-y-2">
-                  <div className="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-500/40 text-purple-300 flex items-center justify-center mx-auto">
-                    <Camera className="w-6 h-6" />
+                <div className="py-3 px-2 space-y-2">
+                  <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200 text-[#7C3AED] flex items-center justify-center mx-auto">
+                    <Camera className="w-5 h-5" />
                   </div>
-                  <h4 className="text-xs font-black text-slate-200">
-                    Physique Visual Scan (Front / Posture Silhouette)
+                  <h4 className="text-xs font-semibold text-slate-800">
+                    Physique Visual Scan (Posture Silhouette)
                   </h4>
                   <div className="flex items-center justify-center gap-2 pt-1">
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#7C3AED] hover:bg-purple-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
                       <Camera className="w-3.5 h-3.5" />
                       <span>Open Camera</span>
@@ -397,7 +393,7 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer border border-slate-700"
+                      className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer border border-slate-200"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload Photo</span>
@@ -416,13 +412,13 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
 
             {/* Height & Weight Dual Sliders / Numeric Inputs */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-left">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                   <span className="flex items-center gap-1">
-                    <Ruler className="w-3.5 h-3.5 text-purple-400" />
+                    <Ruler className="w-3.5 h-3.5 text-[#7C3AED]" />
                     Height
                   </span>
-                  <span className="text-sm font-black text-white">{heightCm} cm</span>
+                  <span className="text-sm font-bold text-slate-900">{heightCm} cm</span>
                 </div>
                 <input
                   type="range"
@@ -430,17 +426,17 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
                   max="210"
                   value={heightCm}
                   onChange={(e) => setHeightCm(parseInt(e.target.value))}
-                  className="w-full accent-purple-500 cursor-pointer"
+                  className="w-full accent-[#7C3AED] cursor-pointer"
                 />
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-left">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                   <span className="flex items-center gap-1">
-                    <Scale className="w-3.5 h-3.5 text-emerald-400" />
+                    <Scale className="w-3.5 h-3.5 text-emerald-600" />
                     Weight
                   </span>
-                  <span className="text-sm font-black text-white">{weightKg} kg</span>
+                  <span className="text-sm font-bold text-slate-900">{weightKg} kg</span>
                 </div>
                 <input
                   type="range"
@@ -448,33 +444,33 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
                   max="130"
                   value={weightKg}
                   onChange={(e) => setWeightKg(parseInt(e.target.value))}
-                  className="w-full accent-emerald-500 cursor-pointer"
+                  className="w-full accent-emerald-600 cursor-pointer"
                 />
               </div>
             </div>
 
             {/* Age, Gender & Calisthenics Primary Goal */}
             <div className="grid grid-cols-3 gap-2">
-              <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-left">
-                <span className="text-[10px] text-slate-400 font-bold block mb-1">Age</span>
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left">
+                <span className="text-[10px] text-slate-500 font-semibold block mb-1">Age</span>
                 <input
                   type="number"
                   min="14"
                   max="70"
                   value={age}
                   onChange={(e) => setAge(parseInt(e.target.value) || 20)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-black text-white focus:outline-none focus:border-purple-500"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
-              <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-left">
-                <span className="text-[10px] text-slate-400 font-bold block mb-1">Gender</span>
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left">
+                <span className="text-[10px] text-slate-500 font-semibold block mb-1">Gender</span>
                 <div className="flex gap-1">
                   <button
                     type="button"
                     onClick={() => setGender('male')}
-                    className={`flex-1 py-1 rounded text-[10px] font-black cursor-pointer ${
-                      gender === 'male' ? 'bg-purple-600 text-white' : 'bg-slate-950 text-slate-400'
+                    className={`flex-1 py-1 rounded text-[10px] font-bold cursor-pointer ${
+                      gender === 'male' ? 'bg-[#7C3AED] text-white' : 'bg-white text-slate-600 border border-slate-200'
                     }`}
                   >
                     M
@@ -482,8 +478,8 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
                   <button
                     type="button"
                     onClick={() => setGender('female')}
-                    className={`flex-1 py-1 rounded text-[10px] font-black cursor-pointer ${
-                      gender === 'female' ? 'bg-purple-600 text-white' : 'bg-slate-950 text-slate-400'
+                    className={`flex-1 py-1 rounded text-[10px] font-bold cursor-pointer ${
+                      gender === 'female' ? 'bg-[#7C3AED] text-white' : 'bg-white text-slate-600 border border-slate-200'
                     }`}
                   >
                     F
@@ -491,12 +487,12 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-left">
-                <span className="text-[10px] text-slate-400 font-bold block mb-1">Diet Style</span>
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left">
+                <span className="text-[10px] text-slate-500 font-semibold block mb-1">Diet Style</span>
                 <select
                   value={dietStyle}
                   onChange={(e) => setDietStyle(e.target.value as any)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] font-bold text-white focus:outline-none"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-1.5 py-1 text-[11px] font-bold text-slate-900 focus:outline-none"
                 >
                   <option value="nonveg">Non-Veg</option>
                   <option value="veg">Vegetarian</option>
@@ -507,7 +503,7 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
 
             {/* Hunter Goal Selector */}
             <div className="space-y-1.5 text-left">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                 Select Calisthenics Objective:
               </span>
               <div className="grid grid-cols-3 gap-2">
@@ -522,12 +518,12 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
                     onClick={() => setGoal(item.id as any)}
                     className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                       goal === item.id
-                        ? 'bg-purple-950/80 border-purple-500 shadow-md shadow-purple-500/20'
-                        : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                        ? 'bg-purple-50/60 border-2 border-[#7C3AED] shadow-sm'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
                     }`}
                   >
-                    <span className="text-xs font-black block text-white">{item.label}</span>
-                    <span className="text-[9px] text-slate-400 block leading-tight mt-0.5">{item.desc}</span>
+                    <span className="text-xs font-bold block text-slate-900">{item.label}</span>
+                    <span className="text-[9px] text-slate-500 block leading-tight mt-0.5">{item.desc}</span>
                   </button>
                 ))}
               </div>
@@ -537,9 +533,9 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
             <button
               type="button"
               onClick={runAnalysis}
-              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#6D28D9] via-[#7C3AED] to-[#A855F7] text-white font-black text-sm shadow-xl shadow-purple-600/30 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
+              className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-purple-700 text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <Sparkles className="w-4 h-4 text-white" />
               <span>Generate Kinetic Diet, Water & Steps Protocol →</span>
             </button>
           </div>
@@ -548,17 +544,17 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
         {/* STEP 2: ANALYZING ANIMATION */}
         {scanStep === 'analyzing' && (
           <div className="py-10 space-y-5 text-center">
-            <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
-              <div className="absolute inset-0 border-4 border-purple-500/30 rounded-full animate-spin border-t-purple-400" />
-              <Activity className="w-8 h-8 text-amber-300 animate-pulse" />
+            <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
+              <div className="absolute inset-0 border-4 border-purple-200 rounded-full animate-spin border-t-[#7C3AED]" />
+              <Activity className="w-7 h-7 text-[#7C3AED]" />
             </div>
             <div>
-              <h3 className="text-base font-black text-white">{analysisPhase}</h3>
-              <p className="text-xs text-slate-400 mt-1">Calibrating bone density, tendon leverage, and basal metabolic rate...</p>
+              <h3 className="text-base font-bold text-slate-900">{analysisPhase}</h3>
+              <p className="text-xs text-slate-500 mt-1">Calibrating bone density, tendon leverage, and basal metabolic rate...</p>
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden max-w-xs mx-auto">
+            <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden max-w-xs mx-auto">
               <div
-                className="bg-gradient-to-r from-purple-500 to-amber-400 h-full transition-all duration-300"
+                className="bg-[#7C3AED] h-full transition-all duration-300"
                 style={{ width: `${analysisProgress}%` }}
               />
             </div>
@@ -570,86 +566,86 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
           <div className="space-y-4 text-left max-h-[70vh] overflow-y-auto pr-1">
             
             {/* Top Score Banner: Body Composition & Lever Index */}
-            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-900/60 to-slate-900 border border-purple-500/40 flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-amber-300 font-extrabold uppercase tracking-wider block">
+                <span className="text-[10px] text-[#7C3AED] font-bold uppercase tracking-wider block">
                   Physique Analysis Complete
                 </span>
-                <span className="text-base font-black text-white">
+                <span className="text-base font-bold text-slate-900">
                   BMI {calculatedBmi} • ~{estimatedBodyFatPct}% Body Fat
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[9px] text-slate-400 font-bold block">Strength-to-Weight</span>
-                <span className="text-xs font-black text-emerald-400">
+                <span className="text-[9px] text-slate-500 font-semibold block">Strength-to-Weight</span>
+                <span className="text-xs font-bold text-emerald-700">
                   {goal === 'cut' ? 'Apex Lever Optimized' : 'Hypertrophic Power'}
                 </span>
               </div>
             </div>
 
             {/* 1. DIET & CALORIES RECOMMENDATION */}
-            <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-amber-400 flex items-center gap-1.5 uppercase tracking-wide">
-                  <Flame className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wide">
+                  <Flame className="w-3.5 h-3.5 text-amber-600" />
                   1. Diet & Caloric Target
                 </span>
-                <span className="text-xs font-black text-white bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-400/30">
+                <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
                   {recommendation.dailyCalories} kcal / day
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                <div className="p-2 rounded-xl bg-slate-950/80 border border-slate-800">
-                  <span className="text-[10px] text-purple-300 font-bold block">Protein (2.1g/kg)</span>
-                  <span className="text-sm font-black text-white">{recommendation.proteinGrams}g</span>
-                  <span className="text-[8px] text-slate-400 block mt-0.5">Tendon Armor</span>
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-purple-700 font-bold block">Protein (2.1g/kg)</span>
+                  <span className="text-sm font-bold text-slate-900">{recommendation.proteinGrams}g</span>
+                  <span className="text-[8px] text-slate-500 block mt-0.5">Tendon Armor</span>
                 </div>
-                <div className="p-2 rounded-xl bg-slate-950/80 border border-slate-800">
-                  <span className="text-[10px] text-blue-300 font-bold block">Carbs (Glycogen)</span>
-                  <span className="text-sm font-black text-white">{recommendation.carbsGrams}g</span>
-                  <span className="text-[8px] text-slate-400 block mt-0.5">Explosive Power</span>
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-blue-700 font-bold block">Carbs (Glycogen)</span>
+                  <span className="text-sm font-bold text-slate-900">{recommendation.carbsGrams}g</span>
+                  <span className="text-[8px] text-slate-500 block mt-0.5">Explosive Power</span>
                 </div>
-                <div className="p-2 rounded-xl bg-slate-950/80 border border-slate-800">
-                  <span className="text-[10px] text-emerald-300 font-bold block">Healthy Fats</span>
-                  <span className="text-sm font-black text-white">{recommendation.fatsGrams}g</span>
-                  <span className="text-[8px] text-slate-400 block mt-0.5">Joint Fluid</span>
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-emerald-700 font-bold block">Healthy Fats</span>
+                  <span className="text-sm font-bold text-slate-900">{recommendation.fatsGrams}g</span>
+                  <span className="text-[8px] text-slate-500 block mt-0.5">Joint Fluid</span>
                 </div>
               </div>
             </div>
 
             {/* 2. WATER & HYDRATION RECOMMENDATION */}
-            <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-cyan-400 flex items-center gap-1.5 uppercase tracking-wide">
-                  <Droplets className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wide">
+                  <Droplets className="w-3.5 h-3.5 text-sky-600" />
                   2. Tendon Hydration Prescription
                 </span>
-                <span className="text-xs font-black text-white bg-cyan-500/20 px-2 py-0.5 rounded-full border border-cyan-400/30">
+                <span className="text-xs font-bold text-sky-800 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
                   {(recommendation.waterTargetMl / 1000).toFixed(1)} Liters ({recommendation.waterTargetMl} ml)
                 </span>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed font-medium">
+              <p className="text-[11px] text-slate-600 leading-relaxed font-normal">
                 Tendons require 38ml/kg + 500ml sweat offset to keep collagen sheaths elastic. Schedule: <strong>500ml upon waking</strong>, <strong>750ml pre/intra workout</strong>, and <strong>250ml every 90 minutes</strong>.
               </p>
             </div>
 
             {/* 3. CARDIO & DAILY STEPS RECOMMENDATION */}
-            <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-emerald-400 flex items-center gap-1.5 uppercase tracking-wide">
-                  <Footprints className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wide">
+                  <Footprints className="w-3.5 h-3.5 text-emerald-600" />
                   3. Daily Steps & Low-Impact Cardio
                 </span>
-                <span className="text-xs font-black text-white bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-400/30">
+                <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                   {recommendation.dailyStepsTarget.toLocaleString()} Steps / day
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 space-y-1">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-200">
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
                   <span>Protocol: {recommendation.cardioProtocol.type}</span>
-                  <span className="text-amber-300">{recommendation.cardioProtocol.durationMinutes} min • {recommendation.cardioProtocol.frequencyPerWeek}x/wk</span>
+                  <span className="text-amber-700">{recommendation.cardioProtocol.durationMinutes} min • {recommendation.cardioProtocol.frequencyPerWeek}x/wk</span>
                 </div>
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[10px] text-slate-500">
                   {recommendation.cardioProtocol.benefits}
                 </p>
               </div>
@@ -660,16 +656,16 @@ export const BodyScanAssessmentModal: React.FC<BodyScanAssessmentModalProps> = (
               <button
                 type="button"
                 onClick={handleApply}
-                className="w-full py-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/30 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
               >
-                <CheckCircle2 className="w-4 h-4 fill-slate-950 text-white" />
+                <CheckCircle2 className="w-4 h-4 text-white" />
                 <span>Apply Recommendations to My Profile & Trackers</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setScanStep('input_and_camera')}
-                className="w-full py-2 text-xs font-bold text-slate-400 hover:text-white flex items-center justify-center gap-1 cursor-pointer"
+                className="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1 cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>Recalculate or Change Inputs</span>

@@ -80,7 +80,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthSuccess, onBackToL
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F3F9] flex items-center justify-center p-4 sm:p-6 lg:p-10 font-sans selection:bg-[#7C3AED] selection:text-white">
+    <div className="min-h-screen bg-white flex items-center justify-center p-4 sm:p-6 lg:p-10 font-sans selection:bg-[#7C3AED] selection:text-white">
       {/* Outer Glow / Ambient Lighting */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
         <div className="w-[500px] h-[500px] bg-purple-200/40 rounded-full blur-[120px] -translate-y-24" />
@@ -125,7 +125,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthSuccess, onBackToL
         )}
 
         {/* Central Card with iOS / Neomorphic Curves */}
-        <div className="bg-white rounded-[2.5rem] shadow-[0_20px_50px_-12px_rgba(109,40,217,0.12)] border border-purple-50/80 overflow-hidden backdrop-blur-xl">
+        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
           
           {/* Hero Banner Header */}
           <div className="relative bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] p-7 text-white overflow-hidden">
@@ -311,7 +311,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthSuccess, onBackToL
                           onClick={() => setFitnessLevel(level)}
                           className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                             fitnessLevel === level
-                              ? 'bg-[#111827] text-white shadow-sm'
+                              ? 'bg-[#7C3AED] text-white shadow-sm'
                               : 'bg-[#F6F5FC] text-slate-600 hover:bg-slate-200/60'
                           }`}
                         >
@@ -328,7 +328,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthSuccess, onBackToL
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 rounded-full bg-[#111827] hover:bg-slate-900 active:scale-[0.98] text-white font-bold text-sm shadow-xl shadow-slate-900/10 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] active:scale-[0.98] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isLoading ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

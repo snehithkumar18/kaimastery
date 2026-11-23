@@ -56,7 +56,7 @@ export const HunterComboTrackView: React.FC<HunterComboTrackViewProps> = ({
     return (
       <div
         key={`${phaseLabel}_${idx}`}
-        className="p-4 rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-purple-500/40 transition-all space-y-3"
+        className="p-4 rounded-xl bg-white border border-slate-200 hover:border-purple-300 transition-all space-y-3 text-slate-900"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -68,7 +68,7 @@ export const HunterComboTrackView: React.FC<HunterComboTrackViewProps> = ({
                 {ex.sets} Sets
               </span>
             </div>
-            <h4 className="text-sm font-black text-white mt-0.5">
+            <h4 className="text-sm font-bold text-slate-900 mt-0.5">
               {ex.name}
             </h4>
           </div>
@@ -151,10 +151,10 @@ export const HunterComboTrackView: React.FC<HunterComboTrackViewProps> = ({
   };
 
   return (
-    <div className="w-full rounded-[2.5rem] bg-[#0A0D18] border border-purple-900/40 p-4 sm:p-6 text-slate-100 shadow-2xl space-y-4 font-sans">
+    <div className="w-full rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 text-slate-900 shadow-sm space-y-4 font-sans">
       
       {/* Header Banner */}
-      <div className="pb-4 border-b border-purple-900/40">
+      <div className="pb-4 border-b border-slate-200">
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-0.5 rounded-full bg-purple-600/30 text-purple-300 border border-purple-500/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-amber-400" />
@@ -164,7 +164,7 @@ export const HunterComboTrackView: React.FC<HunterComboTrackViewProps> = ({
             All Tiers (E-Rank to S-Rank)
           </span>
         </div>
-        <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-1">
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
           Antagonist Multi-Skill Tracks
         </h2>
         <p className="text-xs text-slate-400 mt-0.5">

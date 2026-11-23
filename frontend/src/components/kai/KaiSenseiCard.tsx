@@ -38,23 +38,21 @@ export const KaiSenseiCard: React.FC<KaiSenseiCardProps> = ({
   const badge = getBadge();
 
   return (
-    <div className={`rounded-3xl p-5 border ${badge.accent} bg-white shadow-sm transition-all hover:shadow-md mb-4`}>
-      <div className="flex items-start gap-4">
+    <div className="rounded-xl p-4 border border-slate-200 bg-white shadow-sm transition-all mb-4">
+      <div className="flex items-start gap-3.5">
         {/* Avatar Representation */}
         <div className="relative">
-          <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] p-0.5 shadow-md shadow-purple-600/20 flex-shrink-0">
-            <div className="w-full h-full bg-[#111827] rounded-[14px] flex items-center justify-center">
-              <span className="text-white font-black text-xl tracking-wider">KAI</span>
-            </div>
+          <div className="w-11 h-11 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center flex-shrink-0">
+            <span className="text-[#7C3AED] font-bold text-sm tracking-wider">KAI</span>
           </div>
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center">
-            <Dumbbell className="w-2.5 h-2.5 text-white" />
+          <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center">
+            <Dumbbell className="w-2 h-2 text-white" />
           </div>
         </div>
 
         {/* Dialogue Bubble */}
         <div className="flex-1">
-          <div className="flex items-center gap-1.5 mb-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 mb-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
             {badge.icon}
             <span>{badge.label}</span>
           </div>
@@ -62,7 +60,7 @@ export const KaiSenseiCard: React.FC<KaiSenseiCardProps> = ({
             "{quote}"
           </p>
           {subtext && (
-            <p className="text-xs text-slate-400 font-medium mt-1">
+            <p className="text-xs text-slate-500 font-normal mt-1">
               {subtext}
             </p>
           )}

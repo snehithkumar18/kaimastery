@@ -153,26 +153,23 @@ export const DailyHunterQuests: React.FC<DailyHunterQuestsProps> = ({
   };
 
   return (
-    <div className="p-4 sm:p-5 rounded-3xl bg-[#0B0F19] border-2 border-purple-500/30 text-white shadow-xl relative overflow-hidden text-left">
-      {/* Background Energy Glow */}
-      <div className="absolute top-0 right-0 w-44 h-44 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="p-4 sm:p-5 rounded-xl bg-white border border-slate-200 text-slate-900 shadow-sm relative overflow-hidden text-left">
       {/* Header */}
       <div className="flex items-center justify-between mb-3 relative z-10">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-purple-600/30 border border-purple-400/40 flex items-center justify-center text-purple-300 shadow-md">
-            <Trophy className="w-4 h-4 text-amber-400" />
+          <div className="w-8 h-8 rounded-lg bg-purple-50 border border-purple-200 flex items-center justify-center text-[#7C3AED]">
+            <Trophy className="w-4 h-4 text-[#7C3AED]" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black tracking-tight text-white uppercase">
-                DAILY SYSTEM QUESTS
+              <span className="text-xs font-bold tracking-tight text-slate-900 uppercase">
+                DAILY OBJECTIVES
               </span>
-              <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-purple-900/80 text-purple-300 border border-purple-500/30">
-                SOLO HUNTER
+              <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded bg-purple-50 text-[#7C3AED] border border-purple-200">
+                DAILY GOALS
               </span>
             </div>
-            <p className="text-[10px] text-slate-400 font-medium">
+            <p className="text-[10px] text-slate-500 font-normal">
               Complete daily objectives to forge your tendon rank.
             </p>
           </div>
@@ -180,30 +177,30 @@ export const DailyHunterQuests: React.FC<DailyHunterQuestsProps> = ({
 
         {/* Quest Counter Badge */}
         <div className="text-right">
-          <span className="text-xs font-black text-amber-400 font-mono">
+          <span className="text-xs font-bold text-[#7C3AED] font-mono">
             {completedCount}/{quests.length}
           </span>
-          <span className="text-[9px] text-slate-500 block uppercase font-bold">Cleared</span>
+          <span className="text-[9px] text-slate-400 block uppercase font-medium">Cleared</span>
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full h-1.5 rounded-full bg-slate-800 mb-3.5 overflow-hidden">
+      <div className="w-full h-1.5 rounded-full bg-slate-100 mb-3.5 overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-amber-400 transition-all duration-500"
+          className="h-full bg-[#7C3AED] transition-all duration-500"
           style={{ width: `${(completedCount / quests.length) * 100}%` }}
         />
       </div>
 
       {/* All Cleared Banner */}
       {isAllClear && (
-        <div className="mb-3 p-3 rounded-2xl bg-gradient-to-r from-amber-500/20 via-purple-500/20 to-emerald-500/20 border border-amber-400/40 text-center space-y-1 animate-in fade-in">
-          <span className="text-xs font-black text-amber-300 flex items-center justify-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>DAILY SYSTEM QUESTS CLEARED! (+250 XP BONUS)</span>
+        <div className="mb-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-0.5 animate-in fade-in">
+          <span className="text-xs font-bold text-emerald-800 flex items-center justify-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <span>ALL OBJECTIVES CLEARED! (+250 XP BONUS)</span>
           </span>
-          <p className="text-[10px] text-slate-300 font-medium">
-            System reward distributed. You avoided the Penalty Zone.
+          <p className="text-[10px] text-emerald-700 font-normal">
+            Daily consistency bonuses applied to your profile.
           </p>
         </div>
       )}
@@ -214,18 +211,18 @@ export const DailyHunterQuests: React.FC<DailyHunterQuestsProps> = ({
           <div
             key={quest.id}
             onClick={() => toggleQuest(quest.id)}
-            className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+            className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
               quest.isCompleted
-                ? 'bg-slate-900/60 border-emerald-500/40 text-slate-300'
-                : 'bg-slate-900/90 hover:bg-slate-800/90 border-slate-800 text-white'
+                ? 'bg-slate-50/60 border-slate-200 text-slate-500'
+                : 'bg-slate-50 hover:bg-slate-100/80 border-slate-200 text-slate-900'
             }`}
           >
             <div className="flex items-center gap-3">
               <div
-                className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
+                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                   quest.isCompleted
-                    ? 'bg-emerald-950/80 border border-emerald-500/40 text-emerald-400'
-                    : 'bg-slate-800 border border-slate-700'
+                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-600'
+                    : 'bg-white border border-slate-200'
                 }`}
               >
                 {renderIcon(quest.iconType)}
@@ -234,17 +231,17 @@ export const DailyHunterQuests: React.FC<DailyHunterQuestsProps> = ({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span
-                    className={`text-xs font-black tracking-tight ${
-                      quest.isCompleted ? 'line-through text-slate-400' : 'text-white'
+                    className={`text-xs font-bold tracking-tight ${
+                      quest.isCompleted ? 'line-through text-slate-400' : 'text-slate-900'
                     }`}
                   >
                     {quest.title}
                   </span>
-                  <span className="text-[9px] font-bold text-amber-400 bg-amber-950/50 px-1.5 py-0.2 rounded border border-amber-500/30">
+                  <span className="text-[9px] font-semibold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">
                     +{quest.xpReward} XP
                   </span>
                 </div>
-                <p className="text-[10px] text-slate-400 font-medium leading-tight mt-0.5">
+                <p className="text-[10px] text-slate-500 font-normal leading-tight mt-0.5">
                   {quest.desc}
                 </p>
               </div>
@@ -252,9 +249,9 @@ export const DailyHunterQuests: React.FC<DailyHunterQuestsProps> = ({
 
             <div className="shrink-0">
               {quest.isCompleted ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 fill-emerald-950" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               ) : (
-                <Circle className="w-5 h-5 text-slate-600 hover:text-slate-400" />
+                <Circle className="w-5 h-5 text-slate-300 hover:text-slate-400" />
               )}
             </div>
           </div>

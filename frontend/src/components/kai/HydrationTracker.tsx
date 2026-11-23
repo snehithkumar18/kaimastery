@@ -247,7 +247,7 @@ export const HydrationTracker: React.FC<HydrationTrackerProps> = ({
   }, [percentage]);
 
   return (
-    <div className={`w-full bg-white rounded-3xl border-2 border-sky-100 shadow-sm overflow-hidden text-left relative ${isCompact ? 'p-4 sm:p-5' : 'p-5 sm:p-7'}`}>
+    <div className={`w-full bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden text-left relative ${isCompact ? 'p-4 sm:p-5' : 'p-5 sm:p-7'}`}>
       
       {/* Background Subtle Wave Glow */}
       <div className="absolute -top-16 -right-16 w-48 h-48 bg-sky-200/30 rounded-full blur-3xl pointer-events-none" />

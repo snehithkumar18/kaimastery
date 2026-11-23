@@ -348,8 +348,8 @@ export const NutritionMacroCalculator: React.FC<{ isCompact?: boolean; onEdit?: 
                   onClick={() => saveProfile({ ...profile, dietStyle: d.id as any })}
                   className={`p-2 rounded-xl text-center border transition-all cursor-pointer ${
                     profile.dietStyle === d.id
-                      ? 'bg-[#111827] text-white border-slate-900 shadow-sm'
-                      : 'bg-white text-slate-700 border-purple-100 hover:bg-slate-50'
+                      ? 'bg-[#7C3AED] text-white border-purple-600 shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
                   <span className="text-xs font-black block">{d.label}</span>

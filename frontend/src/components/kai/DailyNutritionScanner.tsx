@@ -540,25 +540,22 @@ export const DailyNutritionScanner: React.FC<DailyNutritionScannerProps> = ({
     <div className="space-y-4 text-left">
       
       {/* Top Nutrient Overview Card */}
-      <div className="p-5 rounded-3xl bg-slate-900 text-white shadow-xl border border-purple-500/20 relative overflow-hidden">
-        {/* Glow */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-
+      <div className="p-5 rounded-xl bg-white text-slate-900 shadow-sm border border-slate-200 relative overflow-hidden">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-purple-600/40 border border-purple-400/40 flex items-center justify-center text-purple-300">
+            <div className="w-8 h-8 rounded-lg bg-purple-50 border border-purple-200 flex items-center justify-center text-[#7C3AED]">
               <Utensils className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-white">Daily Nutrient Radar</h3>
-              <p className="text-[10px] text-slate-400 font-bold">Real-time Calorie & Macronutrient Budget</p>
+              <h3 className="text-sm font-bold text-slate-900">Daily Nutrient Radar</h3>
+              <p className="text-[10px] text-slate-500 font-medium">Real-time Calorie & Macronutrient Budget</p>
             </div>
           </div>
 
           {loggedItems.length > 0 && (
             <button
               onClick={handleClearAll}
-              className="text-[10px] text-slate-400 hover:text-rose-400 flex items-center gap-1 font-bold cursor-pointer"
+              className="text-[10px] text-slate-400 hover:text-rose-600 flex items-center gap-1 font-semibold cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset</span>
@@ -567,21 +564,21 @@ export const DailyNutritionScanner: React.FC<DailyNutritionScannerProps> = ({
         </div>
 
         {/* Primary Calories Meter */}
-        <div className="mb-4 bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700/60">
+        <div className="mb-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
           <div className="flex items-baseline justify-between mb-1.5">
             <div>
-              <span className="text-2xl font-black text-white tracking-tight">{totals.calories}</span>
-              <span className="text-xs text-slate-400 font-bold"> / {targetCalories} kcal</span>
+              <span className="text-2xl font-bold text-slate-900 tracking-tight">{totals.calories}</span>
+              <span className="text-xs text-slate-500 font-semibold"> / {targetCalories} kcal</span>
             </div>
-            <span className="text-xs font-black text-purple-400">{calPercent}% of budget</span>
+            <span className="text-xs font-bold text-[#7C3AED]">{calPercent}% of budget</span>
           </div>
 
-          <div className="w-full h-2.5 rounded-full bg-slate-950 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
             <div
               className={`h-full transition-all duration-500 ${
                 totals.calories > targetCalories
-                  ? 'bg-gradient-to-r from-rose-500 to-red-600'
-                  : 'bg-gradient-to-r from-purple-500 via-pink-500 to-emerald-400'
+                  ? 'bg-rose-500'
+                  : 'bg-[#7C3AED]'
               }`}
               style={{ width: `${calPercent}%` }}
             />
@@ -590,30 +587,30 @@ export const DailyNutritionScanner: React.FC<DailyNutritionScannerProps> = ({
 
         {/* Macro Triple Pill Grid */}
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="p-2.5 rounded-2xl bg-slate-800/60 border border-purple-500/30">
-            <span className="text-[9px] font-black uppercase tracking-wider text-purple-300 block">PROTEIN</span>
-            <span className="text-base font-black text-white">{totals.protein}g</span>
-            <span className="text-[9px] text-slate-400 font-bold block">Goal: {targetProtein}g</span>
-            <div className="w-full h-1 bg-slate-950 rounded-full mt-1.5 overflow-hidden">
-              <div className="h-full bg-purple-400" style={{ width: `${proteinPercent}%` }} />
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[9px] font-bold uppercase tracking-wider text-purple-700 block">PROTEIN</span>
+            <span className="text-base font-bold text-slate-900">{totals.protein}g</span>
+            <span className="text-[9px] text-slate-500 font-medium block">Goal: {targetProtein}g</span>
+            <div className="w-full h-1 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
+              <div className="h-full bg-[#7C3AED]" style={{ width: `${proteinPercent}%` }} />
             </div>
           </div>
 
-          <div className="p-2.5 rounded-2xl bg-slate-800/60 border border-slate-700/60">
-            <span className="text-[9px] font-black uppercase tracking-wider text-amber-300 block">CARBS</span>
-            <span className="text-base font-black text-white">{totals.carbs}g</span>
-            <span className="text-[9px] text-slate-400 font-bold block">Goal: {targetCarbs}g</span>
-            <div className="w-full h-1 bg-slate-950 rounded-full mt-1.5 overflow-hidden">
-              <div className="h-full bg-amber-400" style={{ width: `${Math.min(100, (totals.carbs / targetCarbs) * 100)}%` }} />
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700 block">CARBS</span>
+            <span className="text-base font-bold text-slate-900">{totals.carbs}g</span>
+            <span className="text-[9px] text-slate-500 font-medium block">Goal: {targetCarbs}g</span>
+            <div className="w-full h-1 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
+              <div className="h-full bg-amber-500" style={{ width: `${Math.min(100, (totals.carbs / targetCarbs) * 100)}%` }} />
             </div>
           </div>
 
-          <div className="p-2.5 rounded-2xl bg-slate-800/60 border border-slate-700/60">
-            <span className="text-[9px] font-black uppercase tracking-wider text-sky-300 block">FATS</span>
-            <span className="text-base font-black text-white">{totals.fats}g</span>
-            <span className="text-[9px] text-slate-400 font-bold block">Goal: {targetFats}g</span>
-            <div className="w-full h-1 bg-slate-950 rounded-full mt-1.5 overflow-hidden">
-              <div className="h-full bg-sky-400" style={{ width: `${Math.min(100, (totals.fats / targetFats) * 100)}%` }} />
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[9px] font-bold uppercase tracking-wider text-sky-700 block">FATS</span>
+            <span className="text-base font-bold text-slate-900">{totals.fats}g</span>
+            <span className="text-[9px] text-slate-500 font-medium block">Goal: {targetFats}g</span>
+            <div className="w-full h-1 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
+              <div className="h-full bg-sky-500" style={{ width: `${Math.min(100, (totals.fats / targetFats) * 100)}%` }} />
             </div>
           </div>
         </div>
@@ -680,7 +677,7 @@ export const DailyNutritionScanner: React.FC<DailyNutritionScannerProps> = ({
 
         {/* Camera Scanner Simulation Active Overlay */}
         {isScanning && (
-          <div className="p-4 rounded-2xl bg-slate-950 text-white text-center border border-purple-500/40 animate-pulse space-y-2">
+          <div className="p-4 rounded-xl bg-purple-50 text-slate-900 text-center border border-purple-200 space-y-2">
             <div className="w-8 h-8 mx-auto rounded-full border-2 border-purple-400 border-t-transparent animate-spin" />
             <p className="text-xs font-black text-purple-300">Scanning Food & Nutrient Label...</p>
             <p className="text-[10px] text-slate-400 font-mono">Analyzing Omega-6 to 3 ratio, glycemic load, and tendon inflammatory index...</p>

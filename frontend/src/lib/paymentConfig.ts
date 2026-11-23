@@ -44,15 +44,15 @@ export const LAUNCH_OFFER = {
   get remainingSlots() {
     return this.totalSlots - this.claimedSlots;
   },
-  headline: 'Awakening Launch Offer: First 500 Hunters get 1 Full Year for ₹499 (75% OFF)',
-  headlineIntl: 'Awakening Launch Offer: First 500 Hunters get 1 Full Year for $19.99 (67% OFF)',
+  headline: 'Launch Offer: First 500 Athletes get 1 Full Year for ₹499 (75% OFF)',
+  headlineIntl: 'Launch Offer: First 500 Athletes get 1 Full Year for $19.99 (67% OFF)',
   revertWarning: 'Price returns to ₹1,999 ($59.99) once 500 slots are filled.',
 };
 
 export const PRO_TIERS: PricingPlan[] = [
   {
     id: 'hunter_pass',
-    title: 'Hunter Pro (1-Year Pass)',
+    title: 'KAI Pro (1-Year Pass)',
     tagline: 'Full 365-Day Access to all 10 Calisthenics Mastery Tiers & Brian Voice',
     durationLabel: '1 Year (365 Days)',
     dailyCostLabel: {
@@ -79,18 +79,18 @@ export const PRO_TIERS: PricingPlan[] = [
     },
     features: [
       'Full 1-Year Access (365 Days) — Zero auto-renewal traps',
-      'Unlock all 10 Calisthenics Mastery Levels (Push-Up to Planche & Lever)',
+      'Unlock all 17 Calisthenics Progression Levels (Foundation to Elite)',
       '17-Track Official Brian Neural AI Voicepack Coach in real-time sets',
       'Interactive 3D Biomechanics & Muscle Activation Radar',
-      'Unlimited Calorie & Nutrient Scanner with Hunter Clean Food Swaps',
+      'Unlimited Calorie & Nutrient Scanner with Clean Whole-Food Swaps',
       'Active 45-Min Tendon Hydration Audio Reminders',
-      '28-Day Consistency Matrix Heatmap & Solo Leveling Rank HUD',
-      'Official Certificate of Hunter Rank Awakening',
+      '28-Day Consistency Matrix Heatmap & Performance Analytics',
+      'Official Certificate of Calisthenics Mastery',
     ],
   },
   {
     id: 'monarch_lifetime',
-    title: 'Shadow Monarch (Lifetime)',
+    title: 'Lifetime All-Access',
     tagline: 'Permanent lifetime access to all future skills, AI updates & VIP status',
     durationLabel: 'Lifetime Access',
     dailyCostLabel: {
@@ -117,7 +117,7 @@ export const PRO_TIERS: PricingPlan[] = [
     },
     features: [
       'Permanent Lifetime Access (Never pay again)',
-      'Everything in Hunter Pro Pass included forever',
+      'Everything in KAI Pro Pass included forever',
       'Permanent S-Rank VIP Badge on Hunter Status Sheet',
       'Direct priority calibration queue with Kai Sensei Engine',
       'Early access to all upcoming Calisthenics Combo Tracks',

@@ -417,80 +417,74 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
   const currentSpotlight = TEN_SKILLS[spotlightIndex] || TEN_SKILLS[4];
 
   return (
-    <div className="min-h-screen w-full max-w-full bg-[#F4F3F9] text-slate-900 font-sans selection:bg-purple-200 selection:text-purple-900 overflow-x-hidden">
+    <div className="min-h-screen w-full max-w-full bg-white text-slate-900 font-sans selection:bg-purple-100 selection:text-purple-900 overflow-x-hidden">
       
-      {/* Top Header - Safe border & Mobile padding */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-purple-100/90 px-3 sm:px-6 py-3 w-full">
+      {/* Top Header - Clean Professional White */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-6 py-3.5 w-full">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#6D28D9] to-[#8B5CF6] p-0.5 shadow-md shadow-purple-500/20">
-              <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center font-black text-[#6D28D9] text-xs sm:text-sm">
-                KAI
-              </div>
+            <div className="w-8 h-8 rounded-lg bg-[#6D28D9] flex items-center justify-center font-black text-white text-xs tracking-wider shadow-sm">
+              KAI
             </div>
             <div>
-              <span className="font-black text-slate-900 text-xs sm:text-sm tracking-tight block">KAI MASTERY</span>
-              <span className="text-[8px] sm:text-[9px] text-[#7C3AED] font-extrabold uppercase tracking-wider block">Calisthenics System</span>
+              <span className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight block">KAI MASTERY</span>
+              <span className="text-[9px] text-[#6D28D9] font-bold uppercase tracking-wider block">Calisthenics System</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 font-extrabold text-[9px] sm:text-[10px] uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[10px] uppercase tracking-wider">
               <Zap className="w-3.5 h-3.5 text-amber-600 fill-current" />
-              <span>Pro Progression System</span>
+              <span>Pro Progression</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[9px] sm:text-[10px] font-black text-emerald-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               Free Master Guide
             </span>
           </div>
         </div>
       </header>
 
-      {/* Hero Section - Full width on mobile with clean margins and visible borders */}
-      <section className="relative px-3 sm:px-6 pt-5 pb-8 sm:pt-10 sm:pb-14 max-w-5xl mx-auto flex flex-col items-center text-center w-full">
+      {/* Hero Section */}
+      <section className="relative px-3 sm:px-6 pt-8 pb-12 sm:pt-12 sm:pb-16 max-w-5xl mx-auto flex flex-col items-center text-center w-full">
         
-        {/* Glow backdrop circles */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-80 sm:w-96 h-80 sm:h-96 bg-purple-400/20 rounded-full blur-3xl pointer-events-none -z-10" />
-        <div className="absolute top-40 left-1/3 w-56 sm:w-64 h-56 sm:h-64 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none -z-10" />
-
-        {/* Calisthenics Mastery Curriculum Banner */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-purple-500/15 border border-amber-500/40 mb-3 shadow-sm select-none">
-          <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 animate-pulse" />
-          <span className="text-[10px] sm:text-xs font-black text-slate-900 tracking-tight">
-            🔥 Official Calisthenics Mastery Curriculum • Instant Guide Delivery
+        {/* Curriculum Banner */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 mb-4 shadow-sm select-none">
+          <Flame className="w-3.5 h-3.5 text-amber-600" />
+          <span className="text-[11px] font-semibold text-slate-700 tracking-tight">
+            Official Calisthenics Mastery Curriculum • Instant Guide Delivery
           </span>
         </div>
 
         {/* Main Punchy Headline */}
-        <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.18] max-w-4xl px-1">
-          THE BEST SKILL BASED CALISTHENICS WORKOUT GUIDE IN THE WORLD.
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] max-w-3xl">
+          THE COMPLETE SKILL-BASED CALISTHENICS WORKOUT GUIDE.
         </h1>
 
-        <p className="mt-2 text-xs sm:text-sm text-slate-600 font-semibold max-w-xl px-2">
-          Master the elbow lever, muscle-up, and full planche. Complete guide delivered directly to your email.
+        <p className="mt-3 text-sm sm:text-base text-slate-600 font-medium max-w-xl">
+          Master the elbow lever, muscle-up, and full planche with scientific joint conditioning. Delivered directly to your email.
         </p>
 
         {/* Dual Column Layout: Form + Interactive Animated Showcase */}
-        <div className="mt-6 sm:mt-8 w-full grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-start text-left">
+        <div className="mt-8 sm:mt-10 w-full grid grid-cols-1 md:grid-cols-12 gap-6 items-start text-left">
           
-          {/* Left Column: Form Card with Complete Visible Borders */}
+          {/* Left Column: Form Card with Clean Border */}
           <div
             id="lead-form-card"
-            className="md:col-span-7 bg-white rounded-2xl sm:rounded-[2rem] p-4 sm:p-7 shadow-lg shadow-purple-500/5 border-2 border-purple-200/90 relative w-full"
+            className="md:col-span-7 bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200 relative w-full"
           >
             
-            <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-100">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED] flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-[#7C3AED]" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9] flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-[#6D28D9]" />
                   Instant Email Delivery
                 </span>
-                <h3 className="text-base sm:text-lg font-black text-slate-900 mt-0.5">
+                <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">
                   Get The Master Guide
                 </h3>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                 FREE ($0)
               </span>
             </div>
@@ -807,9 +801,9 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
                         window.location.href = '/';
                       }
                     }}
-                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-xs tracking-wider flex items-center justify-center gap-1.5 shadow transition-all cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-xs tracking-wide flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
                   >
-                    <span>⚡ Enter Kai Mastery App (Unlock D-Rank) →</span>
+                    <span>Enter Kai Mastery App →</span>
                   </button>
                 </div>
 
@@ -943,42 +937,42 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
       </section>
 
       {/* The 17-Level Master Skill Ladder - Pure Visual Showcase */}
-      <section className="bg-white py-10 sm:py-14 px-3 sm:px-6 border-t-2 border-purple-100/90 w-full">
+      <section className="bg-white py-12 sm:py-16 px-3 sm:px-6 border-t border-slate-200 w-full">
         <div className="max-w-6xl mx-auto w-full">
           
-          <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED] block mb-1">
+          <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6D28D9] block mb-1">
               Scientific Progression Architecture
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               The 17-Level Master Calisthenics Ladder
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-              From absolute kinetic foundations to mythical anime feats. Complete progression blueprint included in your guide.
+            <p className="text-xs sm:text-sm text-slate-600 mt-1.5 font-medium">
+              From absolute kinetic foundations to advanced bodyweight mastery. Complete curriculum included in your guide.
             </p>
           </div>
 
-          {/* 17-Level Master Showcase Grid (Pure Visual Showcase) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 w-full">
+          {/* 17-Level Master Showcase Grid (Professional White Card Showcase) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 w-full">
             {TEN_SKILLS.map((skill) => {
               const isLocked = skill.level >= 5;
               return (
                 <div
                   key={skill.level}
-                  className="p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white border-2 border-purple-100 shadow-sm flex flex-col items-center text-center justify-between select-none relative overflow-hidden"
+                  className="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col items-center text-center justify-between select-none relative overflow-hidden hover:border-slate-300 transition-colors"
                 >
                   {/* Level Badge Header */}
                   <div className="w-full flex items-center justify-between mb-1 z-10">
-                    <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-white ${skill.badgeBg} shadow-sm`}>
-                      {skill.badge}
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                      Level {skill.level}
                     </span>
                     {isLocked ? (
-                      <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-950 text-amber-300 font-mono flex items-center gap-0.5 border border-amber-400/30">
-                        <Lock className="w-2.5 h-2.5 text-amber-300" />
-                        <span>PRO PASS</span>
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-0.5">
+                        <Lock className="w-2.5 h-2.5 text-amber-600" />
+                        <span>PRO</span>
                       </span>
                     ) : (
-                      <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono">
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                         FREE
                       </span>
                     )}
@@ -986,42 +980,39 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
 
                   {/* Kai Toughest Exercise Pose Image - ALWAYS VISIBLE */}
                   <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10">
-                    <div className="absolute inset-2 bg-purple-100/50 rounded-full blur-xl pointer-events-none" />
                     <img
                       src={skill.img}
                       alt={`Kai performing ${skill.name}`}
-                      className={`max-h-full max-w-full object-contain drop-shadow-md ${skill.animClass} relative z-10 ${
-                        isLocked ? 'brightness-95' : ''
-                      }`}
+                      className="max-h-full max-w-full object-contain relative z-10"
                       loading="lazy"
                     />
 
-                    {/* Floating Lock Badge for Level 5+ (Pose remains clearly visible underneath) */}
+                    {/* Subtle Lock Indicator Overlay for Level 5+ */}
                     {isLocked && (
-                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/20 backdrop-blur-[0.5px] rounded-xl pointer-events-none">
-                        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 flex items-center justify-center shadow-md shadow-amber-500/40">
-                          <Lock className="w-4 h-4 text-slate-950 fill-slate-950" />
+                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-900/15 backdrop-blur-[0.5px] rounded-lg pointer-events-none">
+                        <div className="w-7 h-7 rounded-lg bg-white/95 text-slate-900 flex items-center justify-center shadow-sm border border-slate-200">
+                          <Lock className="w-3.5 h-3.5 text-slate-700" />
                         </div>
-                        <span className="text-[8px] font-black uppercase tracking-wider text-amber-300 mt-1 drop-shadow bg-slate-950/80 px-2 py-0.5 rounded-full border border-amber-400/30 shadow-sm">
-                          🔒 Pro Level Feat
+                        <span className="text-[8px] font-bold uppercase tracking-wider text-slate-800 mt-1 bg-white/95 px-2 py-0.5 rounded shadow-sm border border-slate-200">
+                          Level {skill.level} Pro
                         </span>
                       </div>
                     )}
                   </div>
 
-                  {/* Skill Name & Static Informational Cue (Non-Clickable) */}
-                  <div className="w-full pt-2 border-t border-slate-100 z-10">
-                    <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight line-clamp-1">
+                  {/* Skill Name & Static Informational Cue (Clean & Professional) */}
+                  <div className="w-full pt-2.5 border-t border-slate-100 z-10">
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 leading-tight line-clamp-1">
                       {skill.name}
                     </h4>
                     
                     {isLocked ? (
-                      <div className="mt-1 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-amber-700 font-extrabold truncate">
-                        <Lock className="w-2.5 h-2.5 text-amber-600 shrink-0" />
+                      <div className="mt-1 flex items-center justify-center gap-1 text-[10px] text-slate-500 font-medium truncate">
+                        <Lock className="w-2.5 h-2.5 text-slate-400 shrink-0" />
                         <span className="truncate">{skill.cue}</span>
                       </div>
                     ) : (
-                      <div className="mt-1 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-emerald-700 font-extrabold truncate">
+                      <div className="mt-1 flex items-center justify-center gap-1 text-[10px] text-emerald-700 font-semibold truncate">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                         <span className="truncate">{skill.cue}</span>
                       </div>
@@ -1037,21 +1028,21 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#111827] text-white py-6 px-3 sm:px-6 border-t-2 border-purple-900/50 w-full">
+      <footer className="bg-white text-slate-700 py-6 px-3 sm:px-6 border-t border-slate-200 w-full">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-[#6D28D9] to-[#8B5CF6] flex items-center justify-center font-black text-white text-xs">
               K
             </div>
-            <span className="font-extrabold tracking-tight">KAI MASTERY</span>
+            <span className="font-extrabold tracking-tight text-slate-900">KAI MASTERY</span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 text-slate-400 font-semibold text-[11px]">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-slate-600 font-medium text-[11px]">
             <a
               href="https://www.youtube.com/@kai_mastery"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-red-400 flex items-center gap-1 transition-colors"
+              className="hover:text-red-600 flex items-center gap-1 transition-colors"
             >
               <span>YouTube</span>
               <ExternalLink className="w-3 h-3" />
@@ -1061,7 +1052,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
               href="https://www.instagram.com/kaimastery"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-pink-400 flex items-center gap-1 transition-colors"
+              className="hover:text-purple-600 flex items-center gap-1 transition-colors"
             >
               <span>Instagram</span>
               <ExternalLink className="w-3 h-3" />
@@ -1071,7 +1062,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
               href="/privacy.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-purple-400 transition-colors"
+              className="hover:text-[#7C3AED] transition-colors"
             >
               <span>Privacy Policy</span>
             </a>
@@ -1080,7 +1071,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
               href="/terms.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-purple-400 transition-colors"
+              className="hover:text-[#7C3AED] transition-colors"
             >
               <span>Terms</span>
             </a>

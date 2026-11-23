@@ -407,19 +407,19 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0A0D14] text-slate-100 flex flex-col items-center p-3 sm:p-5 overflow-y-auto font-sans selection:bg-purple-600 selection:text-white">
+    <div className="fixed inset-0 z-50 bg-white text-slate-900 flex flex-col items-center p-3 sm:p-5 overflow-y-auto font-sans">
       <div className="w-full max-w-[450px] pb-14">
 
         {/* Top Header Navigation Bar */}
         <div className="flex items-center justify-between py-2 mb-2">
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-600/30 text-purple-300 border border-purple-500/30 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-purple-400" />
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-50 text-[#7C3AED] border border-purple-200 flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-[#7C3AED]" />
                 {phaseLabel}
               </span>
             </div>
-            <h2 className="text-sm sm:text-base font-black text-white tracking-tight mt-1 truncate max-w-[240px]">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight mt-1 truncate max-w-[240px]">
               {sessionTitle}
             </h2>
           </div>
@@ -428,20 +428,20 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
             <button
               onClick={handleToggleMute}
               title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
-              className="p-2 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="p-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
             >
-              {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-purple-400" />}
+              {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-[#7C3AED]" />}
             </button>
             <button
               onClick={() => setShowVideoModal(!showVideoModal)}
-              className="px-2.5 py-1.5 rounded-xl bg-purple-900/40 text-purple-300 border border-purple-700/50 text-xs font-bold flex items-center gap-1 cursor-pointer hover:bg-purple-800/50"
+              className="px-2.5 py-1.5 rounded-lg bg-purple-50 text-[#7C3AED] border border-purple-200 text-xs font-semibold flex items-center gap-1 cursor-pointer hover:bg-purple-100"
             >
               <Video className="w-3.5 h-3.5" />
               <span>Video</span>
             </button>
             <button
               onClick={onCancel}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs font-bold text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600 hover:text-rose-600 transition-colors cursor-pointer"
             >
               End
             </button>
@@ -450,7 +450,7 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
 
         {/* Biomechanics Video Player Modal */}
         {showVideoModal && (
-          <div className="mb-4 rounded-2xl overflow-hidden border border-purple-500/30 shadow-2xl">
+          <div className="mb-4 rounded-xl overflow-hidden border border-slate-200 shadow-md">
             <BiomechanicsVideoPlayer
               skillName={currentBlock.name}
               formCue={currentBlock.cue}
@@ -459,38 +459,30 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
           </div>
         )}
 
-        {/* KAI SENSEI ANIMATED MIRROR COACH STAGE */}
-        <div className="relative rounded-3xl bg-gradient-to-b from-slate-900 via-[#101426] to-[#0D101E] border border-purple-500/20 p-4 mb-3 overflow-hidden shadow-2xl">
-          {/* Subtle cyber grid and aura pulse background */}
-          <div className="absolute inset-0 bg-[radial-gradient(#7c3aed_1px,transparent_1px)] [background-size:16px_16px] opacity-15 pointer-events-none" />
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none animate-aura-pulse" />
-
+        {/* COACH MIRROR STAGE */}
+        <div className="relative rounded-xl bg-slate-50 border border-slate-200 p-4 mb-3 overflow-hidden shadow-sm">
           {/* Drill Status Header */}
-          <div className="relative z-10 flex items-center justify-between text-xs font-bold mb-2">
+          <div className="relative z-10 flex items-center justify-between text-xs font-semibold mb-2">
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span className="text-slate-300 font-extrabold uppercase tracking-wide text-[11px]">
-                Kai Mirror Coach
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span className="text-slate-700 font-bold uppercase tracking-wide text-[11px]">
+                Coach Stage
               </span>
             </div>
-            <span className="text-purple-400 font-black text-xs">
+            <span className="text-[#7C3AED] font-bold text-xs">
               Drill {currentBlockIndex + 1} of {blocks.length}
             </span>
           </div>
 
           {/* Character Animation Viewport */}
           <div className="relative z-10 flex flex-col items-center justify-center py-2 min-h-[170px]">
-            {/* Visual Laser Scanline Effect */}
-            <div className="absolute inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-purple-400 to-transparent shadow-[0_0_8px_#a855f7] animate-laser-scan pointer-events-none" />
-
             {/* Pose Image with CSS Kinematic Animation */}
             <div className="relative flex items-center justify-center">
               <img
                 src={visual.src}
                 alt={currentBlock.name}
-                className={`max-h-36 sm:max-h-40 w-auto object-contain filter drop-shadow-[0_12px_24px_rgba(124,58,237,0.35)] select-none ${visual.animClass}`}
+                className={`max-h-36 sm:max-h-40 w-auto object-contain select-none ${visual.animClass}`}
                 onError={(e) => {
-                  // Fallback if specific pose fails to load
                   (e.target as HTMLImageElement).src = '/poses/push_up.png';
                 }}
               />
@@ -498,23 +490,22 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
 
             {/* Movement Title & Kinematics tag */}
             <div className="mt-2 text-center">
-              <h3 className="text-base font-black text-white tracking-tight">
+              <h3 className="text-base font-bold text-slate-900 tracking-tight">
                 {currentBlock.name}
               </h3>
-              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-purple-500/20 text-[10px] font-extrabold text-purple-300 mt-0.5">
-                <Activity className="w-2.5 h-2.5 text-purple-400" />
+              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-semibold text-slate-700 mt-0.5 shadow-sm">
+                <Activity className="w-2.5 h-2.5 text-[#7C3AED]" />
                 <span>{visual.kinematicName}</span>
               </div>
             </div>
           </div>
 
-          {/* Sensei Form Cue Banner with exact BrianNeural voice audio trigger */}
-          <div className="relative z-10 mt-3 p-2.5 rounded-2xl bg-black/50 border border-slate-800 text-xs text-slate-300 flex items-center justify-between gap-2">
+          {/* Coach Form Cue Banner */}
+          <div className="relative z-10 mt-3 p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 flex items-center justify-between gap-2 shadow-sm">
             <div className="flex items-start gap-2 flex-1">
-              <span className="text-base leading-none">🥋</span>
               <div className="text-[11px] leading-tight">
-                <span className="font-extrabold text-purple-300">Kai Sensei Cue:</span>{' '}
-                <span className="text-slate-300">{currentBlock.cue}</span>
+                <span className="font-bold text-[#7C3AED]">Coach Cue:</span>{' '}
+                <span className="text-slate-700 font-medium">{currentBlock.cue}</span>
               </div>
             </div>
             <button
@@ -522,10 +513,10 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
                 const cue = getVoiceCueForExercise(currentBlock.name);
                 audioEngine.playKaiVoice(cue, currentBlock.cue);
               }}
-              title="Play Kai Video Voice (BrianNeural)"
-              className="px-2 py-1 rounded-xl bg-purple-900/60 hover:bg-purple-800 text-purple-200 border border-purple-500/40 flex items-center gap-1 text-[10px] font-black shrink-0 transition-colors cursor-pointer shadow-sm"
+              title="Play Coach Voice"
+              className="px-2.5 py-1 rounded-md bg-purple-50 hover:bg-purple-100 text-[#7C3AED] border border-purple-200 flex items-center gap-1 text-[10px] font-bold shrink-0 transition-colors cursor-pointer"
             >
-              <Volume2 className="w-3.5 h-3.5 text-amber-300" />
+              <Volume2 className="w-3.5 h-3.5 text-[#7C3AED]" />
               <span>Voice</span>
             </button>
           </div>
@@ -534,10 +525,10 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
         {/* REST INTERVAL OR ACTIVE METRONOME HUB */}
         {isResting ? (
           /* REST PERIOD DISPLAY WITH 1-TAP WATER SIP */
-          <div className="bg-slate-900/90 rounded-3xl p-5 border border-purple-500/30 shadow-xl text-center mb-4 relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-2">
+          <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm text-center mb-4 relative overflow-hidden">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
               <span>Rest Interval</span>
-              <span className="text-purple-400">Total: {formatTime(elapsedTotalSeconds)}</span>
+              <span className="text-[#7C3AED] font-bold">Total: {formatTime(elapsedTotalSeconds)}</span>
             </div>
 
             {/* Radial Countdown Timer */}
@@ -547,7 +538,7 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
                   cx="50"
                   cy="50"
                   r="42"
-                  stroke="#1E293B"
+                  stroke="#E2E8F0"
                   strokeWidth="8"
                   fill="transparent"
                 />
@@ -568,10 +559,10 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
               </svg>
 
               <div className="absolute flex flex-col items-center">
-                <span className="text-3xl font-black text-white font-mono">
+                <span className="text-3xl font-bold text-slate-900 font-mono">
                   {formatTime(restSecondsRemaining)}
                 </span>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-400 mt-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">
                   Rest Seconds
                 </span>
               </div>
@@ -581,19 +572,19 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
             <div className="my-3">
               <button
                 onClick={() => handleLogWaterSip(150)}
-                className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600/30 via-indigo-600/30 to-blue-600/30 border border-blue-400/40 text-blue-200 text-xs font-black flex items-center justify-center gap-2 hover:bg-blue-600/40 active:scale-[0.98] transition-all cursor-pointer shadow-lg"
+                className="w-full py-2.5 px-4 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold flex items-center justify-center gap-2 hover:bg-sky-100 active:scale-[0.98] transition-all cursor-pointer shadow-sm"
               >
-                <Droplets className="w-4 h-4 text-cyan-400 animate-bounce" />
-                <span>Log 150ml Tendon Sip (Hydrate Now)</span>
+                <Droplets className="w-4 h-4 text-sky-600" />
+                <span>Log 150ml Water Sip</span>
                 {waterLoggedSessionMl > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-cyan-500/30 text-cyan-200 font-mono">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-200 text-sky-900 font-mono font-bold">
                     +{waterLoggedSessionMl}ml
                   </span>
                 )}
               </button>
 
               {waterToastMessage && (
-                <div className="mt-1.5 text-[11px] font-bold text-emerald-400 animate-pulse">
+                <div className="mt-1.5 text-[11px] font-bold text-emerald-600">
                   ✓ {waterToastMessage}
                 </div>
               )}
@@ -603,21 +594,21 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
             <div className="flex items-center justify-center gap-2 pt-1">
               <button
                 onClick={() => setIsTimerPaused(!isTimerPaused)}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold hover:bg-slate-700 flex items-center gap-1 cursor-pointer border border-slate-700"
+                className="px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 flex items-center gap-1 cursor-pointer border border-slate-200"
               >
                 {isTimerPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                 <span>{isTimerPaused ? 'Resume' : 'Pause'}</span>
               </button>
               <button
                 onClick={() => setRestSecondsRemaining((r) => r + 15)}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold hover:bg-slate-700 flex items-center gap-1 cursor-pointer border border-slate-700"
+                className="px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 flex items-center gap-1 cursor-pointer border border-slate-200"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>+15s</span>
               </button>
               <button
                 onClick={() => setIsResting(false)}
-                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black cursor-pointer shadow-md"
+                className="px-4 py-2 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold cursor-pointer shadow-sm"
               >
                 Skip Rest →
               </button>
@@ -625,46 +616,46 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
           </div>
         ) : (
           /* ACTIVE EXECUTION & CADENCE METRONOME HUB */
-          <div className="bg-slate-900/90 rounded-3xl p-4 sm:p-5 border border-purple-500/20 shadow-xl space-y-3 mb-4">
+          <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3 mb-4">
             {/* Metronome Cadence Header & Toggle */}
-            <div className="flex items-center justify-between pb-1 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7C3AED]">
                   Target: {currentBlock.dose}
                 </span>
-                <span className="text-xs font-extrabold text-slate-400">
+                <span className="text-xs font-semibold text-slate-500">
                   • Set {currentSetNumber} of {currentBlock.sets}
                 </span>
               </div>
 
               <button
                 onClick={() => setMetronomeActive(!metronomeActive)}
-                className={`px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   metronomeActive
-                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/40 ring-2 ring-purple-400'
-                    : 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700'
+                    ? 'bg-[#7C3AED] text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'
                 }`}
               >
-                <Activity className="w-3.5 h-3.5 text-amber-400" />
-                <span>{metronomeActive ? '3-1-1 Active' : '⚡ 3-1-1 Cadence'}</span>
+                <Activity className="w-3.5 h-3.5 text-amber-500" />
+                <span>{metronomeActive ? '3-1-1 Active' : '3-1-1 Cadence'}</span>
               </button>
             </div>
 
             {/* Metronome Live Audio & Visual Guider */}
             {metronomeActive && (
-              <div className="p-3 rounded-2xl bg-black/60 border border-purple-500/30 text-center animate-fadeIn">
-                <div className="flex items-center justify-between text-[11px] font-black text-slate-400 mb-2">
-                  <span>Biomechanics Metronome</span>
-                  <span className="text-purple-400 font-mono">Rep #{cadenceRepsDone + 1}</span>
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-center animate-fadeIn">
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2">
+                  <span>Cadence Guide</span>
+                  <span className="text-[#7C3AED] font-mono">Rep #{cadenceRepsDone + 1}</span>
                 </div>
 
                 {/* Live Phase Pill */}
                 {(() => {
                   const phase = getMetronomePhase();
                   return (
-                    <div className={`p-2.5 rounded-xl border text-center transition-all duration-300 ${phase.color}`}>
-                      <div className="text-xs font-black tracking-wide">{phase.label}</div>
-                      <div className="text-[10px] font-medium opacity-90 mt-0.5">{phase.desc}</div>
+                    <div className="p-2.5 rounded-lg border border-purple-200 bg-purple-50 text-center transition-all duration-300">
+                      <div className="text-xs font-bold text-slate-900 tracking-wide">{phase.label}</div>
+                      <div className="text-[10px] text-slate-600 font-medium mt-0.5">{phase.desc}</div>
                     </div>
                   );
                 })()}
@@ -676,12 +667,8 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
                       key={step}
                       className={`h-1.5 flex-1 rounded-full transition-all duration-200 ${
                         metronomeSecond === step
-                          ? step < 3
-                            ? 'bg-amber-400 shadow-[0_0_8px_#f59e0b]'
-                            : step === 3
-                            ? 'bg-purple-400 shadow-[0_0_8px_#c084fc]'
-                            : 'bg-emerald-400 shadow-[0_0_8px_#34d399]'
-                          : 'bg-slate-800'
+                          ? 'bg-[#7C3AED]'
+                          : 'bg-slate-200'
                       }`}
                     />
                   ))}
@@ -690,21 +677,21 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
             )}
 
             {/* Rep Counter Stepper */}
-            <div className="bg-slate-800/80 p-3 rounded-2xl flex items-center justify-between border border-slate-700/60">
-              <span className="text-xs font-bold text-slate-300">Reps / Holds Executed:</span>
+            <div className="bg-slate-50 p-3 rounded-lg flex items-center justify-between border border-slate-200">
+              <span className="text-xs font-semibold text-slate-700">Reps Executed:</span>
               <div className="flex items-center gap-2 sm:gap-3">
                 <button
                   onClick={() => setLoggedReps((r) => Math.max(1, r - 1))}
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-black text-base flex items-center justify-center hover:bg-slate-700 cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-base flex items-center justify-center hover:bg-slate-100 cursor-pointer shadow-sm"
                 >
                   -
                 </button>
-                <span className="text-xl font-black text-white w-9 text-center font-mono">
+                <span className="text-xl font-bold text-slate-900 w-9 text-center font-mono">
                   {loggedReps}
                 </span>
                 <button
                   onClick={() => setLoggedReps((r) => r + 1)}
-                  className="w-9 h-9 rounded-xl bg-purple-600 text-white font-black text-base flex items-center justify-center hover:bg-purple-500 cursor-pointer shadow-md"
+                  className="w-8 h-8 rounded-lg bg-[#7C3AED] text-white font-bold text-base flex items-center justify-center hover:bg-[#6D28D9] cursor-pointer shadow-sm"
                 >
                   +
                 </button>
@@ -713,7 +700,7 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
 
             {/* Effort Rating (RPE) Chips */}
             <div>
-              <label className="text-[11px] font-extrabold text-slate-400 block mb-1 uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-slate-500 block mb-1 uppercase tracking-wider">
                 Perceived Effort (RPE)
               </label>
               <div className="grid grid-cols-4 gap-1.5">
@@ -721,10 +708,10 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
                   <button
                     key={eff}
                     onClick={() => setLoggedEffort(eff)}
-                    className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                    className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       loggedEffort === eff
-                        ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30 border border-purple-400'
-                        : 'bg-slate-800 text-slate-400 hover:bg-slate-700 border border-slate-700/60'
+                        ? 'bg-[#7C3AED] text-white shadow-sm'
+                        : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'
                     }`}
                   >
                     {eff}
@@ -734,26 +721,26 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
             </div>
 
             {/* Strict Form Verification Toggle */}
-            <div className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-800/60 border border-slate-700/60">
-              <span className="text-xs font-bold text-slate-300">
+            <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <span className="text-xs font-semibold text-slate-700">
                 Maintained strict form?
               </span>
               <button
                 onClick={() => setCleanForm(!cleanForm)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                   cleanForm
                     ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-rose-900/40 text-rose-300 border border-rose-500/40'
+                    : 'bg-amber-100 text-amber-800 border border-amber-300'
                 }`}
               >
-                {cleanForm ? '✓ Strict Form' : '⚠ Sloppy / Fatigued'}
+                {cleanForm ? '✓ Strict Form' : '⚠ Fatigued'}
               </button>
             </div>
 
             {/* Log Set CTA */}
             <button
               onClick={handleCompleteSet}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 via-violet-600 to-purple-600 text-white font-black text-sm shadow-xl shadow-purple-600/30 flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Record Set {currentSetNumber} of {currentBlock.sets}</span>
@@ -761,24 +748,24 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
           </div>
         )}
 
-        {/* Safety & Joint Discomfort Early Stop */}
-        <div className="p-3.5 rounded-2xl bg-rose-950/30 border border-rose-500/30 flex items-center justify-between">
+        {/* Safety Early Stop */}
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-rose-900/50 flex items-center justify-center text-rose-400 flex-shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-rose-100 flex items-center justify-center text-rose-600 flex-shrink-0">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-xs font-black text-rose-200 block">
+              <span className="text-xs font-bold text-rose-900 block">
                 Joint Discomfort or Sharp Pain?
               </span>
-              <span className="text-[10px] text-rose-300/80 font-medium">
-                Kai safety engine: Stop immediately to protect tendons.
+              <span className="text-[10px] text-rose-700 font-medium">
+                Stop immediately to protect tendons.
               </span>
             </div>
           </div>
           <button
             onClick={handlePainStop}
-            className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm transition-all cursor-pointer flex-shrink-0 ml-2"
+            className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer flex-shrink-0 ml-2"
           >
             Stop Safely
           </button>
@@ -786,45 +773,44 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
 
       </div>
 
-      {/* WORKOUT COMPLETION & HUNTER XP GAIN OVERLAY */}
+      {/* WORKOUT COMPLETION OVERLAY */}
       {isWorkoutCompleted && (
-        <div className="fixed inset-0 z-60 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-b from-slate-900 via-[#131126] to-[#0D101E] border border-purple-500/50 p-6 text-center shadow-2xl animate-fadeIn">
-            {/* Top Hunter Icon */}
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 to-amber-500 mx-auto flex items-center justify-center shadow-xl shadow-purple-600/40 mb-3">
-              <Award className="w-8 h-8 text-white" />
+        <div className="fixed inset-0 z-60 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white border border-slate-200 p-6 text-center shadow-2xl animate-fadeIn">
+            <div className="w-14 h-14 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 mx-auto flex items-center justify-center shadow-sm mb-3">
+              <Award className="w-7 h-7" />
             </div>
 
-            <span className="text-[11px] font-black uppercase tracking-wider text-amber-400 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30">
-              Hunter Rank Quest Clear
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200">
+              Workout Completed
             </span>
 
-            <h2 className="text-xl font-black text-white mt-2">
-              Workout Conquered!
+            <h2 className="text-xl font-bold text-slate-900 mt-2">
+              Session Conquered!
             </h2>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Discipline verified. Your kinetic chain and tendons have advanced.
             </p>
 
             {/* XP Gained & Stat Highlights */}
-            <div className="my-4 p-3.5 rounded-2xl bg-black/50 border border-purple-500/30 grid grid-cols-3 gap-2 text-center">
+            <div className="my-4 p-3 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-3 gap-2 text-center">
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase">Hunter XP</div>
-                <div className="text-base font-black text-amber-400 font-mono">+100 XP</div>
+                <div className="text-[10px] font-semibold text-slate-500 uppercase">XP Gained</div>
+                <div className="text-base font-bold text-[#7C3AED] font-mono">+100 XP</div>
               </div>
-              <div className="border-x border-slate-800">
-                <div className="text-[10px] font-bold text-slate-400 uppercase">Sets Done</div>
-                <div className="text-base font-black text-purple-400 font-mono">{completedSets.length}</div>
+              <div className="border-x border-slate-200">
+                <div className="text-[10px] font-semibold text-slate-500 uppercase">Sets Done</div>
+                <div className="text-base font-bold text-slate-900 font-mono">{completedSets.length}</div>
               </div>
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase">Duration</div>
-                <div className="text-base font-black text-emerald-400 font-mono">{formatTime(elapsedTotalSeconds)}</div>
+                <div className="text-[10px] font-semibold text-slate-500 uppercase">Duration</div>
+                <div className="text-base font-bold text-emerald-700 font-mono">{formatTime(elapsedTotalSeconds)}</div>
               </div>
             </div>
 
             {waterLoggedSessionMl > 0 && (
-              <div className="mb-4 text-xs font-bold text-cyan-300 flex items-center justify-center gap-1.5">
-                <Droplets className="w-3.5 h-3.5 text-cyan-400" />
+              <div className="mb-4 text-xs font-semibold text-sky-700 flex items-center justify-center gap-1.5">
+                <Droplets className="w-3.5 h-3.5 text-sky-600" />
                 <span>+{waterLoggedSessionMl}ml Water Logged to Tendon Tracker</span>
               </div>
             )}
@@ -832,9 +818,9 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
             {/* CTA Button */}
             <button
               onClick={handleFinalClaimAndClose}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-sm shadow-xl shadow-purple-600/40 flex items-center justify-center gap-2 cursor-pointer transition-all"
+              className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"
             >
-              <span>Claim +100 XP & Save Progress</span>
+              <span>Save Progress & Continue</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
