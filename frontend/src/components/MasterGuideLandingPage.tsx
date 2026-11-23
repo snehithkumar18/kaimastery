@@ -12,21 +12,16 @@ import {
   ExternalLink,
   Search,
   AlertCircle,
-  X,
-  Globe,
-  Play,
-  Volume2,
   Activity,
   Zap,
-  Eye,
-  Lock
+  Lock,
+  Globe,
+  X
 } from 'lucide-react';
 import { captureLeadApi } from '../api';
 import { audioEngine } from '../lib/audioEngine';
 import { ALL_COUNTRIES, validatePhoneNumber } from '../content/countryData';
 import type { CountryInfo } from '../content/countryData';
-import { BiomechanicsVideoPlayer } from './kai/BiomechanicsVideoPlayer';
-import { HunterProPassModal } from './kai/HunterProPassModal';
 
 interface MasterGuideLandingPageProps {
   onGoToApp?: () => void;
@@ -330,7 +325,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [isCountryPickerOpen, setIsCountryPickerOpen] = useState(false);
-  const [isPaywallOpen, setIsPaywallOpen] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -338,11 +332,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
 
   // Active showcase exercise for the Hero right column spotlight
   const [spotlightIndex, setSpotlightIndex] = useState(4); // Default to Elbow Lever (Level 5)
-
-  // Interactive Exercise Biomechanics Modal State
-  const [activeModalSkill, setActiveModalSkill] = useState<SkillItem | null>(null);
-  const [modalViewTab, setModalViewTab] = useState<'animation' | 'video'>('animation');
-  const [isKaiSpeaking, setIsKaiSpeaking] = useState(false);
 
   const pickerRef = useRef<HTMLDivElement>(null);
 
@@ -425,22 +414,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
     }
   };
 
-  const handlePlayVoice = (text: string) => {
-    setIsKaiSpeaking(true);
-    audioEngine.speakKai(text);
-    setTimeout(() => setIsKaiSpeaking(false), 4500);
-  };
-
-  const scrollToForm = () => {
-    setActiveModalSkill(null);
-    const formElement = document.getElementById('lead-form-card');
-    if (formElement) {
-      formElement.scrollIntoView({ behavior: 'smooth' });
-      const nameInput = document.getElementById('athlete-name-input');
-      if (nameInput) (nameInput as HTMLInputElement).focus();
-    }
-  };
-
   const currentSpotlight = TEN_SKILLS[spotlightIndex] || TEN_SKILLS[4];
 
   return (
@@ -462,13 +435,10 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsPaywallOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-400 text-slate-950 font-black text-[9px] sm:text-[10px] uppercase tracking-wider shadow-sm hover:brightness-105 active:scale-95 transition-all cursor-pointer animate-pulse"
-            >
-              <Zap className="w-3.5 h-3.5 fill-current" />
-              <span>Hunter Pro Pass</span>
-            </button>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 font-extrabold text-[9px] sm:text-[10px] uppercase tracking-wider">
+              <Zap className="w-3.5 h-3.5 text-amber-600 fill-current" />
+              <span>Pro Progression System</span>
+            </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[9px] sm:text-[10px] font-black text-emerald-700">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               Free Master Guide
@@ -484,14 +454,11 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-80 sm:w-96 h-80 sm:h-96 bg-purple-400/20 rounded-full blur-3xl pointer-events-none -z-10" />
         <div className="absolute top-40 left-1/3 w-56 sm:w-64 h-56 sm:h-64 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none -z-10" />
 
-        {/* Exclusive Athlete & Awakening Launch Banner */}
-        <div
-          onClick={() => setIsPaywallOpen(true)}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-purple-500/15 border border-amber-500/40 mb-3 shadow-sm cursor-pointer hover:scale-[1.02] transition-transform"
-        >
+        {/* Calisthenics Mastery Curriculum Banner */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-purple-500/15 border border-amber-500/40 mb-3 shadow-sm select-none">
           <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 animate-pulse" />
           <span className="text-[10px] sm:text-xs font-black text-slate-900 tracking-tight">
-            🔥 Awakening Launch Offer: First 500 Hunters get 1 Full Year for ₹499 ($19.99 Intl) • <span className="text-[#6D28D9] underline">Claim Pass</span>
+            🔥 Official Calisthenics Mastery Curriculum • Instant Guide Delivery
           </span>
         </div>
 
@@ -898,11 +865,8 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
                 </span>
               </div>
 
-              {/* Dynamic Animated Movement Stage */}
-              <div
-                onClick={() => setActiveModalSkill(currentSpotlight)}
-                className="my-2 rounded-2xl bg-gradient-to-b from-purple-950/40 to-black/60 border border-purple-500/30 p-3 flex flex-col items-center justify-center relative cursor-pointer group overflow-hidden"
-              >
+              {/* Dynamic Animated Movement Stage (Non-Clickable Showcase) */}
+              <div className="my-2 rounded-2xl bg-gradient-to-b from-purple-950/40 to-black/60 border border-purple-500/30 p-3 flex flex-col items-center justify-center relative select-none overflow-hidden">
                 {/* Laser scan line overlay */}
                 <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#22C55E] to-transparent animate-laser-scan pointer-events-none z-20" />
 
@@ -919,19 +883,18 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
                   <img
                     src={currentSpotlight.img}
                     alt={currentSpotlight.name}
-                    className={`max-h-full max-w-full object-contain filter drop-shadow-[0_12px_24px_rgba(124,58,237,0.55)] ${currentSpotlight.animClass} group-hover:scale-105 transition-transform duration-300`}
+                    className={`max-h-full max-w-full object-contain filter drop-shadow-[0_12px_24px_rgba(124,58,237,0.55)] ${currentSpotlight.animClass}`}
                   />
                 </div>
 
-                {/* Tap to inspect badge */}
+                {/* Live Biomechanics Loop badge */}
                 <div className="w-full mt-1 flex items-center justify-between text-[10px] text-purple-200 font-bold z-10 px-1">
                   <span className="flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                     <span>{currentSpotlight.name}</span>
                   </span>
-                  <span className="text-amber-300 group-hover:underline flex items-center gap-0.5">
-                    <span>Tap for Video & Form</span>
-                    <ArrowRight className="w-3 h-3" />
+                  <span className="text-emerald-300 font-mono text-[9px]">
+                    60 FPS Form Loop
                   </span>
                 </div>
               </div>
@@ -979,7 +942,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
 
       </section>
 
-      {/* The 17-Level Master Skill Ladder with DYNAMIC EXERCISE ANIMATIONS & INTERACTIVE PREVIEW */}
+      {/* The 17-Level Master Skill Ladder - Pure Visual Showcase */}
       <section className="bg-white py-10 sm:py-14 px-3 sm:px-6 border-t-2 border-purple-100/90 w-full">
         <div className="max-w-6xl mx-auto w-full">
           
@@ -991,40 +954,26 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
               The 17-Level Master Calisthenics Ladder
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-              From absolute kinetic foundations to mythical anime feats. Tap any level to inspect biomechanics!
+              From absolute kinetic foundations to mythical anime feats. Complete progression blueprint included in your guide.
             </p>
           </div>
 
-          {/* 17-Skill Grid: 2 cols on mobile, 3 on sm, 4 on md, 5 on lg/desktop */}
+          {/* 17-Level Master Showcase Grid (Pure Visual Showcase) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 w-full">
             {TEN_SKILLS.map((skill) => {
               const isLocked = skill.level >= 5;
               return (
                 <div
                   key={skill.level}
-                  onClick={() => {
-                    if (isLocked) {
-                      setIsPaywallOpen(true);
-                    } else {
-                      setActiveModalSkill(skill);
-                    }
-                  }}
-                  className={`p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white border-2 flex flex-col items-center text-center justify-between shadow-sm hover:shadow-xl transition-all group cursor-pointer relative overflow-hidden ${
-                    isLocked
-                      ? 'border-purple-200/90 hover:border-amber-400 hover:shadow-amber-500/10'
-                      : 'border-purple-200/90 hover:border-[#7C3AED] hover:shadow-purple-500/10'
-                  }`}
+                  className="p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white border-2 border-purple-100 shadow-sm flex flex-col items-center text-center justify-between select-none relative overflow-hidden"
                 >
-                  {/* Laser Scanline Beam on Hover/Active */}
-                  <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#7C3AED] to-transparent animate-laser-scan opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-
                   {/* Level Badge Header */}
                   <div className="w-full flex items-center justify-between mb-1 z-10">
                     <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-white ${skill.badgeBg} shadow-sm`}>
                       {skill.badge}
                     </span>
                     {isLocked ? (
-                      <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-950 text-amber-300 font-mono flex items-center gap-0.5 border border-amber-400/30 shadow-sm">
+                      <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-950 text-amber-300 font-mono flex items-center gap-0.5 border border-amber-400/30">
                         <Lock className="w-2.5 h-2.5 text-amber-300" />
                         <span>PRO PASS</span>
                       </span>
@@ -1035,47 +984,46 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
                     )}
                   </div>
 
-                  {/* Kai Toughest Exercise Pose Image - ALWAYS VISIBLE with Lock overlay for Level 5+ */}
+                  {/* Kai Toughest Exercise Pose Image - ALWAYS VISIBLE */}
                   <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10">
-                    <div className="absolute inset-2 bg-purple-200/25 rounded-full blur-xl group-hover:bg-purple-300/40 transition-all pointer-events-none" />
+                    <div className="absolute inset-2 bg-purple-100/50 rounded-full blur-xl pointer-events-none" />
                     <img
                       src={skill.img}
                       alt={`Kai performing ${skill.name}`}
-                      className={`max-h-full max-w-full object-contain drop-shadow-md ${skill.animClass} group-hover:scale-105 transition-transform duration-300 relative z-10 ${
-                        isLocked ? 'brightness-95 contrast-95' : ''
+                      className={`max-h-full max-w-full object-contain drop-shadow-md ${skill.animClass} relative z-10 ${
+                        isLocked ? 'brightness-95' : ''
                       }`}
                       loading="lazy"
                     />
 
-                    {/* Floating Lock Badge for Level 5+ (Pose remains visible underneath) */}
+                    {/* Floating Lock Badge for Level 5+ (Pose remains clearly visible underneath) */}
                     {isLocked && (
-                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/20 backdrop-blur-[0.5px] rounded-xl group-hover:bg-slate-950/30 transition-colors">
-                        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 flex items-center justify-center shadow-md shadow-amber-500/40 group-hover:scale-110 transition-transform">
+                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/20 backdrop-blur-[0.5px] rounded-xl pointer-events-none">
+                        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 flex items-center justify-center shadow-md shadow-amber-500/40">
                           <Lock className="w-4 h-4 text-slate-950 fill-slate-950" />
                         </div>
                         <span className="text-[8px] font-black uppercase tracking-wider text-amber-300 mt-1 drop-shadow bg-slate-950/80 px-2 py-0.5 rounded-full border border-amber-400/30 shadow-sm">
-                          🔒 Hunter Pro Pass
+                          🔒 Pro Level Feat
                         </span>
                       </div>
                     )}
                   </div>
 
-                  {/* Skill Name & Interactive Animation CTA */}
+                  {/* Skill Name & Static Informational Cue (Non-Clickable) */}
                   <div className="w-full pt-2 border-t border-slate-100 z-10">
-                    <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight group-hover:text-[#7C3AED] transition-colors line-clamp-1">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight line-clamp-1">
                       {skill.name}
                     </h4>
                     
                     {isLocked ? (
-                      <div className="mt-1.5 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-amber-600 font-extrabold">
-                        <Lock className="w-2.5 h-2.5 text-amber-500" />
-                        <span>Unlock Toughest Feat</span>
+                      <div className="mt-1 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-amber-700 font-extrabold truncate">
+                        <Lock className="w-2.5 h-2.5 text-amber-600 shrink-0" />
+                        <span className="truncate">{skill.cue}</span>
                       </div>
                     ) : (
-                      <div className="mt-1.5 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-[#7C3AED] font-extrabold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <span>Watch Animation</span>
-                        <Play className="w-2.5 h-2.5 fill-current" />
+                      <div className="mt-1 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-emerald-700 font-extrabold truncate">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                        <span className="truncate">{skill.cue}</span>
                       </div>
                     )}
                   </div>
@@ -1087,168 +1035,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
 
         </div>
       </section>
-
-      {/* Interactive Biomechanics Exercise Modal */}
-      {activeModalSkill && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-white rounded-3xl border-2 border-purple-200 shadow-2xl p-4 sm:p-6 my-auto text-left relative overflow-hidden">
-            
-            {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-              <div className="flex items-center gap-2">
-                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-white ${activeModalSkill.badgeBg}`}>
-                  {activeModalSkill.badge}
-                </span>
-                <h3 className="text-base sm:text-lg font-black text-slate-900">
-                  {activeModalSkill.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveModalSkill(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* View Mode Toggle: Kinematic Anime Animation vs Live Video Biomechanics */}
-            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl mb-3">
-              <button
-                type="button"
-                onClick={() => setModalViewTab('animation')}
-                className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  modalViewTab === 'animation'
-                    ? 'bg-white text-[#6D28D9] shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                <Activity className="w-3.5 h-3.5" />
-                <span>Kinematic Animation</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setModalViewTab('video')}
-                className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  modalViewTab === 'video'
-                    ? 'bg-white text-[#6D28D9] shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Video Biomechanics</span>
-              </button>
-            </div>
-
-            {/* Animation Tab Content */}
-            {modalViewTab === 'animation' ? (
-              <div className="space-y-3">
-                {/* Movement Stage */}
-                <div className="rounded-2xl bg-gradient-to-b from-[#111827] via-[#1E1B4B] to-[#111827] p-4 text-white relative overflow-hidden flex flex-col items-center justify-center min-h-[200px] border border-purple-500/30">
-                  {/* Laser scanline */}
-                  <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#22C55E] to-transparent animate-laser-scan pointer-events-none" />
-
-                  {/* Muscle Aura */}
-                  <div className="absolute inset-4 bg-purple-500/20 rounded-full blur-2xl animate-aura-pulse pointer-events-none" />
-
-                  {/* Dynamic Pose Image */}
-                  <div className="relative w-full h-36 flex items-center justify-center z-10">
-                    <img
-                      src={activeModalSkill.img}
-                      alt={activeModalSkill.name}
-                      className={`max-h-full max-w-full object-contain filter drop-shadow-[0_12px_24px_rgba(124,58,237,0.6)] ${activeModalSkill.animClass}`}
-                    />
-                  </div>
-
-                  {/* Biomechanics HUD Overlay */}
-                  <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] font-mono text-purple-200 z-10">
-                    <span className="bg-black/60 px-2 py-0.5 rounded border border-white/10 font-bold text-emerald-400">
-                      📐 {activeModalSkill.angleCue}
-                    </span>
-                    <span className="bg-black/60 px-2 py-0.5 rounded border border-white/10 font-bold text-amber-300">
-                      ⏱ {activeModalSkill.tempo}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Animated Rep Progression Guide */}
-                <div className="p-3 rounded-2xl bg-[#F8F7FD] border border-purple-100 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-extrabold text-slate-800">
-                    <span className="flex items-center gap-1">
-                      <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                      <span>Cadence Rhythm Engine</span>
-                    </span>
-                    <span className="text-[#6D28D9]">3s Descent • 1s Hold • 1s Drive</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden relative">
-                    <div className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500 animate-pulse w-full" />
-                  </div>
-                </div>
-              </div>
-            ) : (
-              /* Video Tab Content */
-              <div className="rounded-2xl overflow-hidden border border-purple-200">
-                <BiomechanicsVideoPlayer
-                  skillName={activeModalSkill.name}
-                  formCue={activeModalSkill.voiceCue}
-                  videoSrc="/videos/demo_movement.mp4"
-                  posterSrc={activeModalSkill.img}
-                  className="w-full h-64"
-                />
-              </div>
-            )}
-
-            {/* Target Muscle Activations */}
-            <div className="mt-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1.5">
-                Primary Muscle Firings
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {activeModalSkill.primaryMuscles.map((muscle) => (
-                  <span
-                    key={muscle}
-                    className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#6D28D9] border border-purple-200/80 text-xs font-bold"
-                  >
-                    {muscle}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Kai Sensei Voice Coaching Box */}
-            <div className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200/80 flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#6D28D9] text-white flex items-center justify-center font-black text-xs flex-shrink-0 mt-0.5">
-                KAI
-              </div>
-              <div className="flex-1">
-                <p className="text-xs text-slate-700 font-semibold leading-relaxed">
-                  "{activeModalSkill.voiceCue}"
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handlePlayVoice(activeModalSkill.voiceCue)}
-                  className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#6D28D9] hover:underline cursor-pointer"
-                >
-                  <Volume2 className={`w-3.5 h-3.5 ${isKaiSpeaking ? 'animate-bounce text-emerald-600' : ''}`} />
-                  <span>{isKaiSpeaking ? 'Kai Sensei is Speaking...' : 'Hear Audio Coaching'}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Action CTA inside Modal */}
-            <button
-              type="button"
-              onClick={scrollToForm}
-              className="w-full mt-4 py-3 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#8B5CF6] text-white font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <span>GET COMPLETE PROGRESSION IN FREE GUIDE</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-          </div>
-        </div>
-      )}
 
       {/* Footer */}
       <footer className="bg-[#111827] text-white py-6 px-3 sm:px-6 border-t-2 border-purple-900/50 w-full">
@@ -1305,14 +1091,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
           </span>
         </div>
       </footer>
-
-      {/* Dual Engine Hunter Pro Pass Paywall (Cashfree India + Dodo International) */}
-      <HunterProPassModal
-        isOpen={isPaywallOpen}
-        onClose={() => setIsPaywallOpen(false)}
-        customerName={name || 'Hunter'}
-        customerEmail={email || ''}
-      />
 
     </div>
   );
