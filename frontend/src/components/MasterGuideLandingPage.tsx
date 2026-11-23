@@ -18,7 +18,8 @@ import {
   Volume2,
   Activity,
   Zap,
-  Eye
+  Eye,
+  Lock
 } from 'lucide-react';
 import { captureLeadApi } from '../api';
 import { audioEngine } from '../lib/audioEngine';
@@ -95,13 +96,13 @@ export interface SkillItem {
   voiceCue: string;
 }
 
-// The Complete 10 Gated Skills with all Kai Poses, Biomechanics, and Dynamic Movement Keyframes
+// The Complete 17 Gated Skills with all Kai Poses, Biomechanics, and Dynamic Movement Keyframes
 const TEN_SKILLS: SkillItem[] = [
   {
     level: 1,
     name: 'Push-up Foundation',
     badge: 'LEVEL 1',
-    badgeBg: 'bg-blue-600',
+    badgeBg: 'bg-emerald-600',
     img: '/poses/kai_pushup_loop.gif',
     cue: 'Core Tendon Prep',
     animClass: '',
@@ -112,50 +113,50 @@ const TEN_SKILLS: SkillItem[] = [
   },
   {
     level: 2,
-    name: 'Calisthenics Squat',
+    name: 'Inverted Australian Row',
     badge: 'LEVEL 2',
-    badgeBg: 'bg-blue-600',
-    img: '/poses/squat.png',
-    cue: 'Leg & Ankle Drive',
-    animClass: 'animate-exercise-squat',
-    tempo: '3-1-1 Tempo',
-    primaryMuscles: ['Quadriceps', 'Glutes', 'Hamstrings', 'Ankles'],
-    angleCue: 'Below 90° Knee Depth • Flat Soles',
-    voiceCue: 'Break at the hips and knees simultaneously. Drop below parallel with flat heels, then explode up through your midfoot.'
+    badgeBg: 'bg-emerald-600',
+    img: '/poses/inverted_row.png',
+    cue: 'Scapular Control & Joint Armor',
+    animClass: '',
+    tempo: '2-1-2 Tempo',
+    primaryMuscles: ['Rhomboids', 'Mid Traps', 'Rear Delts', 'Biceps'],
+    angleCue: '45° Body Angle • Full Scapular Retraction',
+    voiceCue: 'Squeeze your shoulder blades together at the top of every rep. Keep your hips locked in a straight line from heels to ears.'
   },
   {
     level: 3,
-    name: 'Strict Pull-up',
+    name: 'Strict Pull-up & Dips',
     badge: 'LEVEL 3',
-    badgeBg: 'bg-indigo-600',
+    badgeBg: 'bg-blue-600',
     img: '/poses/pull_up.png',
-    cue: 'Lats & Grip Strength',
+    cue: 'Vertical Pull & Dip Pillars',
     animClass: 'animate-exercise-pullup',
     tempo: '3-1-1 Tempo',
-    primaryMuscles: ['Latissimus Dorsi', 'Biceps', 'Rhomboids', 'Forearms'],
+    primaryMuscles: ['Latissimus Dorsi', 'Biceps', 'Triceps', 'Forearms'],
     angleCue: 'Full Dead Hang to Chin Over Bar',
     voiceCue: 'Depress your shoulder blades first. Drive elbows down to your pockets until your chin clears the bar cleanly without kicking.'
   },
   {
     level: 4,
-    name: 'Parallel Bar Dip',
+    name: 'Crow Pose & Leverage',
     badge: 'LEVEL 4',
-    badgeBg: 'bg-indigo-600',
-    img: '/poses/dips.png',
-    cue: 'Triceps & Chest Drive',
-    animClass: 'animate-exercise-dips',
-    tempo: '3-1-1 Tempo',
-    primaryMuscles: ['Triceps', 'Lower Chest', 'Anterior Deltoids'],
-    angleCue: '90° Elbow Flexion • Neutral Scapula',
-    voiceCue: 'Lean slightly forward, lower until shoulders are below elbows, and press through triceps to a crisp, locked-out top position.'
+    badgeBg: 'bg-blue-600',
+    img: '/poses/crow_pose.png',
+    cue: 'Wrist Loading & Inversion',
+    animClass: '',
+    tempo: 'Isometric Hold',
+    primaryMuscles: ['Wrist Flexors', 'Anterior Deltoids', 'Core Compression'],
+    angleCue: 'Knees on Triceps • Forward Weight Shift',
+    voiceCue: 'Spread fingers wide on the floor. Shift your center of gravity forward until toes float up naturally.'
   },
   {
     level: 5,
-    name: 'Elbow Lever Balance',
+    name: 'The Elbow Lever',
     badge: 'LEVEL 5',
     badgeBg: 'bg-purple-600',
     img: '/poses/elbow_lever.png',
-    cue: 'Core Horizontal Static',
+    cue: 'Horizontal Equilibrium',
     animClass: 'animate-exercise-elbowlever',
     tempo: 'Isometric Hold',
     primaryMuscles: ['Core & Abdominals', 'Lower Back', 'Forearm Flexors'],
@@ -164,11 +165,11 @@ const TEN_SKILLS: SkillItem[] = [
   },
   {
     level: 6,
-    name: 'Strict L-Sit Hold',
+    name: 'Strict Floor L-Sit Hold',
     badge: 'LEVEL 6',
     badgeBg: 'bg-purple-600',
     img: '/poses/l_sit.png',
-    cue: 'Scapular Depression',
+    cue: 'Scapular Depression & Compression',
     animClass: 'animate-exercise-lsit',
     tempo: 'Isometric Hold',
     primaryMuscles: ['Abdominals', 'Hip Flexors', 'Triceps', 'Serratus'],
@@ -177,11 +178,24 @@ const TEN_SKILLS: SkillItem[] = [
   },
   {
     level: 7,
-    name: 'Wall Handstand',
+    name: 'Full Back Lever',
     badge: 'LEVEL 7',
-    badgeBg: 'bg-pink-600',
+    badgeBg: 'bg-indigo-600',
+    img: '/poses/back_lever.png',
+    cue: 'Posterior Chain Levitation',
+    animClass: '',
+    tempo: 'Isometric Hold',
+    primaryMuscles: ['Bicep Tendons', 'Lower Back', 'Glutes', 'Lats'],
+    angleCue: '180° Reverse Horizontal Plane',
+    voiceCue: 'Lock arms straight. Protracted scapula, squeezed glutes, maintain pure horizontal bodyline.'
+  },
+  {
+    level: 8,
+    name: 'Freestanding Handstand',
+    badge: 'LEVEL 8',
+    badgeBg: 'bg-indigo-600',
     img: '/poses/handstand.png',
-    cue: 'Vertical Balance Line',
+    cue: 'Vertical Alignment & Bruce Lee Core',
     animClass: 'animate-exercise-handstand',
     tempo: 'Isometric Balance',
     primaryMuscles: ['Shoulders (Deltoids)', 'Trapezius', 'Core', 'Wrists'],
@@ -189,12 +203,12 @@ const TEN_SKILLS: SkillItem[] = [
     voiceCue: 'Push the floor away actively through your shoulders. Squeeze glutes and tuck your ribs to create one solid, straight stack.'
   },
   {
-    level: 8,
-    name: 'Bar Muscle-Up',
-    badge: 'LEVEL 8',
-    badgeBg: 'bg-rose-600',
+    level: 9,
+    name: 'Strict Bar Muscle-Up',
+    badge: 'LEVEL 9',
+    badgeBg: 'bg-indigo-600',
     img: '/poses/muscle_up.png',
-    cue: 'Explosive Pull-to-Dip',
+    cue: 'Explosive Pull-to-Dip & Straddle FL',
     animClass: 'animate-exercise-muscleup',
     tempo: 'Explosive Drive',
     primaryMuscles: ['Lats', 'Chest', 'Triceps', 'Explosive Fast-Twitch'],
@@ -202,24 +216,11 @@ const TEN_SKILLS: SkillItem[] = [
     voiceCue: 'Pull explosively towards your sternum, whip your chest over the bar in a micro-fraction of a second, and press out the dip.'
   },
   {
-    level: 9,
-    name: 'Front Lever Static',
-    badge: 'LEVEL 9',
-    badgeBg: 'bg-amber-600',
-    img: '/poses/front_lever.png',
-    cue: 'Latissimus Isometric',
-    animClass: 'animate-exercise-frontlever',
-    tempo: 'Isometric Hold',
-    primaryMuscles: ['Latissimus Dorsi', 'Posterior Deltoids', 'Core', 'Glutes'],
-    angleCue: '180° Horizontal Straight Body Line',
-    voiceCue: 'Pull straight down against the bar with locked arms. Engage lats and glutes to keep your body completely parallel to the earth.'
-  },
-  {
     level: 10,
     name: 'Freestanding HSPU & V-Sit',
     badge: 'LEVEL 10',
-    badgeBg: 'bg-indigo-600',
-    img: '/poses/handstand.png',
+    badgeBg: 'bg-purple-700',
+    img: '/poses/hspu.png',
     cue: 'Overhead Balance & Press',
     animClass: 'animate-exercise-handstand',
     tempo: 'Apex Static & Press',
@@ -229,36 +230,36 @@ const TEN_SKILLS: SkillItem[] = [
   },
   {
     level: 11,
-    name: 'Front Lever & Human Flag',
+    name: 'The Human Flag & Front Horizon',
     badge: 'LEVEL 11',
     badgeBg: 'bg-amber-600',
-    img: '/poses/front_lever.png',
-    cue: 'Front Horizon & Side Lever',
-    animClass: 'animate-exercise-frontlever',
+    img: '/poses/human_flag.png',
+    cue: 'Front Horizon & Lateral Lever',
+    animClass: '',
     tempo: 'Static Lockout',
     primaryMuscles: ['Latissimus Dorsi', 'Obliques', 'Serratus', 'Rear Delts'],
     angleCue: '180° Horizontal Straight Body • Perpendicular Flag',
-    voiceCue: 'Pull straight down against the bar with locked arms for Front Lever. For the Flag, bottom arm pushes like steel, top arm pulls.'
+    voiceCue: 'Bottom arm pushes like iron against pole, top arm pulls with maximum grip. Hold straight line.'
   },
   {
     level: 12,
     name: 'Straddle Planche & FL Rows',
     badge: 'LEVEL 12',
-    badgeBg: 'bg-purple-600',
-    img: '/poses/planche.png',
+    badgeBg: 'bg-purple-700',
+    img: '/poses/straddle_planche.png',
     cue: 'Horizontal Push & Dynamic Pull',
     animClass: 'animate-exercise-planche',
     tempo: 'Dynamic Static',
     primaryMuscles: ['Bicep Tendons', 'Anterior Deltoids', 'Lats', 'Serratus'],
-    angleCue: 'Forward Lean • Chest to Bar Rows',
-    voiceCue: 'Shoulders lean deep past wrists; floating straddle legs. Pull chest to bar while maintaining pure horizontal lever.'
+    angleCue: 'Forward Lean • Wide Straddle Legs',
+    voiceCue: 'Shoulders lean deep past wrists; floating straddle legs locked horizontally parallel to earth.'
   },
   {
     level: 13,
-    name: 'One-Arm Pull-Up & Manna',
+    name: 'The One-Arm Pull-Up',
     badge: 'LEVEL 13',
     badgeBg: 'bg-rose-600',
-    img: '/poses/pullup.png',
+    img: '/poses/one_arm_pullup.png',
     cue: 'Unilateral Apex & Manna',
     animClass: 'animate-exercise-pullup',
     tempo: 'Strict Dead-Hang',
@@ -270,7 +271,7 @@ const TEN_SKILLS: SkillItem[] = [
     level: 14,
     name: 'Full Planche & Hefesto',
     badge: 'LEVEL 14',
-    badgeBg: 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500',
+    badgeBg: 'bg-rose-700',
     img: '/poses/planche.png',
     cue: 'Closed Leg Levitation',
     animClass: 'animate-exercise-planche',
@@ -281,42 +282,42 @@ const TEN_SKILLS: SkillItem[] = [
   },
   {
     level: 15,
-    name: 'Ring Cross & Planche Push-Ups',
+    name: 'Ring Iron Cross',
     badge: 'LEVEL 15',
     badgeBg: 'bg-slate-900',
-    img: '/poses/planche.png',
-    cue: 'Iron Cross & Floating Push',
-    animClass: 'animate-exercise-planche',
+    img: '/poses/iron_cross.png',
+    cue: 'Crucifix Hold & Planche Dynamics',
+    animClass: '',
     tempo: 'Olympic Rings',
     primaryMuscles: ['Pectorals (Sternal)', 'Lats', 'Bicep Tendons', 'Triceps'],
-    angleCue: 'Crucifix Straight Arms • Floating Push-Ups',
-    voiceCue: 'Arms spread wide into the crucifix on rings. Drop and press out push-ups while levitating in mid-air.'
+    angleCue: 'Crucifix Straight Arms • 90° T-Position',
+    voiceCue: 'Arms spread wide into the crucifix on rings. Pure tendon tensile strength holding bodyweight in space.'
   },
   {
     level: 16,
-    name: 'Maltese & 2-Finger Push-Up',
+    name: 'Two-Finger Push-Up & Maltese',
     badge: 'LEVEL 16',
-    badgeBg: 'bg-red-700',
-    img: '/poses/planche.png',
-    cue: 'Ultra-Wide Crucifix & Fingers',
-    animClass: 'animate-exercise-planche',
-    tempo: 'Bruce Lee Martial',
+    badgeBg: 'bg-red-800',
+    img: '/poses/two_finger_pushup.png',
+    cue: 'Bruce Lee Martial Armor',
+    animClass: '',
+    tempo: 'Martial Apex',
     primaryMuscles: ['Extreme Shoulder Torque', 'Fingertip Tendons', 'Forearms'],
-    angleCue: 'Ultra-Wide Maltese Spread • Thumb & Index',
+    angleCue: 'Thumb & Index Fingertip Base • Ultra-Wide Maltese',
     voiceCue: 'Maximum mechanical lever arm. Push-ups executed purely on the thumb and index finger.'
   },
   {
     level: 17,
-    name: 'Shadow Monarch Apex',
+    name: 'Shadow Monarch (Two-Finger Stand)',
     badge: 'GOD TIER',
     badgeBg: 'bg-gradient-to-r from-purple-700 via-pink-600 to-amber-400',
-    img: '/poses/planche.png',
-    cue: 'Victorian & 2-Finger Stand',
-    animClass: 'animate-exercise-planche',
+    img: '/poses/two_finger_handstand.png',
+    cue: 'Inverted Fingertip Levitation',
+    animClass: '',
     tempo: 'Mythical Apex',
     primaryMuscles: ['Total Kinetic Chain', 'Bone Density', 'Tendon Tensile Mastery'],
-    angleCue: 'Downward Straight Press • Inverted Fingertips',
-    voiceCue: 'The Victorian Cross and Two-Finger Handstand. Fictional anime strength forged into reality.'
+    angleCue: 'Vertical Inverted Stack • Two-Finger Apex',
+    voiceCue: 'The Shaolin Two-Finger Handstand. Fictional anime superhuman strength forged into reality.'
   }
 ];
 
@@ -996,52 +997,92 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
 
           {/* 17-Skill Grid: 2 cols on mobile, 3 on sm, 4 on md, 5 on lg/desktop */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 w-full">
-            {TEN_SKILLS.map((skill) => (
-              <div
-                key={skill.level}
-                onClick={() => setActiveModalSkill(skill)}
-                className="p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white border-2 border-purple-200/90 hover:border-[#7C3AED] flex flex-col items-center text-center justify-between shadow-sm hover:shadow-xl hover:shadow-purple-500/10 transition-all group cursor-pointer relative overflow-hidden"
-              >
-                {/* Laser Scanline Beam on Hover/Active */}
-                <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#7C3AED] to-transparent animate-laser-scan opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+            {TEN_SKILLS.map((skill) => {
+              const isLocked = skill.level >= 5;
+              return (
+                <div
+                  key={skill.level}
+                  onClick={() => {
+                    if (isLocked) {
+                      setIsPaywallOpen(true);
+                    } else {
+                      setActiveModalSkill(skill);
+                    }
+                  }}
+                  className={`p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white border-2 flex flex-col items-center text-center justify-between shadow-sm hover:shadow-xl transition-all group cursor-pointer relative overflow-hidden ${
+                    isLocked
+                      ? 'border-purple-200/90 hover:border-amber-400 hover:shadow-amber-500/10'
+                      : 'border-purple-200/90 hover:border-[#7C3AED] hover:shadow-purple-500/10'
+                  }`}
+                >
+                  {/* Laser Scanline Beam on Hover/Active */}
+                  <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#7C3AED] to-transparent animate-laser-scan opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
-                {/* Level Badge Header */}
-                <div className="w-full flex items-center justify-between mb-1 z-10">
-                  <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-white ${skill.badgeBg} shadow-sm`}>
-                    {skill.badge}
-                  </span>
-                  <span className="text-[9px] font-extrabold text-slate-400">
-                    Lvl {skill.level}
-                  </span>
-                </div>
-
-                {/* Kai Pose Image with Dynamic Movement Keyframe Animation */}
-                <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10">
-                  <div className="absolute inset-2 bg-purple-200/25 rounded-full blur-xl group-hover:bg-purple-300/40 transition-all pointer-events-none" />
-                  <img
-                    src={skill.img}
-                    alt={`Kai Sensei ${skill.name}`}
-                    className={`max-h-full max-w-full object-contain drop-shadow-md ${skill.animClass} group-hover:scale-110 transition-transform duration-300 relative z-10`}
-                    loading="lazy"
-                  />
-                </div>
-
-                {/* Skill Name & Interactive Animation CTA */}
-                <div className="w-full pt-2 border-t border-slate-100 z-10">
-                  <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight group-hover:text-[#7C3AED] transition-colors line-clamp-1">
-                    {skill.name}
-                  </h4>
-                  
-                  {/* Animated Live Form Badge */}
-                  <div className="mt-1.5 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-[#7C3AED] font-extrabold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Watch Animation</span>
-                    <Play className="w-2.5 h-2.5 fill-current" />
+                  {/* Level Badge Header */}
+                  <div className="w-full flex items-center justify-between mb-1 z-10">
+                    <span className={`text-[8px] sm:text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-white ${skill.badgeBg} shadow-sm`}>
+                      {skill.badge}
+                    </span>
+                    {isLocked ? (
+                      <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-950 text-amber-300 font-mono flex items-center gap-0.5 border border-amber-400/30 shadow-sm">
+                        <Lock className="w-2.5 h-2.5 text-amber-300" />
+                        <span>PRO PASS</span>
+                      </span>
+                    ) : (
+                      <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono">
+                        FREE
+                      </span>
+                    )}
                   </div>
-                </div>
 
-              </div>
-            ))}
+                  {/* Kai Toughest Exercise Pose Image - ALWAYS VISIBLE with Lock overlay for Level 5+ */}
+                  <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10">
+                    <div className="absolute inset-2 bg-purple-200/25 rounded-full blur-xl group-hover:bg-purple-300/40 transition-all pointer-events-none" />
+                    <img
+                      src={skill.img}
+                      alt={`Kai performing ${skill.name}`}
+                      className={`max-h-full max-w-full object-contain drop-shadow-md ${skill.animClass} group-hover:scale-105 transition-transform duration-300 relative z-10 ${
+                        isLocked ? 'brightness-95 contrast-95' : ''
+                      }`}
+                      loading="lazy"
+                    />
+
+                    {/* Floating Lock Badge for Level 5+ (Pose remains visible underneath) */}
+                    {isLocked && (
+                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/20 backdrop-blur-[0.5px] rounded-xl group-hover:bg-slate-950/30 transition-colors">
+                        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 flex items-center justify-center shadow-md shadow-amber-500/40 group-hover:scale-110 transition-transform">
+                          <Lock className="w-4 h-4 text-slate-950 fill-slate-950" />
+                        </div>
+                        <span className="text-[8px] font-black uppercase tracking-wider text-amber-300 mt-1 drop-shadow bg-slate-950/80 px-2 py-0.5 rounded-full border border-amber-400/30 shadow-sm">
+                          🔒 Hunter Pro Pass
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Skill Name & Interactive Animation CTA */}
+                  <div className="w-full pt-2 border-t border-slate-100 z-10">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight group-hover:text-[#7C3AED] transition-colors line-clamp-1">
+                      {skill.name}
+                    </h4>
+                    
+                    {isLocked ? (
+                      <div className="mt-1.5 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-amber-600 font-extrabold">
+                        <Lock className="w-2.5 h-2.5 text-amber-500" />
+                        <span>Unlock Toughest Feat</span>
+                      </div>
+                    ) : (
+                      <div className="mt-1.5 flex items-center justify-center gap-1 text-[9px] sm:text-[10px] text-[#7C3AED] font-extrabold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span>Watch Animation</span>
+                        <Play className="w-2.5 h-2.5 fill-current" />
+                      </div>
+                    )}
+                  </div>
+
+                </div>
+              );
+            })}
           </div>
 
         </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { SkillLadderItem } from '../../types';
 import skillLadderData from '../../content/skill_ladder.json';
-import { SkillIllustration } from './SkillIllustration';
+import { SkillIllustration, SKILL_TOUGHEST_POSE_MAP, LEVEL_TOUGHEST_POSE_MAP } from './SkillIllustration';
 import { Lock, Award, ChevronRight, RotateCcw, ShieldCheck, Sparkles, Dumbbell, Activity, X } from 'lucide-react';
 import { getHunterRank } from '../../content/hunterRank';
 import { SkillBenchmarkModal } from './SkillBenchmarkModal';
@@ -70,7 +70,13 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
 
         {/* Visual Illustration of Active Skill */}
         <div className="my-3 rounded-2xl bg-white/10 p-1">
-          <SkillIllustration skillId={activeSkill.id} className="w-full h-36 bg-white/95" />
+          <SkillIllustration
+            skillId={activeSkill.id}
+            level={activeSkill.level}
+            isLocked={activeSkill.level >= 5 && !isPro}
+            onUnlockClick={() => setIsPaywallOpen(true)}
+            className="w-full h-40 bg-white/95"
+          />
         </div>
 
         {/* Kai Biomechanics Rule Banner */}
@@ -104,13 +110,23 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
 
         {/* Start Workout Button & Form Lab Toggle */}
         <div className="space-y-2 mt-2">
-          <button
-            onClick={() => onStartSkillWorkout(activeSkill)}
-            className="w-full py-4 rounded-full bg-[#111827] text-white font-bold text-sm shadow-xl shadow-slate-900/30 flex items-center justify-center gap-2 hover:bg-black active:scale-[0.98] transition-all cursor-pointer"
-          >
-            <Dumbbell className="w-4 h-4 fill-white" />
-            <span>Launch Foundation Workout ({activeSkill.name})</span>
-          </button>
+          {activeSkill.level >= 5 && !isPro ? (
+            <button
+              onClick={() => setIsPaywallOpen(true)}
+              className="w-full py-4 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Lock className="w-4 h-4 text-slate-950 fill-slate-950" />
+              <span>Unlock Level {activeSkill.level} with Hunter Pro Pass</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => onStartSkillWorkout(activeSkill)}
+              className="w-full py-4 rounded-full bg-[#111827] text-white font-bold text-sm shadow-xl shadow-slate-900/30 flex items-center justify-center gap-2 hover:bg-black active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Dumbbell className="w-4 h-4 fill-white" />
+              <span>Launch Foundation Workout ({activeSkill.name})</span>
+            </button>
+          )}
 
           <button
             onClick={() => setShowMuscleLab(true)}
@@ -257,8 +273,10 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
           {ladder.map((skill) => {
             const isMastered = masteredSkillIds.includes(skill.id);
             const isActive = skill.id === activeSkill.id;
-            const isLocked = !isMastered && !isActive;
             const isProLevel = skill.level >= 5;
+            const poseData = SKILL_TOUGHEST_POSE_MAP[skill.id] || LEVEL_TOUGHEST_POSE_MAP[skill.level];
+            const poseImg = poseData?.img || '/poses/push_up.png';
+            const poseName = poseData?.name || skill.name;
 
             return (
               <div
@@ -268,34 +286,37 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
                     setIsPaywallOpen(true);
                   }
                 }}
-                className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
+                className={`p-3 rounded-2xl border transition-all flex items-center justify-between ${
                   isActive
                     ? 'bg-purple-50/80 border-[#7C3AED] shadow-sm'
                     : isMastered
                     ? 'bg-white border-emerald-200 hover:border-emerald-300'
-                    : 'bg-slate-50/70 border-slate-200/70 opacity-75'
+                    : 'bg-slate-50/70 border-slate-200/70 opacity-90'
                 } ${isProLevel && !isPro ? 'cursor-pointer hover:border-amber-400' : ''}`}
               >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black ${
-                      isMastered
-                        ? 'bg-emerald-500 text-white'
-                        : isActive
-                        ? 'bg-[#7C3AED] text-white shadow-md shadow-purple-500/30'
-                        : 'bg-slate-200 text-slate-500'
-                    }`}
-                  >
-                    {isMastered ? '✔' : isLocked ? <Lock className="w-3.5 h-3.5" /> : skill.level}
+                <div className="flex items-center gap-3 min-w-0">
+                  {/* Toughest Exercise Pose Thumbnail with Lock Overlay */}
+                  <div className="relative w-12 h-12 rounded-xl bg-purple-50 border border-purple-200/80 overflow-hidden shrink-0 flex items-center justify-center shadow-inner">
+                    <img
+                      src={poseImg}
+                      alt={poseName}
+                      className={`w-full h-full object-contain p-0.5 ${isProLevel && !isPro ? 'brightness-90 contrast-95' : ''}`}
+                      loading="lazy"
+                    />
+                    {isProLevel && !isPro && (
+                      <div className="absolute inset-0 bg-slate-950/35 backdrop-blur-[0.5px] flex items-center justify-center">
+                        <Lock className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+                      </div>
+                    )}
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${getHunterRank(skill.level).badgeBg}`}>
                         Rank {getHunterRank(skill.level).rank}
                       </span>
-                      <h4 className="text-xs font-bold text-slate-900">
-                        Level {skill.level}: {skill.name}
+                      <h4 className="text-xs font-bold text-slate-900 truncate">
+                        Lvl {skill.level}: {skill.name}
                       </h4>
                       {isMastered && (
                         <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
@@ -308,7 +329,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
                         </span>
                       )}
                       {!isProLevel ? (
-                        <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                        <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono">
                           FREE
                         </span>
                       ) : isPro ? (
@@ -321,20 +342,28 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
                             e.stopPropagation();
                             setIsPaywallOpen(true);
                           }}
-                          className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-900 text-amber-300 font-mono flex items-center gap-0.5 cursor-pointer hover:bg-purple-800"
+                          className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-950 text-amber-300 font-mono flex items-center gap-0.5 cursor-pointer hover:bg-purple-900 border border-amber-400/30"
                         >
                           <Lock className="w-2.5 h-2.5 text-amber-300" />
                           PRO PASS
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] text-slate-400">
-                      {isLocked ? `Locked: Master Level ${activeSkill.level} First` : skill.masteryThreshold}
+                    <span className="text-[10px] text-slate-500 font-medium block truncate mt-0.5">
+                      Toughest Feat: <strong className="text-purple-700">{poseName}</strong>
                     </span>
                   </div>
                 </div>
 
-                <ChevronRight className="w-4 h-4 text-slate-400" />
+                <div className="shrink-0 ml-2">
+                  {isProLevel && !isPro ? (
+                    <div className="w-7 h-7 rounded-lg bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700">
+                      <Lock className="w-3.5 h-3.5" />
+                    </div>
+                  ) : (
+                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                  )}
+                </div>
               </div>
             );
           })}
