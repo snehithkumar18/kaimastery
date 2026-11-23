@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import type { User, SkillLadderItem, SkillComboTrack } from '../types';
-import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils, Zap, Crown } from 'lucide-react';
+import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils, Zap, Crown, Camera } from 'lucide-react';
 import { getKaiLine } from '../content';
 import skillLadderData from '../content/skill_ladder.json';
 import { KaiSenseiCard } from './kai/KaiSenseiCard';
 import { calculateAthleteXp } from '../content/hunterRank';
+import { audioEngine } from '../lib/audioEngine';
 import {
   logWorkoutApi,
   getWorkoutHistoryApi,
@@ -57,6 +58,7 @@ import { HunterAwakeningModal } from './kai/HunterAwakeningModal';
 import { HunterProPassModal } from './kai/HunterProPassModal';
 import { isUserPro } from '../lib/paymentConfig';
 import { InstallPwaBanner } from './kai/InstallPwaBanner';
+import { BodyScanAssessmentModal } from './kai/BodyScanAssessmentModal';
 
 function ComponentFallback({ text }: { text: string }) {
   return (
@@ -83,6 +85,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
   const [guidePhase, setGuidePhase] = useState<'foundation' | 'peak'>('foundation');
   const [ladderSubView, setLadderSubView] = useState<'ladder' | 'combos'>('ladder');
   const [nutritionSubView, setNutritionSubView] = useState<'scanner' | 'calculator'>('scanner');
+  const [isBodyScanOpen, setIsBodyScanOpen] = useState(false);
   
   const token = localStorage.getItem('kai_auth_token') || '';
 
@@ -414,6 +417,30 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
               />
             </Suspense>
 
+            {/* AI Kinetic Body Scan Card */}
+            <div className="p-4 rounded-3xl bg-gradient-to-r from-purple-950 via-[#1E1B4B] to-slate-900 border border-purple-500/40 text-white shadow-xl flex items-center justify-between">
+              <div className="space-y-1 pr-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-300" />
+                  Personalized Calisthenics Blueprint
+                </span>
+                <h3 className="text-sm sm:text-base font-black">
+                  AI Body Scan & Bio-Metrics
+                </h3>
+                <p className="text-[11px] text-purple-200/90 leading-tight">
+                  Scan body & enter height/weight to calibrate calories, protein, water & daily steps.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBodyScanOpen(true)}
+                className="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:brightness-110 active:scale-95 text-white text-xs font-black shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0"
+              >
+                <Camera className="w-4 h-4" />
+                <span>Scan Body 📸</span>
+              </button>
+            </div>
+
             {/* Daily Tendon Hydration Tracker Card */}
             <Suspense fallback={null}>
               <HydrationTracker isCompact />
@@ -584,6 +611,30 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
         {/* TAB: PERSONALIZED NUTRITION, CALORIE SCANNER & MACROS */}
         {activeTab === 'nutrition' && (
           <div className="space-y-3">
+            {/* AI Body Scan Banner CTA */}
+            <div className="p-4 rounded-3xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white border border-purple-500/40 shadow-xl flex items-center justify-between">
+              <div className="space-y-1">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-300" />
+                  Kinetic Assessment
+                </span>
+                <h3 className="text-sm sm:text-base font-black">
+                  AI Body Scan & Bio-Metrics
+                </h3>
+                <p className="text-[11px] text-purple-200/90 leading-tight">
+                  Calibrate calories, protein, water & daily steps from your height & weight.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBodyScanOpen(true)}
+                className="px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-xs font-black shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer shrink-0 ml-3 flex items-center gap-1.5"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Scan Body 📸</span>
+              </button>
+            </div>
+
             {/* Sub-View Switcher Pills */}
             <div className="flex items-center gap-1.5 p-1 bg-white rounded-2xl border border-purple-200 shadow-sm">
               <button
@@ -874,6 +925,17 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           onUnlockSuccess={() => {
             setIsProUser(true);
           }}
+        />
+
+        {/* AI Kinetic Body Scan Modal */}
+        <BodyScanAssessmentModal
+          isOpen={isBodyScanOpen}
+          onClose={() => setIsBodyScanOpen(false)}
+          onApplyPlan={(_result) => {
+            audioEngine.playSuccessFanfare();
+          }}
+          initialHeightCm={175}
+          initialWeightKg={70}
         />
 
       </div>
