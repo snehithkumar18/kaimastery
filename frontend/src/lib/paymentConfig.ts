@@ -12,6 +12,11 @@ export interface PricingPlan {
   id: ProTier;
   title: string;
   tagline: string;
+  durationLabel: string;
+  dailyCostLabel: {
+    IN: string;
+    INTL: string;
+  };
   badge?: string;
   popular?: boolean;
   price: {
@@ -36,8 +41,13 @@ export interface PricingPlan {
 export const PRO_TIERS: PricingPlan[] = [
   {
     id: 'hunter_pass',
-    title: 'Hunter Pro Awakening Pass',
-    tagline: 'Complete access to all 10 Calisthenics Mastery Tiers & Brian Neural Voice',
+    title: 'Hunter Pro (1-Year Pass)',
+    tagline: 'Full 365-Day Access to all 10 Calisthenics Mastery Tiers & Brian Voice',
+    durationLabel: '1 Year (365 Days)',
+    dailyCostLabel: {
+      IN: 'Just ₹1.36 / day',
+      INTL: 'Just $0.04 / day',
+    },
     badge: 'MOST POPULAR',
     popular: true,
     price: {
@@ -57,19 +67,25 @@ export const PRO_TIERS: PricingPlan[] = [
       },
     },
     features: [
+      'Full 1-Year Access (365 Days) — Zero auto-renewal traps',
       'Unlock all 10 Calisthenics Mastery Levels (Push-Up to Planche & Lever)',
       '17-Track Official Brian Neural AI Voicepack Coach in real-time sets',
       'Interactive 3D Biomechanics & Muscle Activation Radar',
       'Unlimited Calorie & Nutrient Scanner with Hunter Clean Food Swaps',
       'Active 45-Min Tendon Hydration Audio Reminders',
       '28-Day Consistency Matrix Heatmap & Solo Leveling Rank HUD',
-      'Certificate of Hunter Rank Awakening',
+      'Official Certificate of Hunter Rank Awakening',
     ],
   },
   {
     id: 'monarch_lifetime',
-    title: 'Shadow Monarch Lifetime',
+    title: 'Shadow Monarch (Lifetime)',
     tagline: 'Permanent lifetime access to all future skills, AI updates & VIP status',
+    durationLabel: 'Lifetime Access',
+    dailyCostLabel: {
+      IN: 'Permanent Access',
+      INTL: 'Permanent Access',
+    },
     badge: 'BEST VALUE',
     popular: false,
     price: {
@@ -89,11 +105,11 @@ export const PRO_TIERS: PricingPlan[] = [
       },
     },
     features: [
-      'Everything in Hunter Pro Awakening Pass included for life',
+      'Permanent Lifetime Access (Never pay again)',
+      'Everything in Hunter Pro Pass included forever',
       'Permanent S-Rank VIP Badge on Hunter Status Sheet',
       'Direct priority calibration queue with Kai Sensei Engine',
       'Early access to all upcoming Calisthenics Combo Tracks',
-      'Zero recurring renewal fees forever',
     ],
   },
 ];

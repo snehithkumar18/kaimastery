@@ -216,12 +216,15 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
                     <h4 className="text-xs font-extrabold text-white mt-1">
                       {tier.title}
                     </h4>
-                    <p className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
-                      {tier.tagline}
+                    <span className="inline-block mt-0.5 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-900/60 text-cyan-300 border border-cyan-500/30">
+                      {tier.durationLabel}
+                    </span>
+                    <p className="text-[10px] text-slate-400 line-clamp-1 mt-1">
+                      {region === 'IN' ? tier.dailyCostLabel.IN : tier.dailyCostLabel.INTL}
                     </p>
                   </div>
 
-                  <div className="mt-3">
+                  <div className="mt-2.5">
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-xl font-black text-white">
                         {p.symbol}{p.discounted}
@@ -231,7 +234,7 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
                       </span>
                     </div>
                     <span className="text-[9px] font-bold text-emerald-400 block">
-                      Save {p.savingsPercent}% One-Time
+                      Save {p.savingsPercent}% Upfront
                     </span>
                   </div>
                 </div>
@@ -306,13 +309,17 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
             ) : region === 'IN' ? (
               <>
                 <Zap className="w-4 h-4 fill-current" />
-                <span>Pay {priceInfo.symbol}{priceInfo.discounted} with UPI (PhonePe / GPay)</span>
+                <span>
+                  Pay {priceInfo.symbol}{priceInfo.discounted} ({currentPlan.durationLabel}) with UPI
+                </span>
                 <ArrowRight className="w-4 h-4 ml-1" />
               </>
             ) : (
               <>
                 <Zap className="w-4 h-4 fill-current" />
-                <span>Pay {priceInfo.symbol}{priceInfo.discounted} with Apple Pay / Card</span>
+                <span>
+                  Pay {priceInfo.symbol}{priceInfo.discounted} ({currentPlan.durationLabel}) with Apple Pay
+                </span>
                 <ArrowRight className="w-4 h-4 ml-1" />
               </>
             )}
