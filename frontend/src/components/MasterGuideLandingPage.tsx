@@ -392,11 +392,14 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-80 sm:w-96 h-80 sm:h-96 bg-purple-400/20 rounded-full blur-3xl pointer-events-none -z-10" />
         <div className="absolute top-40 left-1/3 w-56 sm:w-64 h-56 sm:h-64 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none -z-10" />
 
-        {/* Exclusive Athlete Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-purple-100 to-indigo-100 border border-purple-200/90 mb-3 shadow-sm">
-          <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
-          <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-[#6D28D9]">
-            Instagram Athlete Exclusive • Free Access
+        {/* Exclusive Athlete & Awakening Launch Banner */}
+        <div
+          onClick={() => setIsPaywallOpen(true)}
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-purple-500/15 border border-amber-500/40 mb-3 shadow-sm cursor-pointer hover:scale-[1.02] transition-transform"
+        >
+          <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 animate-pulse" />
+          <span className="text-[10px] sm:text-xs font-black text-slate-900 tracking-tight">
+            🔥 Awakening Launch Offer: First 500 Hunters get 1 Full Year for ₹499 ($19.99 Intl) • <span className="text-[#6D28D9] underline">Claim Pass</span>
           </span>
         </div>
 

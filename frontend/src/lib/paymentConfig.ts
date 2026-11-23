@@ -38,6 +38,17 @@ export interface PricingPlan {
   features: string[];
 }
 
+export const LAUNCH_OFFER = {
+  totalSlots: 500,
+  claimedSlots: 418,
+  get remainingSlots() {
+    return this.totalSlots - this.claimedSlots;
+  },
+  headline: 'Awakening Launch Offer: First 500 Hunters get 1 Full Year for ₹499 (75% OFF)',
+  headlineIntl: 'Awakening Launch Offer: First 500 Hunters get 1 Full Year for $19.99 (67% OFF)',
+  revertWarning: 'Price returns to ₹1,999 ($59.99) once 500 slots are filled.',
+};
+
 export const PRO_TIERS: PricingPlan[] = [
   {
     id: 'hunter_pass',
@@ -46,9 +57,9 @@ export const PRO_TIERS: PricingPlan[] = [
     durationLabel: '1 Year (365 Days)',
     dailyCostLabel: {
       IN: 'Just ₹1.36 / day',
-      INTL: 'Just $0.04 / day',
+      INTL: 'Just $0.05 / day',
     },
-    badge: 'MOST POPULAR',
+    badge: '75% OFF • LAUNCH',
     popular: true,
     price: {
       IN: {
@@ -61,9 +72,9 @@ export const PRO_TIERS: PricingPlan[] = [
       INTL: {
         currency: 'USD',
         symbol: '$',
-        original: 49.99,
-        discounted: 14.99,
-        savingsPercent: 70,
+        original: 59.99,
+        discounted: 19.99,
+        savingsPercent: 67,
       },
     },
     features: [
@@ -99,9 +110,9 @@ export const PRO_TIERS: PricingPlan[] = [
       INTL: {
         currency: 'USD',
         symbol: '$',
-        original: 129.99,
-        discounted: 39.99,
-        savingsPercent: 69,
+        original: 149.99,
+        discounted: 49.99,
+        savingsPercent: 67,
       },
     },
     features: [

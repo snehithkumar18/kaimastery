@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   PRO_TIERS,
+  LAUNCH_OFFER,
   detectUserRegion,
   setUserProStatus,
   launchCashfreeCheckout,
@@ -137,17 +138,38 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
         {/* Scrollable Content Body */}
         <div className="relative p-5 sm:p-6 overflow-y-auto space-y-4">
           
-          {/* Limited Launch Offer Urgency Banner */}
-          <div className="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-purple-500/20 border border-amber-500/30">
-            <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-amber-400 animate-pulse flex-shrink-0" />
-              <span className="text-xs font-black text-amber-300 tracking-wide uppercase">
-                {priceInfo.savingsPercent}% OFF Awakening Launch
+          {/* Awakening Launch Offer Urgency Banner */}
+          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-purple-500/20 border border-amber-500/40 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Flame className="w-4 h-4 text-amber-400 animate-pulse flex-shrink-0" />
+                <span className="text-xs font-black text-amber-300 tracking-wide uppercase">
+                  Awakening Launch Offer • {priceInfo.savingsPercent}% OFF
+                </span>
+              </div>
+              <span className="text-[10px] font-mono font-black bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full animate-pulse shadow-sm">
+                {LAUNCH_OFFER.remainingSlots} SLOTS LEFT
               </span>
             </div>
-            <span className="text-[10px] font-mono font-bold bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">
-              LIMITED SLOTS
-            </span>
+
+            <p className="text-xs font-black text-white leading-snug">
+              {region === 'IN' ? LAUNCH_OFFER.headline : LAUNCH_OFFER.headlineIntl}
+            </p>
+
+            <div className="flex items-center justify-between text-[10px] text-slate-300 pt-1 border-t border-white/10 font-medium">
+              <span>{LAUNCH_OFFER.revertWarning}</span>
+              <span className="font-mono text-amber-400 font-bold">
+                {LAUNCH_OFFER.claimedSlots}/{LAUNCH_OFFER.totalSlots} Claimed
+              </span>
+            </div>
+
+            {/* Visual slots progress bar */}
+            <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-amber-400 to-orange-500"
+                style={{ width: `${(LAUNCH_OFFER.claimedSlots / LAUNCH_OFFER.totalSlots) * 100}%` }}
+              />
+            </div>
           </div>
 
           {/* Region / Currency Switcher (Dual Engine) */}
