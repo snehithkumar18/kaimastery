@@ -216,16 +216,107 @@ const TEN_SKILLS: SkillItem[] = [
   },
   {
     level: 10,
-    name: 'Full Planche',
-    badge: 'GOD TIER',
+    name: 'Freestanding HSPU & V-Sit',
+    badge: 'LEVEL 10',
+    badgeBg: 'bg-indigo-600',
+    img: '/poses/handstand.png',
+    cue: 'Overhead Balance & Press',
+    animClass: 'animate-exercise-handstand',
+    tempo: 'Apex Static & Press',
+    primaryMuscles: ['Anterior Deltoids', 'Triceps', 'Core V-Sit', 'Trapezius'],
+    angleCue: 'Tripod Lowering • Vertical Lockout',
+    voiceCue: 'Zero wall support. Lower under full control into tripod alignment, then press straight up through the palms.'
+  },
+  {
+    level: 11,
+    name: 'Front Lever & Human Flag',
+    badge: 'LEVEL 11',
+    badgeBg: 'bg-amber-600',
+    img: '/poses/front_lever.png',
+    cue: 'Front Horizon & Side Lever',
+    animClass: 'animate-exercise-frontlever',
+    tempo: 'Static Lockout',
+    primaryMuscles: ['Latissimus Dorsi', 'Obliques', 'Serratus', 'Rear Delts'],
+    angleCue: '180° Horizontal Straight Body • Perpendicular Flag',
+    voiceCue: 'Pull straight down against the bar with locked arms for Front Lever. For the Flag, bottom arm pushes like steel, top arm pulls.'
+  },
+  {
+    level: 12,
+    name: 'Straddle Planche & FL Rows',
+    badge: 'LEVEL 12',
+    badgeBg: 'bg-purple-600',
+    img: '/poses/planche.png',
+    cue: 'Horizontal Push & Dynamic Pull',
+    animClass: 'animate-exercise-planche',
+    tempo: 'Dynamic Static',
+    primaryMuscles: ['Bicep Tendons', 'Anterior Deltoids', 'Lats', 'Serratus'],
+    angleCue: 'Forward Lean • Chest to Bar Rows',
+    voiceCue: 'Shoulders lean deep past wrists; floating straddle legs. Pull chest to bar while maintaining pure horizontal lever.'
+  },
+  {
+    level: 13,
+    name: 'One-Arm Pull-Up & Manna',
+    badge: 'LEVEL 13',
+    badgeBg: 'bg-rose-600',
+    img: '/poses/pullup.png',
+    cue: 'Unilateral Apex & Manna',
+    animClass: 'animate-exercise-pullup',
+    tempo: 'Strict Dead-Hang',
+    primaryMuscles: ['Unilateral Lats', 'Biceps', 'Brachialis', 'Triceps'],
+    angleCue: 'Single-Arm Chin Clear • Hips Over Hands',
+    voiceCue: 'Zero swing. Engage unilateral scapula, drive elbow into ribs, and pull your entire bodyweight up with one arm.'
+  },
+  {
+    level: 14,
+    name: 'Full Planche & Hefesto',
+    badge: 'LEVEL 14',
     badgeBg: 'bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500',
     img: '/poses/planche.png',
-    cue: 'Apex Calisthenics Static',
+    cue: 'Closed Leg Levitation',
     animClass: 'animate-exercise-planche',
     tempo: 'Apex Static Hold',
-    primaryMuscles: ['Anterior Deltoids', 'Bicep Tendons', 'Serratus', 'Core'],
-    angleCue: 'Forward Shoulder Lean • Scapular Protraction',
-    voiceCue: 'Protracted shoulders, straight arm lock, lean deeply past wrists until your body levitates horizontally. The pinnacle of calisthenics.'
+    primaryMuscles: ['Anterior Deltoids', 'Distal Biceps', 'Pectorals', 'Core'],
+    angleCue: 'Closed Straight Legs • Reverse Bicep Curl',
+    voiceCue: 'Legs zipped together, straight arms locked, levitate parallel to earth. Pure calisthenics holy grail.'
+  },
+  {
+    level: 15,
+    name: 'Ring Cross & Planche Push-Ups',
+    badge: 'LEVEL 15',
+    badgeBg: 'bg-slate-900',
+    img: '/poses/planche.png',
+    cue: 'Iron Cross & Floating Push',
+    animClass: 'animate-exercise-planche',
+    tempo: 'Olympic Rings',
+    primaryMuscles: ['Pectorals (Sternal)', 'Lats', 'Bicep Tendons', 'Triceps'],
+    angleCue: 'Crucifix Straight Arms • Floating Push-Ups',
+    voiceCue: 'Arms spread wide into the crucifix on rings. Drop and press out push-ups while levitating in mid-air.'
+  },
+  {
+    level: 16,
+    name: 'Maltese & 2-Finger Push-Up',
+    badge: 'LEVEL 16',
+    badgeBg: 'bg-red-700',
+    img: '/poses/planche.png',
+    cue: 'Ultra-Wide Crucifix & Fingers',
+    animClass: 'animate-exercise-planche',
+    tempo: 'Bruce Lee Martial',
+    primaryMuscles: ['Extreme Shoulder Torque', 'Fingertip Tendons', 'Forearms'],
+    angleCue: 'Ultra-Wide Maltese Spread • Thumb & Index',
+    voiceCue: 'Maximum mechanical lever arm. Push-ups executed purely on the thumb and index finger.'
+  },
+  {
+    level: 17,
+    name: 'Shadow Monarch Apex',
+    badge: 'GOD TIER',
+    badgeBg: 'bg-gradient-to-r from-purple-700 via-pink-600 to-amber-400',
+    img: '/poses/planche.png',
+    cue: 'Victorian & 2-Finger Stand',
+    animClass: 'animate-exercise-planche',
+    tempo: 'Mythical Apex',
+    primaryMuscles: ['Total Kinetic Chain', 'Bone Density', 'Tendon Tensile Mastery'],
+    angleCue: 'Downward Straight Press • Inverted Fingertips',
+    voiceCue: 'The Victorian Cross and Two-Finger Handstand. Fictional anime strength forged into reality.'
   }
 ];
 
@@ -887,7 +978,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
 
       </section>
 
-      {/* The 10-Level Gated Skill Ladder with DYNAMIC EXERCISE ANIMATIONS & INTERACTIVE PREVIEW */}
+      {/* The 17-Level Master Skill Ladder with DYNAMIC EXERCISE ANIMATIONS & INTERACTIVE PREVIEW */}
       <section className="bg-white py-10 sm:py-14 px-3 sm:px-6 border-t-2 border-purple-100/90 w-full">
         <div className="max-w-6xl mx-auto w-full">
           
@@ -896,14 +987,14 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
               Scientific Progression Architecture
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              The 10-Level Gated Skill Ladder
+              The 17-Level Master Calisthenics Ladder
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-              Tap any exercise below to watch the live anime biomechanics animation, video demo, and cadence tempo!
+              From absolute kinetic foundations to mythical anime feats. Tap any level to inspect biomechanics!
             </p>
           </div>
 
-          {/* 10-Skill Grid: 2 cols on mobile, 3 on sm, 4 on md, 5 on lg/desktop */}
+          {/* 17-Skill Grid: 2 cols on mobile, 3 on sm, 4 on md, 5 on lg/desktop */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 w-full">
             {TEN_SKILLS.map((skill) => (
               <div

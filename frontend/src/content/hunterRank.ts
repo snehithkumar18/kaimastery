@@ -23,7 +23,7 @@ export const HUNTER_RANKS: HunterRankInfo[] = [
     minLevel: 1,
     maxLevel: 2,
     xpThreshold: 0,
-    nextThreshold: 300,
+    nextThreshold: 400,
     quote: 'Every Monarch begins as an E-Rank who refused to stay down.'
   },
   {
@@ -34,10 +34,10 @@ export const HUNTER_RANKS: HunterRankInfo[] = [
     borderColor: 'border-blue-400',
     auraGradient: 'from-blue-600 to-indigo-700',
     minLevel: 3,
-    maxLevel: 4,
-    xpThreshold: 300,
-    nextThreshold: 800,
-    quote: 'Vertical pulling and pressing unlocked. Tendons are adapting to bodyweight load.'
+    maxLevel: 5,
+    xpThreshold: 400,
+    nextThreshold: 1200,
+    quote: 'Vertical pulling, dips, and elbow leverage unlocked. Tendons are adapting to bodyweight load.'
   },
   {
     rank: 'C',
@@ -46,11 +46,11 @@ export const HUNTER_RANKS: HunterRankInfo[] = [
     textColor: 'text-purple-600',
     borderColor: 'border-purple-400',
     auraGradient: 'from-purple-600 to-violet-800',
-    minLevel: 5,
-    maxLevel: 6,
-    xpThreshold: 800,
-    nextThreshold: 1600,
-    quote: 'Horizontal elbow lever and L-sit active. Core compression defies gravity.'
+    minLevel: 6,
+    maxLevel: 8,
+    xpThreshold: 1200,
+    nextThreshold: 2400,
+    quote: 'Full Back Lever, Pistol Squats, and Freestanding Handstand balance active.'
   },
   {
     rank: 'B',
@@ -59,11 +59,11 @@ export const HUNTER_RANKS: HunterRankInfo[] = [
     textColor: 'text-rose-600',
     borderColor: 'border-rose-400',
     auraGradient: 'from-rose-600 to-pink-700',
-    minLevel: 7,
-    maxLevel: 8,
-    xpThreshold: 1600,
-    nextThreshold: 2600,
-    quote: 'Handstand vertical alignment and bar muscle-up transition mastery.'
+    minLevel: 9,
+    maxLevel: 11,
+    xpThreshold: 2400,
+    nextThreshold: 4200,
+    quote: 'Strict Bar Muscle-Up, Freestanding HSPU, Full Front Lever & Human Flag unlocked.'
   },
   {
     rank: 'A',
@@ -72,11 +72,11 @@ export const HUNTER_RANKS: HunterRankInfo[] = [
     textColor: 'text-amber-600',
     borderColor: 'border-amber-400',
     auraGradient: 'from-amber-600 to-orange-700',
-    minLevel: 9,
-    maxLevel: 9,
-    xpThreshold: 2600,
-    nextThreshold: 4000,
-    quote: '180° Front lever static hold. Latissimus dorsi and core acting as one iron beam.'
+    minLevel: 12,
+    maxLevel: 14,
+    xpThreshold: 4200,
+    nextThreshold: 6800,
+    quote: 'Straddle Planche, One-Arm Pull-Up, and Full Planche levitation achieved.'
   },
   {
     rank: 'S',
@@ -85,11 +85,11 @@ export const HUNTER_RANKS: HunterRankInfo[] = [
     textColor: 'text-amber-500',
     borderColor: 'border-purple-300',
     auraGradient: 'from-purple-700 via-pink-600 to-amber-500',
-    minLevel: 10,
-    maxLevel: 10,
-    xpThreshold: 4000,
-    nextThreshold: 10000,
-    quote: 'Full Planche. The absolute apex of calisthenics biomechanics and levitation.'
+    minLevel: 15,
+    maxLevel: 17,
+    xpThreshold: 6800,
+    nextThreshold: 15000,
+    quote: 'Victorian Cross, Iron Cross, and Two-Finger Handstand. The absolute apex of human potential.'
   }
 ];
 

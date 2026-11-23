@@ -6,6 +6,8 @@ import { Lock, Award, ChevronRight, RotateCcw, ShieldCheck, Sparkles, Dumbbell, 
 import { getHunterRank } from '../../content/hunterRank';
 import { SkillBenchmarkModal } from './SkillBenchmarkModal';
 import { BiomechanicsMuscleLab } from './BiomechanicsMuscleLab';
+import { isUserPro } from '../../lib/paymentConfig';
+import { HunterProPassModal } from './HunterProPassModal';
 
 interface ScientificSkillLadderViewProps {
   activeSkillId: string;
@@ -33,6 +35,8 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
   const [showMuscleLab, setShowMuscleLab] = useState(false);
   const [activePhase, setActivePhase] = useState<'foundation' | 'peak'>('foundation');
+  const [isPaywallOpen, setIsPaywallOpen] = useState(false);
+  const [isPro, setIsPro] = useState(() => isUserPro());
 
   const currentRoutine = activePhase === 'foundation'
     ? activeSkill.workoutGuide.foundation.session
@@ -229,7 +233,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
         )}
       </div>
 
-      {/* The Full 10-Level Calisthenics Skill Tree (Gated Progression) */}
+      {/* The Full 17-Level Calisthenics Skill Tree (Gated Progression) */}
       <div className="bg-white rounded-[2rem] p-5 sm:p-6 border border-purple-50 shadow-sm space-y-3">
         <div className="flex items-center justify-between mb-2">
           <div>
@@ -237,7 +241,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
               Calisthenics Mastery Ladder
             </span>
             <h3 className="text-base font-black text-slate-900">
-              All 10 Scientific Levels
+              All 17 Master Calisthenics Levels
             </h3>
           </div>
           <button
@@ -254,17 +258,23 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
             const isMastered = masteredSkillIds.includes(skill.id);
             const isActive = skill.id === activeSkill.id;
             const isLocked = !isMastered && !isActive;
+            const isProLevel = skill.level >= 5;
 
             return (
               <div
                 key={skill.id}
+                onClick={() => {
+                  if (isProLevel && !isPro) {
+                    setIsPaywallOpen(true);
+                  }
+                }}
                 className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between ${
                   isActive
                     ? 'bg-purple-50/80 border-[#7C3AED] shadow-sm'
                     : isMastered
                     ? 'bg-white border-emerald-200 hover:border-emerald-300'
-                    : 'bg-slate-50/70 border-slate-200/70 opacity-65'
-                }`}
+                    : 'bg-slate-50/70 border-slate-200/70 opacity-75'
+                } ${isProLevel && !isPro ? 'cursor-pointer hover:border-amber-400' : ''}`}
               >
                 <div className="flex items-center gap-3">
                   <div
@@ -295,6 +305,26 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
                       {isActive && (
                         <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#7C3AED] text-white animate-pulse">
                           Active Target
+                        </span>
+                      )}
+                      {!isProLevel ? (
+                        <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                          FREE
+                        </span>
+                      ) : isPro ? (
+                        <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono">
+                          PRO
+                        </span>
+                      ) : (
+                        <span
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsPaywallOpen(true);
+                          }}
+                          className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-900 text-amber-300 font-mono flex items-center gap-0.5 cursor-pointer hover:bg-purple-800"
+                        >
+                          <Lock className="w-2.5 h-2.5 text-amber-300" />
+                          PRO PASS
                         </span>
                       )}
                     </div>
@@ -349,6 +379,12 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
         </div>
       )}
 
+      {/* Dual Engine Hunter Pro Pass Paywall */}
+      <HunterProPassModal
+        isOpen={isPaywallOpen}
+        onClose={() => setIsPaywallOpen(false)}
+        onUnlockSuccess={() => setIsPro(true)}
+      />
     </div>
   );
 };

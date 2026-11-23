@@ -2,572 +2,2117 @@
   {
     "id": "push_up",
     "level": 1,
-    "name": "Push-Up Mastery",
-    "category": "Upper Body Push",
-    "question": "Can you do 15 Push-Ups?",
+    "name": "The Kinetic Foundation (E-Rank Base)",
+    "category": "Full Body Kinetic Armor",
+    "question": "Can you perform 20 strict Push-Ups, 45s Dead Hang, and 25 Deep Squats?",
     "formCriteria": [
-      "Chest touches floor or comes within 1 inch",
-      "Elbows track backward at 45 degrees, never flared at 90",
-      "Body forms a rigid plank without sagging hips"
+      "Push-Up: Chest touches floor, elbows at 45°, rigid plank without hip sag",
+      "Dead Hang: Decompressed spine, thumbs wrapped, active shoulder engagement",
+      "Deep Squat: Hip crease below knee crease, heels glued flat to floor",
+      "Hollow Body: Lower back pinned flat to floor, pointed toes, arms extended"
     ],
-    "masteryThreshold": "15 Clean Reps",
-    "testBenchmark": {
-      "type": "reps",
-      "target": 15,
-      "instructions": "Perform continuous chest-to-floor push-ups with locked core."
-    },
-    "workoutGuide": {
-      "tagline": "The combined full-body foundation: Push, Pull, Core & Squat before entering D-Rank skill training.",
-      "focusMuscles": ["Pectoralis Major", "Triceps Brachii", "Latissimus Dorsi", "Core Bracing", "Quadriceps"],
-      "foundation": {
-        "title": "E-Rank Iron Foundation (Combined Kinetic Chain)",
-        "whyFoundationFirst": "Before entering D-Rank skill training (Pull-Ups, Levers, Handstands), your entire kinetic chain—wrists, lats, chest, spine, and knees—must be conditioned together. This combined routine creates the unbreakable armor needed to prevent tendonitis.",
-        "prerequisites": [
-          "Wrist Flexion & Extension Loading (3x45s)",
-          "Passive Bar Hang (3x30s decompressed)",
-          "High Plank Hollow Body Hold (3x30s)",
-          "Bench / Countertop Incline Push-Ups (3x10 reps)",
-          "Flat-Footed Deep Squat Mobility (3x45s hold)"
-        ],
-        "session": {
-          "title": "E-Rank Iron Armor: Combined Foundation",
-          "estimatedMinutes": 25,
-          "exercises": [
-            { "name": "Passive Bar Dead Hang", "sets": 3, "dose": "45s hang", "rest": "45s", "cue": "Wrap thumbs tight around bar; decompress spine and wake up lats." },
-            { "name": "Elevated / Incline Push-Ups", "sets": 3, "dose": "10-12 reps", "rest": "60s", "cue": "Elbows tucked 45 degrees; lower chest with control to bench." },
-            { "name": "Inverted Australian Rows", "sets": 3, "dose": "10 reps", "rest": "60s", "cue": "Straight body plank; pull lower chest to bar and squeeze shoulder blades." },
-            { "name": "High Plank Hollow Core Hold", "sets": 3, "dose": "30s hold", "rest": "45s", "cue": "Squeeze glutes and tuck pelvis under; zero lower back sag." },
-            { "name": "Deep Bodyweight Squats", "sets": 3, "dose": "15 deep reps", "rest": "60s", "cue": "Heels pinned flat, knees track over toes, hips below parallel." }
-          ]
-        }
-      },
-      "progressionSteps": [
-        { "step": 1, "name": "Incline Push-Ups & Active Bar Hangs (3x12 / 45s)" },
-        { "step": 2, "name": "Knee Push-Ups & Inverted Rows Combo (3x10 / 10)" },
-        { "step": 3, "name": "Eccentric Negative Push-Ups & Hollow Planks (4x5s)" },
-        { "step": 4, "name": "Standard Chest-to-Floor Push-Ups (Goal: 15 strict reps)" }
-      ],
-      "session": {
-        "title": "E-Rank Iron Graduation Volume",
-        "estimatedMinutes": 25,
-        "exercises": [
-          { "name": "Strict Deadstop Push-Ups", "sets": 4, "dose": "12-15 reps", "rest": "90s", "cue": "Chest to deck, 3-1-1 cadence, lockout apex with protracted scapula." },
-          { "name": "Inverted Rows & Scapular Pulls", "sets": 3, "dose": "10 reps + 8 scap pulls", "rest": "75s", "cue": "Full horizontal pull with locked core and depressed shoulders." },
-          { "name": "Deep Bodyweight Squats", "sets": 3, "dose": "20 deep reps", "rest": "60s", "cue": "Full depth below parallel, explode up through mid-foot." },
-          { "name": "Hollow-Body Floor Hold", "sets": 3, "dose": "35s hold", "rest": "45s", "cue": "Lower back glued to floor like steel; pointed toes." }
-        ]
-      }
-    }
-  },
-  {
-    "id": "squat",
-    "level": 2,
-    "name": "Deep Bodyweight Squat",
-    "category": "Lower Body & Mobility",
-    "question": "Can you do 20 Deep Squats?",
-    "formCriteria": [
-      "Hip crease dips below top of knees (below parallel)",
-      "Heels stay glued to the floor throughout entire range",
-      "Torso remains upright with neutral spine"
-    ],
-    "masteryThreshold": "20 Deep Reps",
+    "masteryThreshold": "20 Strict Push-Ups + 45s Bar Hang + 25 Deep Squats + 45s Hollow Body",
     "testBenchmark": {
       "type": "reps",
       "target": 20,
-      "instructions": "Full depth squats with heels flat and knees tracking toes."
+      "instructions": "Perform continuous strict chest-to-floor push-ups, followed immediately by a 45s dead-hang test."
     },
     "workoutGuide": {
-      "tagline": "Connective tissue resilience, ankle dorsiflexion, and knee longevity.",
-      "focusMuscles": ["Quadriceps", "Gluteus Maximus", "Hamstrings", "Ankle Flexors"],
-      "foundation": {
-        "title": "Squat Foundation: Ankle Dorsiflexion & Hip Capsule Mobility",
-        "whyFoundationFirst": "Deep squats require ankle dorsiflexion and pelvic stability. If you cannot squat deeply without lifting heels or rounding your spine, forcing reps causes knee irritation. We condition joint mobility first.",
-        "prerequisites": [
-          "Wall Ankle Dorsiflexion Mobilization (3x15 / side)",
-          "Supine Glute Bridges (3x15 reps with 2s hold)",
-          "Pole / Doorframe Counterbalanced Deep Squat Hold (3x30s)",
-          "Box Squat to Parallel (3x12 reps)"
-        ],
-        "session": {
-          "title": "Lower Kinetic Chain & Ankle Foundation",
-          "estimatedMinutes": 20,
-          "exercises": [
-            { "name": "Wall Ankle Dorsiflexion Mobilization", "sets": 3, "dose": "12 reps / leg", "rest": "30s", "cue": "Heel stays pinned to ground; drive knee over middle toes." },
-            { "name": "Glute Activation Bridges", "sets": 3, "dose": "15 reps (2s hold)", "rest": "45s", "cue": "Drive through heels, squeeze glutes hard at the apex." },
-            { "name": "Doorframe Assisted Deep Squat Hold", "sets": 3, "dose": "30s hold", "rest": "60s", "cue": "Hold onto frame for balance; sit deep between hips with tall spine." },
-            { "name": "Controlled Box Squats", "sets": 3, "dose": "12 reps", "rest": "60s", "cue": "Gently tap chair or box with hips, then drive upward explosively." }
-          ]
-        }
-      },
-      "progressionSteps": [
-        { "step": 1, "name": "Supported Counterbalance Squats (3x15)" },
-        { "step": 2, "name": "Box Squats to Parallel (3x12)" },
-        { "step": 3, "name": "Deep ATG Pause Squats (3x10 with 3s hold)" },
-        { "step": 4, "name": "Consecutive Deep Squats (Goal: 20 reps)" }
+      "tagline": "The all-in-one full-body foundation: Push, Pull, Core & Squat before entering advanced training.",
+      "focusMuscles": [
+        "Pectoralis Major",
+        "Triceps Brachii",
+        "Latissimus Dorsi",
+        "Core Bracing",
+        "Quadriceps"
       ],
-      "session": {
-        "title": "Lower Body Mobility & Kinetic Chain",
-        "estimatedMinutes": 20,
-        "exercises": [
-          { "name": "Deep Goblet / Bodyweight Pause Squats", "sets": 4, "dose": "12 reps (2s pause)", "rest": "60s", "cue": "Open hips with elbows at bottom; drive through midfoot." },
-          { "name": "Reverse Lunges", "sets": 3, "dose": "10 reps / leg", "rest": "60s", "cue": "90 degree angles in both knees; knee gently kisses floor." },
-          { "name": "Tibialis & Calf Raises", "sets": 3, "dose": "15 reps", "rest": "45s", "cue": "Full extension at top; ankle tendon conditioning." }
-        ]
-      }
-    }
-  },
-  {
-    "id": "pull_up",
-    "level": 3,
-    "name": "Strict Dead-Hang Pull-Up",
-    "category": "Vertical Pull",
-    "question": "Can you do 3 Strict Pull-Ups?",
-    "formCriteria": [
-      "Dead hang with arms fully straight at the bottom",
-      "Chin clears above the bar at top",
-      "Zero kicking, kipping, or swinging of legs"
-    ],
-    "masteryThreshold": "3 Strict Reps",
-    "testBenchmark": {
-      "type": "reps",
-      "target": 3,
-      "instructions": "Full dead-hang pull-ups, chin over bar, no kipping."
-    },
-    "workoutGuide": {
-      "tagline": "The ultimate test of upper-body relative strength and pulling mechanics.",
-      "focusMuscles": ["Latissimus Dorsi", "Biceps Brachii", "Brachioradialis", "Lower Traps"],
       "foundation": {
-        "title": "Pull-Up Foundation: Grip Tendon & Scapular Depression",
-        "whyFoundationFirst": "Hanging your entire bodyweight places 100% load on elbow tendons and grip flexors. Before pulling, you must build scapular depression and forearm tolerance to prevent golfer's elbow.",
+        "title": "Level 1 Kinetic Armor: Full-Body Foundation",
+        "whyFoundationFirst": "Before attempting pull-ups, handstands, or levers, your tendons—wrists, elbows, spine, and knees—must be conditioned together. This combined routine creates unbreakable armor.",
         "prerequisites": [
-          "Passive to Active Dead Hang (3x30s)",
-          "Scapular Shrugs / Pull-Downs (3x10 reps)",
-          "Inverted Australian Rows on Low Bar (3x10 reps)",
-          "Bicep Isometric Bar Hold (3x15s)"
+          "Wrist Flexion & Extension Loading (3x45s)",
+          "Passive Bar Hang (3x30s decompressed)",
+          "High Plank Hollow Core Hold (3x30s)",
+          "Elevated / Incline Push-Ups (3x12 reps)",
+          "Flat-Footed Deep Squat Mobility (3x45s hold)"
         ],
         "session": {
-          "title": "Pull-Up Scapular & Tendon Foundation",
+          "title": "Level 1 Kinetic Foundation Workout",
           "estimatedMinutes": 25,
           "exercises": [
-            { "name": "Active Scapular Dead Hang", "sets": 4, "dose": "25-30s hold", "rest": "90s", "cue": "Elbows straight; pull shoulder blades down into back pockets." },
-            { "name": "Inverted Low-Bar Australian Rows", "sets": 4, "dose": "8-10 reps", "rest": "90s", "cue": "Pull chest to bar; squeeze shoulder blades together at apex." },
-            { "name": "Isometric Chin-Over-Bar Hold", "sets": 3, "dose": "10-15s hold", "rest": "90s", "cue": "Step up to top; clamp elbows to ribs with chin above bar." },
-            { "name": "Slow 5-Second Pull-Up Negatives", "sets": 3, "dose": "3 reps (5s descent)", "rest": "120s", "cue": "Resist gravity smoothly all the way down to dead hang." }
+            {
+              "name": "Passive Bar Dead Hang",
+              "sets": 3,
+              "dose": "45s hang",
+              "rest": "45s",
+              "cue": "Wrap thumbs tight around bar; decompress spine and wake up lats."
+            },
+            {
+              "name": "Elevated / Incline Push-Ups",
+              "sets": 3,
+              "dose": "12 reps",
+              "rest": "60s",
+              "cue": "Elbows tucked 45°; lower chest with control to bench."
+            },
+            {
+              "name": "Inverted Australian Rows",
+              "sets": 3,
+              "dose": "10 reps",
+              "rest": "60s",
+              "cue": "Straight body plank; pull lower chest to bar and squeeze shoulder blades."
+            },
+            {
+              "name": "Deep Bodyweight Squats",
+              "sets": 3,
+              "dose": "20 deep reps",
+              "rest": "60s",
+              "cue": "Heels pinned flat, knees track over toes, hips below parallel."
+            },
+            {
+              "name": "High Plank Hollow Core Hold",
+              "sets": 3,
+              "dose": "35s hold",
+              "rest": "45s",
+              "cue": "Squeeze glutes and tuck pelvis under; zero lower back sag."
+            }
           ]
         }
       },
       "progressionSteps": [
-        { "step": 1, "name": "Dead Hang Grip Conditioning (3x30s)" },
-        { "step": 2, "name": "Scapular Pull-Downs (4x8 reps)" },
-        { "step": 3, "name": "Inverted Bodyweight Australian Rows (3x10)" },
-        { "step": 4, "name": "Slow Eccentric Pull-Up Negatives (4x5s)" }
+        {
+          "step": 1,
+          "name": "Incline Push-Ups & Active Bar Hangs (3x12 / 45s)"
+        },
+        {
+          "step": 2,
+          "name": "Knee Push-Ups & Inverted Rows Combo (3x10 / 10)"
+        },
+        {
+          "step": 3,
+          "name": "Eccentric Negative Push-Ups & Hollow Planks (4x5s)"
+        },
+        {
+          "step": 4,
+          "name": "Standard Chest-to-Floor Push-Ups (Goal: 20 strict reps)"
+        }
       ],
       "session": {
-        "title": "Pulling Power & Scapular Depression",
+        "title": "Level 1 Graduation Volume",
         "estimatedMinutes": 25,
         "exercises": [
-          { "name": "Active Scapular Pull-Downs", "sets": 4, "dose": "8 reps", "rest": "90s", "cue": "Elbows pinned straight; drive shoulder blades into back pockets." },
-          { "name": "Controlled 5-Second Negatives", "sets": 4, "dose": "3 reps", "rest": "120s", "cue": "Step to top, resist descent evenly from chin to full dead hang." },
-          { "name": "Inverted Rows on Low Bar", "sets": 3, "dose": "10 reps", "rest": "90s", "cue": "Squeeze upper back shoulder blades together at apex." }
+          {
+            "name": "Strict Deadstop Push-Ups",
+            "sets": 4,
+            "dose": "15-20 reps",
+            "rest": "90s",
+            "cue": "Chest to deck, 3-1-1 cadence, lockout apex with protracted scapula."
+          },
+          {
+            "name": "Inverted Australian Rows",
+            "sets": 3,
+            "dose": "12 reps",
+            "rest": "75s",
+            "cue": "Full horizontal pull with locked core and depressed shoulders."
+          },
+          {
+            "name": "Deep Bodyweight Squats",
+            "sets": 3,
+            "dose": "25 deep reps",
+            "rest": "60s",
+            "cue": "Full depth below parallel, explode up through mid-foot."
+          },
+          {
+            "name": "Hollow-Body Floor Hold",
+            "sets": 3,
+            "dose": "45s hold",
+            "rest": "45s",
+            "cue": "Lower back glued to floor like steel; pointed toes."
+          }
         ]
       }
     }
   },
   {
-    "id": "dips",
-    "level": 4,
-    "name": "Parallel Bar Dips",
-    "category": "Upper Body Push",
-    "question": "Can you do 8 Parallel Dips?",
+    "id": "scapular_conditioning",
+    "level": 2,
+    "name": "Scapular Control & Joint Armor",
+    "category": "Scapular & Joint Stability",
+    "question": "Can you perform 15 Inverted Rows and a 30s Parallel Bar Support Hold?",
     "formCriteria": [
-      "Elbows reach at least 90-degree flexion at bottom",
-      "Full arm lockout at the top of every rep",
-      "Shoulders depressed away from ears, torso slightly leaned forward"
+      "Inverted Row: Chest touches bar, shoulder blades fully retracted at peak",
+      "Support Hold: Elbows locked out straight, shoulders depressed down away from ears",
+      "Cossack Squat: Trailing leg knee straight and toes pointing upward",
+      "Shoulder Taps: Hips remain completely stable with zero torso sway"
     ],
-    "masteryThreshold": "8 Clean Dips",
+    "masteryThreshold": "15 Inverted Rows + 30s PB Support Hold + 10 Cossacks / leg",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 15,
+      "instructions": "Perform 15 horizontal inverted rows with pause at the bar, followed by a 30s parallel bar support hold."
+    },
+    "workoutGuide": {
+      "tagline": "Rotator cuff, scapular depression, and adductor mobility before heavy vertical loading.",
+      "focusMuscles": [
+        "Rhomboids",
+        "Middle Trapezius",
+        "Rotator Cuff",
+        "Triceps (Long Head)",
+        "Hip Adductors"
+      ],
+      "foundation": {
+        "title": "Level 2 Joint Armor Conditioning",
+        "whyFoundationFirst": "Dips and pull-ups place heavy shearing forces on the glenohumeral joint. Conditioning scapular depression prevents shoulder impingement.",
+        "prerequisites": [
+          "Active Bar Hang with Scapular Pulls (3x10 reps)",
+          "Parallel Bar Straight-Arm Hold (3x20s)",
+          "Floor Cobra Scapular Retractions (3x15 reps)",
+          "Side Cossack Lunges (3x8 / side)"
+        ],
+        "session": {
+          "title": "Level 2 Scapular Armor Session",
+          "estimatedMinutes": 25,
+          "exercises": [
+            {
+              "name": "Inverted Australian Rows",
+              "sets": 3,
+              "dose": "12-15 reps",
+              "rest": "60s",
+              "cue": "Pull sternum to bar; hold 1s at top with scapular pinch."
+            },
+            {
+              "name": "Parallel Bar Support Hold",
+              "sets": 3,
+              "dose": "30s hold",
+              "rest": "60s",
+              "cue": "Push shoulders down away from ears; keep arms locked like steel pillars."
+            },
+            {
+              "name": "Cossack Squats",
+              "sets": 3,
+              "dose": "10 reps / side",
+              "rest": "45s",
+              "cue": "Sink deep into heel; trailing leg stays straight with toes up."
+            },
+            {
+              "name": "High Plank Shoulder Taps",
+              "sets": 3,
+              "dose": "20 alternating taps",
+              "rest": "45s",
+              "cue": "Wide feet base; lock hips completely flat without rocking."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "High Angle Inverted Rows & Bench Support Holds"
+        },
+        {
+          "step": 2,
+          "name": "Horizontal Feet-Elevated Inverted Rows"
+        },
+        {
+          "step": 3,
+          "name": "Parallel Bar Support Shrugs & Deep Cossacks"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 15 Horizontal Rows + 30s Clean PB Support"
+        }
+      ],
+      "session": {
+        "title": "Level 2 Mastery Volume",
+        "estimatedMinutes": 25,
+        "exercises": [
+          {
+            "name": "Horizontal Inverted Rows",
+            "sets": 4,
+            "dose": "12-15 reps",
+            "rest": "75s",
+            "cue": "Chest to bar, slow 2s eccentric lowering."
+          },
+          {
+            "name": "Parallel Bar Support Hold",
+            "sets": 3,
+            "dose": "35s hold",
+            "rest": "60s",
+            "cue": "Depressed scapula, eyes forward, tight glutes."
+          },
+          {
+            "name": "Deep Cossack Squats",
+            "sets": 3,
+            "dose": "12 reps / leg",
+            "rest": "60s",
+            "cue": "Full range adductor stretch and ankle mobility."
+          },
+          {
+            "name": "Hanging Knee Raises",
+            "sets": 3,
+            "dose": "15 reps",
+            "rest": "45s",
+            "cue": "Curl knees to chest without swinging."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pull_up_and_dips",
+    "level": 3,
+    "name": "The Vertical Pillars (Pull-Up & Dips)",
+    "category": "Vertical Push & Pull",
+    "question": "Can you perform 8 Strict Dead-Hang Pull-Ups and 12 Parallel Bar Dips?",
+    "formCriteria": [
+      "Pull-Up: Complete dead-hang lockout at bottom, chin clears bar at top without kipping",
+      "Dips: Upper arm reaches parallel (90° elbow bend), lockout apex without shoulder shrug",
+      "Bulgarian Split Squat: Front knee tracks over middle toes, upright torso",
+      "Leg Raise: Straight legs reach horizontal 90° with zero momentum"
+    ],
+    "masteryThreshold": "8 Strict Pull-Ups + 12 Parallel Bar Dips + 10 Hanging Leg Raises",
     "testBenchmark": {
       "type": "reps",
       "target": 8,
-      "instructions": "Lower to 90 degrees and press to full lockout on parallel bars."
+      "instructions": "Perform 8 strict dead-hang pull-ups, rest 2 minutes, then perform 12 full-depth parallel bar dips."
     },
     "workoutGuide": {
-      "tagline": "Massive tricep, chest, and anterior shoulder overload.",
-      "focusMuscles": ["Triceps", "Lower Pectorals", "Anterior Deltoids", "Serratus Anterior"],
+      "tagline": "The legendary upper-body pushing and pulling foundation of all calisthenics.",
+      "focusMuscles": [
+        "Latissimus Dorsi",
+        "Biceps Brachii",
+        "Lower Pectorals",
+        "Triceps Brachii",
+        "Hip Flexors"
+      ],
       "foundation": {
-        "title": "Dip Foundation: Support Hold & Sternoclavicular Stability",
-        "whyFoundationFirst": "Dips load the sternoclavicular joints, collarbones, and triceps tendons heavily. Attempting dips without straight-arm support stability can strain the chest cartilage. We build the locked support foundation first.",
+        "title": "Level 3 Vertical Pillars Preparation",
+        "whyFoundationFirst": "Strict pull-ups and dips represent the gateway into intermediate calisthenics. Mastering deadstop strength builds the lat and tricep mass needed for muscle-ups.",
         "prerequisites": [
-          "Parallel Bar Straight-Arm Support Hold (3x30s)",
-          "Straight-Arm Scapular Depression Shrugs (3x12)",
-          "Bench Dips with Knees Bent (3x12)",
-          "Controlled 4-Second Negative Dips (3x4)"
+          "Eccentric Pull-Up Negatives (4x5s lowering)",
+          "Resistance Band Assisted Pull-Ups (3x8 reps)",
+          "Bench Dips with Straight Legs (3x15 reps)",
+          "Parallel Bar Dip Negatives (3x6s lowering)"
         ],
         "session": {
-          "title": "Parallel Support & Tricep Foundation",
-          "estimatedMinutes": 25,
+          "title": "Level 3 Vertical Strength Builder",
+          "estimatedMinutes": 30,
           "exercises": [
-            { "name": "Parallel Bar Lockout Support Hold", "sets": 4, "dose": "25-30s hold", "rest": "60s", "cue": "Push bars downward; depress shoulders actively away from ears." },
-            { "name": "Straight-Arm Scapular Shrugs on Bars", "sets": 3, "dose": "10-12 reps", "rest": "60s", "cue": "Sink shoulders toward ears, then press violently downward." },
-            { "name": "Elevated Feet Bench Dips", "sets": 3, "dose": "12 reps", "rest": "60s", "cue": "Keep back close to bench; lower to 90 degrees and lockout." },
-            { "name": "Eccentric Negative Dips", "sets": 3, "dose": "4 reps (4s descent)", "rest": "90s", "cue": "Step onto box, lower with control to 90 degrees, step back up." }
+            {
+              "name": "Strict Deadstop Pull-Ups",
+              "sets": 4,
+              "dose": "5-8 reps",
+              "rest": "90s",
+              "cue": "Pull elbows down into back pockets; chin clears bar cleanly."
+            },
+            {
+              "name": "Parallel Bar Dips",
+              "sets": 4,
+              "dose": "8-12 reps",
+              "rest": "90s",
+              "cue": "Lean torso slightly forward; lower until upper arms hit 90°."
+            },
+            {
+              "name": "Bulgarian Split Squats",
+              "sets": 3,
+              "dose": "10 reps / leg",
+              "rest": "60s",
+              "cue": "Sink deep into front glute; keep chest tall."
+            },
+            {
+              "name": "Hanging Straight Leg Raises",
+              "sets": 3,
+              "dose": "8-10 reps",
+              "rest": "60s",
+              "cue": "Lock knees straight; lift feet to 90° using lower abs."
+            }
           ]
         }
       },
       "progressionSteps": [
-        { "step": 1, "name": "Parallel Bar Support Hold (3x30s)" },
-        { "step": 2, "name": "Bench Dips with Elevated Feet (3x12)" },
-        { "step": 3, "name": "Resistance Band Assisted Dips (3x8)" },
-        { "step": 4, "name": "Unassisted Full Range Dips (Goal: 8 reps)" }
+        {
+          "step": 1,
+          "name": "Band-Assisted Pull-Ups & PB Dip Negatives"
+        },
+        {
+          "step": 2,
+          "name": "Dead-Hang Pull-Up Cluster Sets (3x4 reps) & Full Dips (3x8)"
+        },
+        {
+          "step": 3,
+          "name": "Tempo Pull-Ups (3s eccentric) & Bulgarian Split Squats"
+        },
+        {
+          "step": 4,
+          "name": "Graduation Test: 8 Clean Pull-Ups + 12 Dips back-to-back"
+        }
       ],
       "session": {
-        "title": "Dip Mechanics & Tricep Overload",
-        "estimatedMinutes": 25,
+        "title": "Level 3 Mastery Session",
+        "estimatedMinutes": 30,
         "exercises": [
-          { "name": "Parallel Bar Support Hold", "sets": 3, "dose": "25s hold", "rest": "60s", "cue": "Push bars downward, depress shoulders away from neck." },
-          { "name": "Eccentric Dip Negatives", "sets": 4, "dose": "4 reps (4s descent)", "rest": "90s", "cue": "Control descent to 90 degrees, step back up onto box." },
-          { "name": "Diamond Floor Push-Ups", "sets": 3, "dose": "10 reps", "rest": "60s", "cue": "Thumbs and index fingers touching under sternum." }
+          {
+            "name": "Strict Dead-Hang Pull-Ups",
+            "sets": 4,
+            "dose": "8 reps",
+            "rest": "90s",
+            "cue": "Full extension to full chin over bar; zero leg swing."
+          },
+          {
+            "name": "Full-Depth Parallel Bar Dips",
+            "sets": 4,
+            "dose": "12 reps",
+            "rest": "90s",
+            "cue": "Controlled lowering, explode up to crisp lockout."
+          },
+          {
+            "name": "Bulgarian Split Squats",
+            "sets": 3,
+            "dose": "12 reps / leg",
+            "rest": "60s",
+            "cue": "Deep unilateral quad drive."
+          },
+          {
+            "name": "Hanging Straight Leg Raises",
+            "sets": 3,
+            "dose": "10 reps",
+            "rest": "60s",
+            "cue": "Smooth cadence, toes to 90 degrees."
+          }
         ]
       }
     }
   },
   {
-    "id": "elbow_lever",
+    "id": "crow_and_leverage",
+    "level": 4,
+    "name": "Leverage & Inversion Foundations",
+    "category": "Leverage & Balance Initiation",
+    "question": "Can you hold Crow Pose for 30s, Pseudo Planche Lean for 30s, and perform 10 Pike Push-Ups?",
+    "formCriteria": [
+      "Crow Pose: Knees rest on triceps, feet lifted completely off floor, eyes forward",
+      "Pseudo Planche Lean: Shoulders lean well past wrists, protracted scapula, locked elbows",
+      "Pike Push-Up: Head travels forward in tripod trajectory between hands, hips high",
+      "Assisted Pistol: Smooth descent to parallel holding support without knee cave"
+    ],
+    "masteryThreshold": "30s Crow Pose + 30s PPL (45° lean) + 10 Elevated Pike Push-Ups",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 30,
+      "instructions": "Hold a steady Crow Pose for 30 seconds, rest 1 minute, then hold a 30s Pseudo Planche Lean."
+    },
+    "workoutGuide": {
+      "tagline": "Introduces straight-arm forward lean (Planche path) and overhead inverted pressing (Handstand path).",
+      "focusMuscles": [
+        "Anterior Deltoids",
+        "Bicep Tendons",
+        "Wrist Flexors",
+        "Serratus Anterior",
+        "Upper Trapezius"
+      ],
+      "foundation": {
+        "title": "Level 4 Leverage Initiation",
+        "whyFoundationFirst": "Planches and handstands require unique joint conditioning in the wrists and anterior deltoids. The Crow Pose and PPL teach forward balance before feet leave the floor.",
+        "prerequisites": [
+          "Floor Wrist Conditioning (3x45s flex/extend)",
+          "Knee-to-Elbow High Plank (3x30s)",
+          "Standard Pike Push-Ups on floor (3x10 reps)",
+          "Counterbalanced Pistol Squat (3x8 / leg)"
+        ],
+        "session": {
+          "title": "Level 4 Balance & Leverage Session",
+          "estimatedMinutes": 25,
+          "exercises": [
+            {
+              "name": "Crow Pose / Frog Stand",
+              "sets": 4,
+              "dose": "20-30s hold",
+              "rest": "60s",
+              "cue": "Grip floor with fingertips; lean weight forward onto triceps until toes float."
+            },
+            {
+              "name": "Pseudo Planche Lean (PPL)",
+              "sets": 3,
+              "dose": "25-30s hold",
+              "rest": "60s",
+              "cue": "Turn fingers out 45°; push ground away with protracted upper back."
+            },
+            {
+              "name": "Feet-Elevated Pike Push-Ups",
+              "sets": 3,
+              "dose": "8-10 reps",
+              "rest": "75s",
+              "cue": "Hips stacked above shoulders; lower head forward into tripod."
+            },
+            {
+              "name": "Assisted Pistol Squats",
+              "sets": 3,
+              "dose": "8 reps / leg",
+              "rest": "60s",
+              "cue": "Hold doorframe; sink single leg below parallel with flat heel."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Floor Frog Stand (Toes lightly touching) & Basic Pike Push-Ups"
+        },
+        {
+          "step": 2,
+          "name": "Full Crow Pose (15s) & 30-degree Pseudo Planche Lean"
+        },
+        {
+          "step": 3,
+          "name": "Elevated Pike Push-Ups & Negative Pistol Squats"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 30s Crow Pose + 30s PPL + 10 Elevated Pike Push-Ups"
+        }
+      ],
+      "session": {
+        "title": "Level 4 Mastery Session",
+        "estimatedMinutes": 25,
+        "exercises": [
+          {
+            "name": "Crow Pose Hold",
+            "sets": 3,
+            "dose": "30s hold",
+            "rest": "60s",
+            "cue": "Active finger braking, floating toes, calm breathing."
+          },
+          {
+            "name": "Pseudo Planche Lean",
+            "sets": 3,
+            "dose": "30s hold",
+            "rest": "75s",
+            "cue": "Protracted scapula, locked arms, forward shoulder lean."
+          },
+          {
+            "name": "Elevated Pike Push-Ups",
+            "sets": 4,
+            "dose": "10 reps",
+            "rest": "75s",
+            "cue": "Deep overhead push trajectory."
+          },
+          {
+            "name": "Assisted Pistol Squats",
+            "sets": 3,
+            "dose": "10 reps / leg",
+            "rest": "60s",
+            "cue": "Smooth eccentric control."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elbow_lever_and_hang",
     "level": 5,
-    "name": "The Elbow Lever",
-    "category": "Balance & Leverage",
-    "question": "Can you do an Elbow Lever?",
+    "name": "Horizontal Equilibrium (Elbow Lever & German Hang)",
+    "category": "Horizontal Leverage & Shoulder Extension",
+    "question": "Can you hold the Elbow Lever for 15s and German Hang for 20s?",
     "formCriteria": [
-      "Elbows firmly planted into the pelvic crest / abdomen",
-      "Legs and torso elevated horizontally off the floor",
-      "Balanced on hands with zero foot contact for at least 5 seconds"
+      "Elbow Lever: Elbows firmly planted on anterior superior iliac crests (hip bones), body horizontal",
+      "German Hang: Deep passive shoulder extension without joint pain, controlled breathing",
+      "Straight-Bar Dips: Bar touches lower chest/sternum, smooth dip transition",
+      "Tuck Front Lever: Knees tucked tight to chest, horizontal torso parallel to earth"
     ],
-    "masteryThreshold": "5 Seconds Hold",
-    "testBenchmark": {
-      "type": "seconds",
-      "target": 5,
-      "instructions": "Place hands turned outward, tuck elbows into hips, elevate feet."
-    },
-    "workoutGuide": {
-      "tagline": "The entry gate to straight-arm horizontal calisthenics leverage.",
-      "focusMuscles": ["Wrist Flexors", "Posterior Chain", "Lower Back", "Core Stabilizers"],
-      "foundation": {
-        "title": "Elbow Lever Foundation: Wrist Matrix & Posterior Fulcrum",
-        "whyFoundationFirst": "Balancing your entire horizontal bodyweight on your elbows forces extreme wrist extension and lumbar hyperextension. Practicing the lever without wrist conditioning and lower-back arch strength will sprain the wrists.",
-        "prerequisites": [
-          "Wrist Extension Flex Matrix (3x60s)",
-          "Bent-Arm Frog Stand / Crow Hold (3x20s)",
-          "Prone Superman Spinal Arch (3x15 reps with 2s hold)",
-          "Tuck Elbow Lever with Feet Supported (3x10s)"
-        ],
-        "session": {
-          "title": "Elbow Lever Fulcrum & Wrist Conditioning",
-          "estimatedMinutes": 25,
-          "exercises": [
-            { "name": "Wrist Flexibility Matrix & Palms-Down Rock", "sets": 3, "dose": "45s mobility", "rest": "30s", "cue": "Turn fingers toward knees; rock hips gently back to load wrists." },
-            { "name": "Frog Stand / Crow Balance Primer", "sets": 4, "dose": "15-20s hold", "rest": "60s", "cue": "Place knees on outside of triceps; lean forward until feet float." },
-            { "name": "Prone Superman Arch Extensions", "sets": 3, "dose": "12 reps (3s hold)", "rest": "60s", "cue": "Lift chest and thighs together; engage glutes and spinal erectors." },
-            { "name": "Tuck Elbow Lever with Toes Grounded", "sets": 4, "dose": "10s hold", "rest": "60s", "cue": "Wedge elbows into hips; lean forward, lightly tapping toes." }
-          ]
-        }
-      },
-      "progressionSteps": [
-        { "step": 1, "name": "Wrist Conditioning & Flexion Drills (3x1 min)" },
-        { "step": 2, "name": "Tuck Elbow Lever with Knees to Chest (3x8s)" },
-        { "step": 3, "name": "Straddle Elbow Lever with Wide Legs (3x5s)" },
-        { "step": 4, "name": "Full Straight Leg Elbow Lever (Goal: 5s hold)" }
-      ],
-      "session": {
-        "title": "Elbow Lever Fulcrum Calibration",
-        "estimatedMinutes": 25,
-        "exercises": [
-          { "name": "Wrist Flexibility Primer", "sets": 3, "dose": "45s mobility", "rest": "30s", "cue": "Rock back and forth with fingers facing knees." },
-          { "name": "Tuck Elbow Lever Balance Holds", "sets": 5, "dose": "5-8s hold", "rest": "60s", "cue": "Breathe into belly; rest elbows directly on anterior pelvic rim." },
-          { "name": "Reverse Hyper / Superman Extension", "sets": 3, "dose": "12 reps (2s hold)", "rest": "60s", "cue": "Engage glutes and erector spinae to keep legs horizontal." }
-        ]
-      }
-    }
-  },
-  {
-    "id": "l_sit",
-    "level": 6,
-    "name": "L-Sit Compression",
-    "category": "Core & Compression",
-    "question": "Can you do a 10s L-Sit?",
-    "formCriteria": [
-      "Arms locked dead straight with shoulders depressed",
-      "Legs elevated parallel to the floor with knees locked",
-      "Butt pushed forward between hands, not sagging back"
-    ],
-    "masteryThreshold": "10 Seconds Hold",
-    "testBenchmark": {
-      "type": "seconds",
-      "target": 10,
-      "instructions": "Elevate body with straight arms, extend legs horizontally."
-    },
-    "workoutGuide": {
-      "tagline": "Unforgiving core compression and straight-arm scapular depression.",
-      "focusMuscles": ["Hip Flexors (Psoas)", "Rectus Abdominis", "Triceps", "Lats"],
-      "foundation": {
-        "title": "L-Sit Foundation: Active Pike Compression & Scapular Lockout",
-        "whyFoundationFirst": "L-Sit failure is rarely lack of abdominal strength; it is weak hip flexor compression (psoas) and inability to depress the scapulae. Forcing an L-Sit causes quad cramps and elbow bending. We train floor pike compression first.",
-        "prerequisites": [
-          "Seated Floor Pike Leg Compression Lifts (3x15 reps)",
-          "Parallette Straight-Arm Tuck Hold (3x20s)",
-          "Hollow Body Floor Hold (3x45s)",
-          "Hanging Knee-to-Chest Raises (3x12 reps)"
-        ],
-        "session": {
-          "title": "L-Sit Pike Compression & Scapular Lockout",
-          "estimatedMinutes": 25,
-          "exercises": [
-            { "name": "Seated Pike Leg Compression Pulses", "sets": 4, "dose": "12-15 reps", "rest": "60s", "cue": "Hands flat on floor past knees; pulse straight legs up without leaning back." },
-            { "name": "Parallette / Chair Tuck L-Sit Support", "sets": 4, "dose": "15-20s hold", "rest": "90s", "cue": "Lock elbows like iron; press shoulders down; tuck knees to chest." },
-            { "name": "Hanging Knee-to-Chest Compression", "sets": 3, "dose": "10 reps", "rest": "60s", "cue": "From dead hang, compress knees up to touch chest without swinging." },
-            { "name": "Hollow Body Core Squeeze Hold", "sets": 3, "dose": "30-45s hold", "rest": "60s", "cue": "Flatten lumbar spine firmly into floor; point toes and reach overhead." }
-          ]
-        }
-      },
-      "progressionSteps": [
-        { "step": 1, "name": "Seated Floor Pike Leg Lifts (3x15)" },
-        { "step": 2, "name": "Tuck L-Sit on Parallettes (3x12s)" },
-        { "step": 3, "name": "One-Leg Extended L-Sit (3x8s / leg)" },
-        { "step": 4, "name": "Full Straight-Leg L-Sit (Goal: 10s hold)" }
-      ],
-      "session": {
-        "title": "L-Sit Compression & Scapular Depression",
-        "estimatedMinutes": 25,
-        "exercises": [
-          { "name": "Seated Pike Leg Compression Lifts", "sets": 3, "dose": "12 reps", "rest": "60s", "cue": "Hands past knees on floor; compress thighs into ribs." },
-          { "name": "Tuck L-Sit Holds", "sets": 4, "dose": "10-15s hold", "rest": "90s", "cue": "Lock elbows completely; drive shoulders straight down." },
-          { "name": "Single Leg Alternating L-Sit", "sets": 3, "dose": "8s / side", "rest": "60s", "cue": "Point toes; keep quadriceps flexed to lock knees." }
-        ]
-      }
-    }
-  },
-  {
-    "id": "handstand",
-    "level": 7,
-    "name": "Freestanding Handstand",
-    "category": "Vertical Balance",
-    "question": "Can you do a 15s Handstand?",
-    "formCriteria": [
-      "Freestanding balance with zero wall or spotter contact",
-      "Shoulders elevated actively into ears (open shoulder angle)",
-      "Straight line through wrists, shoulders, hips, and pointed toes"
-    ],
-    "masteryThreshold": "15 Seconds Freestanding Hold",
+    "masteryThreshold": "15s Clean Elbow Lever + 20s Decompressed German Hang + 8s Tuck FL",
     "testBenchmark": {
       "type": "seconds",
       "target": 15,
-      "instructions": "Kick up into freestanding balance, maintain straight line."
+      "instructions": "Perform a clean 15-second horizontal Elbow Lever hold on the floor or parallettes."
     },
     "workoutGuide": {
-      "tagline": "Total body awareness, balance neuro-circuitry, and overhead alignment.",
-      "focusMuscles": ["Anterior Deltoids", "Trapezius", "Forearms (Finger Camber)", "Core"],
+      "tagline": "First taste of true horizontal flight. German hang opens the shoulders and bulletproofs tendons for Front & Back Levers.",
+      "focusMuscles": [
+        "Wrist Flexors",
+        "Posterior Deltoids",
+        "Bicep Tendons",
+        "Lower Back Extensors",
+        "Latissimus Dorsi"
+      ],
       "foundation": {
-        "title": "Handstand Foundation: Shoulder Flexion & Wall Alignment",
-        "whyFoundationFirst": "Kicking up into a handstand without 180-degree overhead shoulder mobility forces an arched 'banana handstand', which damages the lower back and makes balancing impossible. We condition shoulder elevation and wall alignment first.",
+        "title": "Level 5 Equilibrium Foundation",
+        "whyFoundationFirst": "The elbow lever teaches whole-body tension and forearm fulcrum balance. German hang stretches the anterior deltoids and prepares connective tissue for front and back levers.",
         "prerequisites": [
-          "Overhead Shoulder Flexion Wall Opener (3x45s)",
-          "Elevated Pike Push-Up Holds (3x30s)",
-          "Chest-to-Wall Handstand Hold (4x25s)",
-          "Wrist Camber Floor Gripping Drill (3x45s)"
+          "Wrist extension flexibility on palms (3x45s)",
+          "Straight-Arm Bar Hang (60s hold)",
+          "Tuck Skin-the-Cat on Bar or Rings (3 reps)",
+          "Floor Back Extensions (3x15 reps)"
         ],
         "session": {
-          "title": "Handstand Alignment & Overhead Foundation",
-          "estimatedMinutes": 30,
+          "title": "Level 5 Equilibrium Session",
+          "estimatedMinutes": 25,
           "exercises": [
-            { "name": "Overhead Shoulder Flexion Lat & Pec Opener", "sets": 3, "dose": "45s stretch", "rest": "30s", "cue": "Hands on chair or wall; drop head through arms to open shoulder angle." },
-            { "name": "Elevated Box Pike Shoulder Shrugs", "sets": 4, "dose": "25-30s hold", "rest": "60s", "cue": "Feet elevated; hips over wrists; actively push floor away into ears." },
-            { "name": "Chest-to-Wall Strict Alignment Hold", "sets": 4, "dose": "20-30s hold", "rest": "90s", "cue": "Face the wall; nose and toes touching only; pull ribs in tight." },
-            { "name": "Fingertip Camber Grip Pulses", "sets": 3, "dose": "45s conditioning", "rest": "45s", "cue": "Grip floor with fingertips like talons to build micro-correction reflexes." }
+            {
+              "name": "The Elbow Lever (Parallettes / Floor)",
+              "sets": 4,
+              "dose": "10-15s hold",
+              "rest": "60s",
+              "cue": "Dig elbows deep into hip bones; lean forward until legs float parallel."
+            },
+            {
+              "name": "German Hang (Bar or Rings)",
+              "sets": 3,
+              "dose": "15-20s hold",
+              "rest": "60s",
+              "cue": "Step or rotate through bar into deep extension; keep breathing calm."
+            },
+            {
+              "name": "Straight-Bar Dips",
+              "sets": 3,
+              "dose": "8-10 reps",
+              "rest": "75s",
+              "cue": "Lean over bar; lower chest to touch bar before pressing out."
+            },
+            {
+              "name": "Tuck Front Lever Hold",
+              "sets": 3,
+              "dose": "8-10s hold",
+              "rest": "60s",
+              "cue": "Straight arms; pull bar down towards hips until torso is horizontal."
+            }
           ]
         }
       },
       "progressionSteps": [
-        { "step": 1, "name": "Chest-to-Wall Handstand Hold (4x30s)" },
-        { "step": 2, "name": "Wall Bail-Out Pirouette Practice (3x5 bails)" },
-        { "step": 3, "name": "Heel Pulls & Toe Pulls off Wall (3x8 reps)" },
-        { "step": 4, "name": "Freestanding Kick-Up & Hold (Goal: 15s)" }
+        {
+          "step": 1,
+          "name": "Single-Leg Elbow Lever & Foot-Supported German Hangs"
+        },
+        {
+          "step": 2,
+          "name": "Straddle Elbow Lever (10s) & 15s German Hang"
+        },
+        {
+          "step": 3,
+          "name": "Tuck Front Lever Holds & Straight-Bar Dips"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 15s Full Elbow Lever + 20s German Hang + 8s Tuck FL"
+        }
       ],
       "session": {
-        "title": "Handstand Balance & Alignment Drills",
-        "estimatedMinutes": 30,
+        "title": "Level 5 Mastery Session",
+        "estimatedMinutes": 25,
         "exercises": [
-          { "name": "Chest-to-Wall Tight Body Hold", "sets": 4, "dose": "30s hold", "rest": "60s", "cue": "Nose and toes on wall only; elevate shoulders into ears." },
-          { "name": "Scissor Kick-Ups to Balance Point", "sets": 5, "dose": "5 kick attempts", "rest": "60s", "cue": "Grip floor with fingertips (camber position); look between hands." },
-          { "name": "Hollow Body Floor Hold", "sets": 3, "dose": "45s", "rest": "60s", "cue": "Flatten lumbar spine completely into floor." }
+          {
+            "name": "The Elbow Lever",
+            "sets": 4,
+            "dose": "15s hold",
+            "rest": "60s",
+            "cue": "Locked knees, pointed toes, razor-sharp horizontal spear."
+          },
+          {
+            "name": "German Hang",
+            "sets": 3,
+            "dose": "20s hold",
+            "rest": "60s",
+            "cue": "Full shoulder extension decompression."
+          },
+          {
+            "name": "Straight-Bar Dips",
+            "sets": 3,
+            "dose": "10 reps",
+            "rest": "75s",
+            "cue": "Sternum to bar, crisp apex lockout."
+          },
+          {
+            "name": "Tuck Front Lever",
+            "sets": 4,
+            "dose": "10s hold",
+            "rest": "60s",
+            "cue": "Straight arm depression, horizontal torso."
+          }
         ]
       }
     }
   },
   {
-    "id": "muscle_up",
-    "level": 8,
-    "name": "Bar Muscle-Up",
-    "category": "Explosive Power",
-    "question": "Can you do a Bar Muscle-Up?",
+    "id": "l_sit_compression",
+    "level": 6,
+    "name": "Core Compression & Wall Handstand",
+    "category": "Compression & Inversion",
+    "question": "Can you hold a 15s Floor L-Sit and a 60s Chest-to-Wall Handstand?",
     "formCriteria": [
-      "Both elbows transition over the bar simultaneously (no chicken-winging)",
-      "Strict chest-to-bar explosion into forward lean dip",
-      "Full lockout on straight-bar dip at the top"
+      "Floor L-Sit: Palms flat on ground, hips elevated, knees locked completely straight at 90°",
+      "Chest-to-Wall Handstand: Hands within 6-8 inches of wall, nose and toes touch wall, zero back arch",
+      "L-Sit Pull-Ups: Maintain strict 90° L-sit while performing full-range pull-up",
+      "Nordic Curl Negatives: Hips fully extended, slow 4s descent using only hamstrings"
     ],
-    "masteryThreshold": "1 Clean Symmetrical Rep",
+    "masteryThreshold": "15s Floor L-Sit + 60s Chest-to-Wall Handstand + 5 Nordic Negatives",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 15,
+      "instructions": "Perform a strict 15-second Floor L-Sit hold with straight legs, rest 2 minutes, then hold a 60s chest-to-wall handstand."
+    },
+    "workoutGuide": {
+      "tagline": "Straight-arm shoulder depression meets active core compression and stacked vertical alignment.",
+      "focusMuscles": [
+        "Rectus Abdominis",
+        "Iliopsoas",
+        "Serratus Anterior",
+        "Triceps Brachii",
+        "Trapezius (Upper & Lower)"
+      ],
+      "foundation": {
+        "title": "Level 6 Compression & Inversion Alignment",
+        "whyFoundationFirst": "Floor L-sits demand active shoulder depression and hip flexor compression. The chest-to-wall handstand builds the straight-line stacked shoulder alignment needed for freestanding balance.",
+        "prerequisites": [
+          "Tuck L-Sit on Parallettes (3x20s)",
+          "Seated Pike Leg Lifts (3x15 reps)",
+          "Chest-to-Wall Handstand (3x30s hold)",
+          "Nordic Hamstring Hinge (3x8 reps)"
+        ],
+        "session": {
+          "title": "Level 6 Compression & Inversion Session",
+          "estimatedMinutes": 28,
+          "exercises": [
+            {
+              "name": "Floor L-Sit Hold (or Parallettes)",
+              "sets": 4,
+              "dose": "10-15s hold",
+              "rest": "60s",
+              "cue": "Push floor away through palms; lock quads like stone with pointed toes."
+            },
+            {
+              "name": "Chest-to-Wall Handstand",
+              "sets": 4,
+              "dose": "45-60s hold",
+              "rest": "75s",
+              "cue": "Walk feet up wall; tuck ribs in and push tall through shoulders."
+            },
+            {
+              "name": "L-Sit Pull-Ups",
+              "sets": 3,
+              "dose": "5-6 reps",
+              "rest": "75s",
+              "cue": "Hold 90° leg position while pulling chin over bar."
+            },
+            {
+              "name": "Nordic Hamstring Curl Negatives",
+              "sets": 3,
+              "dose": "5 slow reps",
+              "rest": "60s",
+              "cue": "Anchor ankles; lower body forward with straight hips over 4s."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "One-Leg L-Sit on Parallettes & 30s Chest-to-Wall Handstand"
+        },
+        {
+          "step": 2,
+          "name": "Full Parallette L-Sit (15s) & 45s Chest-to-Wall Handstand"
+        },
+        {
+          "step": 3,
+          "name": "Floor L-Sit (10s) & Hollow-Body Handstand Wall Taps"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 15s Floor L-Sit + 60s Chest-to-Wall Handstand"
+        }
+      ],
+      "session": {
+        "title": "Level 6 Mastery Session",
+        "estimatedMinutes": 28,
+        "exercises": [
+          {
+            "name": "Floor L-Sit Hold",
+            "sets": 4,
+            "dose": "15s hold",
+            "rest": "60s",
+            "cue": "Depressed scapula, quads flexed, straight knees."
+          },
+          {
+            "name": "Chest-to-Wall Handstand",
+            "sets": 3,
+            "dose": "60s hold",
+            "rest": "75s",
+            "cue": "Hollow core, pushed tall, eyes looking between hands."
+          },
+          {
+            "name": "L-Sit Pull-Ups",
+            "sets": 3,
+            "dose": "6 reps",
+            "rest": "75s",
+            "cue": "Full vertical pull without dropping legs."
+          },
+          {
+            "name": "Nordic Curl Negatives",
+            "sets": 3,
+            "dose": "5 reps (4s tempo)",
+            "rest": "60s",
+            "cue": "Hamstring deceleration control."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "back_lever_and_pistol",
+    "level": 7,
+    "name": "Full Back Lever & Pistol Squat Mastery",
+    "category": "Full Lever & Unilateral Leg",
+    "question": "Can you hold a 10s Full Back Lever and perform 5 Full Pistol Squats per leg?",
+    "formCriteria": [
+      "Back Lever: Full straight body horizontal (parallel to floor), arms straight, supinated or pronated grip",
+      "Pistol Squat: Working hip crease below knee crease, non-working leg extended straight forward without touching floor",
+      "Wall HSPU: Controlled descent until crown touches floor, press back to full lockout",
+      "Handstand Kick-Ups: Clean kick-up into 5-10s balance before bailing"
+    ],
+    "masteryThreshold": "10s Full Back Lever + 5 Pistol Squats / leg + 5 Wall HSPUs",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 10,
+      "instructions": "Perform a clean 10-second Full Back Lever hold, rest 2 minutes, then perform 5 full-depth Pistol Squats on each leg."
+    },
+    "workoutGuide": {
+      "tagline": "Your first complete straight-body lever mastered alongside full unilateral leg independence.",
+      "focusMuscles": [
+        "Bicep Tendons",
+        "Anterior Deltoids",
+        "Latissimus Dorsi",
+        "Quadriceps",
+        "Gluteus Medius"
+      ],
+      "foundation": {
+        "title": "Level 7 Lever & Pistol Foundation",
+        "whyFoundationFirst": "The Back Lever is the first full 180° horizontal lever an athlete conquers. It conditions bicep tendons under extreme elongation while Pistol Squats develop bulletproof unilateral knee stability.",
+        "prerequisites": [
+          "Advanced Tuck Back Lever (3x15s)",
+          "Straddle Back Lever (3x8s)",
+          "Box Pistol Squats (3x8 / leg)",
+          "Wall Handstand Push-Ups (3x6 reps)"
+        ],
+        "session": {
+          "title": "Level 7 Lever & Leg Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "Full Back Lever (or Straddle)",
+              "sets": 4,
+              "dose": "6-10s hold",
+              "rest": "75s",
+              "cue": "Rotate through German hang; extend straight body; squeeze glutes and point toes."
+            },
+            {
+              "name": "The Pistol Squat (Single-Leg)",
+              "sets": 4,
+              "dose": "5-6 reps / leg",
+              "rest": "60s",
+              "cue": "Extend non-working leg forward; descend deep into heel; press up smoothly."
+            },
+            {
+              "name": "Wall Handstand Push-Ups",
+              "sets": 3,
+              "dose": "5-6 reps",
+              "rest": "75s",
+              "cue": "Lower crown of head gently to floor; drive upward to lock out."
+            },
+            {
+              "name": "Freestanding Handstand Kick-Ups",
+              "sets": 4,
+              "dose": "5 quality attempts",
+              "rest": "45s",
+              "cue": "Scissor kick; find the balance point with fingertip pressure."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Straddle Back Lever (8s) & Low Box Pistol Squats"
+        },
+        {
+          "step": 2,
+          "name": "Single-Leg Extended Back Lever & Assisted Pistols"
+        },
+        {
+          "step": 3,
+          "name": "Full Back Lever Holds (5s) & Freestanding Pistol Squats"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 10s Full Back Lever + 5 Clean Pistols / leg"
+        }
+      ],
+      "session": {
+        "title": "Level 7 Mastery Session",
+        "estimatedMinutes": 30,
+        "exercises": [
+          {
+            "name": "The Full Back Lever",
+            "sets": 4,
+            "dose": "10s hold",
+            "rest": "75s",
+            "cue": "Straight body horizontal line, engaged posterior chain."
+          },
+          {
+            "name": "Full Pistol Squats",
+            "sets": 4,
+            "dose": "6-8 reps / leg",
+            "rest": "60s",
+            "cue": "Deep ATG depth, zero wobble, locked knee at top."
+          },
+          {
+            "name": "Wall Handstand Push-Ups",
+            "sets": 3,
+            "dose": "6 reps",
+            "rest": "75s",
+            "cue": "Full vertical pressing volume."
+          },
+          {
+            "name": "Handstand Kick-Up Holds",
+            "sets": 4,
+            "dose": "5 attempts (5-10s hold)",
+            "rest": "45s",
+            "cue": "Fingertip active grip control."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "handstand_and_dragon_flag",
+    "level": 8,
+    "name": "Freestanding Handstand & Bruce Lee Core",
+    "category": "Freestanding Balance & Midline Tension",
+    "question": "Can you hold a 20s Freestanding Handstand and perform 5 clean Dragon Flags?",
+    "formCriteria": [
+      "Freestanding Handstand: Zero wall contact, stacked shoulders, active fingertip micro-adjustments for 20s+",
+      "Dragon Flag: Body pivots purely from upper back/shoulders, torso and legs form a rigid straight spear",
+      "High Bar Pull-Ups: Pull explosively until sternum/lower ribs touch bar",
+      "Korean Dips: Hands behind back on straight bar, dip below bar level without falling"
+    ],
+    "masteryThreshold": "20s Freestanding Handstand + 5 Strict Dragon Flag Reps + 5 High Bar Pulls",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 20,
+      "instructions": "Kick up into a freestanding handstand away from walls and hold for 20 seconds, followed by 5 strict Dragon Flag repetitions."
+    },
+    "workoutGuide": {
+      "tagline": "True freestanding balance unlocked alongside Bruce Lee's legendary midline tension.",
+      "focusMuscles": [
+        "Fingertip Flexors",
+        "Anterior Deltoids",
+        "Trapezius",
+        "Rectus Abdominis",
+        "Latissimus Dorsi"
+      ],
+      "foundation": {
+        "title": "Level 8 Balance & Dragon Foundation",
+        "whyFoundationFirst": "Freestanding handstands represent the holy grail of calisthenics balance. The Dragon Flag builds the immense full-body isometric tension needed for front levers and human flags.",
+        "prerequisites": [
+          "Chest-to-Wall Handstand Shoulder Taps (3x16 reps)",
+          "Bail pirouettes and toe pulls from wall",
+          "Tuck Dragon Flag Negatives (3x6 reps)",
+          "Explosive Chest-to-Bar Pull-Ups (3x6 reps)"
+        ],
+        "session": {
+          "title": "Level 8 Balance & Midline Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "Freestanding Handstand Practice",
+              "sets": 6,
+              "dose": "15-20s hold attempts",
+              "rest": "60s",
+              "cue": "Lock gaze between thumbs; squeeze fingers like claws to brake overbalance."
+            },
+            {
+              "name": "The Dragon Flag (Bruce Lee)",
+              "sets": 4,
+              "dose": "4-5 strict reps",
+              "rest": "75s",
+              "cue": "Pivot from shoulders; lower entire rigid body down to 2 inches off bench; pull up."
+            },
+            {
+              "name": "Explosive High Bar Pull-Ups",
+              "sets": 3,
+              "dose": "5 reps",
+              "rest": "75s",
+              "cue": "Drive elbows down and back with maximum velocity; pull sternum to bar."
+            },
+            {
+              "name": "Korean Dips (or Deep Ring Dips)",
+              "sets": 3,
+              "dose": "6-8 reps",
+              "rest": "60s",
+              "cue": "Dip behind back with controlled shoulder extension."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Handstand Wall-Pulls (Fingertip balance drills) & Straddle Dragon Flags"
+        },
+        {
+          "step": 2,
+          "name": "Freestanding Handstand (10s hold) & Full Dragon Flag Negatives"
+        },
+        {
+          "step": 3,
+          "name": "Freestanding Handstand (15s hold) & High Bar Pulls to Sternum"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 20s Freestanding Handstand + 5 Full Dragon Flag Reps"
+        }
+      ],
+      "session": {
+        "title": "Level 8 Mastery Session",
+        "estimatedMinutes": 30,
+        "exercises": [
+          {
+            "name": "Freestanding Handstand",
+            "sets": 5,
+            "dose": "20s hold",
+            "rest": "60s",
+            "cue": "Straight line, hollow ribs, pointed toes, finger braking."
+          },
+          {
+            "name": "The Dragon Flag",
+            "sets": 4,
+            "dose": "5 reps (3s eccentric)",
+            "rest": "75s",
+            "cue": "Zero hip bend, rigid spear, slow controlled lower."
+          },
+          {
+            "name": "High Pull-Ups (Chest to Bar)",
+            "sets": 4,
+            "dose": "5 explosive reps",
+            "rest": "75s",
+            "cue": "Maximum pulling velocity."
+          },
+          {
+            "name": "Korean Dips",
+            "sets": 3,
+            "dose": "8 reps",
+            "rest": "60s",
+            "cue": "Deep controlled dip behind back."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "muscle_up_and_straddle_fl",
+    "level": 9,
+    "name": "The Bar Muscle-Up & Straddle Lever",
+    "category": "Explosive Transition & Lever Evolution",
+    "question": "Can you perform 3 Strict Bar Muscle-Ups and hold an 8s Straddle Front Lever?",
+    "formCriteria": [
+      "Muscle-Up: Zero chicken-winging (both elbows transit over bar at exact same instant), minimal kip",
+      "Straddle Front Lever: Body horizontal parallel to floor, legs spread wide with straight knees, straight arms",
+      "Tuck Planche: Hips at shoulder height, arms locked straight, scapula protracted",
+      "Shrimp Squat: Single leg deep squat holding back ankle behind glute, knee taps floor"
+    ],
+    "masteryThreshold": "3 Strict Bar Muscle-Ups + 8s Straddle Front Lever + 10s Tuck Planche",
     "testBenchmark": {
       "type": "reps",
-      "target": 1,
-      "instructions": "Explosive pull into transition and straight-bar dip press."
+      "target": 3,
+      "instructions": "Perform 3 continuous strict bar muscle-ups with both elbows transiting simultaneously, rest 2 minutes, then hold an 8s Straddle Front Lever."
     },
     "workoutGuide": {
-      "tagline": "The holy grail of explosive pulling speed and transition mechanics.",
-      "focusMuscles": ["Lats (High Velocity)", "Biceps", "Triceps", "Wrist Flexors"],
+      "tagline": "The explosive gateway into elite street workout status, paired with straight-arm lat leverage.",
+      "focusMuscles": [
+        "Latissimus Dorsi",
+        "Pectoralis Major",
+        "Triceps Brachii",
+        "Bicep Tendons",
+        "Quadriceps"
+      ],
       "foundation": {
-        "title": "Muscle-Up Foundation: Explosive Pull & Straight-Bar Dips",
-        "whyFoundationFirst": "A muscle-up is not a regular pull-up. Attempting a muscle-up without explosive sternum-to-bar velocity causes athletes to throw one elbow over first ('chicken-wing'), tearing rotator cuff tendons. We build high velocity and bar dip foundation first.",
+        "title": "Level 9 Muscle-Up & Lever Foundation",
+        "whyFoundationFirst": "The strict muscle-up requires rapid rate of force development and transit mechanics. The straddle front lever bridges 75% of the distance toward the full front lever.",
         "prerequisites": [
-          "Explosive High Pull-Ups to Sternum (4x4 reps)",
-          "Straight-Bar Dips on Single Bar (4x8 reps)",
-          "Low-Bar Jumping Wrist Transition Drills (3x6 reps)",
-          "False Grip / Deep Bar Grip Conditioning (3x20s)"
+          "Chest-to-Bar High Pull-Ups (3x6 reps)",
+          "Deep Straight-Bar Dips (3x10 reps)",
+          "Banded Muscle-Up Transitions (3x5 reps)",
+          "Advanced Tuck Front Lever (3x12s hold)"
         ],
         "session": {
-          "title": "Explosive Velocity & Transition Foundation",
-          "estimatedMinutes": 30,
+          "title": "Level 9 Explosive & Lever Session",
+          "estimatedMinutes": 32,
           "exercises": [
-            { "name": "Explosive Sternum-to-Bar Pull-Ups", "sets": 5, "dose": "3-4 explosive reps", "rest": "120s", "cue": "Pull with maximal velocity; aim sternum or navel toward the bar." },
-            { "name": "Straight-Bar Dip Press", "sets": 4, "dose": "6-8 reps", "rest": "90s", "cue": "Lean torso forward over the bar; press downward to full tricep lockout." },
-            { "name": "Low-Bar Jumping Transition Holds", "sets": 4, "dose": "4 reps", "rest": "90s", "cue": "Jump from box, practice rolling wrists over bar into dip position." },
-            { "name": "Active Hollow Body Pull-Overs on Bar", "sets": 3, "dose": "8 reps", "rest": "60s", "cue": "Build the kinetic arc needed for the muscle-up path." }
+            {
+              "name": "Strict Bar Muscle-Up",
+              "sets": 4,
+              "dose": "2-3 reps",
+              "rest": "90s",
+              "cue": "Pull curved trajectory towards chest; whip chest over bar; press out dip."
+            },
+            {
+              "name": "Straddle Front Lever",
+              "sets": 4,
+              "dose": "6-8s hold",
+              "rest": "75s",
+              "cue": "Lock elbows straight; pull down through lats; spread legs wide."
+            },
+            {
+              "name": "Tuck Planche Hold",
+              "sets": 3,
+              "dose": "10-12s hold",
+              "rest": "60s",
+              "cue": "Push floor away; tuck knees to chest; keep hips level with shoulders."
+            },
+            {
+              "name": "Airborne Shrimp Squats",
+              "sets": 3,
+              "dose": "5 reps / leg",
+              "rest": "60s",
+              "cue": "Hold back foot behind glute; descend until back knee touches deck."
+            }
           ]
         }
       },
       "progressionSteps": [
-        { "step": 1, "name": "Explosive Chest-to-Bar Pull-Ups (4x5)" },
-        { "step": 2, "name": "Straight Bar Dips (4x8 reps)" },
-        { "step": 3, "name": "Resistance Band Assisted Muscle-Ups (3x3)" },
-        { "step": 4, "name": "Strict Unassisted Bar Muscle-Up (Goal: 1 clean rep)" }
+        {
+          "step": 1,
+          "name": "Low-Bar Jumping Muscle-Up Transitions & Open Tuck Front Levers"
+        },
+        {
+          "step": 2,
+          "name": "Singular Muscle-Up Reps + Negative Muscle-Ups"
+        },
+        {
+          "step": 3,
+          "name": "Straddle Front Lever Holds (5s) & Tuck Planche (10s)"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 3 Clean Muscle-Ups + 8s Straddle Front Lever"
+        }
       ],
       "session": {
-        "title": "Explosive Speed & Transition Power",
-        "estimatedMinutes": 30,
+        "title": "Level 9 Mastery Session",
+        "estimatedMinutes": 32,
         "exercises": [
-          { "name": "Explosive High Pull-Ups (Chest-to-Bar)", "sets": 5, "dose": "3 reps (max speed)", "rest": "120s", "cue": "Pull slightly back and down; aim sternum toward bar." },
-          { "name": "Straight-Bar Dip Press", "sets": 4, "dose": "6-8 reps", "rest": "90s", "cue": "Lean torso forward over bar; press to full tricep lockout." },
-          { "name": "Banded Transition Drills on Low Bar", "sets": 3, "dose": "4 reps", "rest": "90s", "cue": "Roll wrists rapidly over top of the bar at apex." }
+          {
+            "name": "Strict Bar Muscle-Ups",
+            "sets": 4,
+            "dose": "3 reps",
+            "rest": "90s",
+            "cue": "Simultaneous elbow transit, crisp dip lockout."
+          },
+          {
+            "name": "Straddle Front Lever",
+            "sets": 4,
+            "dose": "8s hold",
+            "rest": "75s",
+            "cue": "Straight arms, level horizontal line."
+          },
+          {
+            "name": "Tuck Planche Hold",
+            "sets": 4,
+            "dose": "12s hold",
+            "rest": "60s",
+            "cue": "Protraction apex, elevated hips."
+          },
+          {
+            "name": "Airborne Shrimp Squats",
+            "sets": 3,
+            "dose": "6 reps / leg",
+            "rest": "60s",
+            "cue": "Unilateral quad isolator."
+          }
         ]
       }
     }
   },
   {
-    "id": "front_lever",
-    "level": 9,
-    "name": "The Front Lever",
-    "category": "Elite Pulling",
-    "question": "Can you do a Front Lever?",
+    "id": "freestanding_hspu_and_vsit",
+    "level": 10,
+    "name": "Freestanding HSPU & The V-Sit",
+    "category": "Overhead Pressing & Acute Compression",
+    "question": "Can you perform 2 Freestanding HSPUs, hold a 10s V-Sit, and do 3 Ring Muscle-Ups?",
     "formCriteria": [
-      "Arms locked 100% straight from shoulders to wrists",
-      "Body completely horizontal and parallel to floor",
-      "Scapulae retracted and depressed under bar"
+      "Freestanding HSPU: Zero wall support, head descends forward into tripod, presses up to full handstand lockout",
+      "V-Sit: Torso upright, legs compressed tightly toward chest, feet point straight up at acute angle",
+      "Ring Muscle-Up: False grip hold, smooth ring turnover without feet kicking",
+      "Full Nordic Curl: Concentric return without bending at hips"
     ],
-    "masteryThreshold": "5 Seconds Horizontal Hold",
+    "masteryThreshold": "2 Freestanding HSPUs + 10s V-Sit + 3 Ring Muscle-Ups",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 2,
+      "instructions": "Kick up into a freestanding handstand and perform 2 full-range Handstand Push-Ups without falling."
+    },
+    "workoutGuide": {
+      "tagline": "Pressing your entire bodyweight vertically while balancing, combined with gymnastics V-sit compression.",
+      "focusMuscles": [
+        "Anterior & Lateral Deltoids",
+        "Triceps Brachii",
+        "Iliopsoas",
+        "Rectus Abdominis",
+        "Hamstrings"
+      ],
+      "foundation": {
+        "title": "Level 10 Overhead & Compression Foundation",
+        "whyFoundationFirst": "Freestanding HSPU represents the pinnacle of vertical pressing balance. Ring muscle-ups master false-grip pulling mechanics.",
+        "prerequisites": [
+          "Deficit Wall Handstand Push-Ups (3x6 reps)",
+          "Freestanding Handstand (30s consistent hold)",
+          "High L-Sit Hold (3x15s)",
+          "False-Grip Ring Pull-Ups (3x6 reps)"
+        ],
+        "session": {
+          "title": "Level 10 Overhead & V-Sit Session",
+          "estimatedMinutes": 32,
+          "exercises": [
+            {
+              "name": "Freestanding Handstand Push-Up",
+              "sets": 5,
+              "dose": "1-2 reps",
+              "rest": "90s",
+              "cue": "Descend slowly into tripod; press through shoulders while maintaining core hollow."
+            },
+            {
+              "name": "The V-Sit (Parallettes / Floor)",
+              "sets": 4,
+              "dose": "8-10s hold",
+              "rest": "60s",
+              "cue": "Push through hands; drive hips forward and pull toes to face."
+            },
+            {
+              "name": "Ring Muscle-Ups (False Grip)",
+              "sets": 3,
+              "dose": "2-3 reps",
+              "rest": "90s",
+              "cue": "Knuckles face each other; deep pull to chest; turn rings out at top of dip."
+            },
+            {
+              "name": "Full Nordic Hamstring Curls",
+              "sets": 3,
+              "dose": "4-5 reps",
+              "rest": "75s",
+              "cue": "Controlled descent, pull back up with pure hamstrings."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Freestanding HSPU Negatives (Lower from HS, roll out)"
+        },
+        {
+          "step": 2,
+          "name": "Single Freestanding HSPU & 45-degree High L-Sit"
+        },
+        {
+          "step": 3,
+          "name": "Ring Muscle-Up False Grip Transitions"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 2 Clean Freestanding HSPUs + 10s V-Sit"
+        }
+      ],
+      "session": {
+        "title": "Level 10 Mastery Session",
+        "estimatedMinutes": 32,
+        "exercises": [
+          {
+            "name": "Freestanding HSPU",
+            "sets": 4,
+            "dose": "2 reps",
+            "rest": "90s",
+            "cue": "Tripod lower, explosive overhead press to lockout."
+          },
+          {
+            "name": "The V-Sit Hold",
+            "sets": 4,
+            "dose": "10s hold",
+            "rest": "60s",
+            "cue": "Extreme compression, pointed toes to ceiling."
+          },
+          {
+            "name": "Ring Muscle-Ups",
+            "sets": 3,
+            "dose": "3 reps",
+            "rest": "90s",
+            "cue": "False grip, smooth turnover, RTO dip."
+          },
+          {
+            "name": "Full Nordic Curls",
+            "sets": 3,
+            "dose": "5 reps",
+            "rest": "75s",
+            "cue": "Straight hip line, pure knee flexion."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "front_lever_and_human_flag",
+    "level": 11,
+    "name": "The Front Horizon & The Human Flag",
+    "category": "Full Front Static & Lateral Flag",
+    "question": "Can you hold a 5s Full Front Lever and a 5s Horizontal Human Flag?",
+    "formCriteria": [
+      "Full Front Lever: Complete 180° straight body parallel to floor, straight arms, neutral spine, legs together",
+      "Human Flag: Straight body perpendicular to pole/ladder, bottom arm pushes straight, top arm pulls",
+      "Advanced Tuck Planche: Flat back, knees tucked at 90°, straight arms",
+      "Straddle Press to Handstand: Smooth press up from standing straddle with zero jump"
+    ],
+    "masteryThreshold": "5s Full Front Lever + 5s Horizontal Human Flag + 1 Clean Straddle Press",
     "testBenchmark": {
       "type": "seconds",
       "target": 5,
-      "instructions": "Pull into horizontal alignment under bar with straight arms."
+      "instructions": "Hold a rigid 5-second Full Front Lever, rest 2 minutes, then hold a 5-second horizontal Human Flag."
     },
     "workoutGuide": {
-      "tagline": "Extreme straight-arm horizontal pulling strength and lat tension.",
-      "focusMuscles": ["Latissimus Dorsi", "Teres Major", "Core", "Posterior Deltoids"],
+      "tagline": "The two most iconic street workout static holds on earth mastered together.",
+      "focusMuscles": [
+        "Latissimus Dorsi",
+        "Rear Deltoids",
+        "Obliques (Internal/External)",
+        "Serratus Anterior",
+        "Gluteus Maximus"
+      ],
       "foundation": {
-        "title": "Front Lever Foundation: Scapular Lat Retraction & Dragon Flags",
-        "whyFoundationFirst": "The front lever creates an enormous lever arm on the distal biceps and lat insertions. Forcing a lever without straight-arm scapular retraction and core anti-extension will strain the elbow joint. We condition the straight-arm pulling foundation first.",
+        "title": "Level 11 Front Lever & Flag Foundation",
+        "whyFoundationFirst": "Full Front Lever requires lat straight-arm torque that rivals world-class gymnasts. The Human Flag requires asymmetric push/pull lateral force from the obliques and shoulders.",
         "prerequisites": [
-          "Straight-Arm Scapular Lat Pulls (4x10 reps)",
-          "Dragon Flag Negatives on Bench/Floor (3x6 reps)",
-          "Tuck Front Lever Hold with Flat Back (4x10s)",
-          "Active Hollow Body Dead Hang (3x30s)"
+          "Straddle Front Lever (3x10s hold)",
+          "Straddle Human Flag / Vertical Flag Raises (3x8 reps)",
+          "Advanced Tuck Planche (3x12s hold)",
+          "Pancake Flexibility & Straddle Press Negatives"
         ],
         "session": {
-          "title": "Front Lever Leverage & Lat Foundation",
-          "estimatedMinutes": 30,
+          "title": "Level 11 Lever & Flag Session",
+          "estimatedMinutes": 35,
           "exercises": [
-            { "name": "Straight-Arm Scapular Lat Pulls", "sets": 4, "dose": "8-10 reps", "rest": "90s", "cue": "Lock elbows straight; pull down hard on bar to elevate torso slightly." },
-            { "name": "Tuck Front Lever Static Hold", "sets": 4, "dose": "8-12s hold", "rest": "90s", "cue": "Pull knees into chest; keep back completely flat and horizontal." },
-            { "name": "Dragon Flag Eccentric Negatives", "sets": 3, "dose": "5-6 reps", "rest": "90s", "cue": "Lower entire body as a rigid rod, pivoting only on upper back." },
-            { "name": "Inverted Hang to Tuck Drop Control", "sets": 3, "dose": "4 reps", "rest": "90s", "cue": "Control the descent from vertical inverted hang to horizontal tuck." }
+            {
+              "name": "The Full Front Lever",
+              "sets": 5,
+              "dose": "4-6s hold",
+              "rest": "90s",
+              "cue": "Straight arms like iron bars; pull bar into hips; squeeze glutes to lock 180° line."
+            },
+            {
+              "name": "The Human Flag (Side Lever)",
+              "sets": 4,
+              "dose": "4-6s hold / side",
+              "rest": "90s",
+              "cue": "Bottom arm pushes like a steel pillar; top arm pulls hard; lock obliques."
+            },
+            {
+              "name": "Advanced Tuck Planche",
+              "sets": 3,
+              "dose": "10-12s hold",
+              "rest": "75s",
+              "cue": "Protracted upper back; flat horizontal lumbar spine."
+            },
+            {
+              "name": "Straddle Press to Handstand",
+              "sets": 3,
+              "dose": "1-2 clean presses",
+              "rest": "75s",
+              "cue": "Shift shoulders past wrists; compress hips high; float legs into handstand."
+            }
           ]
         }
       },
       "progressionSteps": [
-        { "step": 1, "name": "Tuck Front Lever Hold (4x12s)" },
-        { "step": 2, "name": "Advanced Tuck Front Lever (3x8s)" },
-        { "step": 3, "name": "Straddle Front Lever (3x5s)" },
-        { "step": 4, "name": "Full Straight-Leg Front Lever (Goal: 5s hold)" }
+        {
+          "step": 1,
+          "name": "One-Leg Extended Front Levers & Straddle Human Flag Holds"
+        },
+        {
+          "step": 2,
+          "name": "Negative Front Lever Lowerings (From inverted to horizontal)"
+        },
+        {
+          "step": 3,
+          "name": "Full Front Lever Holds (3s) & Human Flag Holds (3s)"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 5s Full Front Lever + 5s Horizontal Human Flag"
+        }
       ],
       "session": {
-        "title": "Straight-Arm Lat Leverage Overload",
-        "estimatedMinutes": 30,
+        "title": "Level 11 Mastery Session",
+        "estimatedMinutes": 35,
         "exercises": [
-          { "name": "Advanced Tuck Front Lever Holds", "sets": 4, "dose": "8-10s hold", "rest": "120s", "cue": "Flat back; lock elbows straight; pull down hard on bar." },
-          { "name": "Front Lever Negative Lowers", "sets": 4, "dose": "3 reps (4s descent)", "rest": "120s", "cue": "Inverted hang to horizontal; fight gravity on descent." },
-          { "name": "Dragon Flags on Bench / Floor", "sets": 3, "dose": "6-8 reps", "rest": "90s", "cue": "Pivot on upper back only; keep legs in straight rod." }
+          {
+            "name": "The Full Front Lever",
+            "sets": 5,
+            "dose": "5s hold",
+            "rest": "90s",
+            "cue": "180° straight body, lat lock, zero hip sag."
+          },
+          {
+            "name": "The Human Flag",
+            "sets": 4,
+            "dose": "5s hold / side",
+            "rest": "90s",
+            "cue": "Horizontal straight spear, bottom arm lock."
+          },
+          {
+            "name": "Advanced Tuck Planche",
+            "sets": 3,
+            "dose": "12s hold",
+            "rest": "75s",
+            "cue": "Flat back, maximum shoulder lean."
+          },
+          {
+            "name": "Straddle Press to Handstand",
+            "sets": 3,
+            "dose": "2 reps",
+            "rest": "75s",
+            "cue": "Zero jump, pure compression press."
+          }
         ]
       }
     }
   },
   {
-    "id": "planche",
-    "level": 10,
-    "name": "The Full Planche",
-    "category": "Elite Pushing",
-    "question": "Can you do a Full Planche?",
+    "id": "straddle_planche_and_fl_rows",
+    "level": 12,
+    "name": "The Planche Awakening & Dynamic Lever",
+    "category": "Horizontal Straight Push & Dynamic Pull",
+    "question": "Can you hold a 5s Straddle Planche and perform 3 Full Front Lever Pull-Ups?",
     "formCriteria": [
-      "Arms locked straight with elbow pits rotated forward",
-      "Scapulae maximally protracted (upper back rounded)",
-      "Legs extended horizontally in line with shoulders"
+      "Straddle Planche: Straight arms, legs spread, body horizontal parallel to earth, protracted scapula",
+      "Front Lever Pull-Up: Body remains horizontal 180° while chest pulls up to touch bar",
+      "90-Degree Handstand Push-Up: Drops from handstand down into horizontal planche, presses back up to handstand",
+      "Dragon Pistol Squat: Working leg deep squat while non-working leg wraps behind ankle without touching"
     ],
-    "masteryThreshold": "3 Seconds Full Planche Hold",
+    "masteryThreshold": "5s Straddle Planche + 3 Front Lever Pull-Ups + 1 90° Push-Up",
     "testBenchmark": {
       "type": "seconds",
-      "target": 3,
-      "instructions": "Lean forward on parallettes or floor, elevating legs horizontally."
+      "target": 5,
+      "instructions": "Hold a clean 5-second Straddle Planche with straight arms, followed by 3 horizontal Front Lever Pull-Ups."
     },
     "workoutGuide": {
-      "tagline": "The undisputed pinnacle of straight-arm pushing and shoulder leverage.",
-      "focusMuscles": ["Anterior Deltoids", "Biceps Tendon", "Serratus Anterior", "Lower Back"],
+      "tagline": "The planche dream comes alive. Extreme straight-arm torque in both push and pull planes simultaneously.",
+      "focusMuscles": [
+        "Anterior Deltoids",
+        "Bicep Tendons",
+        "Serratus Anterior",
+        "Latissimus Dorsi",
+        "Hip Rotators"
+      ],
       "foundation": {
-        "title": "Planche Foundation: Scapular Protraction & Bicep Tendon Resilience",
-        "whyFoundationFirst": "The planche places 2-3 times bodyweight torque on the distal bicep tendons and anterior deltoids. Attempting to hold a planche without months of scapular protraction and bicep tendon conditioning causes severe tendonitis or rupture. We forge the tendon foundation first.",
+        "title": "Level 12 Planche & Dynamic Lever Foundation",
+        "whyFoundationFirst": "Straddle Planche requires immense bicep tendon resilience and anterior deltoid torque. Front lever pull-ups require horizontal rowing power while holding the static lever.",
         "prerequisites": [
-          "Planche Lean with Extreme Protraction (4x20s)",
-          "Scapular Push-Up Protraction Pulses (4x15 reps)",
-          "Straight-Arm Bicep Tendon Raises (3x12 reps)",
-          "Elevated Tuck Planche on Parallettes (4x8s)"
+          "Advanced Tuck Planche (3x15s hold)",
+          "Pseudo Planche Push-Ups with forward lean (3x8 reps)",
+          "Full Front Lever Hold (3x6s hold)",
+          "Dragon Pistol Squat Progressions"
         ],
         "session": {
-          "title": "Planche Protraction & Tendon Foundation",
+          "title": "Level 12 Planche & Lever Session",
           "estimatedMinutes": 35,
           "exercises": [
-            { "name": "Scapular Push-Up Protraction Pulses", "sets": 4, "dose": "12-15 reps", "rest": "60s", "cue": "Lock elbows completely; drive upper back toward ceiling at top." },
-            { "name": "Aggressive Planche Leans on Parallettes", "sets": 4, "dose": "15-20s hold", "rest": "90s", "cue": "Shoulders pushed forward past wrists; protract scapulae; lock elbows." },
-            { "name": "Straight-Arm Bicep Tendon Dumbbell Raises", "sets": 3, "dose": "10-12 reps", "rest": "60s", "cue": "Arms locked straight; slow controlled raises to eye level." },
-            { "name": "Tuck Planche Parallette Holds", "sets": 4, "dose": "6-8s hold", "rest": "90s", "cue": "Lift hips to shoulder height with knees tucked tightly into chest." }
+            {
+              "name": "The Straddle Planche",
+              "sets": 5,
+              "dose": "4-6s hold",
+              "rest": "90s",
+              "cue": "Lean shoulders past wrists; push floor away; spread legs and lock arms."
+            },
+            {
+              "name": "Front Lever Pull-Ups (Rows)",
+              "sets": 4,
+              "dose": "2-3 reps",
+              "rest": "90s",
+              "cue": "Hold horizontal line; pull elbows down to ribs until chest touches bar."
+            },
+            {
+              "name": "90-Degree Push-Up (or Negatives)",
+              "sets": 3,
+              "dose": "1-2 reps",
+              "rest": "90s",
+              "cue": "Lower from HS into planche; pause at 90°; press back into handstand."
+            },
+            {
+              "name": "The Dragon Pistol Squat",
+              "sets": 3,
+              "dose": "3-4 reps / leg",
+              "rest": "60s",
+              "cue": "Wrap free leg behind ankle; sink into deep rotational single-leg squat."
+            }
           ]
         }
       },
       "progressionSteps": [
-        { "step": 1, "name": "Planche Lean Holds with Protraction (4x20s)" },
-        { "step": 2, "name": "Tuck Planche on Parallettes (4x10s)" },
-        { "step": 3, "name": "Straddle Planche Hold (3x5s)" },
-        { "step": 4, "name": "Full Planche Mastery (Goal: 3s hold)" }
+        {
+          "step": 1,
+          "name": "Band-Assisted Straddle Planche & Negative Lever Pull-Ups"
+        },
+        {
+          "step": 2,
+          "name": "Straddle Planche Holds (3s) & Single Front Lever Rows"
+        },
+        {
+          "step": 3,
+          "name": "90-Degree Push-Up Eccentrics"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 5s Straddle Planche + 3 Front Lever Pull-Ups"
+        }
       ],
       "session": {
-        "title": "Anterior Deltoid & Scapular Protraction",
+        "title": "Level 12 Mastery Session",
         "estimatedMinutes": 35,
         "exercises": [
-          { "name": "Aggressive Planche Leans (Feet on Floor)", "sets": 4, "dose": "15s hold", "rest": "90s", "cue": "Push ground away, round upper back (protraction), lean forward." },
-          { "name": "Tuck Planche Holds on Parallettes", "sets": 5, "dose": "6-8s hold", "rest": "120s", "cue": "Elbow pits facing forward; knees tucked tight to chest." },
-          { "name": "Straight-Arm Dumbbell / Plate Front Raises", "sets": 3, "dose": "10 reps (slow)", "rest": "60s", "cue": "Condition biceps tendon and distal anterior delt." }
+          {
+            "name": "The Straddle Planche",
+            "sets": 5,
+            "dose": "5s hold",
+            "rest": "90s",
+            "cue": "Straight arms, protracted shoulders, floating straddle."
+          },
+          {
+            "name": "Front Lever Pull-Ups",
+            "sets": 4,
+            "dose": "3 reps",
+            "rest": "90s",
+            "cue": "Chest touches bar while maintaining 180° line."
+          },
+          {
+            "name": "90-Degree Handstand Push-Up",
+            "sets": 3,
+            "dose": "1-2 reps",
+            "rest": "90s",
+            "cue": "Planche to handstand transition."
+          },
+          {
+            "name": "Dragon Pistol Squat",
+            "sets": 3,
+            "dose": "4 reps / leg",
+            "rest": "60s",
+            "cue": "Extreme ankle and rotational knee stability."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "one_arm_pullup_and_manna",
+    "level": 13,
+    "name": "Unilateral Pull & Manna Compression",
+    "category": "Unilateral Pull & Extreme Compression",
+    "question": "Can you perform 1 clean One-Arm Pull-Up per arm and hold a 3s Manna?",
+    "formCriteria": [
+      "One-Arm Pull-Up: Dead-hang start on single hand, chin clearly passes bar, minimal kicking",
+      "The Manna: Hands behind hips on floor, hips press forward above hands, legs parallel behind at shoulder height",
+      "Tiger Bend HSPU: Lowers from handstand to forearms, presses back through triceps to handstand",
+      "Human Flag Pull-Ups: Performs 3 vertical pull-ups while holding horizontal side flag"
+    ],
+    "masteryThreshold": "1 Clean One-Arm Pull-Up / arm + 3s Manna + 3 Human Flag Pull-Ups",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 1,
+      "instructions": "Perform 1 clean One-Arm Pull-Up from a dead hang on each arm with chin clearing the bar."
+    },
+    "workoutGuide": {
+      "tagline": "The absolute peak of unilateral human pulling power meets the pinnacle of gymnastics compression.",
+      "focusMuscles": [
+        "Latissimus Dorsi (Unilateral)",
+        "Biceps (Short & Long Head)",
+        "Brachialis",
+        "Triceps (Long Head)",
+        "Hip Flexors"
+      ],
+      "foundation": {
+        "title": "Level 13 One-Arm Pull & Manna Foundation",
+        "whyFoundationFirst": "The One-Arm Pull-Up requires 100% bodyweight pull on a single arm. The Manna requires gymnastics active hamstring flexibility and shoulder extension strength.",
+        "prerequisites": [
+          "Weighted Pull-Up (+50% bodyweight for 3 reps)",
+          "Archer Pull-Ups & One-Arm Negative Lockouts (3x5s)",
+          "V-Sit Hold (3x15s)",
+          "Tiger Bend Negatives on parallettes"
+        ],
+        "session": {
+          "title": "Level 13 Unilateral & Manna Session",
+          "estimatedMinutes": 35,
+          "exercises": [
+            {
+              "name": "The One-Arm Pull-Up (OAPU / OAC)",
+              "sets": 5,
+              "dose": "1 rep / arm",
+              "rest": "120s",
+              "cue": "Engage scapula first; drive elbow down to rib; chin clears bar."
+            },
+            {
+              "name": "The Manna (or High V-Sit Press)",
+              "sets": 4,
+              "dose": "3-5s hold",
+              "rest": "90s",
+              "cue": "Drive hips forward; elevate legs back over hands parallel to floor."
+            },
+            {
+              "name": "Tiger Bend Handstand Push-Up",
+              "sets": 3,
+              "dose": "2-3 reps",
+              "rest": "90s",
+              "cue": "Lower to forearms in handstand; drive through triceps to pop back up."
+            },
+            {
+              "name": "Human Flag Pull-Ups",
+              "sets": 3,
+              "dose": "2-3 reps / side",
+              "rest": "90s",
+              "cue": "Pull body up vertically while maintaining side lever."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "One-Arm Lockout Holds & Assisted OAPU with towel"
+        },
+        {
+          "step": 2,
+          "name": "Eccentric One-Arm Pull-Up Negatives (5s lower)"
+        },
+        {
+          "step": 3,
+          "name": "Advanced V-Sit to Manna Hip Extensions"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 1 Clean OAPU per arm + 3s Manna"
+        }
+      ],
+      "session": {
+        "title": "Level 13 Mastery Session",
+        "estimatedMinutes": 35,
+        "exercises": [
+          {
+            "name": "The One-Arm Pull-Up",
+            "sets": 4,
+            "dose": "1 rep / arm",
+            "rest": "120s",
+            "cue": "Zero kip, pure unilateral lat pulling power."
+          },
+          {
+            "name": "The Manna",
+            "sets": 4,
+            "dose": "3s hold",
+            "rest": "90s",
+            "cue": "Hips over hands, legs backwards parallel."
+          },
+          {
+            "name": "Tiger Bend HSPU",
+            "sets": 3,
+            "dose": "3 reps",
+            "rest": "90s",
+            "cue": "Forearms to palms explosive tricep press."
+          },
+          {
+            "name": "Human Flag Pull-Ups",
+            "sets": 3,
+            "dose": "3 reps / side",
+            "rest": "90s",
+            "cue": "Lateral vertical pull."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "full_planche_and_hefesto",
+    "level": 14,
+    "name": "The Full Planche & The Hefesto",
+    "category": "Full Horizontal Levitation & Reverse Curl",
+    "question": "Can you hold a 3s Full Planche and perform 1 strict Hefesto?",
+    "formCriteria": [
+      "Full Planche: Legs completely together, straight body horizontal parallel to earth, straight arms, protracted scapula",
+      "The Hefesto: Starts from German hang, curls body backwards over the bar into a support dip",
+      "Stalder Press to Handstand: Presses from wide straddle L-sit through hips into handstand without feet touching",
+      "Deficit HSPU: Handstand on parallettes, shoulders drop 4 inches below hands before pressing up"
+    ],
+    "masteryThreshold": "3s Full Planche + 1 Strict Hefesto + 1 Stalder Press",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 3,
+      "instructions": "Perform a clean 3-second Full Planche hold with straight arms and legs together."
+    },
+    "workoutGuide": {
+      "tagline": "The holy grail of pushing meets the most extreme bicep tendon feat on a straight bar.",
+      "focusMuscles": [
+        "Anterior Deltoids",
+        "Distal Bicep Tendons",
+        "Pectoralis Major",
+        "Serratus Anterior",
+        "Upper Traps"
+      ],
+      "foundation": {
+        "title": "Level 14 Full Planche & Hefesto Foundation",
+        "whyFoundationFirst": "Full Planche is the pinnacle of straight-arm pressing levitation. Hefesto demands tendon conditioning that takes years to develop without tears.",
+        "prerequisites": [
+          "Straddle Planche (3x8s solid hold)",
+          "Pelican Curls on rings (3x6 deep reps)",
+          "German Hang to Reverse Curl Pulls (3x5 reps)",
+          "Deep Deficit Handstand Push-Ups (3x5 reps)"
+        ],
+        "session": {
+          "title": "Level 14 Planche & Hefesto Session",
+          "estimatedMinutes": 38,
+          "exercises": [
+            {
+              "name": "The Full Planche",
+              "sets": 5,
+              "dose": "2-4s hold",
+              "rest": "120s",
+              "cue": "Lean shoulders past wrists; legs zipped together; arms like iron pillars."
+            },
+            {
+              "name": "The Hefesto (or Banded Hefesto)",
+              "sets": 4,
+              "dose": "1-2 reps",
+              "rest": "120s",
+              "cue": "German hang start; curl elbows backward; drag waist over bar; press dip."
+            },
+            {
+              "name": "Stalder Press to Handstand",
+              "sets": 3,
+              "dose": "1 clean press",
+              "rest": "90s",
+              "cue": "Straddle compression; float hips backward over hands into HS."
+            },
+            {
+              "name": "Deficit Handstand Push-Ups",
+              "sets": 3,
+              "dose": "4-5 reps",
+              "rest": "90s",
+              "cue": "Deep shoulder travel below hands on parallettes."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Band-Assisted Full Planche & Deep Pelican Push-Ups"
+        },
+        {
+          "step": 2,
+          "name": "Full Planche Negatives (Lower from handstand to planche)"
+        },
+        {
+          "step": 3,
+          "name": "Hefesto Transitions with resistance band assist"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 3s Full Planche + 1 Clean Hefesto"
+        }
+      ],
+      "session": {
+        "title": "Level 14 Mastery Session",
+        "estimatedMinutes": 38,
+        "exercises": [
+          {
+            "name": "The Full Planche",
+            "sets": 5,
+            "dose": "3-4s hold",
+            "rest": "120s",
+            "cue": "Complete horizontal levitation, legs closed."
+          },
+          {
+            "name": "The Hefesto",
+            "sets": 3,
+            "dose": "1 rep",
+            "rest": "120s",
+            "cue": "Reverse curl from German hang to support."
+          },
+          {
+            "name": "Stalder Press to Handstand",
+            "sets": 3,
+            "dose": "1-2 reps",
+            "rest": "90s",
+            "cue": "Pure compression to inverted stack."
+          },
+          {
+            "name": "Deficit HSPU",
+            "sets": 3,
+            "dose": "5 reps",
+            "rest": "90s",
+            "cue": "Full range overhead power."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "iron_cross_and_planche_pushups",
+    "level": 15,
+    "name": "Ring Crosses & Planche Dynamics",
+    "category": "Olympic Rings & Dynamic Planche",
+    "question": "Can you hold a 5s Iron Cross on rings and perform 3 Full Planche Push-Ups?",
+    "formCriteria": [
+      "Iron Cross: Arms straight out to sides, body suspended vertically on rings, parallel to floor",
+      "Planche Push-Ups: Full range push-up while maintaining horizontal straight planche",
+      "One-Arm Handstand: 5s freestanding balance on single palm, body perfectly stacked",
+      "Explosive Jump Pistols: 5 high explosive jump pistol squats per leg"
+    ],
+    "masteryThreshold": "5s Iron Cross + 3 Full Planche Push-Ups + 5s One-Arm Handstand",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 5,
+      "instructions": "Perform a clean 5-second Iron Cross hold on gymnastics rings, followed by 3 Full Planche Push-Ups."
+    },
+    "workoutGuide": {
+      "tagline": "Olympic gymnastics ring mastery meets pressing your floating bodyweight in mid-air.",
+      "focusMuscles": [
+        "Pectorals (Sternal)",
+        "Latissimus Dorsi",
+        "Anterior Deltoids",
+        "Bicep Tendons",
+        "Wrist Stabilizers"
+      ],
+      "foundation": {
+        "title": "Level 15 Cross & Planche Foundation",
+        "whyFoundationFirst": "The Iron Cross places extraordinary shearing stress on the medial elbows. Full Planche Push-Ups require pushing strength that few humans ever achieve.",
+        "prerequisites": [
+          "Full Planche Hold (5s consistent)",
+          "Banded Iron Cross Holds on rings (3x8s)",
+          "Iron Cross Pull-Downs on cable/bands",
+          "One-Arm Handstand Wall Balance Drills"
+        ],
+        "session": {
+          "title": "Level 15 Olympic Ring & Planche Session",
+          "estimatedMinutes": 40,
+          "exercises": [
+            {
+              "name": "The Iron Cross (Gymnastics Rings)",
+              "sets": 5,
+              "dose": "3-5s hold",
+              "rest": "120s",
+              "cue": "Lower into cross; lock elbows straight; squeeze chest and lats as one."
+            },
+            {
+              "name": "Full Planche Push-Ups",
+              "sets": 4,
+              "dose": "2-3 reps",
+              "rest": "120s",
+              "cue": "Maintain 180° horizontal line while lowering chest and pressing out."
+            },
+            {
+              "name": "One-Arm Handstand (OAHS)",
+              "sets": 5,
+              "dose": "3-5s hold / arm",
+              "rest": "90s",
+              "cue": "Shift weight to single palm; lock shoulder over wrist; clamp free arm."
+            },
+            {
+              "name": "Explosive Jump Pistol Squats",
+              "sets": 3,
+              "dose": "5 reps / leg",
+              "rest": "75s",
+              "cue": "Descend into single leg; launch into vertical explosion."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Banded Iron Crosses & Straddle Planche Push-Ups"
+        },
+        {
+          "step": 2,
+          "name": "Iron Cross Negatives (3s lower) & OAHS Wall Finger-Taps"
+        },
+        {
+          "step": 3,
+          "name": "Full Planche Push-Up Reps"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 5s Iron Cross + 3 Full Planche Push-Ups"
+        }
+      ],
+      "session": {
+        "title": "Level 15 Mastery Session",
+        "estimatedMinutes": 40,
+        "exercises": [
+          {
+            "name": "The Iron Cross",
+            "sets": 4,
+            "dose": "5s hold",
+            "rest": "120s",
+            "cue": "Crucifix horizontal arm lock on rings."
+          },
+          {
+            "name": "Full Planche Push-Ups",
+            "sets": 4,
+            "dose": "3 reps",
+            "rest": "120s",
+            "cue": "Floating push-up with closed legs."
+          },
+          {
+            "name": "One-Arm Handstand",
+            "sets": 4,
+            "dose": "5s hold / arm",
+            "rest": "90s",
+            "cue": "Pure unilateral stacked inversion."
+          },
+          {
+            "name": "Jump Pistol Squats",
+            "sets": 3,
+            "dose": "5 reps / leg",
+            "rest": "75s",
+            "cue": "Unilateral plyometric power."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "maltese_and_two_finger_pushup",
+    "level": 16,
+    "name": "The Maltese & Bruce Lee Fingertip Armor",
+    "category": "Extreme Torque & Fingertip Conditioning",
+    "question": "Can you hold a 3s Maltese Cross and perform 3 Bruce Lee Two-Finger Push-Ups?",
+    "formCriteria": [
+      "Maltese Cross: Body horizontal parallel to floor, arms spread ultra-wide like a cross, straight elbows",
+      "Bruce Lee Two-Finger Push-Up: Performed on thumb and index finger of single hand, straight body",
+      "One-Arm Front Lever: 3s horizontal lever held by a single arm on the bar",
+      "Inverted Cross: Suspended in handstand on rings with arms spread wide"
+    ],
+    "masteryThreshold": "3s Maltese Hold + 3 Two-Finger Push-Ups + 3s One-Arm Front Lever",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 3,
+      "instructions": "Perform a clean 3-second Maltese Cross hold on rings or floor, followed by 3 Bruce Lee Two-Finger Push-Ups."
+    },
+    "workoutGuide": {
+      "tagline": "Extreme shoulder joint torque meets the legendary martial arts fingertip conditioning of Bruce Lee.",
+      "focusMuscles": [
+        "Pectoralis Major",
+        "Anterior Deltoids",
+        "Fingertip Tendons",
+        "Wrist Flexors",
+        "Latissimus Dorsi"
+      ],
+      "foundation": {
+        "title": "Level 16 Maltese & Fingertip Foundation",
+        "whyFoundationFirst": "The Maltese spreads the lever arm to its widest biomechanical point. Two-finger push-ups demand bone density and tendon tensile strength built over decades.",
+        "prerequisites": [
+          "Iron Cross & Full Planche (Solid mastery)",
+          "Fingertip Push-Ups (10 reps on 5 fingers, then 3 fingers)",
+          "Banded Maltese Holds on rings",
+          "One-Arm Front Lever Finger Assists"
+        ],
+        "session": {
+          "title": "Level 16 Superhuman Session",
+          "estimatedMinutes": 40,
+          "exercises": [
+            {
+              "name": "The Maltese Cross (Rings or Floor)",
+              "sets": 5,
+              "dose": "2-3s hold",
+              "rest": "120s",
+              "cue": "Wide arms like a cross; body horizontal; extreme chest and delt torque."
+            },
+            {
+              "name": "Bruce Lee Two-Finger Push-Ups",
+              "sets": 4,
+              "dose": "2-3 reps",
+              "rest": "90s",
+              "cue": "Thumb and index finger locked like steel claws; rigid core plank."
+            },
+            {
+              "name": "The One-Arm Front Lever",
+              "sets": 4,
+              "dose": "2-3s hold / arm",
+              "rest": "120s",
+              "cue": "Single-hand grip; body parallel to ground; lat clamped to ribcage."
+            },
+            {
+              "name": "Inverted Cross on Rings",
+              "sets": 3,
+              "dose": "3s hold",
+              "rest": "90s",
+              "cue": "Inverted handstand with wide cross arm spread."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Three-Finger Push-Ups & Band-Assisted Maltese Holds"
+        },
+        {
+          "step": 2,
+          "name": "Floor Maltese Leans on Parallettes"
+        },
+        {
+          "step": 3,
+          "name": "Two-Finger Push-Up Holds & One-Arm FL Negatives"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 3s Maltese + 3 Clean Two-Finger Push-Ups"
+        }
+      ],
+      "session": {
+        "title": "Level 16 Mastery Session",
+        "estimatedMinutes": 40,
+        "exercises": [
+          {
+            "name": "The Maltese Cross",
+            "sets": 4,
+            "dose": "3s hold",
+            "rest": "120s",
+            "cue": "Ultra-wide crucifix hold, horizontal torso."
+          },
+          {
+            "name": "Bruce Lee Two-Finger Push-Ups",
+            "sets": 4,
+            "dose": "3 reps",
+            "rest": "90s",
+            "cue": "Thumb and index fingertip armor."
+          },
+          {
+            "name": "One-Arm Front Lever",
+            "sets": 4,
+            "dose": "3s hold / arm",
+            "rest": "120s",
+            "cue": "Single-arm horizontal lock."
+          },
+          {
+            "name": "Inverted Cross",
+            "sets": 3,
+            "dose": "3s hold",
+            "rest": "90s",
+            "cue": "Wide overhead crucifix balance."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "shadow_monarch_apex",
+    "level": 17,
+    "name": "The Shadow Monarch Apex (Anime God-Tier)",
+    "category": "Mythical & Anime Pinnacle",
+    "question": "Can you hold the Victorian Cross, Two-Finger Handstand, and One-Arm Planche?",
+    "formCriteria": [
+      "The Victorian Cross: Body straight horizontal below rings/bars facing sky, straight arms pressing downward",
+      "Two-Finger Handstand: Inverted bodyweight balanced purely on thumb and index finger (Shaolin / Baki Hanma style)",
+      "One-Arm Planche: Horizontal planche held with a single arm on the floor or bar",
+      "Zero Ground Contact: Pure floating mastery"
+    ],
+    "masteryThreshold": "Awakening Complete: 2s Victorian Cross + 3s Two-Finger Handstand",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 2,
+      "instructions": "Perform the mythical Victorian Cross or Two-Finger Handstand. The ultimate testament of physical transcendence."
+    },
+    "workoutGuide": {
+      "tagline": "The absolute zenith of calisthenics physics. Fictional anime feats brought into living reality.",
+      "focusMuscles": [
+        "Complete Kinetic Chain",
+        "Bone Density",
+        "Tendon Tensile Strength",
+        "Transcendental Mind-Muscle Connection"
+      ],
+      "foundation": {
+        "title": "Level 17 Monarch Awakening",
+        "whyFoundationFirst": "These feats reside at the absolute frontier of what human biology and physics allow. Only master hunters who have conquered every previous level can touch this tier.",
+        "prerequisites": [
+          "Maltese Cross & Iron Cross Mastery",
+          "One-Arm Handstand (10s consistent)",
+          "Bruce Lee Two-Finger Push-Up Mastery",
+          "Unbreakable Connective Tissue"
+        ],
+        "session": {
+          "title": "Level 17 Monarch Transcendence Session",
+          "estimatedMinutes": 45,
+          "exercises": [
+            {
+              "name": "The Victorian Cross (Rings or Floor)",
+              "sets": 5,
+              "dose": "2-3s hold",
+              "rest": "150s",
+              "cue": "Downward straight-arm press; body horizontal below rings facing ceiling."
+            },
+            {
+              "name": "Two-Finger Handstand (Shaolin / Baki)",
+              "sets": 5,
+              "dose": "2-3s hold",
+              "rest": "120s",
+              "cue": "Inverted stack on thumb and index finger; breathe through the tension."
+            },
+            {
+              "name": "The One-Arm Planche",
+              "sets": 4,
+              "dose": "2s attempt",
+              "rest": "150s",
+              "cue": "Single-arm horizontal levitation."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Victorian Lever Pull-Throughs on Parallettes"
+        },
+        {
+          "step": 2,
+          "name": "Two-Finger Handstand Wall-Supported Drills"
+        },
+        {
+          "step": 3,
+          "name": "Victorian Hold Attempts on Rings"
+        },
+        {
+          "step": 4,
+          "name": "Ultimate Graduation: S-Rank Shadow Monarch Awakened"
+        }
+      ],
+      "session": {
+        "title": "Level 17 God-Tier Apex Session",
+        "estimatedMinutes": 45,
+        "exercises": [
+          {
+            "name": "The Victorian Cross",
+            "sets": 4,
+            "dose": "3s hold",
+            "rest": "150s",
+            "cue": "The impossible downward straight-arm press."
+          },
+          {
+            "name": "Two-Finger Handstand",
+            "sets": 4,
+            "dose": "3s hold",
+            "rest": "120s",
+            "cue": "Shaolin fingertip balance."
+          },
+          {
+            "name": "One-Arm Planche",
+            "sets": 3,
+            "dose": "2s hold",
+            "rest": "150s",
+            "cue": "Unilateral horizontal levitation."
+          }
         ]
       }
     }
