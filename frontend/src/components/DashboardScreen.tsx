@@ -220,85 +220,116 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
         {/* PWA Mobile Add-to-Home-Screen Install Banner */}
         <InstallPwaBanner />
 
-        {/* Top Header */}
-        <div className="flex items-center justify-between py-4 px-1">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center font-bold text-[#7C3AED] text-base shadow-sm">
-              {user.name.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-medium text-slate-500">Active Skill</span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wider">
-                  Level {activeSkill.level}: {activeSkill.name}
-                </span>
+        {/* Unified Top Executive Profile & Status Card */}
+        <div className="mb-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+          {/* User Row */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#7C3AED] text-white flex items-center justify-center font-black text-xl shadow-md shrink-0">
+                S
               </div>
-              <h2 className="text-base font-bold text-slate-900 tracking-tight mt-0.5">
-                {user.name}
-              </h2>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-black text-slate-900 tracking-tight">
+                    Snehith
+                  </h2>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-purple-50 text-[#7C3AED] border border-purple-200">
+                    Lvl {activeSkill.level}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="text-xs font-bold text-slate-700">
+                    {currentRank.title}
+                  </span>
+                  <span className="text-xs text-slate-300">•</span>
+                  <span className="text-xs font-semibold text-[#7C3AED]">
+                    {activeSkill.name}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {isProUser ? (
+                <button
+                  type="button"
+                  onClick={() => setIsPaywallOpen(true)}
+                  title="Pro Pass Active"
+                  className="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-black text-xs shadow-sm flex items-center gap-1 cursor-pointer"
+                >
+                  <Crown className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                  <span>PRO</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsPaywallOpen(true)}
+                  title="Unlock Pro Membership"
+                  className="px-2.5 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-[#7C3AED] font-black text-xs shadow-sm flex items-center gap-1 hover:bg-purple-100 transition-all cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 fill-[#7C3AED] text-[#7C3AED]" />
+                  <span>PRO</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsSettingsOpen(true)}
+                title="Settings"
+                className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Log Out"
+                className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-rose-600 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {isProUser ? (
-              <button
-                onClick={() => setIsPaywallOpen(true)}
-                title="Pro Pass Active"
-                className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 font-bold text-[10px] uppercase tracking-wider shadow-sm flex items-center gap-1 cursor-pointer hover:bg-amber-100 transition-all"
-              >
-                <Crown className="w-3.5 h-3.5 fill-current" />
-                <span>PRO</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => setIsPaywallOpen(true)}
-                title="Unlock Pro Membership"
-                className="px-2.5 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-[#7C3AED] font-bold text-[10px] uppercase tracking-wider shadow-sm flex items-center gap-1 hover:bg-purple-100 transition-all cursor-pointer"
-              >
-                <Zap className="w-3.5 h-3.5 fill-current text-[#7C3AED]" />
-                <span>PRO</span>
-              </button>
-            )}
-            <button
-              onClick={() => setIsSettingsOpen(true)}
-              title="Training & Equipment Settings"
-              className="w-9 h-9 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-[#7C3AED] transition-colors cursor-pointer"
-            >
-              <Settings className="w-4 h-4" />
-            </button>
-            <button
-              onClick={onLogout}
-              title="Log Out"
-              className="w-9 h-9 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-rose-600 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Rank & System XP Bar */}
-        <div className="mb-3.5 px-3.5 py-2.5 rounded-xl bg-slate-50 text-slate-900 shadow-sm border border-slate-200 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-[#7C3AED] border border-purple-200">
-              RANK {currentRank.rank}
-            </span>
-            <div>
-              <span className="text-xs font-bold text-slate-900 block leading-tight">
-                {currentRank.title}
+          {/* 3 Metric Columns (Visuals & Words Only) */}
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+            <div className="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/80 text-center">
+              <span className="text-xs font-bold text-purple-700 uppercase tracking-wider block">
+                Streak
               </span>
-              <span className="text-[10px] text-slate-500 font-medium block mt-0.5">
-                {totalXp.toLocaleString()} XP • {progressPercent}% to Next Rank
+              <span className="text-base font-black text-slate-900 mt-0.5 flex items-center justify-center gap-1">
+                <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
+                {user.streak_days || 1} Days
+              </span>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                Rank XP
+              </span>
+              <span className="text-base font-black text-slate-900 mt-0.5">
+                {totalXp} XP
+              </span>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-center">
+              <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider block">
+                Mastered
+              </span>
+              <span className="text-base font-black text-slate-900 mt-0.5">
+                {masteredSkillIds.length} / 17
               </span>
             </div>
           </div>
 
-          <div className="w-24 sm:w-28 flex flex-col items-end gap-1">
-            <span className="text-[9px] font-mono font-bold text-purple-700">
-              {progressPercent}%
-            </span>
-            <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+          {/* Progress Bar (Visual Only) */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-xs font-bold">
+              <span className="text-slate-500 uppercase tracking-wider">Level 1 Progress</span>
+              <span className="text-[#7C3AED] font-black">{progressPercent}%</span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
               <div
-                className="h-full bg-[#7C3AED] transition-all duration-500"
+                className="h-full bg-[#7C3AED] rounded-full transition-all duration-500"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -308,85 +339,54 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
         {/* TAB 1: TODAY'S WORKOUT & STATS - WORDS ONLY, CLEAN & NO SENTENCES */}
         {activeTab === 'today' && (
           <div className="space-y-3.5">
-            {/* Quick Metrics Bar (Words & Numbers Only) */}
-            <div className="grid grid-cols-3 gap-2">
-              <div className="p-3 rounded-xl bg-purple-50/70 border border-purple-200 text-center">
-                <span className="text-[10px] font-semibold text-purple-700 uppercase tracking-wider block">
-                  Streak
-                </span>
-                <span className="text-base font-bold text-slate-900 mt-0.5 flex items-center justify-center gap-1">
-                  <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                  {user.streak_days || 1} Days
-                </span>
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Active
-                </span>
-                <span className="text-base font-bold text-slate-900 mt-0.5">
-                  Lvl {activeSkill.level}
-                </span>
-              </div>
-
-              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center">
-                <span className="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider block">
-                  Mastered
-                </span>
-                <span className="text-base font-bold text-slate-900 mt-0.5">
-                  {masteredSkillIds.length} / 17
-                </span>
-              </div>
-            </div>
-
-            {/* AI Body Scan Banner (Compact Words Only) */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-purple-100 border border-purple-200 flex items-center justify-center text-[#7C3AED]">
-                  <Camera className="w-4 h-4" />
+            {/* AI Body Scan Card (Visuals & Words Only) */}
+            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-100 border border-purple-200 flex items-center justify-center text-[#7C3AED] shrink-0">
+                  <Camera className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900">
+                  <h4 className="text-sm font-black text-slate-900">
                     AI Body Scan
                   </h4>
-                  <span className="text-[10px] text-slate-500 font-medium">
-                    Height • Weight • Nutrition
+                  <span className="text-xs text-slate-500 font-semibold">
+                    Height • Weight • Macros
                   </span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsBodyScanOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold shadow-sm cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-black shadow-sm cursor-pointer"
               >
                 Scan
               </button>
             </div>
 
-            {/* Target Skill Card - Pure Words, No Sentences */}
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+            {/* Target Skill Card - Pure Words & Visuals */}
+            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-[#7C3AED] uppercase tracking-wider block">
+                  <span className="text-xs font-bold text-[#7C3AED] uppercase tracking-wider block">
                     Level {activeSkill.level} Target
                   </span>
-                  <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                  <h3 className="text-lg font-black text-slate-900 mt-0.5">
                     {activeSkill.name}
                   </h3>
                 </div>
-                <span className="px-2.5 py-1 rounded-md bg-purple-50 text-[#7C3AED] border border-purple-200 text-xs font-bold">
+                <span className="px-3 py-1 rounded-lg bg-purple-50 text-[#7C3AED] border border-purple-200 text-xs font-black">
                   {activeSkill.masteryThreshold}
                 </span>
               </div>
 
               {/* Pose Illustration */}
-              <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+              <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 p-1">
                 <SkillIllustration
                   skillId={activeSkill.id}
                   level={activeSkill.level}
                   isLocked={activeSkill.level >= 5 && !isProUser}
                   onUnlockClick={() => setIsPaywallOpen(true)}
-                  className="w-full h-36 bg-white"
+                  className="w-full h-44 bg-white"
                 />
               </div>
 
@@ -395,7 +395,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
                 {activeSkill.workoutGuide.focusMuscles.map((muscle, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold border border-slate-200"
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200"
                   >
                     {muscle}
                   </span>
@@ -403,19 +403,19 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
               </div>
 
               {/* Routine Exercises (Words & Sets Only) */}
-              <div className="space-y-2 pt-1 border-t border-slate-100">
-                <span className="text-[11px] font-bold text-slate-800 uppercase tracking-wider block">
+              <div className="space-y-2 pt-2 border-t border-slate-100">
+                <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
                   Foundation Drills:
                 </span>
                 {activeSkill.workoutGuide.foundation.session.exercises.map((ex, i) => (
                   <div
                     key={i}
-                    className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"
                   >
-                    <span className="font-semibold text-slate-900">
+                    <span className="text-sm font-bold text-slate-900">
                       {i + 1}. {ex.name}
                     </span>
-                    <span className="font-bold text-[#7C3AED]">
+                    <span className="text-xs font-black text-[#7C3AED]">
                       {ex.sets} × {ex.dose}
                     </span>
                   </div>
@@ -435,7 +435,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
                     });
                     setIsWorkoutActive(true);
                   }}
-                  className="flex-1 py-3 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  className="flex-1 py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-black text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Dumbbell className="w-4 h-4 fill-white" />
                   <span>Start Workout</span>
@@ -444,7 +444,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
                 <button
                   type="button"
                   onClick={() => setActiveTab('ladder')}
-                  className="px-3.5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs transition-all cursor-pointer"
+                  className="px-4 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs transition-all cursor-pointer"
                 >
                   Ladder
                 </button>
