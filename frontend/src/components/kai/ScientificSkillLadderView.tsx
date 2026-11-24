@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import type { SkillLadderItem } from '../../types';
 import skillLadderData from '../../content/skill_ladder.json';
-import { SkillIllustration, SKILL_TOUGHEST_POSE_MAP, LEVEL_TOUGHEST_POSE_MAP } from './SkillIllustration';
-import { Lock, Award, ChevronRight, RotateCcw, ShieldCheck, Sparkles, Dumbbell, Activity, X } from 'lucide-react';
+import { SKILL_TOUGHEST_POSE_MAP, LEVEL_TOUGHEST_POSE_MAP } from './SkillIllustration';
+import { Lock, ChevronRight, RotateCcw } from 'lucide-react';
 import { getHunterRank } from '../../content/hunterRank';
 import { SkillBenchmarkModal } from './SkillBenchmarkModal';
-import { BiomechanicsMuscleLab } from './BiomechanicsMuscleLab';
 import { isUserPro } from '../../lib/paymentConfig';
 import { HunterProPassModal } from './HunterProPassModal';
 
@@ -30,234 +29,23 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
   const activeSkill = ladder.find((s) => s.id === activeSkillId) || ladder[0];
   const activeIndex = ladder.findIndex((s) => s.id === activeSkill.id);
   const nextSkill = activeIndex + 1 < ladder.length ? ladder[activeIndex + 1] : undefined;
-  const currentRank = getHunterRank(activeSkill.level);
 
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
-  const [showMuscleLab, setShowMuscleLab] = useState(false);
-  const [activePhase, setActivePhase] = useState<'foundation' | 'peak'>('foundation');
   const [isPaywallOpen, setIsPaywallOpen] = useState(false);
   const [isPro, setIsPro] = useState(() => isUserPro());
-
-  const currentRoutine = activePhase === 'foundation'
-    ? activeSkill.workoutGuide.foundation.session
-    : activeSkill.workoutGuide.session;
 
   return (
     <div className="space-y-5">
       
-      {/* Active Focus Skill Card */}
-      <div className="bg-white rounded-xl p-5 text-slate-900 shadow-sm border border-slate-200 relative">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5">
-            <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${currentRank.badgeBg}`}>
-              RANK {currentRank.rank}
-            </span>
-            <span className="text-[10px] font-semibold text-slate-500">
-              {currentRank.title}
-            </span>
-          </div>
-          <span className="text-xs font-semibold text-[#7C3AED]">
-            {masteredSkillIds.length} Mastered
-          </span>
-        </div>
-
-        <h2 className="text-xl font-bold tracking-tight mt-1 text-slate-900">
-          {activeSkill.name}
-        </h2>
-        <p className="text-xs text-slate-600 font-normal mt-1 leading-relaxed">
-          {activeSkill.workoutGuide.tagline}
-        </p>
-
-        {/* Visual Illustration of Active Skill */}
-        <div className="my-3 rounded-xl border border-slate-200 overflow-hidden bg-slate-50 p-1">
-          <SkillIllustration
-            skillId={activeSkill.id}
-            level={activeSkill.level}
-            isLocked={activeSkill.level >= 5 && !isPro}
-            onUnlockClick={() => setIsPaywallOpen(true)}
-            className="w-full h-40 bg-white"
-          />
-        </div>
-
-        {/* Coach Biomechanics Rule Banner */}
-        <div className="my-3 p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-left space-y-1">
-          <span className="text-[10px] text-amber-800 font-bold uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-amber-600" />
-            Coach Foundation Rule
-          </span>
-          <p className="text-[11px] text-slate-700 leading-relaxed font-normal">
-            {activeSkill.workoutGuide.foundation.whyFoundationFirst}
-          </p>
-        </div>
-
-        {/* Mastery Threshold Box */}
-        <div className="my-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block">
-              Required to Unlock Next Skill:
-            </span>
-            <span className="text-sm font-bold text-slate-900">
-              {activeSkill.masteryThreshold}
-            </span>
-          </div>
-          <button
-            onClick={() => setIsTestModalOpen(true)}
-            className="px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs font-semibold shadow-sm hover:bg-slate-50 transition-all cursor-pointer"
-          >
-            Verify Mastery
-          </button>
-        </div>
-
-        {/* Start Workout Button & Form Lab Toggle */}
-        <div className="space-y-2 mt-2">
-          {activeSkill.level >= 5 && !isPro ? (
-            <button
-              onClick={() => setIsPaywallOpen(true)}
-              className="w-full py-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-sm shadow-sm flex items-center justify-center gap-2 hover:bg-amber-100 transition-all cursor-pointer"
-            >
-              <Lock className="w-4 h-4 text-amber-900" />
-              <span>Unlock Level {activeSkill.level} with Pro Membership</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => onStartSkillWorkout(activeSkill)}
-              className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
-            >
-              <Dumbbell className="w-4 h-4 fill-white" />
-              <span>Launch Foundation Workout ({activeSkill.name})</span>
-            </button>
-          )}
-
-          <button
-            onClick={() => setShowMuscleLab(true)}
-            className="w-full py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm"
-          >
-            <Activity className="w-3.5 h-3.5 text-[#7C3AED]" />
-            <span>Inspect Biomechanics & Form Standards</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Dedicated Scientific Workout Guide for Current Skill */}
-      <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-        
-        {/* Phase Toggle Pills */}
-        <div className="p-1 bg-slate-100 rounded-xl flex items-center border border-slate-200">
-          <button
-            onClick={() => setActivePhase('foundation')}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
-              activePhase === 'foundation'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
-            <span>1. Foundation Drills</span>
-          </button>
-          <button
-            onClick={() => setActivePhase('peak')}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
-              activePhase === 'peak'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Award className="w-3.5 h-3.5 text-[#7C3AED]" />
-            <span>2. Peak Progression</span>
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED]">
-              {activePhase === 'foundation' ? 'Prerequisite Joint Conditioning' : 'Peak Mastery Routine'}
-            </span>
-            <h3 className="text-base font-black text-slate-900">
-              {currentRoutine.title}
-            </h3>
-          </div>
-          <span className="px-2.5 py-1 rounded-full bg-purple-100 text-[#7C3AED] text-xs font-bold">
-            {currentRoutine.estimatedMinutes} min
-          </span>
-        </div>
-
-        {/* Prerequisites Checklist (if in Foundation) */}
-        {activePhase === 'foundation' && (
-          <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/70 space-y-2">
-            <span className="text-xs font-bold text-amber-900 block">
-              Prerequisites to Build First:
-            </span>
-            <div className="space-y-1.5">
-              {activeSkill.workoutGuide.foundation.prerequisites.map((prereq, i) => (
-                <div key={i} className="flex items-center gap-2 text-xs text-amber-950 font-medium">
-                  <span className="w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center flex-shrink-0">
-                    ✓
-                  </span>
-                  <span>{prereq}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Target Muscles */}
-        <div className="flex flex-wrap gap-1.5">
-          {activeSkill.workoutGuide.focusMuscles.map((muscle, i) => (
-            <span key={i} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold border border-slate-200">
-              {muscle}
-            </span>
-          ))}
-        </div>
-
-        {/* Step-by-Step Exercise Routine */}
-        <div className="space-y-2.5 pt-1">
-          {currentRoutine.exercises.map((ex, idx) => (
-            <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between">
-              <div className="space-y-0.5">
-                <span className="text-xs font-bold text-slate-900 block">
-                  {idx + 1}. {ex.name}
-                </span>
-                <p className="text-[11px] text-slate-600 font-normal">
-                  <span className="font-semibold text-slate-800">Form:</span> {ex.cue}
-                </p>
-              </div>
-              <div className="text-right flex-shrink-0 ml-3">
-                <span className="text-xs font-bold text-[#7C3AED] block">{ex.sets} sets</span>
-                <span className="text-[10px] font-medium text-slate-400">{ex.dose}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Progression Steps Breakdown (if in Peak mode) */}
-        {activePhase === 'peak' && (
-          <div className="pt-2 border-t border-slate-100">
-            <span className="text-xs font-bold text-slate-800 block mb-2">
-              Step-by-Step Skill Progression:
-            </span>
-            <div className="space-y-1.5">
-              {activeSkill.workoutGuide.progressionSteps.map((step, i) => (
-                <div key={i} className="flex items-center gap-2 text-xs text-slate-600 font-medium">
-                  <span className="w-5 h-5 rounded-full bg-purple-100 text-[#7C3AED] text-[10px] font-bold flex items-center justify-center flex-shrink-0">
-                    {step.step}
-                  </span>
-                  <span>{step.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* The Full 17-Level Calisthenics Skill Tree (Gated Progression) */}
       <div className="bg-white rounded-[2rem] p-5 sm:p-6 border border-purple-50 shadow-sm space-y-3">
         <div className="flex items-center justify-between mb-2">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED]">
-              Calisthenics Mastery Ladder
+              Progressive Ladder
             </span>
             <h3 className="text-base font-black text-slate-900">
-              All 17 Master Calisthenics Levels
+              17 Progression Levels
             </h3>
           </div>
           <button
@@ -265,7 +53,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
             className="text-[11px] font-bold text-[#7C3AED] hover:underline flex items-center gap-1 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
-            <span>Retake Diagnostic</span>
+            <span>Retake</span>
           </button>
         </div>
 
@@ -284,6 +72,8 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
                 onClick={() => {
                   if (isProLevel && !isPro) {
                     setIsPaywallOpen(true);
+                  } else {
+                    onStartSkillWorkout(skill);
                   }
                 }}
                 className={`p-3 rounded-2xl border transition-all flex items-center justify-between ${
@@ -381,31 +171,6 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
           }}
           onClose={() => setIsTestModalOpen(false)}
         />
-      )}
-
-      {/* Biomechanics Muscle Lab Fullscreen Modal */}
-      {showMuscleLab && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto">
-          <div className="w-full max-w-2xl relative my-auto">
-            <button
-              onClick={() => setShowMuscleLab(false)}
-              className="absolute top-4 right-4 z-20 w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center border border-slate-200 cursor-pointer shadow-sm"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <BiomechanicsMuscleLab
-              initialExerciseId={activeSkill.id}
-              onLaunchWorkout={() => {
-                setShowMuscleLab(false);
-                onStartSkillWorkout(activeSkill);
-              }}
-              onTestBenchmark={() => {
-                setShowMuscleLab(false);
-                setIsTestModalOpen(true);
-              }}
-            />
-          </div>
-        </div>
       )}
 
       {/* Dual Engine Hunter Pro Pass Paywall */}

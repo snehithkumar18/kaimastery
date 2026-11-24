@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import type { User, SkillLadderItem, SkillComboTrack } from '../types';
-import { Flame, LogOut, Database, Activity, Compass, Dumbbell, Trophy, Settings, ShieldCheck, Sparkles, Award, Droplets, Utensils, Zap, Crown, Camera } from 'lucide-react';
-import { getKaiLine } from '../content';
+import { Home, Flame, LogOut, Compass, Dumbbell, Trophy, Settings, Droplets, Utensils, Zap, Crown, Camera, Sparkles, ShieldCheck, Award } from 'lucide-react';
 import skillLadderData from '../content/skill_ladder.json';
-import { KaiSenseiCard } from './kai/KaiSenseiCard';
 import { calculateAthleteXp } from '../content/hunterRank';
 import { audioEngine } from '../lib/audioEngine';
 import {
@@ -24,9 +22,6 @@ const ScientificSkillLadderView = lazy(() =>
 const ActiveWorkoutScreen = lazy(() =>
   import('./kai/ActiveWorkoutScreen').then((m) => ({ default: m.ActiveWorkoutScreen }))
 );
-const OverloadAdaptationCard = lazy(() =>
-  import('./kai/OverloadAdaptationCard').then((m) => ({ default: m.OverloadAdaptationCard }))
-);
 const TrainingSettingsModal = lazy(() =>
   import('./kai/TrainingSettingsModal').then((m) => ({ default: m.TrainingSettingsModal }))
 );
@@ -38,9 +33,6 @@ const NutritionMacroCalculator = lazy(() =>
 );
 const DailyNutritionScanner = lazy(() =>
   import('./kai/DailyNutritionScanner').then((m) => ({ default: m.DailyNutritionScanner }))
-);
-const DailyHunterQuests = lazy(() =>
-  import('./kai/DailyHunterQuests').then((m) => ({ default: m.DailyHunterQuests }))
 );
 const HunterStatusSheet = lazy(() =>
   import('./kai/HunterStatusSheet').then((m) => ({ default: m.HunterStatusSheet }))
@@ -57,6 +49,7 @@ const HunterComboTrackView = lazy(() =>
 import { HunterAwakeningModal } from './kai/HunterAwakeningModal';
 import { HunterProPassModal } from './kai/HunterProPassModal';
 import { isUserPro } from '../lib/paymentConfig';
+import { SkillIllustration } from './kai/SkillIllustration';
 import { InstallPwaBanner } from './kai/InstallPwaBanner';
 import { BodyScanAssessmentModal } from './kai/BodyScanAssessmentModal';
 
@@ -312,206 +305,150 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           </div>
         </div>
 
-        {/* Dynamic Coach Guidance Card */}
-        <KaiSenseiCard
-          quote={getKaiLine('welcome', 0)}
-          subtext={`Focusing strictly on Level ${activeSkill.level}: ${activeSkill.name}. Next skills remain locked until mastery.`}
-        />
-
-        {/* Tab Switcher Pills (Segmented Control) */}
-        <div className="p-1 bg-slate-100 rounded-xl flex items-center mb-4 border border-slate-200 overflow-x-auto gap-1">
-          <button
-            onClick={() => setActiveTab('today')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
-              activeTab === 'today' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Activity className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>Today</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('ladder')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
-              activeTab === 'ladder' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Compass className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>Ladder</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('nutrition')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
-              activeTab === 'nutrition' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Utensils className="w-3.5 h-3.5 flex-shrink-0 text-[#7C3AED]" />
-            <span>Diet</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('hydration')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
-              activeTab === 'hydration' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Droplets className="w-3.5 h-3.5 flex-shrink-0 text-sky-600" />
-            <span>Water</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('exercises')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
-              activeTab === 'exercises' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Dumbbell className="w-3.5 h-3.5 flex-shrink-0 text-amber-600" />
-            <span>Form Lab</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('history')}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer truncate ${
-              activeTab === 'history' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Trophy className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>History</span>
-          </button>
-        </div>
-
-        {/* TAB 1: TODAY'S WORKOUT & STATS */}
+        {/* TAB 1: TODAY'S WORKOUT & STATS - WORDS ONLY, CLEAN & NO SENTENCES */}
         {activeTab === 'today' && (
-          <div className="space-y-4">
-            {/* Streak & Consistency Card */}
-            <div className="relative overflow-hidden rounded-xl bg-[#6D28D9] p-4 text-white shadow-sm">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1 text-purple-200 text-xs font-semibold uppercase tracking-wider">
-                    <Flame className="w-4 h-4 text-amber-300 fill-amber-300" />
-                    <span>Consistency Streak</span>
-                  </div>
-                  <div className="text-2xl font-bold tracking-tight">
-                    {user.streak_days || 1} <span className="text-sm font-medium text-purple-200">Days Active</span>
-                  </div>
-                  <p className="text-xs text-purple-200 mt-0.5">
-                    {masteredSkillIds.length} Skills Mastered • {stats.totalSessions} Sessions Logged.
-                  </p>
-                </div>
-                <div className="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
-                  <Flame className="w-6 h-6 text-amber-300 fill-amber-300" />
-                </div>
+          <div className="space-y-3.5">
+            {/* Quick Metrics Bar (Words & Numbers Only) */}
+            <div className="grid grid-cols-3 gap-2">
+              <div className="p-3 rounded-xl bg-purple-50/70 border border-purple-200 text-center">
+                <span className="text-[10px] font-semibold text-purple-700 uppercase tracking-wider block">
+                  Streak
+                </span>
+                <span className="text-base font-bold text-slate-900 mt-0.5 flex items-center justify-center gap-1">
+                  <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  {user.streak_days || 1} Days
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
+                  Active
+                </span>
+                <span className="text-base font-bold text-slate-900 mt-0.5">
+                  Lvl {activeSkill.level}
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center">
+                <span className="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider block">
+                  Mastered
+                </span>
+                <span className="text-base font-bold text-slate-900 mt-0.5">
+                  {masteredSkillIds.length} / 17
+                </span>
               </div>
             </div>
 
-            {/* Daily Quests */}
-            <Suspense fallback={null}>
-              <DailyHunterQuests
-                workoutsLoggedToday={stats.totalSessions > 0 ? 1 : 0}
-              />
-            </Suspense>
-
-            {/* Progressive Overload Adaptation Proposal */}
-            <Suspense fallback={null}>
-              <OverloadAdaptationCard
-                totalSessions={stats.totalSessions}
-                currentSkillName={activeSkill.name}
-              />
-            </Suspense>
-
-            {/* AI Kinetic Body Scan Card */}
-            <div className="p-4 rounded-xl bg-purple-50 border border-purple-200 text-slate-900 shadow-sm flex items-center justify-between">
-              <div className="space-y-1 pr-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7C3AED] flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-[#7C3AED]" />
-                  Kinetic Prescription
-                </span>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                  AI Body Scan & Bio-Metrics
-                </h3>
-                <p className="text-[11px] text-slate-600 leading-tight">
-                  Calibrate calories, protein, hydration & daily steps from your height & weight.
-                </p>
+            {/* AI Body Scan Banner (Compact Words Only) */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-purple-100 border border-purple-200 flex items-center justify-center text-[#7C3AED]">
+                  <Camera className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900">
+                    AI Body Scan
+                  </h4>
+                  <span className="text-[10px] text-slate-500 font-medium">
+                    Height • Weight • Nutrition
+                  </span>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsBodyScanOpen(true)}
-                className="px-3.5 py-2 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] active:scale-95 text-white text-xs font-semibold shadow-sm cursor-pointer flex items-center gap-1.5 shrink-0"
+                className="px-3 py-1.5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold shadow-sm cursor-pointer"
               >
-                <Camera className="w-4 h-4" />
-                <span>Body Scan</span>
+                Scan
               </button>
             </div>
 
-            {/* Daily Tendon Hydration Tracker Card */}
-            <Suspense fallback={null}>
-              <HydrationTracker isCompact />
-            </Suspense>
-
-            {/* Daily Calisthenics Macro & Energy Card */}
-            <Suspense fallback={null}>
-              <NutritionMacroCalculator isCompact />
-            </Suspense>
-
-            {/* Target Skill Overview Card - Foundation First */}
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
-              <div className="flex items-center justify-between mb-2">
+            {/* Target Skill Card - Pure Words, No Sentences */}
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between">
                 <div>
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-                      <ShieldCheck className="w-3 h-3 text-amber-600" />
-                      Phase 1: Foundation First
-                    </span>
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Level {activeSkill.level}: {activeSkill.name}
+                  <span className="text-[10px] font-bold text-[#7C3AED] uppercase tracking-wider block">
+                    Level {activeSkill.level} Target
+                  </span>
+                  <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                    {activeSkill.name}
                   </h3>
                 </div>
                 <span className="px-2.5 py-1 rounded-md bg-purple-50 text-[#7C3AED] border border-purple-200 text-xs font-bold">
-                  Target: {activeSkill.masteryThreshold}
+                  {activeSkill.masteryThreshold}
                 </span>
               </div>
 
-              {/* Coach's Biomechanics Rationale */}
-              <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 mb-3 text-left space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-600" />
-                  Coach Biomechanics Rule:
-                </span>
-                <p className="text-xs text-slate-700 font-normal leading-relaxed">
-                  {activeSkill.workoutGuide.foundation.whyFoundationFirst}
-                </p>
+              {/* Pose Illustration */}
+              <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+                <SkillIllustration
+                  skillId={activeSkill.id}
+                  level={activeSkill.level}
+                  isLocked={activeSkill.level >= 5 && !isProUser}
+                  onUnlockClick={() => setIsPaywallOpen(true)}
+                  className="w-full h-36 bg-white"
+                />
               </div>
 
-              {/* Prerequisites Checklist */}
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 mb-4 text-left">
-                <span className="text-xs font-bold text-slate-800 block mb-1.5">
-                  Prerequisites to Build First:
-                </span>
-                <div className="space-y-1.5">
-                  {activeSkill.workoutGuide.foundation.prerequisites.map((prereq, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-xs text-slate-700 font-medium">
-                      <span className="w-4 h-4 rounded-full bg-[#7C3AED] text-white text-[9px] font-bold flex items-center justify-center flex-shrink-0">
-                        ✓
-                      </span>
-                      <span>{prereq}</span>
-                    </div>
-                  ))}
-                </div>
+              {/* Muscles Chips */}
+              <div className="flex flex-wrap gap-1.5">
+                {activeSkill.workoutGuide.focusMuscles.map((muscle, i) => (
+                  <span
+                    key={i}
+                    className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold border border-slate-200"
+                  >
+                    {muscle}
+                  </span>
+                ))}
               </div>
 
-              {/* Launch Foundation Workout Button */}
-              <button
-                onClick={() => {
-                  setActiveWorkoutPlan({
-                    title: activeSkill.workoutGuide.foundation.session.title,
-                    phaseName: `Level ${activeSkill.level} Foundation`,
-                    estimatedMinutes: activeSkill.workoutGuide.foundation.session.estimatedMinutes,
-                    exercises: activeSkill.workoutGuide.foundation.session.exercises
-                  });
-                  setIsWorkoutActive(true);
-                }}
-                className="w-full py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
-              >
-                <Dumbbell className="w-4 h-4 fill-white" />
-                <span>Launch Foundation Workout ({activeSkill.name})</span>
-              </button>
+              {/* Routine Exercises (Words & Sets Only) */}
+              <div className="space-y-2 pt-1 border-t border-slate-100">
+                <span className="text-[11px] font-bold text-slate-800 uppercase tracking-wider block">
+                  Foundation Drills:
+                </span>
+                {activeSkill.workoutGuide.foundation.session.exercises.map((ex, i) => (
+                  <div
+                    key={i}
+                    className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
+                  >
+                    <span className="font-semibold text-slate-900">
+                      {i + 1}. {ex.name}
+                    </span>
+                    <span className="font-bold text-[#7C3AED]">
+                      {ex.sets} × {ex.dose}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveWorkoutPlan({
+                      title: activeSkill.workoutGuide.foundation.session.title,
+                      phaseName: `Level ${activeSkill.level} Foundation`,
+                      estimatedMinutes: activeSkill.workoutGuide.foundation.session.estimatedMinutes,
+                      exercises: activeSkill.workoutGuide.foundation.session.exercises
+                    });
+                    setIsWorkoutActive(true);
+                  }}
+                  className="flex-1 py-3 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Dumbbell className="w-4 h-4 fill-white" />
+                  <span>Start Workout</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('ladder')}
+                  className="px-3.5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs transition-all cursor-pointer"
+                >
+                  Ladder
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -843,24 +780,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           </div>
         )}
 
-        {/* Local SQLite Database Info Pill */}
-        <div className="mt-6 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700">
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center gap-2">
-              <Database className="w-3.5 h-3.5 text-emerald-600" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-800">
-                Local SQLite Database
-              </span>
-            </div>
-            <span className="text-[10px] font-semibold text-emerald-700">
-              Synced & Active
-            </span>
-          </div>
-          <div className="text-[10px] font-mono text-slate-500">
-            Path: ./kai mastery app/backend/kai_mastery.db
-          </div>
-        </div>
-
         {/* Live Active Workout Screen Overlay */}
         {isWorkoutActive && (
           <Suspense fallback={<ComponentFallback text="Initiating Calisthenics Routine..." />}>
@@ -935,7 +854,114 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           initialWeightKg={70}
         />
 
-      </div>
+      
+        {/* Mobile Bottom Navigation Bar - Horizontal & Symbols ONLY (No Text Under Icons) */}
+        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 shadow-xl">
+          <div className="max-w-[440px] sm:max-w-[460px] mx-auto flex items-center justify-around">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('today');
+                audioEngine.playChime();
+              }}
+              title="Home"
+              aria-label="Home"
+              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                activeTab === 'today'
+                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
+                  : 'text-slate-400 hover:text-slate-700'
+              }`}
+            >
+              <Home className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('ladder');
+                audioEngine.playChime();
+              }}
+              title="Levels"
+              aria-label="Levels"
+              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                activeTab === 'ladder'
+                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
+                  : 'text-slate-400 hover:text-slate-700'
+              }`}
+            >
+              <Compass className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('nutrition');
+                audioEngine.playChime();
+              }}
+              title="Calories & Diet"
+              aria-label="Calories"
+              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                activeTab === 'nutrition'
+                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
+                  : 'text-slate-400 hover:text-slate-700'
+              }`}
+            >
+              <Utensils className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('hydration');
+                audioEngine.playChime();
+              }}
+              title="Water"
+              aria-label="Water"
+              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                activeTab === 'hydration'
+                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
+                  : 'text-slate-400 hover:text-slate-700'
+              }`}
+            >
+              <Droplets className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('exercises');
+                audioEngine.playChime();
+              }}
+              title="Form Lab"
+              aria-label="Form Lab"
+              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                activeTab === 'exercises'
+                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
+                  : 'text-slate-400 hover:text-slate-700'
+              }`}
+            >
+              <Dumbbell className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('history');
+                audioEngine.playChime();
+              }}
+              title="History"
+              aria-label="History"
+              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
+                activeTab === 'history'
+                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
+                  : 'text-slate-400 hover:text-slate-700'
+              }`}
+            >
+              <Trophy className="w-5 h-5" />
+            </button>
+          </div>
+        </nav>
+</div>
     </div>
   );
 };
