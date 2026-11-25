@@ -351,3 +351,24 @@ export const captureLeadApi = async (payload: {
 
   return { success: true, message: 'Details received! Access granted.', leadId: Date.now() };
 };
+
+export const clerkSyncApi = async (payload: {
+  clerkId: string;
+  email: string;
+  name?: string;
+  avatarUrl?: string;
+}): Promise<AuthResponse> => {
+  const res = await fetch(`${API_BASE}/auth/clerk-sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    throw new Error('Failed to sync Clerk account');
+  }
+
+  const data = await res.json();
+  saveLocalStoredUser(data.user);
+  return data;
+};

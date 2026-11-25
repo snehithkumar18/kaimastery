@@ -3,12 +3,16 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const fs = require('node:fs');
+require('dotenv').config();
+
 const {
   dbPath,
   leadsCsvPath,
   getUserByEmail,
   getUserById,
+  getUserByClerkId,
   createUser,
+  upsertClerkUser,
   updateUserSkillProgress,
   saveWorkoutSession,
   getWorkoutHistory,
@@ -46,10 +50,10 @@ const authenticateToken = (req, res, next) => {
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
-    message: 'KAI Mastery API is running',
+    message: 'KAI Mastery API is running with Turso / LibSQL',
     database: {
-      type: 'SQLite',
-      path: dbPath
+      type: process.env.TURSO_DATABASE_URL ? 'Turso Cloud (LibSQL)' : 'Local SQLite (LibSQL)',
+      target: process.env.TURSO_DATABASE_URL ? 'Remote Cloud' : dbPath
     }
   });
 });
@@ -67,13 +71,13 @@ app.post('/api/auth/signup', async (req, res) => {
       return res.status(400).json({ error: 'Password must be at least 6 characters long' });
     }
 
-    const existingUser = getUserByEmail(email);
+    const existingUser = await getUserByEmail(email);
     if (existingUser) {
       return res.status(409).json({ error: 'An account with this email already exists' });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const newUser = createUser({
+    const newUser = await createUser({
       name: name.trim(),
       email: email.trim(),
       passwordHash,
@@ -107,7 +111,7 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const user = getUserByEmail(email);
+    const user = await getUserByEmail(email);
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
@@ -117,7 +121,7 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const safeUser = getUserById(user.id);
+    const safeUser = await getUserById(user.id);
     const token = jwt.sign(
       { id: safeUser.id, email: safeUser.email, name: safeUser.name },
       JWT_SECRET,
@@ -135,17 +139,55 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-// Get Current User Profile
-app.get('/api/auth/me', authenticateToken, (req, res) => {
-  const user = getUserById(req.user.id);
-  if (!user) {
-    return res.status(404).json({ error: 'User not found' });
+// Clerk Authentication Sync (1-Tap Google / Apple / Email SSO)
+app.post('/api/auth/clerk-sync', async (req, res) => {
+  try {
+    const { clerkId, email, name, avatarUrl } = req.body;
+
+    if (!clerkId || !email) {
+      return res.status(400).json({ error: 'clerkId and email are required' });
+    }
+
+    const user = await upsertClerkUser({
+      clerkId,
+      email: email.toLowerCase().trim(),
+      name: name || 'Athlete',
+      avatarUrl: avatarUrl || ''
+    });
+
+    const token = jwt.sign(
+      { id: user.id, email: user.email, name: user.name, clerkId: user.clerk_id },
+      JWT_SECRET,
+      { expiresIn: '30d' }
+    );
+
+    res.json({
+      message: 'Clerk authentication synced successfully',
+      user,
+      token
+    });
+  } catch (error) {
+    console.error('Clerk sync error:', error);
+    res.status(500).json({ error: 'Failed to sync Clerk account' });
   }
-  res.json({ user });
+});
+
+// Get Current User Profile
+app.get('/api/auth/me', authenticateToken, async (req, res) => {
+  try {
+    const user = await getUserById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    res.json({ user });
+  } catch (error) {
+    console.error('Get profile error:', error);
+    res.status(500).json({ error: 'Failed to fetch user profile' });
+  }
 });
 
 // Calibrate Calisthenics Skill Ladder from Diagnostic Questions
-app.post('/api/skills/calibrate-ladder', authenticateToken, (req, res) => {
+app.post('/api/skills/calibrate-ladder', authenticateToken, async (req, res) => {
   try {
     const { activeSkillId, masteredSkills } = req.body;
 
@@ -153,7 +195,7 @@ app.post('/api/skills/calibrate-ladder', authenticateToken, (req, res) => {
       return res.status(400).json({ error: 'activeSkillId is required' });
     }
 
-    const updatedUser = updateUserSkillProgress(req.user.id, {
+    const updatedUser = await updateUserSkillProgress(req.user.id, {
       activeSkillId,
       masteredSkills: masteredSkills || [],
       diagnosticCompleted: 1
@@ -170,10 +212,10 @@ app.post('/api/skills/calibrate-ladder', authenticateToken, (req, res) => {
 });
 
 // Unlock Next Skill Upon Verified Mastery
-app.post('/api/skills/verify-mastery', authenticateToken, (req, res) => {
+app.post('/api/skills/verify-mastery', authenticateToken, async (req, res) => {
   try {
     const { currentSkillId, nextSkillId } = req.body;
-    const user = getUserById(req.user.id);
+    const user = await getUserById(req.user.id);
 
     let mastered = [];
     try {
@@ -186,7 +228,7 @@ app.post('/api/skills/verify-mastery', authenticateToken, (req, res) => {
       mastered.push(currentSkillId);
     }
 
-    const updatedUser = updateUserSkillProgress(req.user.id, {
+    const updatedUser = await updateUserSkillProgress(req.user.id, {
       activeSkillId: nextSkillId || currentSkillId,
       masteredSkills: mastered,
       diagnosticCompleted: 1
@@ -203,10 +245,10 @@ app.post('/api/skills/verify-mastery', authenticateToken, (req, res) => {
 });
 
 // Reset Diagnostic
-app.post('/api/skills/reset-diagnostic', authenticateToken, (req, res) => {
+app.post('/api/skills/reset-diagnostic', authenticateToken, async (req, res) => {
   try {
-    const updatedUser = updateUserSkillProgress(req.user.id, {
-      activeSkillId: '',
+    const updatedUser = await updateUserSkillProgress(req.user.id, {
+      activeSkillId: 'push_up',
       masteredSkills: [],
       diagnosticCompleted: 0
     });
@@ -218,7 +260,7 @@ app.post('/api/skills/reset-diagnostic', authenticateToken, (req, res) => {
 });
 
 // Log a Workout Session
-app.post('/api/workouts/log', authenticateToken, (req, res) => {
+app.post('/api/workouts/log', authenticateToken, async (req, res) => {
   try {
     const {
       skillId,
@@ -232,7 +274,7 @@ app.post('/api/workouts/log', authenticateToken, (req, res) => {
       sets
     } = req.body;
 
-    const result = saveWorkoutSession({
+    const result = await saveWorkoutSession({
       userId: req.user.id,
       skillId,
       stageId,
@@ -245,9 +287,9 @@ app.post('/api/workouts/log', authenticateToken, (req, res) => {
       sets
     });
 
-    const updatedUser = getUserById(req.user.id);
+    const updatedUser = await getUserById(req.user.id);
     res.status(201).json({
-      message: 'Workout saved to local SQLite database',
+      message: 'Workout saved successfully',
       sessionId: result.sessionId,
       user: updatedUser
     });
@@ -258,10 +300,10 @@ app.post('/api/workouts/log', authenticateToken, (req, res) => {
 });
 
 // Get Workout History
-app.get('/api/workouts/history', authenticateToken, (req, res) => {
+app.get('/api/workouts/history', authenticateToken, async (req, res) => {
   try {
-    const history = getWorkoutHistory(req.user.id);
-    const stats = getUserStats(req.user.id);
+    const history = await getWorkoutHistory(req.user.id);
+    const stats = await getUserStats(req.user.id);
     res.json({ history, stats });
   } catch (error) {
     console.error('Fetch history error:', error);
@@ -269,14 +311,14 @@ app.get('/api/workouts/history', authenticateToken, (req, res) => {
   }
 });
 
-// Capture Lead from Instagram Landing Page
-app.post('/api/leads/capture', (req, res) => {
+// Capture Lead from Landing Page
+app.post('/api/leads/capture', async (req, res) => {
   try {
     const { name, email, countryCode, contactNumber, source } = req.body;
     if (!name || !email || !contactNumber) {
       return res.status(400).json({ error: 'Name, email, and contact number are required' });
     }
-    const result = saveLead({
+    const result = await saveLead({
       name: name.trim(),
       email: email.trim().toLowerCase(),
       countryCode: countryCode || '+91',
@@ -284,21 +326,19 @@ app.post('/api/leads/capture', (req, res) => {
       source: source || 'instagram'
     });
 
-    // Also forward to Google Sheets Webhook
+    // Forward to Google Sheets Webhook asynchronously
     const GOOGLE_SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzz5x8U8keee9wx-jmMi2aVcFPsVe15xHpcBVGVN1OyyvWwBjp1QfEcdFFntsKtm6YJ/exec';
-    try {
-      fetch(GOOGLE_SHEETS_WEBHOOK, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          countryCode: countryCode || '+91',
-          contactNumber: contactNumber.trim(),
-          source: source || 'instagram'
-        })
-      }).catch(() => {});
-    } catch (e) {}
+    fetch(GOOGLE_SHEETS_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        countryCode: countryCode || '+91',
+        contactNumber: contactNumber.trim(),
+        source: source || 'instagram'
+      })
+    }).catch(() => {});
 
     res.status(201).json({
       success: true,
@@ -312,9 +352,9 @@ app.post('/api/leads/capture', (req, res) => {
 });
 
 // View Captured Leads
-app.get('/api/leads', (req, res) => {
+app.get('/api/leads', async (req, res) => {
   try {
-    const leads = getLeads();
+    const leads = await getLeads();
     res.json({ leads, count: leads.length });
   } catch (error) {
     console.error('Fetch leads error:', error);
@@ -337,11 +377,11 @@ app.get('/api/leads/csv', (req, res) => {
   }
 });
 
-// Restart server if required or listen
+// Start Server
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`⚡ KAI Mastery Backend running at http://localhost:${PORT}`);
-    console.log(`📁 Local SQLite database stored at: ${dbPath}`);
+    console.log(process.env.TURSO_DATABASE_URL ? '☁️ Connected to Turso Cloud Database' : `📁 Local SQLite database at: ${dbPath}`);
   });
 }
 
