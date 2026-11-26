@@ -1,66 +1,16 @@
-import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
-import type { User, SkillLadderItem, SkillComboTrack } from '../types';
-import { Home, Flame, LogOut, Compass, Dumbbell, Trophy, Settings, Droplets, Utensils, Zap, Crown, Camera, Sparkles, ShieldCheck, Award } from 'lucide-react';
-import skillLadderData from '../content/skill_ladder.json';
-import { calculateAthleteXp } from '../content/hunterRank';
+import React, { useState, useEffect } from 'react';
+import type { User } from '../types';
+import { Home, Dumbbell, Utensils, Users, User as UserIcon, LogOut, Flame, Award, Settings, ChevronRight } from 'lucide-react';
 import { audioEngine } from '../lib/audioEngine';
-import {
-  logWorkoutApi,
-  getWorkoutHistoryApi,
-  calibrateLadderApi,
-  verifyMasteryApi,
-  resetDiagnosticApi
-} from '../api';
+import { logWorkoutApi, getWorkoutHistoryApi } from '../api';
 
-// React Lazy Loading for performance & fast code splitting
-const DiagnosticQuestionnaire = lazy(() =>
-  import('./kai/DiagnosticQuestionnaire').then((m) => ({ default: m.DiagnosticQuestionnaire }))
-);
-const ScientificSkillLadderView = lazy(() =>
-  import('./kai/ScientificSkillLadderView').then((m) => ({ default: m.ScientificSkillLadderView }))
-);
-const ActiveWorkoutScreen = lazy(() =>
-  import('./kai/ActiveWorkoutScreen').then((m) => ({ default: m.ActiveWorkoutScreen }))
-);
-const TrainingSettingsModal = lazy(() =>
-  import('./kai/TrainingSettingsModal').then((m) => ({ default: m.TrainingSettingsModal }))
-);
-const HydrationTracker = lazy(() =>
-  import('./kai/HydrationTracker').then((m) => ({ default: m.HydrationTracker }))
-);
-const NutritionMacroCalculator = lazy(() =>
-  import('./kai/NutritionMacroCalculator').then((m) => ({ default: m.NutritionMacroCalculator }))
-);
-const DailyNutritionScanner = lazy(() =>
-  import('./kai/DailyNutritionScanner').then((m) => ({ default: m.DailyNutritionScanner }))
-);
-const HunterStatusSheet = lazy(() =>
-  import('./kai/HunterStatusSheet').then((m) => ({ default: m.HunterStatusSheet }))
-);
-const ConsistencyHeatmap = lazy(() =>
-  import('./kai/ConsistencyHeatmap').then((m) => ({ default: m.ConsistencyHeatmap }))
-);
-const BiomechanicsMuscleLab = lazy(() =>
-  import('./kai/BiomechanicsMuscleLab').then((m) => ({ default: m.BiomechanicsMuscleLab }))
-);
-const HunterComboTrackView = lazy(() =>
-  import('./kai/HunterComboTrackView').then((m) => ({ default: m.HunterComboTrackView }))
-);
-import { HunterAwakeningModal } from './kai/HunterAwakeningModal';
-import { HunterProPassModal } from './kai/HunterProPassModal';
-import { isUserPro } from '../lib/paymentConfig';
-import { SkillIllustration } from './kai/SkillIllustration';
-import { InstallPwaBanner } from './kai/InstallPwaBanner';
-import { BodyScanAssessmentModal } from './kai/BodyScanAssessmentModal';
-
-function ComponentFallback({ text }: { text: string }) {
-  return (
-    <div className="p-8 bg-white rounded-3xl border border-purple-100/80 shadow-sm flex flex-col items-center justify-center gap-2">
-      <div className="w-8 h-8 rounded-full border-3 border-purple-200 border-t-[#7C3AED] animate-spin" />
-      <span className="text-xs font-bold text-slate-500">{text}</span>
-    </div>
-  );
-}
+// Gym Faction Style Redesigned Screens
+import { FactionHomeScreen } from './FactionHomeScreen';
+import { FactionWorkoutView } from './FactionWorkoutView';
+import { FactionDietView } from './FactionDietView';
+import { FactionCommunityView } from './FactionCommunityView';
+import { FactionOnboardingFlow } from './FactionOnboardingFlow';
+import { UpgradeProModal } from './FactionModals';
 
 interface DashboardScreenProps {
   user: User;
@@ -69,899 +19,314 @@ interface DashboardScreenProps {
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialUser, onLogout }) => {
   const [user, setUser] = useState<User>(initialUser);
-  const [activeTab, setActiveTab] = useState<'today' | 'ladder' | 'nutrition' | 'hydration' | 'exercises' | 'history'>('today');
-  const [isWorkoutActive, setIsWorkoutActive] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isPaywallOpen, setIsPaywallOpen] = useState(false);
-  const [isProUser, setIsProUser] = useState(() => isUserPro());
-  const [activeWorkoutPlan, setActiveWorkoutPlan] = useState<any>(null);
-  const [guidePhase, setGuidePhase] = useState<'foundation' | 'peak'>('foundation');
-  const [ladderSubView, setLadderSubView] = useState<'ladder' | 'combos'>('ladder');
-  const [nutritionSubView, setNutritionSubView] = useState<'scanner' | 'calculator'>('scanner');
-  const [isBodyScanOpen, setIsBodyScanOpen] = useState(false);
-  
+  const [activeTab, setActiveTab] = useState<'home' | 'workouts' | 'diet' | 'community' | 'profile'>('home');
+  const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [history, setHistory] = useState<any[]>([]);
+
   const token = localStorage.getItem('kai_auth_token') || '';
 
-  // Parse mastered skills
-  let masteredSkillIds: string[] = [];
-  try {
-    masteredSkillIds = Array.isArray(user.mastered_skills)
-      ? user.mastered_skills
-      : JSON.parse(user.mastered_skills || '[]');
-  } catch (_) {
-    masteredSkillIds = [];
-  }
-
-  const activeSkillId = user.active_skill_id || 'push_up';
-  const ladder = skillLadderData as SkillLadderItem[];
-  const activeSkill = ladder.find((s) => s.id === activeSkillId) || ladder[0];
-
-  const [history, setHistory] = useState<any[]>([]);
-  const [stats, setStats] = useState({ totalSessions: 0, totalSets: 0 });
-  const [awakeningData, setAwakeningData] = useState<{ level: number; skillName?: string } | null>(null);
-
-  const { totalXp, currentRank, progressPercent } = useMemo(() => {
-    return calculateAthleteXp(stats.totalSessions, masteredSkillIds.length, user.streak_days || 1);
-  }, [stats.totalSessions, masteredSkillIds.length, user.streak_days]);
-
-  const refreshHistory = () => {
+  // Load history from API
+  useEffect(() => {
     if (token) {
       getWorkoutHistoryApi(token)
-        .then((data) => {
-          setHistory(data.history || []);
-          setStats(data.stats || { totalSessions: 0, totalSets: 0 });
+        .then((res) => {
+          if (res.history) setHistory(res.history);
+        })
+        .catch(() => {});
+    }
+  }, [token]);
+
+  const handleWorkoutComplete = () => {
+    audioEngine.playSuccessFanfare();
+    if (token) {
+      logWorkoutApi(token, {
+        skillId: user.active_skill_id || 'push_up',
+        stageId: user.active_skill_id || 'push_up',
+        templateName: 'Calisthenics Foundation Routine',
+        durationSeconds: 1800,
+        setsCompleted: 8
+      })
+        .then(() => {
+          getWorkoutHistoryApi(token).then((res) => {
+            if (res.history) setHistory(res.history);
+          });
         })
         .catch(() => {});
     }
   };
 
-  useEffect(() => {
-    refreshHistory();
-  }, [token]);
-
-  // Handle Diagnostic Completion
-  const handleDiagnosticComplete = async (focusSkillId: string, masteredIds: string[]) => {
-    try {
-      if (token) {
-        const res = await calibrateLadderApi(token, {
-          activeSkillId: focusSkillId,
-          masteredSkills: masteredIds
-        });
-        setUser(res.user);
-      }
-    } catch (err: any) {
-      console.error('Diagnostic save error:', err);
-      setUser((prev) => ({
-        ...prev,
-        active_skill_id: focusSkillId,
-        mastered_skills: masteredIds,
-        diagnostic_completed: 1
-      }));
-    }
-  };
-
-  // Handle Mastery Verification (Unlocking next skill)
-  const handleVerifyMastery = async (currentSkillId: string, nextSkillId?: string) => {
-    try {
-      if (token) {
-        const res = await verifyMasteryApi(token, { currentSkillId, nextSkillId });
-        setUser(res.user);
-      }
-      const targetId = nextSkillId || currentSkillId;
-      const targetSkill = ladder.find((s) => s.id === targetId);
-      if (targetSkill) {
-        setAwakeningData({
-          level: targetSkill.level,
-          skillName: targetSkill.name
-        });
-      }
-    } catch (err: any) {
-      console.error('Verify error:', err);
-    }
-  };
-
-  // Handle Retaking Diagnostic
-  const handleRetakeDiagnostic = async () => {
-    try {
-      if (token) {
-        const res = await resetDiagnosticApi(token);
-        setUser(res.user);
-      }
-    } catch (_) {
-      setUser((prev) => ({ ...prev, diagnostic_completed: 0 }));
-    }
-  };
-
-  const handleFinishWorkout = async (summary: {
-    durationSeconds: number;
-    setsCompleted: number;
-    discomfortFlag: boolean;
-  }) => {
-    setIsWorkoutActive(false);
-
-    try {
-      if (token) {
-        const res = await logWorkoutApi(token, {
-          skillId: activeSkill.id,
-          stageId: `level_${activeSkill.level}`,
-          templateName: activeSkill.workoutGuide.session.title,
-          durationSeconds: summary.durationSeconds,
-          setsCompleted: summary.setsCompleted,
-          discomfortFlag: summary.discomfortFlag
-        });
-
-        if (res.user) {
-          setUser(res.user);
-        }
-        refreshHistory();
-        alert(`Session complete! Saved to local SQLite database (Streak now: ${res.user?.streak_days} days).`);
-      }
-    } catch {
-      alert('Session finished locally.');
-    }
-  };
-
-  // IF DIAGNOSTIC IS NOT YET COMPLETED, DISPLAY THE SCIENTIFIC DIAGNOSTIC FIRST!
-  const isDiagnosticDone = Number(user.diagnostic_completed) === 1 && Boolean(user.active_skill_id);
-  if (!isDiagnosticDone) {
+  // If user triggers setup flow
+  if (isOnboardingOpen) {
     return (
-      <Suspense fallback={<ComponentFallback text="Loading Diagnostic..." />}>
-        <DiagnosticQuestionnaire
-          onComplete={handleDiagnosticComplete}
-        />
-      </Suspense>
+      <FactionOnboardingFlow
+        initialName={user.name || 'Snehith'}
+        onComplete={(data) => {
+          setUser({
+            ...user,
+            fitness_level: data.skillLevel,
+            fitness_goal: data.primaryGoal
+          });
+          setIsOnboardingOpen(false);
+          audioEngine.playSuccessFanfare();
+        }}
+        onBack={() => setIsOnboardingOpen(false)}
+      />
     );
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center p-4 sm:p-6 font-sans">
-      <div className="w-full max-w-[440px] sm:max-w-[460px] pb-24">
-        
-        {/* PWA Mobile Add-to-Home-Screen Install Banner */}
-        <InstallPwaBanner />
+    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-red-100 selection:text-red-900 overflow-x-hidden">
+      
+      {/* ---------------------------------------------------- */}
+      {/* MAIN TAB CONTENT VIEW */}
+      {/* ---------------------------------------------------- */}
+      <main className="w-full">
+        {activeTab === 'home' && (
+          <FactionHomeScreen
+            user={user}
+            onGoToWorkouts={() => setActiveTab('workouts')}
+            onGoToDiet={() => setActiveTab('diet')}
+            onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
+          />
+        )}
 
-        {/* Unified Top Executive Profile & Status Card */}
-        <div className="mb-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
-          {/* User Row */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#7C3AED] text-white flex items-center justify-center font-black text-xl shadow-md shrink-0">
-                S
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                    Snehith
-                  </h2>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-purple-50 text-[#7C3AED] border border-purple-200">
-                    Lvl {activeSkill.level}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-xs font-bold text-slate-700">
-                    {currentRank.title}
-                  </span>
-                  <span className="text-xs text-slate-300">•</span>
-                  <span className="text-xs font-semibold text-[#7C3AED]">
-                    {activeSkill.name}
-                  </span>
-                </div>
-              </div>
-            </div>
+        {activeTab === 'workouts' && (
+          <FactionWorkoutView
+            user={user}
+            onBack={() => setActiveTab('home')}
+            onWorkoutComplete={handleWorkoutComplete}
+          />
+        )}
 
-            <div className="flex items-center gap-1.5">
-              {isProUser ? (
-                <button
-                  type="button"
-                  onClick={() => setIsPaywallOpen(true)}
-                  title="Pro Pass Active"
-                  className="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-black text-xs shadow-sm flex items-center gap-1 cursor-pointer"
-                >
-                  <Crown className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                  <span>PRO</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsPaywallOpen(true)}
-                  title="Unlock Pro Membership"
-                  className="px-2.5 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-[#7C3AED] font-black text-xs shadow-sm flex items-center gap-1 hover:bg-purple-100 transition-all cursor-pointer"
-                >
-                  <Zap className="w-3.5 h-3.5 fill-[#7C3AED] text-[#7C3AED]" />
-                  <span>PRO</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsSettingsOpen(true)}
-                title="Settings"
-                className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-slate-900 cursor-pointer"
-              >
-                <Settings className="w-4 h-4" />
-              </button>
+        {activeTab === 'diet' && (
+          <FactionDietView onBack={() => setActiveTab('home')} />
+        )}
+
+        {activeTab === 'community' && (
+          <FactionCommunityView
+            user={user}
+            onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
+          />
+        )}
+
+        {activeTab === 'profile' && (
+          <div className="w-full max-w-md mx-auto p-5 pb-28 font-sans select-none">
+            {/* Top Profile Header */}
+            <div className="flex items-center justify-between mb-6 pt-2">
+              <h1 className="text-xl font-black text-slate-900 tracking-tight">
+                Athlete Profile
+              </h1>
               <button
                 type="button"
                 onClick={onLogout}
-                title="Log Out"
-                className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-rose-600 cursor-pointer"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
+                title="Sign Out"
               >
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
+
+            {/* User Card */}
+            <div className="p-5 rounded-3xl bg-slate-50 border border-slate-200/90 shadow-sm flex items-center gap-4 mb-6">
+              <div className="w-16 h-16 rounded-full bg-slate-950 text-white flex items-center justify-center text-2xl font-black shadow-md border-2 border-red-500">
+                🥋
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-black text-slate-900 leading-tight">
+                    {user.name || 'Snehith'}
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full bg-red-100 text-[#DC2626] text-[10px] font-black uppercase">
+                    PRO
+                  </span>
+                </div>
+                <div className="text-xs text-slate-400 font-semibold mt-0.5">
+                  {user.email}
+                </div>
+                <div className="flex items-center gap-2 mt-2 text-xs font-bold text-slate-700">
+                  <span className="flex items-center gap-1 text-amber-500 font-black">
+                    <Flame className="w-3.5 h-3.5 fill-amber-500" />
+                    <span>{user.streak_days || 12} Day Streak</span>
+                  </span>
+                  <span>•</span>
+                  <span>Level 3 Hunter</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Metrics Grid */}
+            <div className="grid grid-cols-2 gap-3 mb-6">
+              <div className="p-4 rounded-3xl bg-slate-50 border border-slate-200/80 text-center">
+                <div className="text-xs font-bold text-slate-400">Total Workouts</div>
+                <div className="text-2xl font-black text-slate-900 mt-1">
+                  {history.length || 8}
+                </div>
+              </div>
+              <div className="p-4 rounded-3xl bg-slate-50 border border-slate-200/80 text-center">
+                <div className="text-xs font-bold text-slate-400">Skills Mastered</div>
+                <div className="text-2xl font-black text-slate-900 mt-1">
+                  3 / 17
+                </div>
+              </div>
+            </div>
+
+            {/* Actions List */}
+            <div className="space-y-2 mb-6">
+              <button
+                type="button"
+                onClick={() => setIsOnboardingOpen(true)}
+                className="w-full p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-between transition-all cursor-pointer shadow-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                    <Settings className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs font-black text-slate-900">
+                    Recalibrate Biometrics & Gear
+                  </span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsUpgradeOpen(true)}
+                className="w-full p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-between transition-all cursor-pointer shadow-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <Award className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs font-black text-slate-900">
+                    KAI Mastery Vault Subscription
+                  </span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </button>
+            </div>
+
+            {/* Logout Button */}
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 font-black text-xs uppercase tracking-wider transition-all cursor-pointer"
+            >
+              Sign Out from KAI Mastery
+            </button>
           </div>
+        )}
+      </main>
 
-          {/* 3 Metric Columns (Visuals & Words Only) */}
-          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
-            <div className="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/80 text-center">
-              <span className="text-xs font-bold text-purple-700 uppercase tracking-wider block">
-                Streak
-              </span>
-              <span className="text-base font-black text-slate-900 mt-0.5 flex items-center justify-center gap-1">
-                <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-                {user.streak_days || 1} Days
-              </span>
-            </div>
+      {/* ---------------------------------------------------- */}
+      {/* MOBILE BOTTOM NAVIGATION BAR - SYMBOLS ONLY */}
+      {/* Exact Gym Faction Layout: 5 Tabs */}
+      {/* ---------------------------------------------------- */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 shadow-xl select-none">
+        <div className="max-w-md mx-auto flex items-center justify-around">
+          
+          {/* Tab 1: Home */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('home');
+              audioEngine.playChime();
+            }}
+            title="Home"
+            aria-label="Home"
+            className={`p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
+              activeTab === 'home'
+                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
+                : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <Home className="w-5 h-5 stroke-[2.2]" />
+          </button>
 
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                Rank XP
-              </span>
-              <span className="text-base font-black text-slate-900 mt-0.5">
-                {totalXp} XP
-              </span>
-            </div>
+          {/* Tab 2: Workouts */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('workouts');
+              audioEngine.playChime();
+            }}
+            title="Workouts"
+            aria-label="Workouts"
+            className={`p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
+              activeTab === 'workouts'
+                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
+                : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <Dumbbell className="w-5 h-5 stroke-[2.2]" />
+          </button>
 
-            <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-center">
-              <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider block">
-                Mastered
-              </span>
-              <span className="text-base font-black text-slate-900 mt-0.5">
-                {masteredSkillIds.length} / 17
-              </span>
-            </div>
-          </div>
+          {/* Tab 3: Diet */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('diet');
+              audioEngine.playChime();
+            }}
+            title="Diet"
+            aria-label="Diet"
+            className={`p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
+              activeTab === 'diet'
+                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
+                : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <Utensils className="w-5 h-5 stroke-[2.2]" />
+          </button>
 
-          {/* Progress Bar (Visual Only) */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-slate-500 uppercase tracking-wider">Level 1 Progress</span>
-              <span className="text-[#7C3AED] font-black">{progressPercent}%</span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div
-                className="h-full bg-[#7C3AED] rounded-full transition-all duration-500"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-          </div>
+          {/* Tab 4: Community */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('community');
+              audioEngine.playChime();
+            }}
+            title="Community"
+            aria-label="Community"
+            className={`p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
+              activeTab === 'community'
+                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
+                : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <Users className="w-5 h-5 stroke-[2.2]" />
+          </button>
+
+          {/* Tab 5: Profile */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('profile');
+              audioEngine.playChime();
+            }}
+            title="Profile"
+            aria-label="Profile"
+            className={`p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
+              activeTab === 'profile'
+                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
+                : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <UserIcon className="w-5 h-5 stroke-[2.2]" />
+          </button>
+
         </div>
+      </nav>
 
-        {/* TAB 1: TODAY'S WORKOUT & STATS - WORDS ONLY, CLEAN & NO SENTENCES */}
-        {activeTab === 'today' && (
-          <div className="space-y-3.5">
-            {/* AI Body Scan Card (Visuals & Words Only) */}
-            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 border border-purple-200 flex items-center justify-center text-[#7C3AED] shrink-0">
-                  <Camera className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-black text-slate-900">
-                    AI Body Scan
-                  </h4>
-                  <span className="text-xs text-slate-500 font-semibold">
-                    Height • Weight • Macros
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsBodyScanOpen(true)}
-                className="px-4 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-black shadow-sm cursor-pointer"
-              >
-                Scan
-              </button>
-            </div>
+      {/* ---------------------------------------------------- */}
+      {/* GLOBAL KAI MASTERY PRO MODAL */}
+      {/* ---------------------------------------------------- */}
+      <UpgradeProModal
+        isOpen={isUpgradeOpen}
+        onClose={() => setIsUpgradeOpen(false)}
+        userName={user.name || 'Snehith'}
+      />
 
-            {/* Target Skill Card - Pure Words & Visuals */}
-            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-bold text-[#7C3AED] uppercase tracking-wider block">
-                    Level {activeSkill.level} Target
-                  </span>
-                  <h3 className="text-lg font-black text-slate-900 mt-0.5">
-                    {activeSkill.name}
-                  </h3>
-                </div>
-                <span className="px-3 py-1 rounded-lg bg-purple-50 text-[#7C3AED] border border-purple-200 text-xs font-black">
-                  {activeSkill.masteryThreshold}
-                </span>
-              </div>
-
-              {/* Pose Illustration */}
-              <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 p-1">
-                <SkillIllustration
-                  skillId={activeSkill.id}
-                  level={activeSkill.level}
-                  isLocked={activeSkill.level >= 5 && !isProUser}
-                  onUnlockClick={() => setIsPaywallOpen(true)}
-                  className="w-full h-44 bg-white"
-                />
-              </div>
-
-              {/* Muscles Chips */}
-              <div className="flex flex-wrap gap-1.5">
-                {activeSkill.workoutGuide.focusMuscles.map((muscle, i) => (
-                  <span
-                    key={i}
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200"
-                  >
-                    {muscle}
-                  </span>
-                ))}
-              </div>
-
-              {/* Routine Exercises (Words & Sets Only) */}
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                  Foundation Drills:
-                </span>
-                {activeSkill.workoutGuide.foundation.session.exercises.map((ex, i) => (
-                  <div
-                    key={i}
-                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"
-                  >
-                    <span className="text-sm font-bold text-slate-900">
-                      {i + 1}. {ex.name}
-                    </span>
-                    <span className="text-xs font-black text-[#7C3AED]">
-                      {ex.sets} × {ex.dose}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Action Buttons */}
-              <div className="pt-2 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveWorkoutPlan({
-                      title: activeSkill.workoutGuide.foundation.session.title,
-                      phaseName: `Level ${activeSkill.level} Foundation`,
-                      estimatedMinutes: activeSkill.workoutGuide.foundation.session.estimatedMinutes,
-                      exercises: activeSkill.workoutGuide.foundation.session.exercises
-                    });
-                    setIsWorkoutActive(true);
-                  }}
-                  className="flex-1 py-3.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-black text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <Dumbbell className="w-4 h-4 fill-white" />
-                  <span>Start Workout</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('ladder')}
-                  className="px-4 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs transition-all cursor-pointer"
-                >
-                  Ladder
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: SCIENTIFIC SKILL LADDER & SPECIALIZED COMBOS */}
-        {activeTab === 'ladder' && (
-          <div className="space-y-3">
-            {/* Sub-View Switcher Pills */}
-            <div className="p-1 bg-slate-100 rounded-xl flex items-center border border-slate-200">
-              <button
-                onClick={() => setLadderSubView('ladder')}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  ladderSubView === 'ladder'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <Compass className="w-3.5 h-3.5 text-[#7C3AED]" />
-                <span>Single Skill Ladder</span>
-              </button>
-              <button
-                onClick={() => setLadderSubView('combos')}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  ladderSubView === 'combos'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-600" />
-                <span>Multi-Skill Combos</span>
-              </button>
-            </div>
-
-            {ladderSubView === 'ladder' ? (
-              <Suspense fallback={<ComponentFallback text="Loading Scientific Skill Ladder..." />}>
-                <ScientificSkillLadderView
-                  activeSkillId={activeSkill.id}
-                  masteredSkillIds={masteredSkillIds}
-                  onStartSkillWorkout={(skill) => {
-                    setActiveWorkoutPlan({
-                      title: skill.workoutGuide.foundation.session.title,
-                      phaseName: `Level ${skill.level} Foundation`,
-                      estimatedMinutes: skill.workoutGuide.foundation.session.estimatedMinutes,
-                      exercises: skill.workoutGuide.foundation.session.exercises
-                    });
-                    setIsWorkoutActive(true);
-                  }}
-                  onVerifyMastery={handleVerifyMastery}
-                  onRetakeDiagnostic={handleRetakeDiagnostic}
-                />
-              </Suspense>
-            ) : (
-              <Suspense fallback={<ComponentFallback text="Calibrating Multi-Skill Tracks..." />}>
-                <HunterComboTrackView
-                  currentTier={`Rank ${currentRank.rank}`}
-                  onLaunchComboWorkout={(combo: SkillComboTrack) => {
-                    const combinedExercises = [
-                      ...combo.workout.phase1_jointPrep.map((ex) => ({
-                        name: ex.name,
-                        sets: ex.sets,
-                        dose: ex.dose,
-                        rest: ex.rest,
-                        cue: ex.cue
-                      })),
-                      ...combo.workout.phase2_skillAndStrength.map((ex) => ({
-                        name: ex.name,
-                        sets: ex.sets,
-                        dose: ex.dose,
-                        rest: ex.rest,
-                        cue: ex.cue
-                      })),
-                      ...combo.workout.phase3_coreArmor.map((ex) => ({
-                        name: ex.name,
-                        sets: ex.sets,
-                        dose: ex.dose,
-                        rest: ex.rest,
-                        cue: ex.cue
-                      }))
-                    ];
-
-                    setActiveWorkoutPlan({
-                      title: combo.title,
-                      phaseName: `${combo.tier} Specialized Combo`,
-                      estimatedMinutes: 30,
-                      exercises: combinedExercises
-                    });
-                    setIsWorkoutActive(true);
-                  }}
-                />
-              </Suspense>
-            )}
-          </div>
-        )}
-
-        {/* TAB: PERSONALIZED NUTRITION, CALORIE SCANNER & MACROS */}
-        {activeTab === 'nutrition' && (
-          <div className="space-y-3">
-            {/* AI Body Scan Banner CTA */}
-            <div className="p-4 rounded-xl bg-purple-50 text-slate-900 border border-purple-200 shadow-sm flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7C3AED] flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-[#7C3AED]" />
-                  Kinetic Assessment
-                </span>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                  AI Body Scan & Bio-Metrics
-                </h3>
-                <p className="text-[11px] text-slate-600 leading-tight">
-                  Calibrate calories, protein, hydration & daily steps from your height & weight.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsBodyScanOpen(true)}
-                className="px-3.5 py-2 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0 ml-3 flex items-center gap-1.5"
-              >
-                <Camera className="w-3.5 h-3.5" />
-                <span>Body Scan</span>
-              </button>
-            </div>
-
-            {/* Sub-View Switcher Pills */}
-            <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 shadow-sm">
-              <button
-                onClick={() => setNutritionSubView('scanner')}
-                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  nutritionSubView === 'scanner'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Utensils className="w-3.5 h-3.5" />
-                <span>Food Scanner & Swaps</span>
-              </button>
-              <button
-                onClick={() => setNutritionSubView('calculator')}
-                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  nutritionSubView === 'calculator'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Flame className="w-3.5 h-3.5" />
-                <span>Macro Calculator</span>
-              </button>
-            </div>
-
-            {nutritionSubView === 'scanner' ? (
-              <Suspense fallback={<ComponentFallback text="Loading Food & Nutrition Scanner..." />}>
-                <DailyNutritionScanner />
-              </Suspense>
-            ) : (
-              <Suspense fallback={<ComponentFallback text="Calibrating Athlete Macros & Diet..." />}>
-                <NutritionMacroCalculator />
-              </Suspense>
-            )}
-          </div>
-        )}
-
-        {/* TAB: TENDON HYDRATION & WATER TRACKER */}
-        {activeTab === 'hydration' && (
-          <Suspense fallback={<ComponentFallback text="Loading Tendon Hydration Engine..." />}>
-            <HydrationTracker />
-          </Suspense>
-        )}
-
-        {/* TAB 3: FITONOMY-GRADE FORM & MUSCLE LAB + SCIENTIFIC WORKOUT GUIDE */}
-        {activeTab === 'exercises' && (
-          <div className="space-y-4">
-            <Suspense fallback={<ComponentFallback text="Loading Biomechanics & Muscle Lab..." />}>
-              <BiomechanicsMuscleLab
-                initialExerciseId={activeSkill.id}
-                onLaunchWorkout={(_name) => {
-                  setActiveWorkoutPlan(activeSkill.workoutGuide.session);
-                  setIsWorkoutActive(true);
-                }}
-                onTestBenchmark={() => {
-                  setActiveTab('ladder');
-                }}
-              />
-            </Suspense>
-
-            <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-              {/* Guide Phase Switcher */}
-              <div className="p-1 bg-slate-100 rounded-xl flex items-center border border-slate-200">
-                <button
-                  onClick={() => setGuidePhase('foundation')}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                    guidePhase === 'foundation'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
-                  <span>1. Foundation Phase</span>
-                </button>
-                <button
-                  onClick={() => setGuidePhase('peak')}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                    guidePhase === 'peak'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  <Award className="w-3.5 h-3.5 text-[#7C3AED]" />
-                  <span>2. Peak Progression</span>
-                </button>
-              </div>
-
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7C3AED]">
-                  Level {activeSkill.level} • {guidePhase === 'foundation' ? 'Prerequisites & Tendon Conditioning' : 'Peak Skill Progression'}
-                </span>
-                <h3 className="text-base font-bold text-slate-900 mt-0.5">
-                  {guidePhase === 'foundation' ? activeSkill.workoutGuide.foundation.session.title : activeSkill.workoutGuide.session.title}
-                </h3>
-                <p className="text-xs text-slate-500 font-medium mt-1">
-                  {activeSkill.workoutGuide.tagline}
-                </p>
-              </div>
-
-              {/* Why Foundation First Box (if in Foundation) */}
-              {guidePhase === 'foundation' && (
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-amber-600" />
-                    Why Foundation First:
-                  </span>
-                  <p className="text-xs text-slate-700 font-normal leading-relaxed">
-                    {activeSkill.workoutGuide.foundation.whyFoundationFirst}
-                  </p>
-                </div>
-              )}
-
-              {/* Session Exercises */}
-              <div className="space-y-3">
-                <span className="text-xs font-bold text-slate-800 block">
-                  {guidePhase === 'foundation' ? 'Foundation Drills:' : 'Peak Working Sets:'}
-                </span>
-                {(guidePhase === 'foundation'
-                  ? activeSkill.workoutGuide.foundation.session.exercises
-                  : activeSkill.workoutGuide.session.exercises
-                ).map((ex, i) => (
-                  <div key={i} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between">
-                    <div className="space-y-0.5">
-                      <span className="text-xs font-bold text-slate-900 block">
-                        {i + 1}. {ex.name}
-                      </span>
-                      <p className="text-[11px] text-slate-500 font-normal">
-                        {ex.cue}
-                      </p>
-                    </div>
-                    <div className="text-right flex-shrink-0 ml-3">
-                      <span className="text-xs font-bold text-[#7C3AED] block">{ex.sets} sets</span>
-                      <span className="text-[10px] font-medium text-slate-400">{ex.dose}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Progression Steps Breakdown (if in Peak mode) */}
-              {guidePhase === 'peak' && (
-                <div className="pt-2 border-t border-slate-100">
-                  <span className="text-xs font-bold text-slate-800 block mb-2">
-                    Step-by-Step Skill Progression:
-                  </span>
-                  <div className="space-y-1.5">
-                    {activeSkill.workoutGuide.progressionSteps.map((step, i) => (
-                      <div key={i} className="flex items-center gap-2 text-xs text-slate-600 font-medium">
-                        <span className="w-5 h-5 rounded-md bg-purple-50 text-[#7C3AED] text-[10px] font-bold flex items-center justify-center flex-shrink-0 border border-purple-200">
-                          {step.step}
-                        </span>
-                        <span>{step.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 4: STATUS WINDOW, CONSISTENCY MATRIX & LOGS */}
-        {activeTab === 'history' && (
-          <div className="space-y-4">
-            <Suspense fallback={<ComponentFallback text="Calibrating Status Window..." />}>
-              <HunterStatusSheet
-                user={user}
-                totalSessions={stats.totalSessions}
-                masteredCount={masteredSkillIds.length}
-              />
-            </Suspense>
-
-            {/* Consistency Matrix Heatmap */}
-            <Suspense fallback={null}>
-              <ConsistencyHeatmap
-                history={history}
-                streakDays={user.streak_days || 1}
-              />
-            </Suspense>
-
-            <div className="px-2 pt-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7C3AED]">
-                Progress Evidence
-              </span>
-              <h3 className="text-base font-bold text-slate-900">
-                Workout Session Logs ({history.length})
-              </h3>
-            </div>
-
-            {history.length === 0 ? (
-              <div className="bg-white rounded-xl p-6 text-center text-slate-400 text-xs font-medium border border-slate-200">
-                No workouts logged yet. Complete your first session to record proof into SQLite!
-              </div>
-            ) : (
-              history.map((item) => (
-                <div key={item.id} className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">{item.template_name}</h4>
-                    <span className="text-[10px] text-slate-400">{item.completed_at || item.created_at}</span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xs font-bold text-[#7C3AED] block">{item.sets_completed} Sets</span>
-                    <span className="text-[10px] text-slate-500">{Math.round(item.duration_seconds / 60)} min</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-
-        {/* Live Active Workout Screen Overlay */}
-        {isWorkoutActive && (
-          <Suspense fallback={<ComponentFallback text="Initiating Calisthenics Routine..." />}>
-            <ActiveWorkoutScreen
-              stage={{
-                id: activeSkill.id,
-                skillId: activeSkill.id,
-                order: activeSkill.level,
-                name: activeSkill.name,
-                rankTitle: `Level ${activeSkill.level}`,
-                summary: activeSkill.workoutGuide.tagline,
-                entryCriteria: [],
-                exitCriteria: [],
-                focus: activeSkill.workoutGuide.focusMuscles,
-                workoutTemplateId: activeSkill.id,
-                coachReviewed: true
-              }}
-              workoutPlan={activeWorkoutPlan || {
-                title: activeSkill.workoutGuide.foundation.session.title,
-                phaseName: `Level ${activeSkill.level} Foundation`,
-                estimatedMinutes: activeSkill.workoutGuide.foundation.session.estimatedMinutes,
-                exercises: activeSkill.workoutGuide.foundation.session.exercises
-              }}
-              onFinishWorkout={handleFinishWorkout}
-              onCancel={() => {
-                setIsWorkoutActive(false);
-                setActiveWorkoutPlan(null);
-              }}
-            />
-          </Suspense>
-        )}
-
-        {/* Training & Equipment Settings Modal */}
-        {isSettingsOpen && (
-          <Suspense fallback={null}>
-            <TrainingSettingsModal
-              isOpen={isSettingsOpen}
-              onClose={() => setIsSettingsOpen(false)}
-              token={token}
-            />
-          </Suspense>
-        )}
-
-        {/* Anime Hunter Rank Up & Awakening Protocol Modal */}
-        {awakeningData && (
-          <HunterAwakeningModal
-            level={awakeningData.level}
-            unlockedSkillName={awakeningData.skillName}
-            onClose={() => setAwakeningData(null)}
-          />
-        )}
-
-        {/* Dual-Engine Hunter Pro Pass Modal (Cashfree India + Dodo International) */}
-        <HunterProPassModal
-          isOpen={isPaywallOpen}
-          onClose={() => setIsPaywallOpen(false)}
-          customerName={user.name}
-          customerEmail={user.email}
-          onUnlockSuccess={() => {
-            setIsProUser(true);
-          }}
-        />
-
-        {/* AI Kinetic Body Scan Modal */}
-        <BodyScanAssessmentModal
-          isOpen={isBodyScanOpen}
-          onClose={() => setIsBodyScanOpen(false)}
-          onApplyPlan={(_result) => {
-            audioEngine.playSuccessFanfare();
-          }}
-          initialHeightCm={175}
-          initialWeightKg={70}
-        />
-
-      
-        {/* Mobile Bottom Navigation Bar - Horizontal & Symbols ONLY (No Text Under Icons) */}
-        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 shadow-xl">
-          <div className="max-w-[440px] sm:max-w-[460px] mx-auto flex items-center justify-around">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('today');
-                audioEngine.playChime();
-              }}
-              title="Home"
-              aria-label="Home"
-              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
-                activeTab === 'today'
-                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
-                  : 'text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              <Home className="w-5 h-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('ladder');
-                audioEngine.playChime();
-              }}
-              title="Levels"
-              aria-label="Levels"
-              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
-                activeTab === 'ladder'
-                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
-                  : 'text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              <Compass className="w-5 h-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('nutrition');
-                audioEngine.playChime();
-              }}
-              title="Calories & Diet"
-              aria-label="Calories"
-              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
-                activeTab === 'nutrition'
-                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
-                  : 'text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              <Utensils className="w-5 h-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('hydration');
-                audioEngine.playChime();
-              }}
-              title="Water"
-              aria-label="Water"
-              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
-                activeTab === 'hydration'
-                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
-                  : 'text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              <Droplets className="w-5 h-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('exercises');
-                audioEngine.playChime();
-              }}
-              title="Form Lab"
-              aria-label="Form Lab"
-              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
-                activeTab === 'exercises'
-                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
-                  : 'text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              <Dumbbell className="w-5 h-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('history');
-                audioEngine.playChime();
-              }}
-              title="History"
-              aria-label="History"
-              className={`p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
-                activeTab === 'history'
-                  ? 'bg-purple-100 text-[#7C3AED] shadow-sm'
-                  : 'text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              <Trophy className="w-5 h-5" />
-            </button>
-          </div>
-        </nav>
-</div>
     </div>
   );
 };
