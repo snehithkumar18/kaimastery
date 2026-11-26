@@ -26,21 +26,20 @@ function ScreenFallback() {
 }
 
 export function App() {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [unauthView, setUnauthView] = useState<'landing' | 'auth'>(() => {
-    // If URL has ?auth=true or ?login=true or #auth, open auth directly
-    if (
+  const isAppExplicitlyRequested =
+    typeof window !== 'undefined' &&
+    (window.location.search.includes('app') ||
       window.location.search.includes('auth') ||
       window.location.search.includes('login') ||
-      window.location.hash.includes('auth')
-    ) {
-      return 'auth';
-    }
-    return 'landing';
-  });
+      window.location.hash.includes('app') ||
+      window.location.hash.includes('auth'));
+
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(isAppExplicitlyRequested);
 
   useEffect(() => {
+    if (!isAppExplicitlyRequested) return;
+
     // Check if token exists in localStorage
     const savedToken = localStorage.getItem('kai_auth_token');
     if (savedToken) {
@@ -58,7 +57,7 @@ export function App() {
     } else {
       setIsLoading(false);
     }
-  }, []);
+  }, [isAppExplicitlyRequested]);
 
   const handleAuthSuccess = (user: User, token: string) => {
     localStorage.setItem('kai_auth_token', token);
@@ -69,6 +68,15 @@ export function App() {
     localStorage.removeItem('kai_auth_token');
     setCurrentUser(null);
   };
+
+  // If app is not explicitly requested, render ONLY the Master Guide Landing Page (zero contact with the app)
+  if (!isAppExplicitlyRequested) {
+    return (
+      <Suspense fallback={<ScreenFallback />}>
+        <MasterGuideLandingPage />
+      </Suspense>
+    );
+  }
 
   if (isLoading) {
     return <ScreenFallback />;
@@ -84,15 +92,12 @@ export function App() {
       )}
       {currentUser ? (
         <DashboardScreen user={currentUser} onLogout={handleLogout} />
-      ) : unauthView === 'landing' ? (
-        <MasterGuideLandingPage
-          onGoToLogin={() => setUnauthView('auth')}
-          onGoToApp={() => setUnauthView('auth')}
-        />
       ) : (
         <AuthScreen
           onAuthSuccess={handleAuthSuccess}
-          onBackToLanding={() => setUnauthView('landing')}
+          onBackToLanding={() => {
+            window.location.href = '/';
+          }}
         />
       )}
     </Suspense>

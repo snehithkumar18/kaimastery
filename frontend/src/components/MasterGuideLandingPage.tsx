@@ -23,10 +23,7 @@ import { audioEngine } from '../lib/audioEngine';
 import { ALL_COUNTRIES, validatePhoneNumber } from '../content/countryData';
 import type { CountryInfo } from '../content/countryData';
 
-interface MasterGuideLandingPageProps {
-  onGoToApp?: () => void;
-  onGoToLogin?: () => void;
-}
+interface MasterGuideLandingPageProps {}
 
 // Clean small red asterisk for required fields
 const RequiredIndicator: React.FC = () => (
@@ -316,7 +313,7 @@ const TEN_SKILLS: SkillItem[] = [
   }
 ];
 
-export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ onGoToApp }) => {
+export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
@@ -820,20 +817,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = ({ 
                   >
                     <span>📖 Read Online (Instant Mobile Web Reader) ↗</span>
                   </a>
-
-                  {/* Action 3: App Launch */}
-                  <button
-                    onClick={() => {
-                      if (onGoToApp) {
-                        onGoToApp();
-                      } else {
-                        window.location.href = '/';
-                      }
-                    }}
-                    className="w-full py-3 px-4 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-xs tracking-wide flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                  >
-                    <span>Enter Kai Mastery App →</span>
-                  </button>
                 </div>
 
                 {/* Direct Social Links */}
