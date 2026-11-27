@@ -13,6 +13,9 @@ const DashboardScreen = lazy(() =>
 const MasterGuideLandingPage = lazy(() =>
   import('./components/MasterGuideLandingPage').then((module) => ({ default: module.MasterGuideLandingPage }))
 );
+const LogoIntroShowcase = lazy(() =>
+  import('./components/LogoIntroShowcase').then((module) => ({ default: module.LogoIntroShowcase }))
+);
 
 function ScreenFallback() {
   return (
@@ -26,6 +29,11 @@ function ScreenFallback() {
 }
 
 export function App() {
+  const isIntroRequested =
+    typeof window !== 'undefined' &&
+    (window.location.search.includes('intro') ||
+      window.location.search.includes('logo'));
+
   const isAppExplicitlyRequested =
     typeof window !== 'undefined' &&
     (window.location.search.includes('app') ||
@@ -68,6 +76,15 @@ export function App() {
     localStorage.removeItem('kai_auth_token');
     setCurrentUser(null);
   };
+
+  // If intro lab is requested, preview animated logo intro splash screen
+  if (isIntroRequested) {
+    return (
+      <Suspense fallback={<ScreenFallback />}>
+        <LogoIntroShowcase onExit={() => { window.location.href = '/'; }} />
+      </Suspense>
+    );
+  }
 
   // If app is not explicitly requested, render ONLY the Master Guide Landing Page (zero contact with the app)
   if (!isAppExplicitlyRequested) {
