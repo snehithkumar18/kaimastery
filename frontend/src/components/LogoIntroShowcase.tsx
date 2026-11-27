@@ -1,44 +1,55 @@
 import React, { useState, useEffect } from 'react';
-import { RotateCcw, Check, Volume2, VolumeX } from 'lucide-react';
+import { RotateCcw, Check, Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { audioEngine } from '../lib/audioEngine';
 
 interface LogoIntroShowcaseProps {
-  onSelectLogo?: (logoId: string) => void;
+  onSelectLogo?: (logoId: string, colorVariant: string) => void;
   onExit?: () => void;
 }
 
 export const LogoIntroShowcase: React.FC<LogoIntroShowcaseProps> = ({ onSelectLogo, onExit }) => {
-  const [selectedConcept, setSelectedConcept] = useState<'planche_k' | 'kai_kanji' | 'tendon_apex'>('planche_k');
+  const [selectedPose, setSelectedPose] = useState<'planche' | 'handstand'>('planche');
+  const [colorMode, setColorMode] = useState<'white' | 'orange' | 'amber'>('orange');
   const [animationKey, setAnimationKey] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [themeMode, setThemeMode] = useState<'dark' | 'light'>('dark');
 
   const replayAnimation = () => {
     setAnimationKey((prev) => prev + 1);
     if (soundEnabled) {
-      setTimeout(() => audioEngine.playTone(330, 0.15, 'triangle'), 100);
-      setTimeout(() => audioEngine.playTone(554.37, 0.2, 'sawtooth'), 600);
-      setTimeout(() => audioEngine.playSuccessFanfare(), 1200);
+      setTimeout(() => audioEngine.playTone(280, 0.12, 'triangle'), 100);
+      setTimeout(() => audioEngine.playTone(440, 0.18, 'sawtooth'), 550);
+      setTimeout(() => audioEngine.playSuccessFanfare(), 1100);
     }
   };
 
   useEffect(() => {
     replayAnimation();
-  }, [selectedConcept]);
+  }, [selectedPose, colorMode]);
+
+  // Image source mappings based on selection
+  const getImageSrc = () => {
+    const base = selectedPose === 'planche' ? 'kai_planche_press' : 'kai_onearm_handstand';
+    if (colorMode === 'white') {
+      return `/logos/${base}_white_on_black.png`;
+    }
+    if (colorMode === 'orange') {
+      return `/logos/${base}_orange_on_black.png`;
+    }
+    return `/logos/${base}_orange_glow.png`;
+  };
+
+  const currentPoseLabel = selectedPose === 'planche' ? 'Parallette Planche' : 'One-Arm Handstand';
+  const currentColorLabel = colorMode === 'white' ? 'Pure White' : colorMode === 'orange' ? 'Vibrant Orange' : 'Flame Amber';
 
   return (
-    <div className={`min-h-screen w-full flex flex-col justify-between font-sans transition-colors duration-500 select-none ${
-      themeMode === 'dark' ? 'bg-[#090A0F] text-white' : 'bg-white text-slate-900'
-    }`}>
+    <div className="min-h-screen w-full flex flex-col justify-between font-sans bg-[#000000] text-white select-none relative overflow-hidden">
       
-      {/* 1. TOP CONTROLS & SWITCHERS */}
-      <header className={`p-4 border-b flex items-center justify-between z-20 backdrop-blur-md ${
-        themeMode === 'dark' ? 'border-white/10 bg-black/40' : 'border-slate-200 bg-white/80'
-      }`}>
+      {/* 1. TOP HEADER & AUDIO CONTROLS */}
+      <header className="p-4 border-b border-white/10 bg-black/70 backdrop-blur-md flex items-center justify-between z-20">
         <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-full bg-[#DC2626] animate-pulse" />
-          <span className="font-black text-sm tracking-wider uppercase">
-            KAI MASTERY • INTRO LOGO LAB
+          <span className={`w-3 h-3 rounded-full animate-pulse ${colorMode === 'white' ? 'bg-white shadow-[0_0_8px_#fff]' : 'bg-[#FF6B00] shadow-[0_0_8px_#FF6B00]'}`} />
+          <span className="font-black text-sm tracking-widest uppercase">
+            KAI MASTERY • INTRO CINEMA
           </span>
         </div>
 
@@ -47,36 +58,19 @@ export const LogoIntroShowcase: React.FC<LogoIntroShowcaseProps> = ({ onSelectLo
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`p-2 rounded-xl border text-xs font-bold flex items-center gap-1 transition-all ${
-              themeMode === 'dark'
-                ? 'border-white/10 bg-white/5 hover:bg-white/10 text-slate-300'
-                : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'
-            }`}
+            className="p-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold flex items-center gap-1 transition-all"
             title="Toggle Sound"
           >
             {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
-          </button>
-
-          {/* Theme Mode Toggle (Dark / Light) */}
-          <button
-            type="button"
-            onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-black transition-all ${
-              themeMode === 'dark'
-                ? 'border-white/10 bg-white/10 text-amber-300 hover:bg-white/20'
-                : 'border-slate-300 bg-slate-100 text-slate-900 hover:bg-slate-200'
-            }`}
-          >
-            {themeMode === 'dark' ? '☀️ Light Preview' : '🌙 Dark Cinema'}
           </button>
 
           {onExit && (
             <button
               type="button"
               onClick={onExit}
-              className="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-900 hover:bg-slate-300 text-xs font-extrabold transition-all"
+              className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-black transition-all"
             >
-              Exit Lab
+              Exit
             </button>
           )}
         </div>
@@ -85,261 +79,169 @@ export const LogoIntroShowcase: React.FC<LogoIntroShowcaseProps> = ({ onSelectLo
       {/* 2. MAIN CINEMATIC ANIMATION STAGE */}
       <main className="flex-1 flex flex-col items-center justify-center p-6 relative overflow-hidden">
         
-        {/* Ambient Glow Aura */}
-        <div className="absolute w-[450px] h-[450px] bg-red-600/15 rounded-full blur-[140px] pointer-events-none -translate-y-4" />
+        {/* Dynamic Glow Aura */}
+        <div 
+          className={`absolute w-[460px] h-[460px] rounded-full blur-[150px] pointer-events-none transition-all duration-700 ${
+            colorMode === 'white' 
+              ? 'bg-white/10' 
+              : colorMode === 'orange' 
+              ? 'bg-[#FF6B00]/25' 
+              : 'bg-[#FF8800]/30'
+          }`} 
+        />
 
         <div key={animationKey} className="flex flex-col items-center text-center relative z-10 animate-in fade-in zoom-in-95 duration-500">
           
-          {/* ==================================================== */}
-          {/* CONCEPT 1: THE PLANCHE K (ANTI-GRAVITY GLYPH) */}
-          {/* ==================================================== */}
-          {selectedConcept === 'planche_k' && (
-            <div className="relative flex flex-col items-center">
-              {/* Outer Shockwave Ring */}
-              <div className="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
-                <div className="absolute inset-0 rounded-full border-2 border-red-500/40 animate-ping duration-1000 pointer-events-none" />
-                <div className="absolute inset-2 rounded-full border border-red-500/20 pointer-events-none" />
+          {/* Animated Silhouette Container */}
+          <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+            
+            {/* Outer Shockwave Ring */}
+            <div 
+              className={`absolute inset-0 rounded-full border-2 animate-ping duration-1000 pointer-events-none ${
+                colorMode === 'white' ? 'border-white/30' : 'border-[#FF6B00]/40'
+              }`} 
+            />
+            <div 
+              className={`absolute inset-3 rounded-full border pointer-events-none ${
+                colorMode === 'white' ? 'border-white/20' : 'border-[#FF6B00]/25'
+              }`} 
+            />
 
-                {/* SVG Logo Paths with Dash-offset Draw-in */}
-                <svg className="w-36 h-36 sm:w-44 sm:h-44" viewBox="0 0 100 100" fill="none">
-                  {/* Neon Glow Filters */}
-                  <defs>
-                    <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-                      <feMerge>
-                        <feMergeNode in="coloredBlur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-                    <linearGradient id="blade-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#EF4444" />
-                      <stop offset="100%" stopColor="#991B1B" />
-                    </linearGradient>
-                  </defs>
+            {/* Silhouette Image Render */}
+            <img 
+              src={getImageSrc()} 
+              alt={currentPoseLabel}
+              className="w-full h-full object-contain filter drop-shadow-[0_0_24px_rgba(255,107,0,0.35)] animate-in zoom-in-50 duration-700"
+            />
+          </div>
 
-                  {/* 1. Vertical Spine (The Discipline Pillar / Bar) */}
-                  <rect
-                    x="22"
-                    y="14"
-                    width="11"
-                    height="72"
-                    rx="5.5"
-                    className="fill-current text-[#DC2626] animate-in slide-in-from-top-12 duration-700"
-                    style={{ filter: 'url(#neon-glow)' }}
-                  />
-
-                  {/* 2. Top Diagonal Arm (The Planche Lever Angle) */}
-                  <polygon
-                    points="37,47 68,16 82,16 48,53"
-                    className="fill-current text-slate-900 dark:text-white animate-in slide-in-from-right-12 duration-700 delay-300"
-                    fill={themeMode === 'dark' ? '#FFFFFF' : '#111827'}
-                  />
-
-                  {/* 3. Bottom Diagonal Arm (The Anti-Gravity Foundation) */}
-                  <polygon
-                    points="44,48 78,84 64,84 35,53"
-                    className="fill-current text-[#DC2626] animate-in slide-in-from-bottom-12 duration-700 delay-500"
-                    style={{ filter: 'url(#neon-glow)' }}
-                  />
-
-                  {/* 4. Center Core Pivot Ring */}
-                  <circle
-                    cx="41"
-                    cy="50.5"
-                    r="4"
-                    className="fill-white stroke-2 stroke-[#DC2626] animate-in zoom-in-50 duration-500 delay-700"
-                  />
-                </svg>
-              </div>
-
-              {/* Title & Tagline Reveal */}
-              <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-700">
-                <h1 className="text-3xl sm:text-4xl font-black tracking-[0.3em] uppercase leading-none">
-                  KAI<span className="text-[#DC2626] ml-2">MASTERY</span>
-                </h1>
-                <div className="flex items-center justify-center gap-3 mt-3 text-xs font-bold tracking-[0.25em] text-slate-400 uppercase">
-                  <span>DEFY GRAVITY</span>
-                  <span>•</span>
-                  <span>TENDON ARMOR</span>
-                </div>
-              </div>
+          {/* Title & Tagline Reveal */}
+          <div className="mt-8 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-500">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-[0.3em] uppercase leading-none">
+              KAI<span className={`ml-2 transition-colors duration-300 ${colorMode === 'white' ? 'text-white' : 'text-[#FF6B00]'}`}>MASTERY</span>
+            </h1>
+            <div className="flex items-center justify-center gap-3 mt-3.5 text-xs font-black tracking-[0.28em] text-slate-400 uppercase">
+              <span>DEFY GRAVITY</span>
+              <span>•</span>
+              <span className={colorMode === 'orange' ? 'text-[#FF6B00]' : 'text-white'}>BODYWEIGHT MASTERY</span>
             </div>
-          )}
-
-          {/* ==================================================== */}
-          {/* CONCEPT 2: THE KAI CORE (KANJI AWAKENING 改) */}
-          {/* ==================================================== */}
-          {selectedConcept === 'kai_kanji' && (
-            <div className="relative flex flex-col items-center">
-              <div className="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
-                {/* Dual Interlocking Calisthenics Rings Rotating */}
-                <div className="absolute w-44 h-44 rounded-full border-2 border-dashed border-red-500/40 animate-spin duration-[15000ms]" />
-                <div className="absolute w-36 h-36 rounded-full border border-red-500/30" />
-
-                <svg className="w-36 h-36 sm:w-44 sm:h-44" viewBox="0 0 100 100" fill="none">
-                  {/* Geometric Kanji Seal "KAI" (改 - Evolution / Breakthrough) */}
-                  <path
-                    d="M 28,26 L 44,26 M 36,20 L 36,44 M 26,44 L 46,44"
-                    stroke="#DC2626"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    className="animate-in slide-in-from-left duration-700"
-                  />
-                  <path
-                    d="M 68,18 L 56,40 L 78,40 M 64,40 L 64,82 M 52,60 L 76,82"
-                    stroke={themeMode === 'dark' ? '#FFFFFF' : '#111827'}
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    className="animate-in slide-in-from-right duration-700 delay-300"
-                  />
-                  <circle cx="50" cy="50" r="42" stroke="#DC2626" strokeWidth="2" strokeDasharray="6 4" />
-                </svg>
-              </div>
-
-              <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-700">
-                <h1 className="text-3xl sm:text-4xl font-black tracking-[0.3em] uppercase leading-none">
-                  KAI<span className="text-[#DC2626] ml-2">MASTERY</span>
-                </h1>
-                <div className="flex items-center justify-center gap-3 mt-3 text-xs font-bold tracking-[0.25em] text-slate-400 uppercase">
-                  <span>EVOLUTION</span>
-                  <span>•</span>
-                  <span>DISCIPLINE</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ==================================================== */}
-          {/* CONCEPT 3: THE TENDON APEX (DELTA BLADE) */}
-          {/* ==================================================== */}
-          {selectedConcept === 'tendon_apex' && (
-            <div className="relative flex flex-col items-center">
-              <div className="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
-                <svg className="w-36 h-36 sm:w-44 sm:h-44" viewBox="0 0 100 100" fill="none">
-                  {/* Ascending Chevron / Delta Shield */}
-                  <polygon
-                    points="50,15 88,80 72,80 50,42 28,80 12,80"
-                    fill="url(#apex-grad)"
-                    className="animate-in slide-in-from-bottom duration-700"
-                  />
-                  {/* Negative Space Planche Cross */}
-                  <line x1="32" y1="58" x2="68" y2="58" stroke={themeMode === 'dark' ? '#090A0F' : '#FFFFFF'} strokeWidth="5" strokeLinecap="round" />
-                  <circle cx="50" cy="58" r="4" fill="#DC2626" />
-
-                  <defs>
-                    <linearGradient id="apex-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#DC2626" />
-                      <stop offset="100%" stopColor="#1E1B4B" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
-
-              <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-700">
-                <h1 className="text-3xl sm:text-4xl font-black tracking-[0.3em] uppercase leading-none">
-                  KAI<span className="text-[#DC2626] ml-2">MASTERY</span>
-                </h1>
-                <div className="flex items-center justify-center gap-3 mt-3 text-xs font-bold tracking-[0.25em] text-slate-400 uppercase">
-                  <span>APEX STRENGTH</span>
-                  <span>•</span>
-                  <span>ISOMETRIC PEAK</span>
-                </div>
-              </div>
-            </div>
-          )}
-
+          </div>
         </div>
 
         {/* Replay Floating Button */}
         <button
           type="button"
           onClick={replayAnimation}
-          className={`mt-10 py-2.5 px-5 rounded-full border text-xs font-extrabold flex items-center gap-2 shadow-lg hover:scale-103 transition-all cursor-pointer ${
-            themeMode === 'dark'
-              ? 'border-white/20 bg-white/10 hover:bg-white/20 text-white'
-              : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-900'
-          }`}
+          className="mt-10 py-2.5 px-6 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold flex items-center gap-2 shadow-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-[#DC2626]" />
+          <RotateCcw className={`w-3.5 h-3.5 ${colorMode === 'white' ? 'text-white' : 'text-[#FF6B00]'}`} />
           <span>Replay Intro Animation</span>
         </button>
       </main>
 
-      {/* 3. BOTTOM CONCEPT SELECTOR */}
-      <footer className={`p-5 border-t z-20 backdrop-blur-md ${
-        themeMode === 'dark' ? 'border-white/10 bg-black/50' : 'border-slate-200 bg-slate-50'
-      }`}>
-        <div className="max-w-md mx-auto">
-          <div className="text-center mb-3">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400">
-              Select Logo Concept to Preview Intro
+      {/* 3. CONTROLS: POSE & COLOR SELECTION */}
+      <footer className="p-5 border-t border-white/10 bg-black/80 backdrop-blur-md z-20">
+        <div className="max-w-xl mx-auto space-y-4">
+          
+          {/* Row 1: Pose Chooser */}
+          <div>
+            <span className="text-[11px] font-black uppercase tracking-widest text-slate-400 block text-center mb-2">
+              1. Choose Calisthenics Silhouette
             </span>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedPose('planche')}
+                className={`py-3 px-4 rounded-2xl border flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+                  selectedPose === 'planche'
+                    ? 'border-[#FF6B00] bg-[#FF6B00]/15 text-white shadow-lg shadow-[#FF6B00]/20 font-black'
+                    : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'
+                }`}
+              >
+                <span className="text-lg">⚡</span>
+                <div className="text-left">
+                  <div className="text-xs font-extrabold">Parallette Planche</div>
+                  <div className="text-[10px] text-slate-400">Horizontal Power</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedPose('handstand')}
+                className={`py-3 px-4 rounded-2xl border flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+                  selectedPose === 'handstand'
+                    ? 'border-[#FF6B00] bg-[#FF6B00]/15 text-white shadow-lg shadow-[#FF6B00]/20 font-black'
+                    : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'
+                }`}
+              >
+                <span className="text-lg">🖐️</span>
+                <div className="text-left">
+                  <div className="text-xs font-extrabold">One-Arm Handstand</div>
+                  <div className="text-[10px] text-slate-400">Vertical Balance</div>
+                </div>
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 mb-4">
-            {/* Concept 1 */}
-            <button
-              type="button"
-              onClick={() => setSelectedConcept('planche_k')}
-              className={`p-3 rounded-2xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
-                selectedConcept === 'planche_k'
-                  ? 'border-[#DC2626] bg-red-500/10 shadow-md scale-102 font-black'
-                  : themeMode === 'dark'
-                  ? 'border-white/10 bg-white/5 hover:bg-white/10 text-slate-400'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-              }`}
-            >
-              <span className="text-xl mb-1">⚡</span>
-              <span className="text-xs font-extrabold">1. Planche K</span>
-              <span className="text-[10px] text-slate-400 font-bold">Recommended</span>
-            </button>
+          {/* Row 2: Color Palette Chooser */}
+          <div>
+            <span className="text-[11px] font-black uppercase tracking-widest text-slate-400 block text-center mb-2">
+              2. Choose Silhouette Color (On Pure Black)
+            </span>
+            <div className="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setColorMode('white')}
+                className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  colorMode === 'white'
+                    ? 'border-white bg-white/20 text-white font-black ring-2 ring-white/30'
+                    : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'
+                }`}
+              >
+                <span className="w-3.5 h-3.5 rounded-full bg-white border border-slate-300" />
+                <span className="text-xs font-bold">White</span>
+              </button>
 
-            {/* Concept 2 */}
-            <button
-              type="button"
-              onClick={() => setSelectedConcept('kai_kanji')}
-              className={`p-3 rounded-2xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
-                selectedConcept === 'kai_kanji'
-                  ? 'border-[#DC2626] bg-red-500/10 shadow-md scale-102 font-black'
-                  : themeMode === 'dark'
-                  ? 'border-white/10 bg-white/5 hover:bg-white/10 text-slate-400'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-              }`}
-            >
-              <span className="text-xl mb-1">改</span>
-              <span className="text-xs font-extrabold">2. KAI Seal</span>
-              <span className="text-[10px] text-slate-400 font-bold">Kanji Core</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setColorMode('orange')}
+                className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  colorMode === 'orange'
+                    ? 'border-[#FF6B00] bg-[#FF6B00]/25 text-white font-black ring-2 ring-[#FF6B00]/40'
+                    : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'
+                }`}
+              >
+                <span className="w-3.5 h-3.5 rounded-full bg-[#FF6B00]" />
+                <span className="text-xs font-bold">Orange</span>
+              </button>
 
-            {/* Concept 3 */}
-            <button
-              type="button"
-              onClick={() => setSelectedConcept('tendon_apex')}
-              className={`p-3 rounded-2xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
-                selectedConcept === 'tendon_apex'
-                  ? 'border-[#DC2626] bg-red-500/10 shadow-md scale-102 font-black'
-                  : themeMode === 'dark'
-                  ? 'border-white/10 bg-white/5 hover:bg-white/10 text-slate-400'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-              }`}
-            >
-              <span className="text-xl mb-1">▲</span>
-              <span className="text-xs font-extrabold">3. Tendon Apex</span>
-              <span className="text-[10px] text-slate-400 font-bold">Delta Wing</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setColorMode('amber')}
+                className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  colorMode === 'amber'
+                    ? 'border-[#FFA000] bg-[#FFA000]/25 text-white font-black ring-2 ring-[#FFA000]/40'
+                    : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#FFA000]" />
+                <span className="text-xs font-bold">Flame Glow</span>
+              </button>
+            </div>
           </div>
 
           {/* Confirm Button */}
           {onSelectLogo && (
             <button
               type="button"
-              onClick={() => onSelectLogo(selectedConcept)}
-              className="w-full py-3.5 rounded-2xl bg-[#DC2626] hover:bg-red-700 active:scale-98 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-red-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              onClick={() => onSelectLogo(selectedPose, colorMode)}
+              className="w-full py-3.5 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] active:scale-98 text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#FF6B00]/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Check className="w-4 h-4 stroke-[3]" />
-              <span>Lock This Logo For App Intro & Branding</span>
+              <span>Select {currentPoseLabel} ({currentColorLabel}) For Official App Intro</span>
             </button>
           )}
+
         </div>
       </footer>
     </div>
