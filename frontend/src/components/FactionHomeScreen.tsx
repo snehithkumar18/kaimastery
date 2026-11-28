@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Bell,
   Moon,
-  Sun,
   HelpCircle,
   Edit2,
   ChevronRight,
@@ -12,9 +11,12 @@ import {
   Plus,
   Crown,
   Dumbbell,
-  ArrowRight
+  Play,
+  History,
+  Shield
 } from 'lucide-react';
 import type { User } from '../types';
+import { audioEngine } from '../lib/audioEngine';
 
 interface FactionHomeScreenProps {
   user: User;
@@ -30,236 +32,277 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   onOpenUpgradeModal,
 }) => {
   const [workoutMode, setWorkoutMode] = useState<'Home' | 'Park'>('Home');
-  const [selectedDayIdx, setSelectedDayIdx] = useState(3); // Thursday default
+  const [selectedDayIdx, setSelectedDayIdx] = useState(3); // Thursday / Today
   const [waterLiters, setWaterLiters] = useState(1.25);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [todayActivityPage, setTodayActivityPage] = useState(0); // 0 to 8 (9 dots)
+  const [skillsPage, setSkillsPage] = useState(0); // 0 to 3 (4 dots)
 
-  // Generate 7 days for the current week ribbon
+  // 7-Day Date Strip (#17, #18)
   const weekDays = [
-    { day: 'Mon', date: 23, count: 1 },
-    { day: 'Tue', date: 24, count: 1 },
-    { day: 'Wed', date: 25, count: 0 },
-    { day: 'Thu', date: 26, count: 0, isToday: true },
-    { day: 'Fri', date: 27, count: 0 },
-    { day: 'Sat', date: 28, count: 0 },
-    { day: 'Sun', date: 29, count: 0 },
+    { day: 'Mon', date: 20, isCompleted: true },
+    { day: 'Tue', date: 21, isCompleted: true },
+    { day: 'Wed', date: 22, isCompleted: false },
+    { day: 'Thu', date: 23, isToday: true, isCompleted: false },
+    { day: 'Fri', date: 24, isFuture: true, isCompleted: false },
+    { day: 'Sat', date: 25, isFuture: true, isCompleted: false },
+    { day: 'Sun', date: 26, isFuture: true, isCompleted: false },
   ];
 
-  const handleAddWater = () => {
-    setWaterLiters((prev) => Math.min(4.0, Number((prev + 0.25).toFixed(2))));
+  const handleAddWater = (amount = 0.25) => {
+    audioEngine.playTone(480, 0.1, 'sine');
+    setWaterLiters((prev) => Math.min(4.0, Number((prev + amount).toFixed(2))));
   };
 
   const waterPercent = Math.min(100, Math.round((waterLiters / 3.0) * 100));
 
+  // Body Parts & Calisthenics Skills Carousel Pages (#20–#24)
+  const skillPages = [
+    // Page 1: Push / Dips Base
+    [
+      { name: 'PUSH BASE', sub: 'Push / Dip Base', icon: '🛡️', level: 'Level 1' },
+      { name: 'PULL LAT', sub: 'Pull & Lever Lat', icon: '🦅', level: 'Level 2' },
+      { name: 'SHOULDER', sub: 'Handstand Press', icon: '⚡', level: 'Level 3' },
+    ],
+    // Page 2: Aerial & Balance Levers
+    [
+      { name: 'HANDSTAND', sub: 'Vertical Balance', icon: '🖐️', level: 'Level 2' },
+      { name: 'MUSCLE-UP', sub: 'Bar Surge Transition', icon: '⚡', level: 'Level 3' },
+      { name: 'HUMAN FLAG', sub: 'Lateral Core Tension', icon: '🚩', level: 'Level 4' },
+    ],
+    // Page 3: Apex Straight-Arm Levers
+    [
+      { name: 'PLANCHE', sub: 'Anti-Gravity Push', icon: '🤸', level: 'Level 4' },
+      { name: 'FRONT LEVER', sub: 'Straight-Arm Pull', icon: '🧗', level: 'Level 4' },
+      { name: 'BACK LEVER', sub: 'Shoulder Tendon Armor', icon: '🦅', level: 'Level 3' },
+    ],
+    // Page 4: Gymnastic Apex & Mobility
+    [
+      { name: 'IRON CROSS', sub: 'Ring Apex Hold', icon: '⭕', level: 'Level 5' },
+      { name: 'V-SIT', sub: 'Active Compression', icon: '📐', level: 'Level 3' },
+      { name: 'PISTOL SQUAT', sub: 'Unilateral Tension', icon: '🦵', level: 'Level 2' },
+    ],
+  ];
+
   return (
-    <div className="w-full max-w-lg mx-auto bg-white min-h-screen pb-28 font-sans text-slate-900 select-none">
+    <div
+      className={`w-full max-w-[430px] mx-auto min-h-screen pb-32 font-sans select-none transition-colors duration-200 ${
+        isDarkMode ? 'bg-[#0F172A] text-[#F8FAFC]' : 'bg-[#F7F7F7] text-[#111111]'
+      }`}
+    >
       
-      {/* 1. TOP HEADER */}
-      <header className="px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-30 border-b border-slate-100">
+      {/* ---------------------------------------------------- */}
+      {/* 1. STICKY TOP HEADER (#17, #46)                      */}
+      {/* ---------------------------------------------------- */}
+      <header
+        className={`px-4 pt-3 pb-3 flex items-center justify-between sticky top-0 z-30 border-b backdrop-blur-md transition-colors ${
+          isDarkMode
+            ? 'bg-[#0F172A]/90 border-slate-800'
+            : 'bg-[#F7F7F7]/90 border-slate-200/80'
+        }`}
+      >
         <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-            Hey, {user.name || 'Warrior'} 👋
+          <h1
+            className={`text-[22px] font-bold tracking-tight flex items-center gap-1.5 ${
+              isDarkMode ? 'text-white' : 'text-[#111111]'
+            }`}
+          >
+            Hey, {user.name || 'Snehith'} 👋
           </h1>
           <button
             type="button"
-            onClick={() => setWorkoutMode(workoutMode === 'Home' ? 'Park' : 'Home')}
-            className="flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+            onClick={() => {
+              setWorkoutMode(workoutMode === 'Home' ? 'Park' : 'Home');
+              audioEngine.playTone(320, 0.08, 'sine');
+            }}
+            className="flex items-center gap-1.5 text-[13px] font-medium text-[#9A9A9A] hover:text-slate-700 transition-colors cursor-pointer mt-0.5"
           >
-            <span>Workout Mode: {workoutMode} Calisthenics</span>
-            <Edit2 className="w-3 h-3 text-slate-400" />
+            <span>Workout Mode: {workoutMode}</span>
+            <Edit2 className="w-3.5 h-3.5 text-slate-400" />
           </button>
         </div>
 
-        {/* Top Right Quick Controls */}
-        <div className="flex items-center gap-2.5">
+        {/* Top Right: Bell, Dark Pill Toggle, Help Circle */}
+        <div className="flex items-center gap-2">
+          {/* Bell Icon */}
           <button
             type="button"
-            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 relative transition-colors"
+            onClick={() => audioEngine.playTone(400, 0.1, 'sine')}
+            className={`w-9 h-9 rounded-full flex items-center justify-center relative cursor-pointer shadow-xs transition-colors ${
+              isDarkMode ? 'bg-slate-800 text-slate-200' : 'bg-white text-slate-700 border border-[#E5E5E5]'
+            }`}
+            aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
-            <span className="w-2 h-2 rounded-full bg-[#DC2626] absolute top-2 right-2 ring-2 ring-white" />
+            <span className="w-2 h-2 rounded-full bg-[#ED1C24] absolute top-2 right-2 ring-2 ring-white" />
           </button>
 
+          {/* Dark Pill Toggle (Navy with moon & stars) (#17, #46) */}
           <button
             type="button"
-            onClick={() => setIsDarkMode(!isDarkMode)}
-            className="px-2.5 py-1.5 rounded-full bg-slate-900 text-white flex items-center gap-1.5 text-xs font-bold shadow-xs hover:bg-black transition-colors"
+            onClick={() => {
+              setIsDarkMode(!isDarkMode);
+              audioEngine.playTone(isDarkMode ? 350 : 500, 0.1, 'sine');
+            }}
+            className="h-8 px-2.5 rounded-full bg-[#1E293B] border border-slate-700 flex items-center gap-1.5 cursor-pointer shadow-xs transition-all hover:scale-105"
+            title="Toggle Light / Dark Mode"
           >
-            {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-300" /> : <Moon className="w-3.5 h-3.5" />}
+            <Moon className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+            <span className="text-[11px] font-bold text-amber-200">✨</span>
           </button>
 
+          {/* Help Circle */}
           <button
             type="button"
-            onClick={() => alert('KAI Mastery Help: Complete 1 full skill workout daily to advance along the 17-tier tendon ladder.')}
-            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors"
+            onClick={() => alert('KAI MASTERY: Train 1 skill progression daily to unlock the next calisthenics tier.')}
+            className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shadow-xs transition-colors ${
+              isDarkMode ? 'bg-slate-800 text-slate-200' : 'bg-white text-slate-700 border border-[#E5E5E5]'
+            }`}
+            aria-label="Help"
           >
             <HelpCircle className="w-4 h-4" />
           </button>
         </div>
       </header>
 
-      <div className="px-5 space-y-6 pt-4">
+      {/* ---------------------------------------------------- */}
+      {/* MAIN FEED CONTENT                                    */}
+      {/* ---------------------------------------------------- */}
+      <div className="px-4 space-y-6 pt-4">
 
-        {/* 2. CHALLENGES CAROUSEL */}
+        {/* ---------------------------------------------------- */}
+        {/* 2. CHALLENGES CAROUSEL (#17)                         */}
+        {/* Full-bleed gradient cards with '30Days' + 'PRO' pill */}
+        {/* ---------------------------------------------------- */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-black text-slate-900 tracking-tight">
-              Skill Accelerators
+            <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+              Challenges
             </h2>
             <button
               type="button"
               onClick={onGoToWorkouts}
-              className="text-xs font-extrabold text-[#DC2626] hover:underline"
+              className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
             </button>
           </div>
 
-          <div className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
-            {/* Tier 4 Card: Planche & Iron Cross */}
-            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-black via-slate-900 to-black border border-[#FF6B00]/30 text-white shadow-xl shadow-[#FF6B00]/15 relative overflow-hidden flex flex-col justify-between shrink-0">
+          <div className="flex gap-3.5 overflow-x-auto no-scrollbar pb-1 snap-x">
+            {/* Challenge Card 1: 30-Day First Pull-Up */}
+            <div className="min-w-[290px] sm:min-w-[310px] p-5 rounded-[24px] bg-gradient-to-br from-[#111111] via-[#1E1E1E] to-[#0A0A0A] text-white shadow-lg relative overflow-hidden flex flex-col justify-between shrink-0 snap-start border border-white/10">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FF6B00]/20 text-[#FF6B00] border border-[#FF6B00]/30">
-                  TIERS 13–17
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-xs">
+                  30Days
                 </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#FF6B00] text-black shadow-xs">
-                  APEX GODS
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#ED1C24] text-white shadow-xs">
+                  PRO
                 </span>
               </div>
 
               <div className="my-5">
-                <h3 className="text-xl font-black leading-tight tracking-tight">
-                  FULL PLANCHE &<br />IRON CROSS
+                <h3 className="text-[18px] font-bold uppercase leading-tight tracking-tight">
+                  30-DAY FIRST PULL-UP<br />ACCELERATOR
                 </h3>
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mt-2">
-                  <span>Anti-Gravity Levers</span>
-                  <span className="text-[#FF6B00] font-black">Level 13+</span>
+                <div className="flex items-center justify-between text-[12px] text-gray-400 mt-3 mb-1">
+                  <span>30 Days Left</span>
+                  <span className="font-bold text-white">0.00%</span>
                 </div>
-                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
-                  <div className="bg-[#FF6B00] h-full w-[25%]" />
+                <div className="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
+                  <div className="bg-[#2563EB] h-full w-[4%]" />
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onGoToWorkouts}
-                className="w-full py-2.5 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] text-black font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
+                className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
               >
-                Train Apex Tier →
+                START
               </button>
             </div>
 
-            {/* Tier 3 Card: Muscle-Up & Back Lever */}
-            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-orange-950/40 to-black border border-orange-500/20 text-white shadow-xl relative overflow-hidden flex flex-col justify-between shrink-0">
+            {/* Challenge Card 2: 45-Day Freestanding Handstand */}
+            <div className="min-w-[290px] sm:min-w-[310px] p-5 rounded-[24px] bg-gradient-to-br from-[#1E1B4B] via-[#0F172A] to-[#020617] text-white shadow-lg relative overflow-hidden flex flex-col justify-between shrink-0 snap-start border border-indigo-500/20">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400">
-                  TIERS 9–12
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-xs">
+                  45Days
                 </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-500 text-black shadow-xs">
-                  BREAKERS
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#ED1C24] text-white shadow-xs">
+                  PRO
                 </span>
               </div>
 
               <div className="my-5">
-                <h3 className="text-xl font-black leading-tight tracking-tight">
-                  BAR MUSCLE-UP &<br />BACK LEVER
+                <h3 className="text-[18px] font-bold uppercase leading-tight tracking-tight">
+                  45-DAY FREESTANDING<br />HANDSTAND MASTERY
                 </h3>
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mt-2">
-                  <span>Explosive Transition</span>
-                  <span className="text-orange-400 font-black">Level 9+</span>
+                <div className="flex items-center justify-between text-[12px] text-gray-400 mt-3 mb-1">
+                  <span>45 Days Left</span>
+                  <span className="font-bold text-white">0.00%</span>
                 </div>
-                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
-                  <div className="bg-orange-500 h-full w-[50%]" />
+                <div className="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
+                  <div className="bg-[#6C5CE7] h-full w-[0%]" />
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onGoToWorkouts}
-                className="w-full py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
+                className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
               >
-                Train Breakers Tier →
+                START
               </button>
             </div>
 
-            {/* Tier 2 Card: Handstand & Dips */}
-            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-blue-950 via-slate-900 to-black border border-blue-500/20 text-white shadow-xl relative overflow-hidden flex flex-col justify-between shrink-0">
+            {/* Challenge Card 3: 60-Day Full Planche Power */}
+            <div className="min-w-[290px] sm:min-w-[310px] p-5 rounded-[24px] bg-gradient-to-br from-[#450A0A] via-[#1C1917] to-[#0A0A0A] text-white shadow-lg relative overflow-hidden flex flex-col justify-between shrink-0 snap-start border border-red-500/20">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400">
-                  TIERS 5–8
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-xs">
+                  60Days
                 </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-500 text-white shadow-xs">
-                  ASCENDED
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#ED1C24] text-white shadow-xs">
+                  PRO
                 </span>
               </div>
 
               <div className="my-5">
-                <h3 className="text-xl font-black leading-tight tracking-tight">
-                  HANDSTAND &<br />PARALLEL DIPS
+                <h3 className="text-[18px] font-bold uppercase leading-tight tracking-tight">
+                  60-DAY PLANCHE &<br />GRAVITY BREAKER
                 </h3>
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mt-2">
-                  <span>Vertical Balance</span>
-                  <span className="text-blue-400 font-black">Level 5+</span>
+                <div className="flex items-center justify-between text-[12px] text-gray-400 mt-3 mb-1">
+                  <span>60 Days Left</span>
+                  <span className="font-bold text-white">0.00%</span>
                 </div>
-                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
-                  <div className="bg-blue-500 h-full w-[65%]" />
+                <div className="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
+                  <div className="bg-[#ED1C24] h-full w-[0%]" />
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onGoToWorkouts}
-                className="w-full py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
+                className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
               >
-                Train Ascended Tier →
-              </button>
-            </div>
-
-            {/* Tier 1 Card: Foundation Monks */}
-            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-red-950 via-slate-900 to-black border border-red-500/20 text-white shadow-xl relative overflow-hidden flex flex-col justify-between shrink-0">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400">
-                  TIERS 1–4
-                </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#DC2626] text-white shadow-xs">
-                  MONKS
-                </span>
-              </div>
-
-              <div className="my-5">
-                <h3 className="text-xl font-black leading-tight tracking-tight">
-                  CROW POSE &<br />STRICT PUSH-UPS
-                </h3>
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mt-2">
-                  <span>Tendon Hardening</span>
-                  <span className="text-red-400 font-black">Level 1+</span>
-                </div>
-                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
-                  <div className="bg-[#DC2626] h-full w-[90%]" />
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={onGoToWorkouts}
-                className="w-full py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
-              >
-                Train Monks Tier →
+                START
               </button>
             </div>
           </div>
         </div>
 
-        {/* 3. WEEKLY DATE RIBBON */}
+        {/* ---------------------------------------------------- */}
+        {/* 3. DAILY FITNESS REPORT WEEK STRIP (#17, #18)        */}
+        {/* Completed days = red ring; Today = black solid tile  */}
+        {/* ---------------------------------------------------- */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-black text-slate-900 tracking-tight">
+            <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
               Daily Fitness Report
             </h2>
             <button
               type="button"
               onClick={onGoToWorkouts}
-              className="text-xs font-extrabold text-[#DC2626] hover:underline"
+              className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
             </button>
@@ -273,67 +316,80 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                   key={d.day}
                   type="button"
                   onClick={() => setSelectedDayIdx(idx)}
-                  className={`py-3 rounded-2xl flex flex-col items-center justify-center transition-all cursor-pointer ${
+                  className={`py-3 rounded-[20px] flex flex-col items-center justify-center transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-black text-white shadow-md scale-103'
-                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70'
+                      ? 'bg-[#111111] text-white shadow-md scale-[1.02]'
+                      : isDarkMode
+                      ? 'bg-[#1E293B] text-slate-300 border border-slate-700/60'
+                      : 'bg-white text-slate-700 border border-[#E5E5E5] shadow-xs'
                   }`}
                 >
-                  <span className={`text-[11px] font-bold ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
+                  <span className={`text-[11px] font-medium ${isSelected ? 'text-gray-300' : 'text-[#9A9A9A]'}`}>
                     {d.day}
                   </span>
-                  <span className={`text-base font-black mt-0.5 ${
-                    !isSelected && d.count > 0 ? 'w-6 h-6 rounded-full border border-[#DC2626] text-[#DC2626] flex items-center justify-center' : ''
-                  }`}>
-                    {d.date}
-                  </span>
+                  
+                  {/* Date Number: Red ring if completed in past, plain otherwise */}
+                  <div className="mt-1 flex items-center justify-center">
+                    {d.isCompleted && !isSelected ? (
+                      <span className="w-7 h-7 rounded-full border-2 border-[#ED1C24] text-[#ED1C24] font-bold text-[13px] flex items-center justify-center">
+                        {d.date}
+                      </span>
+                    ) : (
+                      <span className={`text-[14px] font-bold ${isSelected ? 'text-white' : ''}`}>
+                        {d.date}
+                      </span>
+                    )}
+                  </div>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 4. TODAY WORKOUT HERO CARD */}
-        <div className="p-5 rounded-3xl bg-slate-50 border border-slate-200/90 shadow-sm relative overflow-hidden">
+        {/* ---------------------------------------------------- */}
+        {/* 4. TODAY WORKOUT HERO CARD (#18)                     */}
+        {/* Purple Start button, concentric rings bg, metrics    */}
+        {/* ---------------------------------------------------- */}
+        <div
+          className={`p-5 rounded-[24px] border shadow-xs relative overflow-hidden ${
+            isDarkMode
+              ? 'bg-[#1E293B] border-slate-700/80'
+              : 'bg-white border-[#E5E5E5]'
+          }`}
+        >
+          {/* Top Label & Progress Pill */}
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
-              Today's Calisthenics
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] bg-purple-50 px-2.5 py-0.5 rounded-full">
+              TODAY'S WORKOUT
             </span>
-            <span className="text-xs font-extrabold text-slate-700 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full shadow-xs">
-              0 / 8 Skills
+            <span className="text-[12px] font-bold text-[#6C5CE7] bg-purple-50 px-2.5 py-0.5 rounded-full">
+              0 / 8
             </span>
           </div>
 
-          <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center justify-between mt-1">
             <div>
-              <h3 className="text-xl font-black text-slate-900 tracking-tight">
+              <h3 className={`text-[20px] font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
                 {workoutMode} Calisthenics
               </h3>
-              <div className="flex items-center gap-1.5 mt-1">
-                <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-extrabold">
-                  📊 Intermediate
+              <div className="flex items-center gap-2 mt-1">
+                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                  📊 Advanced
                 </span>
-                <span className="text-xs text-slate-500 font-semibold">
-                  Tendon Armor & Pull Overload
+                <span className="text-[12px] text-[#9A9A9A]">
+                  Shoulder Tendon Armor & Push-Up
                 </span>
               </div>
             </div>
 
-            {/* Visual Thumbnail */}
-            <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-xs overflow-hidden">
-              <img
-                src="/poses/kai_pushup_loop.gif"
-                alt="Calisthenics workout"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
+            {/* Workout Illustration / Thumbnail */}
+            <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-3xl shadow-xs shrink-0">
+              🤸
             </div>
           </div>
 
-          {/* Metrics Row */}
-          <div className="flex items-center gap-3 my-4 text-xs font-bold text-slate-700 border-t border-slate-200/60 pt-3">
+          {/* Info Row: 35 Min · 8 Exercises · 211 kcal */}
+          <div className="flex items-center gap-3 my-4 text-[12px] font-medium text-slate-500 border-t border-slate-100 pt-3">
             <span className="flex items-center gap-1">
               <Timer className="w-3.5 h-3.5 text-blue-600" />
               <span>35 Min</span>
@@ -341,7 +397,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             <span>•</span>
             <span className="flex items-center gap-1">
               <Dumbbell className="w-3.5 h-3.5 text-purple-600" />
-              <span>8 Skills</span>
+              <span>8 Exercises</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
@@ -350,76 +406,181 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </span>
           </div>
 
-          {/* Action Button */}
+          {/* Purple Start Workout Button (#18) */}
           <button
             type="button"
             onClick={onGoToWorkouts}
-            className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-black text-sm tracking-wide shadow-md shadow-blue-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="w-full h-[52px] rounded-[18px] bg-[#6C5CE7] hover:bg-[#5b4cc4] active:scale-[0.99] text-white font-semibold text-[16px] shadow-md shadow-purple-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
-            <span>Start Skill Workout</span>
-            <ArrowRight className="w-4 h-4" />
+            <Play className="w-4 h-4 fill-white" />
+            <span>Start Workout</span>
           </button>
         </div>
 
-        {/* 5. TODAY ACTIVITY (2-COLUMN CARDS) */}
+        {/* ---------------------------------------------------- */}
+        {/* 5. DARK PREMIUM BANNER (#18, #46)                    */}
+        {/* Near-black #0B0B0B, warm gold glow, 4 circles, yellow button */}
+        {/* ---------------------------------------------------- */}
+        <div
+          onClick={onOpenUpgradeModal}
+          className="p-5 rounded-[24px] bg-[#0B0B0B] text-white shadow-xl relative overflow-hidden cursor-pointer hover:scale-[1.01] transition-all border border-amber-500/20"
+        >
+          {/* Subtle Warm Gold Radial Glow in corner */}
+          <div className="absolute -top-12 -right-12 w-44 h-44 bg-amber-500/15 rounded-full blur-2xl pointer-events-none" />
+
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/20 text-[#FFD600] flex items-center justify-center shrink-0">
+              <Crown className="w-6 h-6 fill-[#FFD600]" />
+            </div>
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#FFD600]">
+                PREMIUM ALL ACCESS
+              </span>
+              <p className="text-[14px] font-bold leading-snug text-white mt-0.5">
+                {user.name || 'Warrior'}, unlock your first pull-up in 60 days? Start today for{' '}
+                <span className="text-[#ED1C24] font-black">₹599</span>/year
+              </p>
+            </div>
+          </div>
+
+          {/* 4 Outlined Circular Icons with Labels (#18) */}
+          <div className="grid grid-cols-4 gap-2 my-4 text-center">
+            {[
+              { label: 'Workouts', icon: '⚡' },
+              { label: 'Analytics', icon: '📈' },
+              { label: 'Custom Plans', icon: '🎯' },
+              { label: 'Ad-Free', icon: '🛡️' },
+            ].map((feat) => (
+              <div key={feat.label} className="flex flex-col items-center">
+                <div className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-sm mb-1 bg-white/5">
+                  {feat.icon}
+                </div>
+                <span className="text-[10px] text-gray-300 font-medium">
+                  {feat.label}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Full-Width Yellow Button (#18) */}
+          <button
+            type="button"
+            className="w-full h-[48px] rounded-[18px] bg-[#FFD600] hover:bg-yellow-400 text-black font-bold text-[15px] shadow-md flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+          >
+            <span>Upgrade Now</span>
+            <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+          </button>
+
+          <div className="flex items-center justify-center gap-1.5 mt-2.5 text-[11px] text-gray-400 font-medium">
+            <Shield className="w-3.5 h-3.5 text-[#FFD600]" />
+            <span>Cancel anytime • No hidden charges</span>
+          </div>
+        </div>
+
+        {/* ---------------------------------------------------- */}
+        {/* 6. TODAY ACTIVITY CAROUSEL (9 DOTS) (#19)             */}
+        {/* Paired cards: Workout & Water                        */}
+        {/* ---------------------------------------------------- */}
         <div>
-          <h2 className="text-base font-black text-slate-900 tracking-tight mb-3">
-            Today Activity
-          </h2>
-          <div className="grid grid-cols-2 gap-3">
-            {/* Card 1: Workout */}
-            <div className="p-4 rounded-3xl bg-slate-50 border border-slate-200/80 flex flex-col items-center text-center justify-between">
-              <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-2">
-                <Dumbbell className="w-6 h-6" />
+          <div className="flex items-center justify-between mb-3">
+            <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+              Today Activity
+            </h2>
+            <button
+              type="button"
+              onClick={onGoToWorkouts}
+              className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
+            >
+              See All
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 mb-2.5">
+            {/* Card 1: Today's Workout */}
+            <div
+              className={`p-4 rounded-[22px] border flex flex-col items-center text-center justify-between shadow-xs ${
+                isDarkMode ? 'bg-[#1E293B] border-slate-700/80' : 'bg-white border-[#E5E5E5]'
+              }`}
+            >
+              <div className="w-11 h-11 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mb-1.5">
+                <Dumbbell className="w-5 h-5 stroke-[2.2]" />
               </div>
-              <div className="text-xs font-extrabold text-slate-500">
-                Skills Completed
-              </div>
-              <div className="text-2xl font-black text-slate-900 tracking-tight my-1">
+              <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider">
+                Workout
+              </span>
+              <div className="text-[22px] font-bold tracking-tight my-0.5">
                 0 / 8
               </div>
+              <span className="text-[11px] text-slate-500 mb-2">
+                Workout Completed
+              </span>
               <button
                 type="button"
                 onClick={onGoToWorkouts}
-                className="w-full py-2 rounded-xl bg-blue-600 text-white font-black text-xs hover:bg-blue-700 transition-all cursor-pointer mt-1"
+                className="w-full h-8 rounded-xl bg-[#6C5CE7] hover:bg-purple-700 text-white font-bold text-[12px] transition-all cursor-pointer"
               >
                 Start Now
               </button>
             </div>
 
-            {/* Card 2: Hydration */}
-            <div className="p-4 rounded-3xl bg-slate-50 border border-slate-200/80 flex flex-col items-center text-center justify-between">
-              <div className="w-12 h-12 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center mb-2">
-                <Droplets className="w-6 h-6 fill-cyan-500" />
+            {/* Card 2: Today's Hydration */}
+            <div
+              className={`p-4 rounded-[22px] border flex flex-col items-center text-center justify-between shadow-xs ${
+                isDarkMode ? 'bg-[#1E293B] border-slate-700/80' : 'bg-white border-[#E5E5E5]'
+              }`}
+            >
+              <div className="w-11 h-11 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center mb-1.5">
+                <Droplets className="w-5 h-5 fill-cyan-500" />
               </div>
-              <div className="text-xs font-extrabold text-slate-500">
+              <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider">
                 Water Intake
+              </span>
+              <div className="text-[22px] font-bold tracking-tight my-0.5">
+                {waterLiters} L / 3 L
               </div>
-              <div className="text-2xl font-black text-slate-900 tracking-tight my-1">
-                {waterLiters} / 3 L
-              </div>
+              <span className="text-[11px] text-slate-500 mb-2">
+                Water Consumed
+              </span>
               <button
                 type="button"
-                onClick={handleAddWater}
-                className="w-full py-2 rounded-xl bg-cyan-600 text-white font-black text-xs hover:bg-cyan-700 transition-all cursor-pointer mt-1 flex items-center justify-center gap-1"
+                onClick={() => handleAddWater(0.25)}
+                className="w-full h-8 rounded-xl bg-[#2FB5F0] hover:bg-cyan-600 text-white font-bold text-[12px] transition-all cursor-pointer flex items-center justify-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>+250 ml</span>
               </button>
             </div>
           </div>
+
+          {/* 9 Dots Pagination Indicator (#19) */}
+          <div className="flex items-center justify-center gap-1.5 py-1">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setTodayActivityPage(i)}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  todayActivityPage === i ? 'w-5 bg-[#111111]' : 'w-1.5 bg-slate-300'
+                }`}
+                aria-label={`Activity page ${i + 1}`}
+              />
+            ))}
+          </div>
         </div>
 
-        {/* 6. INSTANT HEALTHY MEALS CAROUSEL */}
+        {/* ---------------------------------------------------- */}
+        {/* 7. INSTANT HEALTHY MEALS (#20)                       */}
+        {/* Photos, macros (P/C/F) with colored tags             */}
+        {/* ---------------------------------------------------- */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-black text-slate-900 tracking-tight">
-              Instant Athlete Meals
+            <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+              Instant Healthy Meals
             </h2>
             <button
               type="button"
               onClick={onGoToDiet}
-              className="text-xs font-extrabold text-[#DC2626] hover:underline"
+              className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
             </button>
@@ -434,7 +595,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                 protein: '2g',
                 carbs: '12g',
                 fat: '1g',
-                imgEmoji: '🥥'
+                imgEmoji: '🥥',
               },
               {
                 title: 'Banana Oats Pre-Workout',
@@ -443,7 +604,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                 protein: '14g',
                 carbs: '59g',
                 fat: '10g',
-                imgEmoji: '🍌'
+                imgEmoji: '🍌',
               },
               {
                 title: 'High-Protein Paneer Bowl',
@@ -452,34 +613,38 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                 protein: '24g',
                 carbs: '18g',
                 fat: '12g',
-                imgEmoji: '🥗'
-              }
+                imgEmoji: '🥗',
+              },
             ].map((meal) => (
               <div
                 key={meal.title}
                 onClick={onGoToDiet}
-                className="min-w-[210px] p-4 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all cursor-pointer shrink-0"
+                className={`min-w-[210px] p-4 rounded-[22px] border transition-all cursor-pointer shrink-0 shadow-xs ${
+                  isDarkMode
+                    ? 'bg-[#1E293B] border-slate-700/80 hover:border-slate-600'
+                    : 'bg-white border-[#E5E5E5] hover:border-slate-300'
+                }`}
               >
-                <div className="w-full h-24 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center text-4xl mb-3 shadow-xs">
+                <div className="w-full h-24 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-4xl mb-3">
                   {meal.imgEmoji}
                 </div>
-                <h4 className="font-extrabold text-slate-900 text-xs line-clamp-1 mb-1.5">
+                <h4 className={`font-bold text-[13px] line-clamp-1 mb-1 ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
                   {meal.title}
                 </h4>
-                <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500 mb-2">
+                <div className="flex items-center gap-2 text-[11px] font-medium text-slate-400 mb-2.5">
                   <span>🔥 {meal.cals}</span>
                   <span>•</span>
                   <span>🕒 {meal.time}</span>
                 </div>
-                {/* Macro Pills */}
+                {/* Macro Chips: Protein (Blue), Carbs (Green), Fat (Amber) (#20) */}
                 <div className="flex gap-1.5">
-                  <span className="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-extrabold">
+                  <span className="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold">
                     P: {meal.protein}
                   </span>
-                  <span className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">
+                  <span className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold">
                     C: {meal.carbs}
                   </span>
-                  <span className="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-[10px] font-extrabold">
+                  <span className="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-[10px] font-bold">
                     F: {meal.fat}
                   </span>
                 </div>
@@ -488,90 +653,139 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           </div>
         </div>
 
-        {/* 7. CALISTHENICS SKILLS CARDS */}
+        {/* ---------------------------------------------------- */}
+        {/* 8. BODY PARTS / CALISTHENICS SKILLS CAROUSEL (#20–#24)*/}
+        {/* 4 pages swipeable with 4 dots indicator              */}
+        {/* ---------------------------------------------------- */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-black text-slate-900 tracking-tight">
-              Calisthenics Skills
+            <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+              Calisthenics Target Skills
             </h2>
             <button
               type="button"
               onClick={onGoToWorkouts}
-              className="text-xs font-extrabold text-[#FF6B00] hover:underline"
+              className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
-              See All Skills
+              See All
             </button>
           </div>
 
-          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-            {[
-              { name: 'PLANCHE', sub: 'Anti-Gravity Push', icon: '🤸', level: 'Level 4' },
-              { name: 'FRONT LEVER', sub: 'Straight-Arm Pull', icon: '🧗', level: 'Level 4' },
-              { name: 'HANDSTAND', sub: 'Vertical Balance', icon: '🖐️', level: 'Level 2' },
-              { name: 'MUSCLE-UP', sub: 'Bar Surge Transition', icon: '⚡', level: 'Level 3' },
-              { name: 'HUMAN FLAG', sub: 'Lateral Core Tension', icon: '🚩', level: 'Level 4' },
-              { name: 'V-SIT', sub: 'Active Compression', icon: '📐', level: 'Level 3' },
-              { name: 'BACK LEVER', sub: 'Shoulder Tendon Armor', icon: '🦅', level: 'Level 3' },
-              { name: 'IRON CROSS', sub: 'Gymnastic Ring Apex', icon: '⭕', level: 'Level 5' },
-            ].map((skill) => (
+          {/* Current Page 3 Tiles */}
+          <div className="grid grid-cols-3 gap-2.5 mb-2.5">
+            {skillPages[skillsPage].map((skill) => (
               <div
                 key={skill.name}
                 onClick={onGoToWorkouts}
-                className="min-w-[124px] p-4 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-[#FF6B00] flex flex-col items-center justify-center text-center transition-all cursor-pointer shrink-0 group hover:shadow-md"
+                className={`p-3.5 rounded-[22px] border flex flex-col items-center justify-between text-center transition-all cursor-pointer shadow-xs group hover:scale-[1.02] ${
+                  isDarkMode
+                    ? 'bg-[#1E293B] border-slate-700/80 hover:border-slate-600'
+                    : 'bg-white border-[#E5E5E5] hover:border-slate-300'
+                }`}
               >
-                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">{skill.icon}</div>
-                <span className="text-xs font-black text-slate-900 tracking-wider">
+                <div className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl mb-1.5 group-hover:scale-110 transition-transform">
+                  {skill.icon}
+                </div>
+                <span className={`text-[12px] font-bold tracking-wide uppercase ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
                   {skill.name}
                 </span>
-                <span className="text-[10px] font-bold text-[#FF6B00] mt-0.5">
+                <span className="text-[10px] font-bold text-[#ED1C24] mt-0.5 line-clamp-1">
                   {skill.sub}
-                </span>
-                <span className="mt-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">
-                  {skill.level}
                 </span>
               </div>
             ))}
           </div>
+
+          {/* 4 Dots Pagination Indicator (#20) */}
+          <div className="flex items-center justify-center gap-1.5 py-1">
+            {skillPages.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setSkillsPage(i)}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  skillsPage === i ? 'w-5 bg-[#111111]' : 'w-1.5 bg-slate-300'
+                }`}
+                aria-label={`Skill page ${i + 1}`}
+              />
+            ))}
+          </div>
         </div>
 
-        {/* 8. WATER INTAKE TRACKER WITH CIRCULAR DIAL */}
-        <div className="p-5 rounded-3xl bg-slate-50 border border-slate-200/90 shadow-sm">
+        {/* ---------------------------------------------------- */}
+        {/* 9. WATER INTAKE WITH DONUT GAUGE (#25)               */}
+        {/* ---------------------------------------------------- */}
+        <div
+          className={`p-5 rounded-[24px] border shadow-xs ${
+            isDarkMode ? 'bg-[#1E293B] border-slate-700/80' : 'bg-white border-[#E5E5E5]'
+          }`}
+        >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-black text-slate-900 text-sm tracking-tight flex items-center gap-1.5">
-              <Droplets className="w-4 h-4 text-cyan-600 fill-cyan-600" />
-              <span>Water Intake Tracker</span>
+            <h3 className="font-bold text-[15px] flex items-center gap-1.5">
+              <Droplets className="w-4 h-4 text-[#2FB5F0] fill-[#2FB5F0]" />
+              <span className={isDarkMode ? 'text-white' : 'text-[#111111]'}>Water Intake</span>
             </h3>
-            <button
-              type="button"
-              onClick={handleAddWater}
-              className="px-3 py-1 rounded-xl bg-black text-white text-xs font-extrabold hover:bg-slate-800 transition-all cursor-pointer"
-            >
-              + Enter Water
-            </button>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleAddWater(0.25)}
+                className="px-3 py-1.5 rounded-full bg-[#111111] text-white text-[12px] font-bold hover:bg-black transition-all cursor-pointer"
+              >
+                Enter Water
+              </button>
+              <button
+                type="button"
+                onClick={() => alert('Water intake history: 1.25L logged today')}
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:text-black cursor-pointer"
+                aria-label="Water history"
+              >
+                <History className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
+          {/* Gauge & Metrics Split (#25) */}
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-3xl font-black text-slate-900 tracking-tight">
-                {waterLiters} Liters
+              <div className="text-[28px] font-bold tracking-tight">
+                {waterLiters} <span className="text-sm font-normal text-slate-400">Liters</span>
               </div>
-              <div className="text-xs font-semibold text-slate-400 mt-0.5">
-                Target: 3.0 Liters Daily
+              <div className="text-[12px] text-slate-400 mt-0.5">
+                Daily Goal: 3.0 Liters
+              </div>
+
+              {/* Quick Add Buttons */}
+              <div className="flex items-center gap-2 mt-3">
+                <button
+                  type="button"
+                  onClick={() => handleAddWater(0.25)}
+                  className="px-2.5 py-1 rounded-xl bg-cyan-50 text-cyan-700 text-[11px] font-bold hover:bg-cyan-100 transition-all cursor-pointer"
+                >
+                  +250 ml
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAddWater(0.5)}
+                  className="px-2.5 py-1 rounded-xl bg-cyan-50 text-cyan-700 text-[11px] font-bold hover:bg-cyan-100 transition-all cursor-pointer"
+                >
+                  +500 ml
+                </button>
               </div>
             </div>
 
-            {/* Circular Progress Ring */}
-            <div className="relative w-20 h-20 flex items-center justify-center">
+            {/* Circular Donut Gauge (#25) */}
+            <div className="relative w-22 h-22 flex items-center justify-center shrink-0">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                 <path
-                  className="text-slate-200"
+                  className={isDarkMode ? 'text-slate-700' : 'text-slate-100'}
                   strokeWidth="3.5"
                   stroke="currentColor"
                   fill="none"
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
                 <path
-                  className="text-cyan-500 transition-all duration-700"
+                  className="text-[#2FB5F0] transition-all duration-700"
                   strokeDasharray={`${waterPercent}, 100`}
                   strokeWidth="3.5"
                   strokeLinecap="round"
@@ -581,44 +795,151 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                 />
               </svg>
               <div className="absolute flex flex-col items-center">
-                <span className="text-xs font-black text-slate-900">{waterPercent}%</span>
-                <span className="text-[9px] font-bold text-slate-400">Goal</span>
+                <span className="text-[13px] font-bold">{waterPercent}%</span>
+                <span className="text-[9px] text-[#9A9A9A] uppercase">Goal</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 9. PRO BANNER PROMO */}
-        <div 
-          onClick={onOpenUpgradeModal}
-          className="p-5 rounded-3xl bg-black text-white shadow-xl shadow-black/20 relative overflow-hidden cursor-pointer hover:scale-101 transition-all"
+        {/* ---------------------------------------------------- */}
+        {/* 10. DAILY WORKOUT DUAL-BAR CHART (#25, #26, #47)     */}
+        {/* Orange = Total Workouts, Teal = Completed Workouts   */}
+        {/* ---------------------------------------------------- */}
+        <div
+          className={`p-5 rounded-[24px] border shadow-xs ${
+            isDarkMode ? 'bg-[#1E293B] border-slate-700/80' : 'bg-white border-[#E5E5E5]'
+          }`}
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 rounded-2xl bg-amber-400/20 text-amber-400 flex items-center justify-center">
-              <Crown className="w-5 h-5 fill-amber-400" />
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className={`font-bold text-[15px] ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+                Daily Workout
+              </h3>
+              <span className="text-[12px] text-slate-400">Total vs Completed sessions</span>
             </div>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
-              Limited Offer ₹599 / Year
-            </span>
+
+            <button
+              type="button"
+              onClick={() => alert('Workout history logged in SQLite.')}
+              className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:text-black cursor-pointer"
+              aria-label="History"
+            >
+              <History className="w-4 h-4" />
+            </button>
           </div>
 
-          <h3 className="text-lg font-black leading-tight tracking-tight mb-2">
-            Unlock Full Calisthenics Mastery Vault
-          </h3>
-          <p className="text-xs text-slate-400 font-semibold mb-4">
-            Master Planche, Handstand & Muscle-Up with personalized form coaching.
-          </p>
+          {/* Bar Chart Bars (20-11 to 26-11) */}
+          <div className="h-36 flex items-end justify-between gap-2 pt-4 pb-2 border-b border-slate-100">
+            {[
+              { date: '20-11', total: 10, done: 8 },
+              { date: '21-11', total: 12, done: 12 },
+              { date: '22-11', total: 8, done: 6 },
+              { date: '23-11', total: 14, done: 10 },
+              { date: '24-11', total: 10, done: 0 },
+              { date: '25-11', total: 12, done: 0 },
+              { date: '26-11', total: 10, done: 0 },
+            ].map((col) => (
+              <div key={col.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                <div className="w-full flex items-end justify-center gap-1 h-28">
+                  {/* Orange Bar (Total) */}
+                  <div
+                    className="w-2.5 rounded-t-md bg-[#F0A05A] transition-all duration-500"
+                    style={{ height: `${(col.total / 15) * 100}%` }}
+                    title={`Total: ${col.total}`}
+                  />
+                  {/* Teal Bar (Completed) */}
+                  <div
+                    className="w-2.5 rounded-t-md bg-[#5CC8C0] transition-all duration-500"
+                    style={{ height: `${(col.done / 15) * 100}%` }}
+                    title={`Completed: ${col.done}`}
+                  />
+                </div>
+                <span className="text-[10px] text-slate-400 font-medium">
+                  {col.date.slice(0, 2)}
+                </span>
+              </div>
+            ))}
+          </div>
 
-          <button
-            type="button"
-            className="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs tracking-wider uppercase shadow-md flex items-center justify-center gap-1.5 transition-all"
-          >
-            <span>Upgrade Now</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          {/* Legend (#25) */}
+          <div className="flex items-center justify-center gap-4 mt-3 text-[11px] font-medium">
+            <div className="flex items-center gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-sm bg-[#F0A05A]" />
+              <span className="text-slate-500">Total Workouts</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-sm bg-[#5CC8C0]" />
+              <span className="text-slate-500">Completed Workouts</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ---------------------------------------------------- */}
+        {/* 11. DAILY WEIGHT REPORT LINE CHART (#26, #47)        */}
+        {/* ---------------------------------------------------- */}
+        <div
+          className={`p-5 rounded-[24px] border shadow-xs ${
+            isDarkMode ? 'bg-[#1E293B] border-slate-700/80' : 'bg-white border-[#E5E5E5]'
+          }`}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className={`font-bold text-[15px] ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+                Daily Weight Report
+              </h3>
+              <span className="text-[12px] text-slate-400">Target: 70.0 kg • Current: 72.0 kg</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => alert('Log weight: Current 72.0 kg logged.')}
+                className="px-3 py-1.5 rounded-full bg-[#111111] text-white text-[12px] font-bold hover:bg-black transition-all cursor-pointer"
+              >
+                Enter Your Weight
+              </button>
+              <button
+                type="button"
+                onClick={() => alert('Weight log history: 72kg on 23-Nov')}
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:text-black cursor-pointer"
+                aria-label="History"
+              >
+                <History className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* SVG Line Chart Trend (#26) */}
+          <div className="h-28 w-full relative flex items-center justify-center">
+            <svg viewBox="0 0 320 80" className="w-full h-full overflow-visible">
+              {/* Target Baseline */}
+              <line x1="0" y1="50" x2="320" y2="50" stroke="#E5E5E5" strokeDasharray="4 4" strokeWidth="1.5" />
+              {/* Weight Progression Line */}
+              <path
+                d="M 10 30 Q 80 35, 140 28 T 240 22 T 310 20"
+                fill="none"
+                stroke="#ED1C24"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              {/* Nodes */}
+              <circle cx="10" cy="30" r="4" fill="#ED1C24" />
+              <circle cx="140" cy="28" r="4" fill="#ED1C24" />
+              <circle cx="240" cy="22" r="4" fill="#ED1C24" />
+              <circle cx="310" cy="20" r="5" fill="#ED1C24" stroke="white" strokeWidth="2" />
+            </svg>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium pt-2 border-t border-slate-100">
+            <span>Starting: 74 kg</span>
+            <span className="font-bold text-[#ED1C24]">Current: 72.0 kg (-2.0 kg)</span>
+            <span>Goal: 70 kg</span>
+          </div>
         </div>
 
       </div>
+
     </div>
   );
 };

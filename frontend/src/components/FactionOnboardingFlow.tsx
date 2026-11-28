@@ -1,24 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, ChevronDown, Check, ShieldCheck, Heart, Sparkles } from 'lucide-react';
+import { 
+  ArrowLeft, 
+  ChevronDown, 
+  Check, 
+  Heart, 
+  Globe, 
+  Phone, 
+  Plus, 
+  ChevronRight, 
+  Flame, 
+  X,
+  Target
+} from 'lucide-react';
 import { WheelPickerModal } from './FactionModals';
+import { audioEngine } from '../lib/audioEngine';
 
 interface FactionOnboardingFlowProps {
   initialName?: string;
-  onComplete: (data: {
-    gender: 'Male' | 'Female';
-    skillLevel: string;
-    language: string;
-    phone: string;
-    pushups: string;
-    pullups: string;
-    trainLocation: string;
-    equipment: string[];
-    weight: number;
-    height: number;
-    age: number;
-    primaryGoal: string;
-    targetSkills: string[];
-  }) => void;
+  onComplete: (data: any) => void;
   onBack?: () => void;
 }
 
@@ -27,145 +26,637 @@ export const FactionOnboardingFlow: React.FC<FactionOnboardingFlowProps> = ({
   onComplete,
   onBack,
 }) => {
-  // Steps:
-  // Step 1: Gender, Language, Skill Level & Phone
-  // Step 2: Push-ups & Pull-ups Baseline Capacity (from WhatsApp images)
-  // Step 3: Training Location & Gear & Target Skills
-  // Step 4: Biometrics (Weight, Height, Age with Wheel Pickers)
-  // Step 5: AI Radar Loading Calibration ("Setting up your experience")
-  // Step 6: Final Blueprint Ready & Goal Confirmation
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
+  // Navigation Steps:
+  // 1: S1 Details Screen (#01)
+  // 2: S2 Training Location, Equipment & Biometrics (#02, #03, #04)
+  // 3: S4 Setting-Up Experience Screen (#08)
+  // 4: S5 First-Run Goal Modal (#09, #10)
+  // 5: S6 Daily Ready to Train Modal (#11)
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
 
-  // Form State
+  // S1 Form Data (#01)
   const [gender, setGender] = useState<'Male' | 'Female'>('Male');
   const [skillLevel, setSkillLevel] = useState('Beginner (Level 1–4)');
   const [language, setLanguage] = useState('English');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState('9876543210');
 
-  // Baseline strength questions from images
-  const [pushups, setPushups] = useState('11 to 25');
-  const [pullups, setPullups] = useState('1 to 5');
-
-  // Location & Equipment
-  const [trainLocation, setTrainLocation] = useState<'Home Calisthenics' | 'Outdoor Street Park / Bars' | 'Gym'>('Home Calisthenics');
-  const [equipment, setEquipment] = useState<string[]>(['Floor / Bodyweight', 'Pull-Up Bar', 'Parallettes']);
-  const [targetSkills, setTargetSkills] = useState<string[]>(['Planche', 'Handstand']);
-
-  // Biometrics
+  // S2 Form Data (#02, #03, #04)
+  const [trainLocation, setTrainLocation] = useState<'Park / Bars' | 'Home Workout'>('Home Workout');
+  const [isEquipmentOpen, setIsEquipmentOpen] = useState(false);
+  const [equipmentList, setEquipmentList] = useState<string[]>([
+    'Pull-Up Bar',
+    'Parallettes',
+    'Resistance Bands',
+  ]);
   const [weight, setWeight] = useState(72);
   const [height, setHeight] = useState(175);
   const [age, setAge] = useState(22);
 
-  // Primary Goal
-  const [primaryGoal, setPrimaryGoal] = useState<'Planche & Lever' | 'Handstand & Balance' | 'Strict Calisthenics Base'>('Planche & Lever');
-
-  // Modal Picker States
+  // Biometrics Wheel Picker Modal State (#05, #06, #07)
   const [activePicker, setActivePicker] = useState<'weight' | 'height' | 'age' | null>(null);
 
-  // Radar loading checklist items
+  // S4 Setting-Up Animation State (#08)
   const [loadingTicks, setLoadingTicks] = useState([false, false, false, false]);
 
+  // S5 First-Run Target Goal (#09, #10)
+  const [targetWeight, setTargetWeight] = useState(70);
+  const [primarySkill, setPrimarySkill] = useState('Planche');
+
+  // S6 Daily Ready to Train (#11)
+  const [warmUpEnabled, setWarmUpEnabled] = useState(true);
+
+  // Step 3 (S4): Setting Up Progress Trigger
   useEffect(() => {
-    if (step === 5) {
-      const t1 = setTimeout(() => setLoadingTicks([true, false, false, false]), 600);
-      const t2 = setTimeout(() => setLoadingTicks([true, true, false, false]), 1400);
-      const t3 = setTimeout(() => setLoadingTicks([true, true, true, false]), 2200);
-      const t4 = setTimeout(() => setLoadingTicks([true, true, true, true]), 3000);
-      const tDone = setTimeout(() => setStep(6), 3800);
+    if (step === 3) {
+      audioEngine.playTone(330, 0.15, 'sine');
+      const t1 = setTimeout(() => {
+        setLoadingTicks([true, false, false, false]);
+        audioEngine.playTone(400, 0.1, 'sine');
+      }, 700);
+      const t2 = setTimeout(() => {
+        setLoadingTicks([true, true, false, false]);
+        audioEngine.playTone(480, 0.1, 'sine');
+      }, 1500);
+      const t3 = setTimeout(() => {
+        setLoadingTicks([true, true, true, false]);
+        audioEngine.playTone(550, 0.1, 'sine');
+      }, 2300);
+      const t4 = setTimeout(() => {
+        setLoadingTicks([true, true, true, true]);
+        audioEngine.playChime();
+      }, 3100);
+      const tAdvance = setTimeout(() => {
+        setStep(4); // Advance to S5 First-Run Goal Modal
+      }, 3800);
 
       return () => {
         clearTimeout(t1);
         clearTimeout(t2);
         clearTimeout(t3);
         clearTimeout(t4);
-        clearTimeout(tDone);
+        clearTimeout(tAdvance);
       };
     }
   }, [step]);
 
   const toggleEquipment = (item: string) => {
-    setEquipment((prev) =>
+    setEquipmentList((prev) =>
       prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
     );
   };
 
-  const toggleSkill = (skill: string) => {
-    setTargetSkills((prev) =>
-      prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
-    );
-  };
-
   const handleFinishAll = () => {
+    audioEngine.playChime();
     onComplete({
+      name: initialName,
       gender,
       skillLevel,
       language,
       phone,
-      pushups,
-      pullups,
       trainLocation,
-      equipment,
+      equipment: equipmentList,
       weight,
       height,
       age,
-      primaryGoal,
-      targetSkills,
+      targetWeight,
+      primarySkill,
+      warmUpEnabled,
     });
   };
 
-  // ----------------------------------------------------
-  // STEP 5: RADAR LOADING CALIBRATION SCREEN
-  // ----------------------------------------------------
-  if (step === 5) {
+  // =========================================================================
+  // S1: DETAILS SCREEN (#01)
+  // =========================================================================
+  if (step === 1) {
     return (
-      <div className="min-h-screen bg-black text-white flex flex-col justify-between p-6 max-w-md mx-auto font-sans">
-        <div className="text-center pt-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF6B00]/15 border border-[#FF6B00]/30 text-[#FF6B00] text-xs font-black mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AI BIOMECHANICAL CALIBRATION</span>
+      <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] flex flex-col justify-between p-4 sm:p-6 font-sans select-none max-w-[430px] mx-auto">
+        
+        {/* App Bar & 2-Segment Progress Bar */}
+        <div>
+          <div className="flex items-center justify-between pt-1 pb-3">
+            {onBack ? (
+              <button
+                type="button"
+                onClick={onBack}
+                className="w-10 h-10 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center text-slate-700 hover:text-black shadow-xs cursor-pointer"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+            ) : (
+              <div className="w-10 h-10" />
+            )}
+
+            <h1 className="text-[18px] font-semibold text-[#111111]">
+              You're Almost In
+            </h1>
+            <div className="w-10 h-10" />
           </div>
-          <h2 className="text-2xl font-black text-white leading-snug">
+
+          {/* 2-Segment Progress Bar: Segment 1 Black (Active), Segment 2 Gray */}
+          <div className="grid grid-cols-2 gap-2 mb-6">
+            <div className="h-1.5 rounded-full bg-[#111111]" />
+            <div className="h-1.5 rounded-full bg-[#E5E5E5]" />
+          </div>
+
+          {/* Heading */}
+          <div className="mb-6">
+            <h2 className="text-[24px] font-bold text-[#111111] tracking-tight">
+              Just a few details
+            </h2>
+            <p className="text-[13px] text-[#9A9A9A] mt-1">
+              Calibrate your calisthenics skill level and baseline.
+            </p>
+          </div>
+
+          {/* What's Your Gender? - Large Cut-Out Cards (#01) */}
+          <div className="mb-6">
+            <label className="block text-[14px] font-semibold text-slate-800 mb-3">
+              What's Your Gender?
+            </label>
+            <div className="grid grid-cols-2 gap-3.5">
+              {/* Male Tile */}
+              <div
+                onClick={() => {
+                  setGender('Male');
+                  audioEngine.playTone(320, 0.08, 'sine');
+                }}
+                className={`h-[168px] rounded-[24px] p-4 flex flex-col items-center justify-between transition-all cursor-pointer border ${
+                  gender === 'Male'
+                    ? 'bg-[#111111] text-white border-[#111111] shadow-md scale-[1.01]'
+                    : 'bg-white text-slate-800 border-[#E5E5E5] hover:border-slate-300 shadow-xs'
+                }`}
+              >
+                <div className="w-full flex justify-end">
+                  {gender === 'Male' && (
+                    <div className="w-5 h-5 rounded-full bg-[#ED1C24] flex items-center justify-center">
+                      <Check className="w-3 h-3 text-white stroke-[3]" />
+                    </div>
+                  )}
+                </div>
+                {/* Silhouette / Avatar Cutout */}
+                <div className="text-5xl my-auto">🥋</div>
+                <span className={`text-[15px] font-bold ${gender === 'Male' ? 'text-white' : 'text-slate-700'}`}>
+                  Male
+                </span>
+              </div>
+
+              {/* Female Tile */}
+              <div
+                onClick={() => {
+                  setGender('Female');
+                  audioEngine.playTone(320, 0.08, 'sine');
+                }}
+                className={`h-[168px] rounded-[24px] p-4 flex flex-col items-center justify-between transition-all cursor-pointer border ${
+                  gender === 'Female'
+                    ? 'bg-[#111111] text-white border-[#111111] shadow-md scale-[1.01]'
+                    : 'bg-white text-slate-800 border-[#E5E5E5] hover:border-slate-300 shadow-xs'
+                }`}
+              >
+                <div className="w-full flex justify-end">
+                  {gender === 'Female' && (
+                    <div className="w-5 h-5 rounded-full bg-[#ED1C24] flex items-center justify-center">
+                      <Check className="w-3 h-3 text-white stroke-[3]" />
+                    </div>
+                  )}
+                </div>
+                {/* Silhouette / Avatar Cutout */}
+                <div className="text-5xl my-auto">🤸‍♀️</div>
+                <span className={`text-[15px] font-bold ${gender === 'Female' ? 'text-white' : 'text-slate-700'}`}>
+                  Female
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Form Fields: Skill Level, Language, Phone Number (#01) */}
+          <div className="space-y-3.5">
+            {/* Skill Level Dropdown */}
+            <div>
+              <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                Select Skill Level
+              </label>
+              <div className="relative">
+                <select
+                  value={skillLevel}
+                  onChange={(e) => setSkillLevel(e.target.value)}
+                  className="w-full h-[52px] px-4 rounded-[16px] bg-white border border-[#E5E5E5] focus:border-[#ED1C24] focus:ring-2 focus:ring-[#ED1C24]/10 text-sm font-semibold text-[#111111] appearance-none outline-hidden transition-all shadow-xs cursor-pointer"
+                >
+                  <option value="Beginner (Level 1–4)">Beginner (Tiers 1–4: Crow Pose & Push-Up Base)</option>
+                  <option value="Intermediate (Level 5–8)">Intermediate (Tiers 5–8: Handstand & Dips)</option>
+                  <option value="Advanced (Level 9–12)">Advanced (Tiers 9–12: Muscle-Up & Back Lever)</option>
+                  <option value="Elite (Level 13–17)">Elite (Tiers 13–17: Full Planche & Iron Cross)</option>
+                </select>
+                <ChevronDown className="w-5 h-5 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Language Dropdown with Translate/Globe icon */}
+            <div>
+              <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                Choose Language
+              </label>
+              <div className="relative">
+                <Globe className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="w-full h-[52px] pl-11 pr-10 rounded-[16px] bg-white border border-[#E5E5E5] focus:border-[#ED1C24] focus:ring-2 focus:ring-[#ED1C24]/10 text-sm font-semibold text-[#111111] appearance-none outline-hidden transition-all shadow-xs cursor-pointer"
+                >
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi (हिंदी)</option>
+                  <option value="Telugu">Telugu (తెలుగు)</option>
+                  <option value="Spanish">Spanish (Español)</option>
+                </select>
+                <ChevronDown className="w-5 h-5 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Phone Number with Country Flag Chip */}
+            <div>
+              <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                Phone Number
+              </label>
+              <div className="relative flex items-center">
+                <div className="absolute left-2.5 z-10 flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
+                  <span>🇮🇳</span>
+                  <span>+91</span>
+                </div>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="98765 43210"
+                  className="w-full h-[52px] pl-24 pr-11 rounded-[16px] bg-white border border-[#E5E5E5] focus:border-[#ED1C24] focus:ring-2 focus:ring-[#ED1C24]/10 text-sm font-semibold text-[#111111] outline-hidden transition-all shadow-xs"
+                />
+                <Phone className="w-5 h-5 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Pinned Black "Continue" Button (#01) */}
+        <div className="pt-6 pb-2">
+          <button
+            type="button"
+            onClick={() => {
+              audioEngine.playTone(350, 0.1, 'sine');
+              setStep(2); // Go to S2
+            }}
+            className="w-full h-[56px] rounded-[20px] bg-[#111111] hover:bg-black active:scale-[0.99] text-white text-[17px] font-semibold shadow-md flex items-center justify-center transition-all cursor-pointer"
+          >
+            Continue
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // S2: LAST STEP (#02, #03, #04)
+  // =========================================================================
+  if (step === 2) {
+    return (
+      <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] flex flex-col justify-between p-4 sm:p-6 font-sans select-none max-w-[430px] mx-auto overflow-y-auto">
+        
+        <div>
+          {/* App Bar & Both Segments Black */}
+          <div className="flex items-center justify-between pt-1 pb-3">
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="w-10 h-10 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center text-slate-700 hover:text-black shadow-xs cursor-pointer"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <h1 className="text-[18px] font-semibold text-[#111111]">
+              Let's Finish This Last Step
+            </h1>
+            <div className="w-10 h-10" />
+          </div>
+
+          {/* 2-Segment Progress Bar: Both Black (#02) */}
+          <div className="grid grid-cols-2 gap-2 mb-6">
+            <div className="h-1.5 rounded-full bg-[#111111]" />
+            <div className="h-1.5 rounded-full bg-[#111111]" />
+          </div>
+
+          {/* Heading */}
+          <div className="mb-5">
+            <h2 className="text-[24px] font-bold text-[#111111] tracking-tight">
+              Your plan is ready next
+            </h2>
+            <p className="text-[13px] text-[#9A9A9A] mt-1">
+              Select where you train and calibrate your biometrics.
+            </p>
+          </div>
+
+          {/* Where Will You Train Most? (#02, #03) */}
+          <div className="mb-5">
+            <label className="block text-[14px] font-semibold text-slate-800 mb-3">
+              Where Will You Train Most?
+            </label>
+            <div className="grid grid-cols-2 gap-3.5">
+              {/* Park / Calisthenics Bars Tile */}
+              <div
+                onClick={() => {
+                  setTrainLocation('Park / Bars');
+                  audioEngine.playTone(320, 0.08, 'sine');
+                }}
+                className={`h-[150px] rounded-[24px] p-4 flex flex-col items-center justify-between transition-all cursor-pointer border ${
+                  trainLocation === 'Park / Bars'
+                    ? 'bg-[#111111] text-white border-[#111111] shadow-md scale-[1.01]'
+                    : 'bg-white text-slate-800 border-[#E5E5E5] hover:border-slate-300 shadow-xs'
+                }`}
+              >
+                <div className="w-full flex justify-end">
+                  {trainLocation === 'Park / Bars' && (
+                    <div className="w-5 h-5 rounded-full bg-[#ED1C24] flex items-center justify-center">
+                      <Check className="w-3 h-3 text-white stroke-[3]" />
+                    </div>
+                  )}
+                </div>
+                <div className="text-4xl my-auto">🌳</div>
+                <span className={`text-[14px] font-bold ${trainLocation === 'Park / Bars' ? 'text-white' : 'text-slate-700'}`}>
+                  Park / Bars
+                </span>
+              </div>
+
+              {/* Home Workout Tile */}
+              <div
+                onClick={() => {
+                  setTrainLocation('Home Workout');
+                  audioEngine.playTone(320, 0.08, 'sine');
+                }}
+                className={`h-[150px] rounded-[24px] p-4 flex flex-col items-center justify-between transition-all cursor-pointer border ${
+                  trainLocation === 'Home Workout'
+                    ? 'bg-[#111111] text-white border-[#111111] shadow-md scale-[1.01]'
+                    : 'bg-white text-slate-800 border-[#E5E5E5] hover:border-slate-300 shadow-xs'
+                }`}
+              >
+                <div className="w-full flex justify-end">
+                  {trainLocation === 'Home Workout' && (
+                    <div className="w-5 h-5 rounded-full bg-[#ED1C24] flex items-center justify-center">
+                      <Check className="w-3 h-3 text-white stroke-[3]" />
+                    </div>
+                  )}
+                </div>
+                <div className="text-4xl my-auto">🏠</div>
+                <span className={`text-[14px] font-bold ${trainLocation === 'Home Workout' ? 'text-white' : 'text-slate-700'}`}>
+                  Home Workout
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* SLIDE-IN EQUIPMENT ROW (#03, #04) */}
+          {trainLocation === 'Home Workout' && (
+            <div className="mb-5 animate-in fade-in slide-in-from-top-2 duration-200">
+              <label className="block text-[13px] font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                <span>Do you have any workout equipment?</span>
+              </label>
+
+              <div
+                onClick={() => setIsEquipmentOpen(true)}
+                className="w-full p-4 rounded-[20px] bg-white border border-[#E5E5E5] hover:border-slate-300 flex items-center justify-between transition-all cursor-pointer shadow-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 font-bold text-lg">
+                    <Plus className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[14px] font-bold text-[#111111]">
+                      Add your equipment ({equipmentList.length})
+                    </div>
+                    <div className="text-[12px] text-[#9A9A9A]">
+                      We'll personalise your workouts around it
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-slate-400" />
+              </div>
+            </div>
+          )}
+
+          {/* Biometrics Dropdowns Opening Wheel Pickers (#02, #05, #06, #07) */}
+          <div className="space-y-3.5 mb-6">
+            
+            {/* Weight Dropdown */}
+            <div>
+              <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                Weight
+              </label>
+              <div
+                onClick={() => setActivePicker('weight')}
+                className="w-full h-[52px] px-4 rounded-[16px] bg-white border border-[#E5E5E5] hover:border-slate-300 flex items-center justify-between cursor-pointer shadow-xs"
+              >
+                <span className="text-sm font-bold text-[#111111]">
+                  {weight} kg <span className="text-xs font-normal text-slate-400">({(weight * 2.20462).toFixed(1)} lbs)</span>
+                </span>
+                <ChevronDown className="w-5 h-5 text-slate-400" />
+              </div>
+            </div>
+
+            {/* Height Dropdown */}
+            <div>
+              <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                Height
+              </label>
+              <div
+                onClick={() => setActivePicker('height')}
+                className="w-full h-[52px] px-4 rounded-[16px] bg-white border border-[#E5E5E5] hover:border-slate-300 flex items-center justify-between cursor-pointer shadow-xs"
+              >
+                <span className="text-sm font-bold text-[#111111]">
+                  {height} cm <span className="text-xs font-normal text-slate-400">({Math.floor(height / 30.48)}' {Math.round((height % 30.48) / 2.54)}")</span>
+                </span>
+                <ChevronDown className="w-5 h-5 text-slate-400" />
+              </div>
+            </div>
+
+            {/* Age Dropdown */}
+            <div>
+              <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                Age
+              </label>
+              <div
+                onClick={() => setActivePicker('age')}
+                className="w-full h-[52px] px-4 rounded-[16px] bg-white border border-[#E5E5E5] hover:border-slate-300 flex items-center justify-between cursor-pointer shadow-xs"
+              >
+                <span className="text-sm font-bold text-[#111111]">
+                  {age} Years
+                </span>
+                <ChevronDown className="w-5 h-5 text-slate-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Pinned Black "Finish Setup" Button (#02, #03) */}
+        <div className="pt-4 pb-2">
+          <button
+            type="button"
+            onClick={() => {
+              setStep(3); // Go to S4 Setting-up Experience
+            }}
+            className="w-full h-[56px] rounded-[20px] bg-[#111111] hover:bg-black active:scale-[0.99] text-white text-[17px] font-semibold shadow-md flex items-center justify-center transition-all cursor-pointer"
+          >
+            Finish Setup
+          </button>
+        </div>
+
+        {/* WHEEL PICKER MODALS (#05, #06, #07) */}
+        <WheelPickerModal
+          isOpen={activePicker === 'weight'}
+          onClose={() => setActivePicker(null)}
+          title="Select your weight"
+          unitType="weight"
+          currentValue={weight}
+          onSelect={(val) => setWeight(val)}
+        />
+        <WheelPickerModal
+          isOpen={activePicker === 'height'}
+          onClose={() => setActivePicker(null)}
+          title="Select your height"
+          unitType="height"
+          currentValue={height}
+          onSelect={(val) => setHeight(val)}
+        />
+        <WheelPickerModal
+          isOpen={activePicker === 'age'}
+          onClose={() => setActivePicker(null)}
+          title="How old are you?"
+          unitType="age"
+          currentValue={age}
+          onSelect={(val) => setAge(val)}
+        />
+
+        {/* EQUIPMENT SELECTION BOTTOM SHEET */}
+        {isEquipmentOpen && (
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-in fade-in">
+            <div className="w-full max-w-[430px] bg-white rounded-t-[28px] p-6 shadow-2xl animate-in slide-in-from-bottom duration-300">
+              <div className="w-12 h-1 bg-slate-300 rounded-full mx-auto mb-4" />
+              
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-[#111111]">
+                  Select Calisthenics Equipment
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsEquipmentOpen(false)}
+                  className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-black cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2 mb-6 max-h-[260px] overflow-y-auto pr-1">
+                {[
+                  'Pull-Up Bar',
+                  'Parallettes / Dip Handles',
+                  'Gymnastic Rings',
+                  'Resistance Bands',
+                  'Dip Station',
+                  'Floor / Zero Equipment',
+                ].map((item) => {
+                  const isChecked = equipmentList.includes(item);
+                  return (
+                    <div
+                      key={item}
+                      onClick={() => toggleEquipment(item)}
+                      className={`p-3.5 rounded-2xl border flex items-center justify-between transition-all cursor-pointer ${
+                        isChecked
+                          ? 'border-[#ED1C24] bg-red-50/60'
+                          : 'border-[#E5E5E5] bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <span className="text-sm font-bold text-[#111111]">{item}</span>
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center ${
+                          isChecked ? 'bg-[#ED1C24] text-white' : 'border border-slate-300'
+                        }`}
+                      >
+                        {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsEquipmentOpen(false)}
+                className="w-full h-[52px] rounded-[18px] bg-[#111111] text-white text-[16px] font-semibold cursor-pointer"
+              >
+                Save Equipment
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // S4: SETTING-UP EXPERIENCE SCREEN (#08)
+  // =========================================================================
+  if (step === 3) {
+    return (
+      <div className="min-h-screen w-full bg-white text-[#111111] flex flex-col justify-between p-6 max-w-[430px] mx-auto font-sans select-none animate-in fade-in">
+        
+        <div className="text-center pt-8">
+          <h2 className="text-[24px] font-bold text-[#111111] leading-tight">
             We're setting up your<br />
-            <span className="text-[#FF6B00]">KAI MASTERY</span> experience
+            <span className="text-[#ED1C24]">KAI Mastery experience</span>
           </h2>
-          <p className="text-xs text-slate-400 font-semibold mt-2 px-4">
-            Calibrating tendon overload, movement levers & daily skill progressions.
+          <p className="text-[13px] text-[#9A9A9A] mt-2 px-3">
+            We'll personalize everything based on your goals so you get the best results.
           </p>
 
-          {/* Central Animated Heartbeat / Radar Circle */}
+          {/* Concentric Faint Red Rings & Heartbeat Centerpiece (#08) */}
           <div className="relative my-10 flex items-center justify-center">
-            <div className="w-56 h-56 rounded-full border border-white/10 flex items-center justify-center">
-              <div className="w-44 h-44 rounded-full border-4 border-[#FF6B00] border-t-transparent animate-spin duration-1000 flex items-center justify-center">
-                <div className="w-32 h-32 rounded-full border border-white/10 flex items-center justify-center bg-black/60 shadow-2xl">
-                  <div className="w-12 h-12 rounded-full bg-[#FF6B00]/20 flex items-center justify-center text-[#FF6B00]">
-                    <Heart className="w-6 h-6 fill-[#FF6B00] animate-pulse" />
+            {/* Outer Ring */}
+            <div className="w-56 h-56 rounded-full border border-red-100 flex items-center justify-center relative">
+              {/* Animated Progress Arc */}
+              <div className="w-44 h-44 rounded-full border-4 border-[#ED1C24] border-t-transparent animate-spin duration-1000 flex items-center justify-center">
+                {/* Inner Ring with Heartbeat */}
+                <div className="w-32 h-32 rounded-full border border-red-200/60 flex items-center justify-center bg-red-50/40 shadow-xs">
+                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-[#ED1C24]">
+                    <Heart className="w-6 h-6 fill-[#ED1C24] animate-pulse" />
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 4-Step Checklist */}
-          <div className="bg-white/5 rounded-3xl p-5 border border-white/10 shadow-2xl space-y-4 text-left backdrop-blur-md">
+          {/* 4-Row White Checklist Card (#08) */}
+          <div className="bg-white rounded-[24px] p-5 border border-[#E5E5E5] shadow-xs space-y-4 text-left">
             {[
-              { title: 'Account created', sub: `Welcome to the Dojo, ${initialName}!` },
-              { title: 'Calisthenics baseline saved', sub: `${pushups} push-ups · ${pullups} pull-ups` },
-              { title: 'Biomechanical preferences calibrated', sub: `${trainLocation}` },
-              { title: 'Preparing your dashboard', sub: `Targeting: ${targetSkills.join(', ')}` },
+              { title: 'Account created', sub: 'Welcome to KAI Mastery' },
+              { title: 'Personalizing workouts', sub: 'Based on your goal & skill level' },
+              { title: 'Building custom routine', sub: 'Form cues, sets and rest timers' },
+              { title: 'Almost ready', sub: 'Finalizing your plan' },
             ].map((item, idx) => {
               const isDone = loadingTicks[idx];
               return (
                 <div key={item.title} className="flex items-center gap-3.5 transition-all">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                    isDone ? 'bg-emerald-500 text-white shadow-lg' : 'bg-white/10 text-slate-500'
-                  }`}>
-                    {isDone ? <Check className="w-4 h-4 stroke-[3]" /> : <div className="w-2 h-2 rounded-full bg-slate-500" />}
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                      isDone
+                        ? 'bg-[#ED1C24] text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-400'
+                    }`}
+                  >
+                    {isDone ? (
+                      <Check className="w-4 h-4 stroke-[3]" />
+                    ) : (
+                      <div className="w-2 h-2 rounded-full bg-slate-300" />
+                    )}
                   </div>
                   <div>
-                    <div className="text-sm font-extrabold text-white leading-tight">
+                    <div className="text-[14px] font-bold text-[#111111] leading-tight">
                       {item.title}
                     </div>
-                    <div className="text-[11px] font-semibold text-slate-400">
+                    <div className="text-[12px] text-[#9A9A9A]">
                       {item.sub}
                     </div>
                   </div>
@@ -175,667 +666,170 @@ export const FactionOnboardingFlow: React.FC<FactionOnboardingFlowProps> = ({
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="text-center pb-4 pt-6">
-          <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden mb-3">
-            <div 
-              className="bg-[#FF6B00] h-full transition-all duration-700"
+        {/* Bottom Loading Progress Bar */}
+        <div className="pb-6 pt-4 text-center">
+          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mb-2.5">
+            <div
+              className="bg-[#ED1C24] h-full transition-all duration-700 rounded-full"
               style={{
-                width: `${(loadingTicks.filter(Boolean).length / 4) * 100}%`
+                width: `${(loadingTicks.filter(Boolean).length / 4) * 100}%`,
               }}
             />
           </div>
-          <span className="text-xs font-black text-white uppercase tracking-wider block">
-            Almost Ready
-          </span>
-          <span className="text-[11px] text-slate-400 font-semibold">
-            ⚡ Consistency beats motivation.
+          <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider">
+            Preparing Calisthenics Mastery Engine...
           </span>
         </div>
       </div>
     );
   }
 
-  // ----------------------------------------------------
-  // STEP 6: PRIMARY GOAL & ENTER DASHBOARD
-  // ----------------------------------------------------
-  if (step === 6) {
-    const goals = [
-      {
-        id: 'Planche & Lever',
-        title: 'Planche & Front Lever',
-        desc: 'Straight-arm tendon armor & anti-gravity pull',
-        icon: '🤸',
-      },
-      {
-        id: 'Handstand & Balance',
-        title: 'Handstand & Overhead Press',
-        desc: 'Vertical balance, shoulder stability & freestanding control',
-        icon: '⚖️',
-      },
-      {
-        id: 'Strict Calisthenics Base',
-        title: 'Strict Calisthenics Foundation',
-        desc: 'Pull-up, dip & push-up volume mastery',
-        icon: '⚡',
-      },
-    ];
+  // =========================================================================
+  // S5: FIRST-RUN GOAL MODAL (#09, #10)
+  // =========================================================================
+  if (step === 4) {
+    const diff = targetWeight - weight;
 
     return (
-      <div className="min-h-screen bg-black text-white flex flex-col justify-between p-6 max-w-md mx-auto font-sans">
-        <div className="pt-4">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-3xl">🎉</span>
-            <h2 className="text-2xl font-black text-white tracking-tight">
-              Hurray! You're all set!
-            </h2>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in select-none">
+        <div className="w-full max-w-[400px] bg-white rounded-[28px] p-6 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200">
+          
+          <div className="w-12 h-12 rounded-2xl bg-red-50 text-[#ED1C24] flex items-center justify-center mx-auto mb-4">
+            <Target className="w-6 h-6 stroke-[2.2]" />
           </div>
-          <p className="text-xs text-slate-400 font-semibold mb-6">
-            To create the <strong className="text-white">perfect skill plan</strong> for you, confirm your primary focus:
+
+          <h3 className="text-[22px] font-bold text-[#111111] text-center tracking-tight">
+            Set Your Target Weight
+          </h3>
+          <p className="text-[13px] text-[#9A9A9A] text-center mt-1 mb-5">
+            Optimal strength-to-weight ratio for calisthenics levers.
           </p>
 
-          <div className="space-y-3 mb-6">
-            {goals.map((g) => {
-              const isSelected = primaryGoal === g.id;
-              return (
-                <div
-                  key={g.id}
-                  onClick={() => setPrimaryGoal(g.id as any)}
-                  className={`p-4 rounded-2xl border-2 flex items-center justify-between transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-[#FF6B00] bg-[#FF6B00]/15 shadow-lg'
-                      : 'border-white/10 bg-white/5 hover:border-white/20'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl p-2 rounded-xl bg-white/10">{g.icon}</span>
-                    <div>
-                      <div className="font-extrabold text-white text-sm">
-                        {g.title}
-                      </div>
-                      <div className="text-xs text-slate-400 font-medium">
-                        {g.desc}
-                      </div>
-                    </div>
-                  </div>
-                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                    isSelected ? 'border-[#FF6B00] bg-[#FF6B00]' : 'border-slate-500'
-                  }`}>
-                    {isSelected && <Check className="w-3 h-3 text-black stroke-[3]" />}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#FF6B00] shrink-0" />
-            <div className="text-xs text-slate-300 font-semibold">
-              <span className="font-bold text-white">Your calibration is 100% private.</span> No spam, ever.
+          {/* Target Weight Slider / Stepper (#09, #10) */}
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 mb-5 text-center">
+            <div className="text-3xl font-black text-[#111111]">
+              {targetWeight} kg
             </div>
-          </div>
-        </div>
+            <div className="text-xs font-semibold text-slate-500 mt-1">
+              Current: {weight} kg •{' '}
+              <span className={diff > 0 ? 'text-amber-600 font-bold' : diff < 0 ? 'text-emerald-600 font-bold' : 'text-slate-600'}>
+                {diff > 0 ? `+${diff} kg (Lean Bulk)` : diff < 0 ? `${diff} kg (Cut)` : 'Maintain Weight'}
+              </span>
+            </div>
 
-        <div className="pb-4 pt-6">
-          <button
-            type="button"
-            onClick={handleFinishAll}
-            className="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] active:scale-98 text-black font-black text-sm tracking-widest uppercase shadow-xl shadow-[#FF6B00]/25 transition-all cursor-pointer"
-          >
-            Enter Kai Mastery Dashboard →
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ----------------------------------------------------
-  // STEP 1: GENDER SELECTION & DETAILS (From WhatsApp Images)
-  // ----------------------------------------------------
-  if (step === 1) {
-    return (
-      <div className="min-h-screen bg-black text-white flex flex-col justify-between p-6 max-w-md mx-auto font-sans">
-        <div>
-          {/* Top Bar with Step counter */}
-          <div className="flex items-center justify-between mb-4">
-            {onBack ? (
-              <button
-                type="button"
-                onClick={onBack}
-                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-300 hover:bg-white/20 transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-            ) : (
-              <div className="w-9" />
-            )}
-            <h1 className="font-black text-white text-base">
-              You're Almost In
-            </h1>
-            <span className="text-xs font-black text-[#FF6B00]">1 / 4</span>
+            <input
+              type="range"
+              min={45}
+              max={110}
+              value={targetWeight}
+              onChange={(e) => setTargetWeight(Number(e.target.value))}
+              className="w-full mt-4 accent-[#ED1C24] cursor-pointer"
+            />
           </div>
 
-          {/* Progress Indicators */}
-          <div className="flex gap-2 mb-6">
-            <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-            <div className="flex-1 h-1.5 rounded-full bg-white/10" />
-            <div className="flex-1 h-1.5 rounded-full bg-white/10" />
-            <div className="flex-1 h-1.5 rounded-full bg-white/10" />
-          </div>
-
-          <h2 className="text-2xl font-black text-white mb-1">
-            Just a few details
-          </h2>
-          <p className="text-xs text-slate-400 font-semibold mb-6">
-            Calibrate your skill level & profile for custom bodyweight overload.
-          </p>
-
-          {/* What's Your Gender? (Large Athletic Silhouette Cards) */}
+          {/* Primary Calisthenics Skill Selection */}
           <div className="mb-6">
-            <label className="block text-xs font-bold text-slate-300 mb-3 uppercase tracking-wider">
-              What's Your Gender?
+            <label className="block text-[13px] font-semibold text-slate-700 mb-2">
+              Primary Skill Milestone
             </label>
-            <div className="grid grid-cols-2 gap-4">
-              {/* Male Card */}
-              <div
-                onClick={() => setGender('Male')}
-                className={`p-4 rounded-3xl border-2 flex flex-col items-center justify-center transition-all cursor-pointer relative ${
-                  gender === 'Male'
-                    ? 'border-[#FF6B00] bg-[#FF6B00]/15 shadow-xl shadow-[#FF6B00]/20 scale-102'
-                    : 'border-white/10 bg-white/5 hover:border-white/20'
-                }`}
-              >
-                <div className="w-20 h-28 flex items-center justify-center mb-2">
-                  <div className="w-16 h-24 rounded-2xl bg-black border border-white/20 flex flex-col items-center justify-center text-white p-2">
-                    <span className="text-3xl">🥋</span>
-                    <span className="text-[10px] font-black tracking-widest mt-1 text-[#FF6B00]">MALE</span>
-                  </div>
-                </div>
-                <span className="font-black text-white text-sm">
-                  Male
-                </span>
-                {gender === 'Male' && (
-                  <div className="absolute top-3 right-3 w-4 h-4 rounded-full bg-[#FF6B00] flex items-center justify-center">
-                    <Check className="w-3 h-3 text-black stroke-[3]" />
-                  </div>
-                )}
-              </div>
-
-              {/* Female Card */}
-              <div
-                onClick={() => setGender('Female')}
-                className={`p-4 rounded-3xl border-2 flex flex-col items-center justify-center transition-all cursor-pointer relative ${
-                  gender === 'Female'
-                    ? 'border-[#FF6B00] bg-[#FF6B00]/15 shadow-xl shadow-[#FF6B00]/20 scale-102'
-                    : 'border-white/10 bg-white/5 hover:border-white/20'
-                }`}
-              >
-                <div className="w-20 h-28 flex items-center justify-center mb-2">
-                  <div className="w-16 h-24 rounded-2xl bg-black border border-white/20 flex flex-col items-center justify-center text-white p-2">
-                    <span className="text-3xl">🤸‍♀️</span>
-                    <span className="text-[10px] font-black tracking-widest mt-1 text-[#FF6B00]">FEMALE</span>
-                  </div>
-                </div>
-                <span className="font-black text-white text-sm">
-                  Female
-                </span>
-                {gender === 'Female' && (
-                  <div className="absolute top-3 right-3 w-4 h-4 rounded-full bg-[#FF6B00] flex items-center justify-center">
-                    <Check className="w-3 h-3 text-black stroke-[3]" />
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Skill Level Dropdown */}
-          <div className="mb-4">
-            <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
-              Select Skill Level
-            </label>
-            <div className="relative">
-              <select
-                value={skillLevel}
-                onChange={(e) => setSkillLevel(e.target.value)}
-                className="w-full py-3.5 px-4 bg-white/5 border border-white/10 rounded-2xl text-white font-bold text-sm appearance-none outline-none focus:border-[#FF6B00] transition-all"
-              >
-                <option value="Tiers 1–4: The Foundation Monks" className="bg-black text-white">Tiers 1–4: The Foundation Monks (Crow Pose & Push-Up Base)</option>
-                <option value="Tiers 5–8: The Ascended" className="bg-black text-white">Tiers 5–8: The Ascended (Handstand & Bar Dips)</option>
-                <option value="Tiers 9–12: The Gravity Breakers" className="bg-black text-white">Tiers 9–12: The Gravity Breakers (Muscle-Up & Back Lever)</option>
-                <option value="Tiers 13–17: The Apex Gods" className="bg-black text-white">Tiers 13–17: The Apex Gods (Full Planche & Iron Cross)</option>
-              </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
-          </div>
-
-          {/* Language Dropdown */}
-          <div className="mb-4">
-            <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
-              Choose Language
-            </label>
-            <div className="relative">
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="w-full py-3.5 px-4 bg-white/5 border border-white/10 rounded-2xl text-white font-bold text-sm appearance-none outline-none focus:border-[#FF6B00] transition-all"
-              >
-                <option value="English" className="bg-black text-white">English</option>
-                <option value="Telugu" className="bg-black text-white">Telugu (తెలుగు)</option>
-                <option value="Hindi" className="bg-black text-white">Hindi (हिंदी)</option>
-              </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
-          </div>
-
-          {/* Phone Number */}
-          <div className="mb-4">
-            <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
-              Phone Number
-            </label>
-            <div className="flex gap-2">
-              <div className="flex items-center gap-1.5 px-3 bg-white/5 border border-white/10 rounded-2xl text-xs font-extrabold text-white">
-                <span>🇮🇳</span>
-                <span>+91</span>
-              </div>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Enter Phone Number"
-                className="flex-1 py-3.5 px-4 bg-white/5 border border-white/10 rounded-2xl text-white font-bold text-sm outline-none focus:border-[#FF6B00] transition-all placeholder:text-slate-500"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Continue Button */}
-        <div className="pb-4 pt-4">
-          <button
-            type="button"
-            onClick={() => setStep(2)}
-            className="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] active:scale-98 text-black font-black text-sm tracking-widest uppercase shadow-lg shadow-[#FF6B00]/25 transition-all cursor-pointer"
-          >
-            Continue →
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ----------------------------------------------------
-  // STEP 2: BASELINE PUSH-UP & PULL-UP CAPACITY (From WhatsApp Images)
-  // ----------------------------------------------------
-  if (step === 2) {
-    const pushupOptions = ['0 to 10', '11 to 25', '26 to 50', '50+'];
-    const pullupOptions = ['0', '1 to 5', '6 to 12', '12+'];
-
-    return (
-      <div className="min-h-screen bg-black text-white flex flex-col justify-between p-6 max-w-md mx-auto font-sans">
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-300 hover:bg-white/20 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <h1 className="font-black text-white text-base">
-              Strength Baseline
-            </h1>
-            <span className="text-xs font-black text-[#FF6B00]">2 / 4</span>
-          </div>
-
-          <div className="flex gap-2 mb-6">
-            <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-            <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-            <div className="flex-1 h-1.5 rounded-full bg-white/10" />
-            <div className="flex-1 h-1.5 rounded-full bg-white/10" />
-          </div>
-
-          <h2 className="text-2xl font-black text-white mb-1">
-            Test Your Foundations
-          </h2>
-          <p className="text-xs text-slate-400 font-semibold mb-6">
-            We adjust your progression curve based on strict max reps.
-          </p>
-
-          {/* Question: Push-ups */}
-          <div className="mb-6">
-            <label className="block text-xs font-bold text-slate-300 mb-2 uppercase tracking-wider">
-              How many strict Push-Ups can you do in one set?
-            </label>
-            <div className="grid grid-cols-2 gap-2.5">
-              {pushupOptions.map((opt) => (
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { name: 'Planche', icon: '🤸' },
+                { name: 'Front Lever', icon: '🧗' },
+                { name: 'Handstand', icon: '🖐️' },
+                { name: 'Muscle-Up', icon: '⚡' },
+              ].map((skill) => (
                 <button
-                  key={opt}
+                  key={skill.name}
                   type="button"
-                  onClick={() => setPushups(opt)}
-                  className={`py-3.5 px-4 rounded-2xl border text-sm font-extrabold transition-all cursor-pointer ${
-                    pushups === opt
-                      ? 'border-[#FF6B00] bg-[#FF6B00]/20 text-white shadow-md'
-                      : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20'
+                  onClick={() => setPrimarySkill(skill.name)}
+                  className={`p-3 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                    primarySkill === skill.name
+                      ? 'border-[#ED1C24] bg-red-50/70 text-[#ED1C24]'
+                      : 'border-[#E5E5E5] bg-white text-slate-700 hover:border-slate-300'
                   }`}
                 >
-                  {opt} Reps
+                  <span>{skill.icon}</span>
+                  <span>{skill.name}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Question: Pull-ups */}
-          <div className="mb-6">
-            <label className="block text-xs font-bold text-slate-300 mb-2 uppercase tracking-wider">
-              How many strict Pull-Ups can you do?
-            </label>
-            <div className="grid grid-cols-2 gap-2.5">
-              {pullupOptions.map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setPullups(opt)}
-                  className={`py-3.5 px-4 rounded-2xl border text-sm font-extrabold transition-all cursor-pointer ${
-                    pullups === opt
-                      ? 'border-[#FF6B00] bg-[#FF6B00]/20 text-white shadow-md'
-                      : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20'
-                  }`}
-                >
-                  {opt === '0' ? 'Cannot yet (0)' : `${opt} Reps`}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="pb-4 pt-4">
+          {/* Black "Set Goal" Button (#09) */}
           <button
             type="button"
-            onClick={() => setStep(3)}
-            className="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] active:scale-98 text-black font-black text-sm tracking-widest uppercase shadow-lg shadow-[#FF6B00]/25 transition-all cursor-pointer"
+            onClick={() => {
+              audioEngine.playTone(400, 0.1, 'sine');
+              setStep(5); // Go to S6 Daily Ready Modal
+            }}
+            className="w-full h-[56px] rounded-[20px] bg-[#111111] hover:bg-black active:scale-[0.99] text-white text-[17px] font-semibold shadow-md flex items-center justify-center transition-all cursor-pointer"
           >
-            Continue →
+            Set Goal
           </button>
         </div>
       </div>
     );
   }
 
-  // ----------------------------------------------------
-  // STEP 3: TRAINING LOCATION & TARGET SKILLS
-  // ----------------------------------------------------
-  if (step === 3) {
-    const locations = [
-      { id: 'Home Calisthenics', label: 'Home Calisthenics', icon: '🏠', desc: 'Floor, Parallettes, Doorway Bar' },
-      { id: 'Outdoor Street Park / Bars', label: 'Outdoor Street Park', icon: '🌳', desc: 'Calisthenics Parks, High Bars, Rings' },
-      { id: 'Gym', label: 'Gym / Fitness Club', icon: '🏋️', desc: 'Full Equipment, Dips Station, Weights' },
-    ];
-
-    const allSkills = ['Planche', 'Front Lever', 'Handstand', 'Muscle-Up', 'Human Flag', 'V-Sit'];
-
-    return (
-      <div className="min-h-screen bg-black text-white flex flex-col justify-between p-6 max-w-md mx-auto font-sans">
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-300 hover:bg-white/20 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <h1 className="font-black text-white text-base">
-              Location & Skills
-            </h1>
-            <span className="text-xs font-black text-[#FF6B00]">3 / 4</span>
-          </div>
-
-          <div className="flex gap-2 mb-6">
-            <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-            <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-            <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-            <div className="flex-1 h-1.5 rounded-full bg-white/10" />
-          </div>
-
-          <h2 className="text-2xl font-black text-white mb-1">
-            Where Will You Train?
-          </h2>
-          <p className="text-xs text-slate-400 font-semibold mb-6">
-            We adapt every workout to your environment.
-          </p>
-
-          <div className="space-y-2.5 mb-6">
-            {locations.map((loc) => (
-              <div
-                key={loc.id}
-                onClick={() => setTrainLocation(loc.id as any)}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between transition-all cursor-pointer ${
-                  trainLocation === loc.id
-                    ? 'border-[#FF6B00] bg-[#FF6B00]/15 shadow-md'
-                    : 'border-white/10 bg-white/5 hover:border-white/20'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl p-2 rounded-xl bg-white/10">{loc.icon}</span>
-                  <div>
-                    <div className="font-extrabold text-white text-sm">
-                      {loc.label}
-                    </div>
-                    <div className="text-[11px] text-slate-400">
-                      {loc.desc}
-                    </div>
-                  </div>
-                </div>
-                {trainLocation === loc.id && (
-                  <Check className="w-4 h-4 text-[#FF6B00] stroke-[3]" />
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Equipment Multi-Select (From WhatsApp Images) */}
-          <div className="mb-4">
-            <label className="block text-xs font-bold text-slate-300 mb-2 uppercase tracking-wider">
-              Available Gear (Select all that apply)
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {['Floor / Bodyweight', 'Pull-Up Bar', 'Parallettes', 'Gymnastic Rings', 'Resistance Bands'].map((eq) => {
-                const isSelected = equipment.includes(eq);
-                return (
-                  <button
-                    key={eq}
-                    type="button"
-                    onClick={() => toggleEquipment(eq)}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-[#FF6B00] bg-[#FF6B00]/20 text-[#FF6B00] font-black'
-                        : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20'
-                    }`}
-                  >
-                    {isSelected ? `✓ ${eq}` : `+ ${eq}`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Target Skills Multi-Select */}
-          <div className="mb-4">
-            <label className="block text-xs font-bold text-slate-300 mb-2 uppercase tracking-wider">
-              Which skills do you want to unlock first?
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {allSkills.map((sk) => {
-                const isSelected = targetSkills.includes(sk);
-                return (
-                  <button
-                    key={sk}
-                    type="button"
-                    onClick={() => toggleSkill(sk)}
-                    className={`py-2 px-3.5 rounded-xl border text-xs font-black transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-[#FF6B00] bg-[#FF6B00] text-black shadow-md'
-                        : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20'
-                    }`}
-                  >
-                    {isSelected ? `✓ ${sk}` : `+ ${sk}`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="pb-4 pt-4">
-          <button
-            type="button"
-            onClick={() => setStep(4)}
-            className="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] active:scale-98 text-black font-black text-sm tracking-widest uppercase shadow-lg shadow-[#FF6B00]/25 transition-all cursor-pointer"
-          >
-            Continue →
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ----------------------------------------------------
-  // STEP 4: BIOMETRICS (WEIGHT, HEIGHT, AGE)
-  // ----------------------------------------------------
+  // =========================================================================
+  // S6: DAILY READY TO TRAIN MODAL (#11)
+  // =========================================================================
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-between p-6 max-w-md mx-auto font-sans">
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <button
-            type="button"
-            onClick={() => setStep(3)}
-            className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-300 hover:bg-white/20 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <h1 className="font-black text-white text-base">
-            Biometrics & Levers
-          </h1>
-          <span className="text-xs font-black text-[#FF6B00]">4 / 4</span>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in select-none">
+      <div className="w-full max-w-[400px] bg-white rounded-[28px] p-6 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200">
+        
+        {/* Mascot / Athlete Graphic */}
+        <div className="w-20 h-20 rounded-3xl bg-red-50 text-[#ED1C24] flex items-center justify-center mx-auto mb-4 text-4xl shadow-xs border border-red-100">
+          🥋
         </div>
 
-        <div className="flex gap-2 mb-6">
-          <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-          <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-          <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-          <div className="flex-1 h-1.5 rounded-full bg-[#FF6B00]" />
-        </div>
-
-        <h2 className="text-2xl font-black text-white mb-1">
-          Biomechanical Ratio
-        </h2>
-        <p className="text-xs text-slate-400 font-semibold mb-6">
-          Calisthenics torque is physics: height & weight determine your center of mass.
+        <h3 className="text-[22px] font-bold text-[#111111] text-center tracking-tight">
+          Ready to train today?
+        </h3>
+        <p className="text-[13px] text-[#9A9A9A] text-center mt-1 mb-6">
+          Your Day 1 calibration workout is prepared.
         </p>
 
-        {/* 3 Interactive Biometric Rows */}
-        <div className="space-y-3 mb-6">
-          {/* Weight */}
-          <div
-            onClick={() => setActivePicker('weight')}
-            className="p-4 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-between cursor-pointer hover:border-white/20 transition-all"
-          >
+        {/* Warm-Up Toggle Switch (#11) */}
+        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2.5">
+            <Flame className="w-5 h-5 text-amber-500 fill-amber-500" />
             <div>
-              <div className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
-                Current Weight
+              <div className="text-[14px] font-bold text-[#111111]">
+                Include Warm-Up
               </div>
-              <div className="text-xl font-black text-white mt-0.5">
-                {weight} <span className="text-sm font-bold text-[#FF6B00]">kg</span>
+              <div className="text-[12px] text-[#9A9A9A]">
+                Wrist & shoulder mobility primer (4 min)
               </div>
             </div>
-            <span className="text-xs font-bold text-slate-400">Change ▾</span>
           </div>
 
-          {/* Height */}
-          <div
-            onClick={() => setActivePicker('height')}
-            className="p-4 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-between cursor-pointer hover:border-white/20 transition-all"
+          {/* Toggle Pill */}
+          <button
+            type="button"
+            onClick={() => setWarmUpEnabled(!warmUpEnabled)}
+            className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer ${
+              warmUpEnabled ? 'bg-[#ED1C24]' : 'bg-slate-300'
+            }`}
           >
-            <div>
-              <div className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
-                Height
-              </div>
-              <div className="text-xl font-black text-white mt-0.5">
-                {height} <span className="text-sm font-bold text-[#FF6B00]">cm</span>
-              </div>
-            </div>
-            <span className="text-xs font-bold text-slate-400">Change ▾</span>
-          </div>
-
-          {/* Age */}
-          <div
-            onClick={() => setActivePicker('age')}
-            className="p-4 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-between cursor-pointer hover:border-white/20 transition-all"
-          >
-            <div>
-              <div className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
-                Age
-              </div>
-              <div className="text-xl font-black text-white mt-0.5">
-                {age} <span className="text-sm font-bold text-[#FF6B00]">years</span>
-              </div>
-            </div>
-            <span className="text-xs font-bold text-slate-400">Change ▾</span>
-          </div>
+            <div
+              className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                warmUpEnabled ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
         </div>
-      </div>
 
-      <div className="pb-4 pt-4">
+        {/* Black "Let's Start" CTA (#11) */}
         <button
           type="button"
-          onClick={() => setStep(5)}
-          className="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] active:scale-98 text-black font-black text-sm tracking-widest uppercase shadow-xl shadow-[#FF6B00]/25 transition-all cursor-pointer"
+          onClick={handleFinishAll}
+          className="w-full h-[56px] rounded-[20px] bg-[#111111] hover:bg-black active:scale-[0.99] text-white text-[17px] font-semibold shadow-md flex items-center justify-center transition-all cursor-pointer"
         >
-          Calibrate My Plan →
+          Let's Start
         </button>
       </div>
-
-      {/* Wheel Pickers */}
-      {activePicker === 'weight' && (
-        <WheelPickerModal
-          isOpen={true}
-          title="Select Weight"
-          unitType="weight"
-          currentValue={weight}
-          onSelect={(val) => {
-            setWeight(val);
-            setActivePicker(null);
-          }}
-          onClose={() => setActivePicker(null)}
-        />
-      )}
-
-      {activePicker === 'height' && (
-        <WheelPickerModal
-          isOpen={true}
-          title="Select Height"
-          unitType="height"
-          currentValue={height}
-          onSelect={(val) => {
-            setHeight(val);
-            setActivePicker(null);
-          }}
-          onClose={() => setActivePicker(null)}
-        />
-      )}
-
-      {activePicker === 'age' && (
-        <WheelPickerModal
-          isOpen={true}
-          title="Select Age"
-          unitType="age"
-          currentValue={age}
-          onSelect={(val) => {
-            setAge(val);
-            setActivePicker(null);
-          }}
-          onClose={() => setActivePicker(null)}
-        />
-      )}
     </div>
   );
 };

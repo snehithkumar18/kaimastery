@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import type { User } from '../types';
-import { Home, Dumbbell, Utensils, Users, User as UserIcon, LogOut, Flame, Award, Settings, ChevronRight } from 'lucide-react';
+import { Home, Dumbbell, Utensils, Users, User as UserIcon, LogOut, Flame, Award, Settings, ChevronRight, Crown } from 'lucide-react';
 import { audioEngine } from '../lib/audioEngine';
 import { logWorkoutApi, getWorkoutHistoryApi } from '../api';
 
@@ -245,11 +245,44 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
       </main>
 
       {/* ---------------------------------------------------- */}
-      {/* MOBILE BOTTOM NAVIGATION BAR - SYMBOLS ONLY */}
-      {/* Fully responsive with iOS & Android safe-area insets */}
+      {/* FLOATING "UNLOCK FULL ACCESS" PILL (#17-#20, #27-#29) */}
+      {/* Floats above tab bar, bottom-right, on Home, Workouts, Community */}
       {/* ---------------------------------------------------- */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 pt-2 pb-[max(12px,env(safe-area-inset-bottom,16px))] px-3 shadow-2xl select-none">
-        <div className="max-w-md mx-auto flex items-center justify-around">
+      {['home', 'workouts', 'community'].includes(activeTab) && (
+        <aside
+          role="complementary"
+          aria-label="Unlock full access promotion"
+          onClick={() => {
+            setIsUpgradeOpen(true);
+            audioEngine.playChime();
+          }}
+          className="fixed bottom-[calc(4.8rem+env(safe-area-inset-bottom,16px))] right-4 z-40 bg-[#111111] text-white pl-2.5 pr-3 py-1.5 rounded-full shadow-2xl border border-white/10 flex items-center gap-2.5 cursor-pointer hover:scale-[1.02] active:scale-95 transition-all select-none"
+        >
+          {/* Gold crown in dark circle */}
+          <div className="w-7 h-7 rounded-full bg-[#222222] flex items-center justify-center shrink-0">
+            <Crown className="w-4 h-4 fill-[#FFD600] text-[#FFD600]" />
+          </div>
+          {/* Two lines */}
+          <div className="flex flex-col text-left">
+            <span className="text-[12px] font-bold text-white leading-tight">
+              Unlock Full Access
+            </span>
+            <span className="text-[10px] text-gray-400 font-medium leading-tight">
+              Only ₹2/ Day
+            </span>
+          </div>
+          {/* Chevron */}
+          <ChevronRight className="w-4 h-4 text-gray-400 shrink-0 ml-0.5" />
+        </aside>
+      )}
+
+      {/* ---------------------------------------------------- */}
+      {/* PERSISTENT SOLID RED BOTTOM TAB BAR (#17 ONWARD)     */}
+      {/* Solid red #ED1C24, 5 tabs: Home, Workouts, Diet, Community, Profile */}
+      {/* White line icons + 12px white labels; active icon filled */}
+      {/* ---------------------------------------------------- */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#ED1C24] pt-2 pb-[max(12px,env(safe-area-inset-bottom,16px))] px-2 shadow-2xl select-none">
+        <div className="max-w-md mx-auto grid grid-cols-5 items-center">
           
           {/* Tab 1: Home */}
           <button
@@ -260,13 +293,20 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             }}
             title="Home"
             aria-label="Home"
-            className={`min-h-[44px] min-w-[44px] p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
-              activeTab === 'home'
-                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
-                : 'text-slate-400 hover:text-slate-700'
-            }`}
+            className="flex flex-col items-center justify-center py-1 transition-all cursor-pointer group"
           >
-            <Home className="w-5 h-5 stroke-[2.2]" />
+            <Home
+              className={`w-5 h-5 text-white transition-transform ${
+                activeTab === 'home' ? 'fill-white stroke-white scale-110' : 'stroke-white opacity-85 group-hover:opacity-100'
+              }`}
+            />
+            <span
+              className={`text-[12px] text-white mt-1 leading-none ${
+                activeTab === 'home' ? 'font-bold' : 'font-normal opacity-90'
+              }`}
+            >
+              Home
+            </span>
           </button>
 
           {/* Tab 2: Workouts */}
@@ -278,13 +318,20 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             }}
             title="Workouts"
             aria-label="Workouts"
-            className={`min-h-[44px] min-w-[44px] p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
-              activeTab === 'workouts'
-                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
-                : 'text-slate-400 hover:text-slate-700'
-            }`}
+            className="flex flex-col items-center justify-center py-1 transition-all cursor-pointer group"
           >
-            <Dumbbell className="w-5 h-5 stroke-[2.2]" />
+            <Dumbbell
+              className={`w-5 h-5 text-white transition-transform ${
+                activeTab === 'workouts' ? 'fill-white stroke-white scale-110' : 'stroke-white opacity-85 group-hover:opacity-100'
+              }`}
+            />
+            <span
+              className={`text-[12px] text-white mt-1 leading-none ${
+                activeTab === 'workouts' ? 'font-bold' : 'font-normal opacity-90'
+              }`}
+            >
+              Workouts
+            </span>
           </button>
 
           {/* Tab 3: Diet */}
@@ -296,13 +343,20 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             }}
             title="Diet"
             aria-label="Diet"
-            className={`min-h-[44px] min-w-[44px] p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
-              activeTab === 'diet'
-                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
-                : 'text-slate-400 hover:text-slate-700'
-            }`}
+            className="flex flex-col items-center justify-center py-1 transition-all cursor-pointer group"
           >
-            <Utensils className="w-5 h-5 stroke-[2.2]" />
+            <Utensils
+              className={`w-5 h-5 text-white transition-transform ${
+                activeTab === 'diet' ? 'fill-white stroke-white scale-110' : 'stroke-white opacity-85 group-hover:opacity-100'
+              }`}
+            />
+            <span
+              className={`text-[12px] text-white mt-1 leading-none ${
+                activeTab === 'diet' ? 'font-bold' : 'font-normal opacity-90'
+              }`}
+            >
+              Diet
+            </span>
           </button>
 
           {/* Tab 4: Community */}
@@ -314,13 +368,20 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             }}
             title="Community"
             aria-label="Community"
-            className={`min-h-[44px] min-w-[44px] p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
-              activeTab === 'community'
-                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
-                : 'text-slate-400 hover:text-slate-700'
-            }`}
+            className="flex flex-col items-center justify-center py-1 transition-all cursor-pointer group"
           >
-            <Users className="w-5 h-5 stroke-[2.2]" />
+            <Users
+              className={`w-5 h-5 text-white transition-transform ${
+                activeTab === 'community' ? 'fill-white stroke-white scale-110' : 'stroke-white opacity-85 group-hover:opacity-100'
+              }`}
+            />
+            <span
+              className={`text-[12px] text-white mt-1 leading-none ${
+                activeTab === 'community' ? 'font-bold' : 'font-normal opacity-90'
+              }`}
+            >
+              Community
+            </span>
           </button>
 
           {/* Tab 5: Profile */}
@@ -332,13 +393,20 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
             }}
             title="Profile"
             aria-label="Profile"
-            className={`min-h-[44px] min-w-[44px] p-2.5 rounded-2xl transition-all cursor-pointer flex items-center justify-center ${
-              activeTab === 'profile'
-                ? 'bg-red-50 text-[#DC2626] shadow-xs scale-105'
-                : 'text-slate-400 hover:text-slate-700'
-            }`}
+            className="flex flex-col items-center justify-center py-1 transition-all cursor-pointer group"
           >
-            <UserIcon className="w-5 h-5 stroke-[2.2]" />
+            <UserIcon
+              className={`w-5 h-5 text-white transition-transform ${
+                activeTab === 'profile' ? 'fill-white stroke-white scale-110' : 'stroke-white opacity-85 group-hover:opacity-100'
+              }`}
+            />
+            <span
+              className={`text-[12px] text-white mt-1 leading-none ${
+                activeTab === 'profile' ? 'font-bold' : 'font-normal opacity-90'
+              }`}
+            >
+              Profile
+            </span>
           </button>
 
         </div>

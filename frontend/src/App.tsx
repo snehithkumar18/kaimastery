@@ -49,9 +49,11 @@ export function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(isAppExplicitlyRequested);
 
-  // App flow state: 'intro' -> 'onboarding' -> 'dashboard'
-  const [appPhase, setAppPhase] = useState<'intro' | 'onboarding' | 'dashboard'>(
-    isIntroRequested ? 'intro' : 'intro'
+  // App flow state: 'intro' -> 'auth' -> 'onboarding' -> 'dashboard'
+  const [appPhase, setAppPhase] = useState<'intro' | 'auth' | 'onboarding' | 'dashboard'>(
+    isIntroRequested 
+      ? 'intro' 
+      : (window.location.search.includes('onboarding') ? 'onboarding' : (window.location.search.includes('auth') || window.location.search.includes('login') ? 'auth' : 'intro'))
   );
 
   useEffect(() => {
@@ -59,10 +61,15 @@ export function App() {
 
     // Check if token exists in localStorage
     const savedToken = localStorage.getItem('kai_auth_token');
+    const hasCompletedOnboarding = localStorage.getItem('kai_onboarding_completed') === 'true';
+
     if (savedToken) {
       getMeApi(savedToken)
         .then((res) => {
           setCurrentUser(res.user);
+          if (hasCompletedOnboarding && !window.location.search.includes('onboarding') && !isIntroRequested) {
+            setAppPhase('dashboard');
+          }
         })
         .catch(() => {
           localStorage.removeItem('kai_auth_token');
@@ -79,13 +86,15 @@ export function App() {
   const handleAuthSuccess = (user: User, token: string) => {
     localStorage.setItem('kai_auth_token', token);
     setCurrentUser(user);
-    setAppPhase('dashboard');
+    // Move to Phase B: Onboarding
+    setAppPhase('onboarding');
   };
 
   const handleLogout = () => {
     localStorage.removeItem('kai_auth_token');
+    localStorage.removeItem('kai_onboarding_completed');
     setCurrentUser(null);
-    setAppPhase('intro');
+    setAppPhase('auth');
   };
 
   const handleOnboardingComplete = (data: any) => {
@@ -130,19 +139,31 @@ export function App() {
   if (appPhase === 'intro') {
     return (
       <Suspense fallback={<ScreenFallback />}>
-        <OpeningScreen onComplete={() => setAppPhase('onboarding')} />
+        <OpeningScreen onComplete={() => setAppPhase('auth')} />
       </Suspense>
     );
   }
 
-  // 2. PHASE 2: ONBOARDING QUESTIONS FLOW (Male/Female, Capacity, Location, Biometrics, AI Radar)
+  // 1.5. PHASE 1.5: REGISTER & LOGIN (with Google, Phone, Strong Password, OTP Verification)
+  if (appPhase === 'auth') {
+    return (
+      <Suspense fallback={<ScreenFallback />}>
+        <AuthScreen
+          onAuthSuccess={handleAuthSuccess}
+          onBackToIntro={() => setAppPhase('intro')}
+        />
+      </Suspense>
+    );
+  }
+
+  // 2. PHASE 2 (PHASE B): ONBOARDING QUESTIONS FLOW (Male/Female, Capacity, Location, Biometrics, AI Radar)
   if (appPhase === 'onboarding') {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <FactionOnboardingFlow
           initialName={currentUser?.name || 'Warrior'}
           onComplete={handleOnboardingComplete}
-          onBack={() => setAppPhase('intro')}
+          onBack={() => setAppPhase('auth')}
         />
       </Suspense>
     );
@@ -162,9 +183,7 @@ export function App() {
       ) : (
         <AuthScreen
           onAuthSuccess={handleAuthSuccess}
-          onBackToLanding={() => {
-            window.location.href = '/';
-          }}
+          onBackToIntro={() => setAppPhase('intro')}
         />
       )}
     </Suspense>

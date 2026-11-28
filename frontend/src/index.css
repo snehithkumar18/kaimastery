@@ -1,5 +1,42 @@
 @import "tailwindcss";
 
+:root {
+  /* Exact KAI MASTERY Design Tokens from Reference Screens */
+  --bg: #F7F7F7;
+  --card: #FFFFFF;
+  --border: #E5E5E5;
+  --ink: #111111;
+  --muted: #9A9A9A;
+  --brand-red: #ED1C24;
+  --blue: #2563EB;
+  --blue-gradient: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  --purple: #6C5CE7;
+  --yellow: #FFD600;
+  --green: #22C55E;
+  --orange: #F0A05A;
+  --teal: #5CC8C0;
+  --water: #2FB5F0;
+  --premium-banner: #0B0B0B;
+}
+
+.dark, [data-theme="dark"] {
+  --bg: #0F172A;
+  --card: #1E293B;
+  --border: #334155;
+  --ink: #F8FAFC;
+  --muted: #94A3B8;
+  --brand-red: #ED1C24;
+  --blue: #3B82F6;
+  --blue-gradient: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);
+  --purple: #8B5CF6;
+  --yellow: #FACC15;
+  --green: #4ADE80;
+  --orange: #FB923C;
+  --teal: #2DD4BF;
+  --water: #38BDF8;
+  --premium-banner: #030712;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -10,11 +47,12 @@
     max-width: 100vw;
     overflow-x: hidden;
     overscroll-behavior-y: none;
+    font-feature-settings: "tnum" on, "cv02" on, "cv03" on, "cv04" on;
   }
   body {
-    background-color: #000000;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     margin: 0;
     padding: 0;
