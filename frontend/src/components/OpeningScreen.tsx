@@ -69,21 +69,29 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({ onComplete }) => {
           />
         </div>
 
-        {/* Smooth In KAI MASTERY Text Only (Zero other text) */}
-        <div className="mt-6 sm:mt-8 animate-smooth-title">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase leading-none tracking-[0.38em] text-white">
-            KAI<span className="text-[#FF6B00] ml-3">MASTERY</span>
-          </h1>
+        {/* Smooth In KAI [MASTERY] Pill Badge Lockup (Exact Stitch Design) */}
+        <div className="mt-6 sm:mt-8 animate-smooth-title flex items-center justify-center gap-2.5">
+          <span className="text-3xl sm:text-5xl font-black uppercase tracking-wider text-white">
+            KAI
+          </span>
+          <span className="px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-2xl bg-[#FF6B00] text-black font-black text-2xl sm:text-4xl tracking-widest uppercase shadow-lg shadow-[#FF6B00]/30">
+            MASTERY
+          </span>
         </div>
       </div>
 
-      {/* 3. Bottom Smooth Continue Trigger */}
-      <div className="relative z-20 pb-4">
+      {/* 3. Bottom Sleek Loading Progress Bar (Stitch Style) & Action */}
+      <div className="relative z-20 pb-6 flex flex-col items-center gap-4 w-full max-w-xs">
+        {/* Sleek horizontal progress loading line */}
+        <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+          <div className="h-full bg-[#FF6B00] rounded-full transition-all duration-1000 ease-out animate-in slide-in-from-left w-3/4 shadow-[0_0_8px_#FF6B00]" />
+        </div>
+
         {onComplete ? (
           <button
             type="button"
             onClick={handleStart}
-            className="py-3 px-8 rounded-full border border-[#FF6B00]/40 bg-[#FF6B00]/15 hover:bg-[#FF6B00]/30 active:scale-95 text-[#FF6B00] text-xs font-black uppercase tracking-[0.25em] shadow-lg shadow-[#FF6B00]/20 transition-all cursor-pointer animate-in fade-in slide-in-from-bottom-4 duration-700 delay-1000"
+            className="py-2.5 px-7 rounded-full border border-[#FF6B00]/40 bg-[#FF6B00]/15 hover:bg-[#FF6B00]/30 active:scale-95 text-[#FF6B00] text-[11px] font-black uppercase tracking-[0.25em] shadow-lg shadow-[#FF6B00]/20 transition-all cursor-pointer"
           >
             START ASSESSMENT →
           </button>
