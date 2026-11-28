@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Search,
@@ -11,17 +11,27 @@ import {
   Globe,
   Lock,
   Play,
+  Pause,
+  Square,
   Plus,
   ChevronRight,
+  ChevronLeft,
   Check,
   X,
   Dumbbell,
   Timer,
   Flame,
   Crown,
-  RotateCcw
+  RotateCcw,
+  Clock,
+  Video,
+  Activity,
+  Info,
+  ChevronDown,
+  ChevronUp,
+  Minus
 } from 'lucide-react';
-import { RestTimeModal } from './FactionModals';
+import { RestTimeModal, InjuryCheckModal } from './FactionModals';
 import { audioEngine } from '../lib/audioEngine';
 import type { User } from '../types';
 
@@ -54,6 +64,7 @@ interface Exercise {
   sets: ExerciseSet[];
   instruction: string;
   alternatives: ExerciseAlternative[];
+  muscleTargets: { name: string; pct: number; icon: string }[];
 }
 
 const INITIAL_EXERCISES: Exercise[] = [
@@ -74,6 +85,12 @@ const INITIAL_EXERCISES: Exercise[] = [
       { id: 'diamond_pushup', name: 'Diamond Push-Up Tricep Focus', tag: 'Harder', muscles: 'Triceps, Inner Chest' },
       { id: 'decline_pushup', name: 'Feet-Elevated Decline Push-Up', tag: 'Progression', muscles: 'Upper Chest, Deltoids' },
     ],
+    muscleTargets: [
+      { name: 'Pectorals (Chest)', pct: 85, icon: '🛡️' },
+      { name: 'Triceps Brachii', pct: 75, icon: '💪' },
+      { name: 'Anterior Deltoids', pct: 60, icon: '⚡' },
+      { name: 'Core Plank Wall', pct: 50, icon: '🔥' },
+    ],
   },
   {
     id: 'dips',
@@ -91,6 +108,11 @@ const INITIAL_EXERCISES: Exercise[] = [
       { id: 'bench_dips', name: 'Chair / Bench Dips', tag: 'Equipment-Free', muscles: 'Triceps, Front Delts' },
       { id: 'band_dips', name: 'Band-Assisted Bar Dips', tag: 'Easier', muscles: 'Full Upper Push' },
       { id: 'straight_bar_dip', name: 'Straight Bar Muscle-Up Dip', tag: 'Harder', muscles: 'Chest, Core Stability' },
+    ],
+    muscleTargets: [
+      { name: 'Triceps Brachii', pct: 90, icon: '💪' },
+      { name: 'Lower Pectorals', pct: 80, icon: '🛡️' },
+      { name: 'Anterior Delts', pct: 70, icon: '⚡' },
     ],
   },
   {
@@ -110,6 +132,11 @@ const INITIAL_EXERCISES: Exercise[] = [
       { id: 'crane_pose', name: 'Crane Pose (Straight Arms)', tag: 'Harder', muscles: 'Deltoids, High Compression' },
       { id: 'tuck_planche_jump', name: 'Tuck Planche Entry Drills', tag: 'Progression', muscles: 'Protraction, Tendons' },
     ],
+    muscleTargets: [
+      { name: 'Wrist Flexors & Tendons', pct: 95, icon: '🤲' },
+      { name: 'Anterior Deltoids', pct: 85, icon: '⚡' },
+      { name: 'Core Compression', pct: 75, icon: '🔥' },
+    ],
   },
   {
     id: 'inverted_row',
@@ -128,6 +155,11 @@ const INITIAL_EXERCISES: Exercise[] = [
       { id: 'towel_door_row', name: 'Doorframe Towel Row', tag: 'Equipment-Free', muscles: 'Lats, Grip' },
       { id: 'one_arm_row', name: 'Single-Arm Archer Row', tag: 'Harder', muscles: 'Unilateral Pull' },
     ],
+    muscleTargets: [
+      { name: 'Latissimus Dorsi', pct: 85, icon: '🦅' },
+      { name: 'Rhomboids & Traps', pct: 80, icon: '⚙️' },
+      { name: 'Biceps & Grip', pct: 65, icon: '🥊' },
+    ],
   },
   {
     id: 'pike_pushup',
@@ -144,6 +176,11 @@ const INITIAL_EXERCISES: Exercise[] = [
     alternatives: [
       { id: 'floor_pike', name: 'Flat Floor Pike Push-Up', tag: 'Easier', muscles: 'Front Shoulders' },
       { id: 'wall_hspu', name: 'Chest-to-Wall Handstand Push-Up', tag: 'Harder', muscles: 'Full Overhead Press' },
+    ],
+    muscleTargets: [
+      { name: 'Overhead Deltoids', pct: 90, icon: '⚡' },
+      { name: 'Upper Trapezius', pct: 75, icon: '🦅' },
+      { name: 'Triceps Extension', pct: 70, icon: '💪' },
     ],
   },
   {
@@ -162,6 +199,11 @@ const INITIAL_EXERCISES: Exercise[] = [
       { id: 'tuck_hollow', name: 'Tuck Knee Hollow Hold', tag: 'Easier', muscles: 'Lower Abs' },
       { id: 'hollow_rock', name: 'Dynamic Hollow Body Rocks', tag: 'Harder', muscles: 'Full Core Stability' },
     ],
+    muscleTargets: [
+      { name: 'Transverse Abdominis', pct: 95, icon: '🔥' },
+      { name: 'Hip Flexors', pct: 80, icon: '⚡' },
+      { name: 'Quadriceps', pct: 50, icon: '🦵' },
+    ],
   },
 ];
 
@@ -170,6 +212,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   onBack,
   onWorkoutComplete,
 }) => {
+  // Navigation / View State: 'list' (Timeline) | 'detail' (Screen #36) | 'player' (Screens #39, #40)
+  const [viewState, setViewState] = useState<'list' | 'detail' | 'player'>('list');
+  const [activeExerciseIdx, setActiveExerciseIdx] = useState(0);
+  const [activeSetIdx, setActiveSetIdx] = useState(0);
+  const [detailTab, setDetailTab] = useState<'video' | 'muscle'>('video');
+
   // Week Strip State (#12)
   const [selectedDayIdx, setSelectedDayIdx] = useState(3); // Thursday default
   const weekDays = [
@@ -196,15 +244,32 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     'Resistance Bands',
   ]);
 
+  // Injury Pre-Check State (#35)
+  const [showInjuryModal, setShowInjuryModal] = useState(false);
+  const [injuriesVerified, setInjuriesVerified] = useState(false);
+  const [userInjuries, setUserInjuries] = useState<string[]>(['No Injuries']);
+
+  // Exercise Detail & Sets Edit State (#36)
+  const [isEditingSets, setIsEditingSets] = useState(false);
+  const [openAccordion, setOpenAccordion] = useState<string | null>('instructions');
+
   // Exercise Swap Sheet State (#32–#34)
   const [swappingExercise, setSwappingExercise] = useState<Exercise | null>(null);
 
-  // Rest Timer Modal (#37, #38)
+  // Rest Timer State (#37, #38)
   const [showRestModal, setShowRestModal] = useState(false);
   const [restDuration, setRestDuration] = useState(45);
 
+  // Countdown Player Timer State (#39, #40)
+  const [timerSeconds, setTimerSeconds] = useState(45);
+  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  const [isRestingInterval, setIsRestingInterval] = useState(false);
+
   // 6-Step Coach-Mark Tour State (#12–#15)
   const [coachMarkStep, setCoachMarkStep] = useState<number | null>(null);
+
+  const currentExercise = exercises[activeExerciseIdx] || exercises[0];
+  const nextExercise = exercises[activeExerciseIdx + 1] || null;
 
   const completedSetsCount = exercises.reduce(
     (acc, ex) => acc + ex.sets.filter((s) => s.completed).length,
@@ -212,6 +277,110 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   );
   const totalSetsCount = exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
   const allCompleted = totalSetsCount > 0 && completedSetsCount === totalSetsCount;
+
+  // Countdown Player Timer Logic (#39)
+  useEffect(() => {
+    let interval: any = null;
+    if (viewState === 'player' && isTimerRunning && timerSeconds > 0) {
+      interval = setInterval(() => {
+        setTimerSeconds((prev) => {
+          const nextSec = prev - 1;
+          // Audio beeps for last 3 seconds
+          if (nextSec >= 1 && nextSec <= 3) {
+            audioEngine.playCountdownTick(false);
+          } else if (nextSec === 0) {
+            audioEngine.playCountdownTick(true);
+            if (typeof navigator !== 'undefined' && navigator.vibrate) {
+              navigator.vibrate([150, 80, 150]);
+            }
+          }
+          return nextSec;
+        });
+      }, 1000);
+    } else if (viewState === 'player' && timerSeconds === 0 && isTimerRunning) {
+      setIsTimerRunning(false);
+      audioEngine.playChime(1046.5);
+
+      if (!isRestingInterval) {
+        // Active hold completed! Check off set
+        setExercises((prev) =>
+          prev.map((ex, i) => {
+            if (i !== activeExerciseIdx) return ex;
+            const updatedSets = [...ex.sets];
+            if (updatedSets[activeSetIdx]) {
+              updatedSets[activeSetIdx].completed = true;
+            }
+            return { ...ex, sets: updatedSets };
+          })
+        );
+        // Switch to rest countdown
+        setIsRestingInterval(true);
+        setTimerSeconds(restDuration);
+        setIsTimerRunning(true);
+      } else {
+        // Rest interval finished! Move to next set or next exercise
+        setIsRestingInterval(false);
+        if (activeSetIdx < currentExercise.sets.length - 1) {
+          setActiveSetIdx((prev) => prev + 1);
+          setTimerSeconds(45);
+        } else if (activeExerciseIdx < exercises.length - 1) {
+          setActiveExerciseIdx((prev) => prev + 1);
+          setActiveSetIdx(0);
+          setTimerSeconds(45);
+        } else {
+          // Workout finished!
+          setViewState('list');
+          if (onWorkoutComplete) onWorkoutComplete();
+        }
+      }
+    }
+    return () => clearInterval(interval);
+  }, [viewState, isTimerRunning, timerSeconds, isRestingInterval, activeSetIdx, activeExerciseIdx, currentExercise, exercises, restDuration, onWorkoutComplete]);
+
+  // Adjust Sets Reps / Weight (#36)
+  const handleUpdateReps = (delta: number) => {
+    setExercises((prev) =>
+      prev.map((ex, i) => {
+        if (i !== activeExerciseIdx) return ex;
+        const newSets = ex.sets.map((s, sIdx) =>
+          sIdx === activeSetIdx ? { ...s, reps: Math.max(1, s.reps + delta) } : s
+        );
+        return { ...ex, sets: newSets };
+      })
+    );
+  };
+
+  const handleUpdateWeight = (delta: number) => {
+    setExercises((prev) =>
+      prev.map((ex, i) => {
+        if (i !== activeExerciseIdx) return ex;
+        const newSets = ex.sets.map((s, sIdx) =>
+          sIdx === activeSetIdx ? { ...s, weight: Math.max(0, s.weight + delta) } : s
+        );
+        return { ...ex, sets: newSets };
+      })
+    );
+  };
+
+  // Launch Exercise Detail (#36)
+  const handleOpenDetail = (idx: number) => {
+    setActiveExerciseIdx(idx);
+    setActiveSetIdx(0);
+    if (!injuriesVerified) {
+      setShowInjuryModal(true); // Gate with Injury Pre-Check (#35)
+    } else {
+      setViewState('detail');
+    }
+  };
+
+  // Launch Countdown Player (#39, #40)
+  const handleLaunchPlayer = () => {
+    setTimerSeconds(45);
+    setIsRestingInterval(false);
+    setIsTimerRunning(true);
+    setViewState('player');
+    audioEngine.playTone(520, 0.12, 'sine');
+  };
 
   // Mark all exercises completed ("Complete All" sticky button)
   const handleCompleteAll = () => {
@@ -260,12 +429,630 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     setSwappingExercise(null);
   };
 
+  const formatTimer = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const timerMax = isRestingInterval ? restDuration : 45;
+  const timerPercent = Math.min(100, Math.round(((timerMax - timerSeconds) / timerMax) * 100));
+
+  // =========================================================================
+  // VIEW STATE: PLAYER (#39, #40) - FULL-SCREEN WORKOUT PLAYER COUNTDOWN
+  // =========================================================================
+  if (viewState === 'player') {
+    return (
+      <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none flex flex-col justify-between pb-8 animate-in fade-in">
+        
+        {/* Top 40% Canvas (#39, #40): Clean White Background */}
+        <div className="bg-white p-4 sm:p-6 pb-6 rounded-b-[32px] shadow-sm border-b border-[#E5E5E5]">
+          {/* Header Bar */}
+          <div className="flex items-center justify-between pt-1 pb-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsTimerRunning(false);
+                setViewState('detail');
+              }}
+              className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 hover:text-black cursor-pointer shadow-xs"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+
+            <div className="text-center">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+                {isRestingInterval ? 'RECOVERY INTERVAL' : `SET ${activeSetIdx + 1} OF ${currentExercise.sets.length}`}
+              </span>
+              <h2 className="text-[17px] font-bold text-[#111111] truncate max-w-[220px]">
+                {currentExercise.name}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowRestModal(true)}
+              className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 hover:text-black cursor-pointer shadow-xs"
+            >
+              <Clock className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Exercise Graphic / Keyframe Animation Container */}
+          <div className="w-full h-44 bg-slate-50 border border-slate-100 rounded-[24px] flex items-center justify-center p-4 my-2 shadow-xs relative overflow-hidden">
+            <img
+              src={currentExercise.img}
+              alt={currentExercise.name}
+              className="max-h-full max-w-full object-contain filter drop-shadow-md"
+              onError={(e) => {
+                (e.target as HTMLElement).style.display = 'none';
+              }}
+            />
+          </div>
+
+          {/* 3-Column Stats Card (#39, #40): Reps / Weight / Step */}
+          <div className="w-full bg-white border border-[#E5E5E5] rounded-[20px] p-3 grid grid-cols-3 text-center shadow-xs">
+            <div className="border-r border-slate-100">
+              <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider block">
+                Reps
+              </span>
+              <span className="text-[16px] font-bold text-[#111111]">
+                {currentExercise.sets[activeSetIdx] ? `${currentExercise.sets[activeSetIdx].reps}x` : '--'}
+              </span>
+            </div>
+            <div className="border-r border-slate-100">
+              <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider block">
+                Weight
+              </span>
+              <span className="text-[16px] font-bold text-[#111111]">
+                {currentExercise.sets[activeSetIdx] ? `${currentExercise.sets[activeSetIdx].weight} Kg` : '0 Kg'}
+              </span>
+            </div>
+            <div>
+              <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider block">
+                Step
+              </span>
+              <span className="text-[16px] font-bold text-[#111111]">
+                {`${activeSetIdx + 1}/${currentExercise.sets.length}`}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Gray Canvas (#39): Giant Circular Countdown Timer */}
+        <div className="px-4 sm:px-6 pt-4 flex flex-col items-center flex-1 justify-center">
+          {/* GIANT CIRCULAR COUNTDOWN TIMER (#39) */}
+          <div className="relative w-64 h-64 mx-auto my-2 flex items-center justify-center">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                className="stroke-[#E5E5E5]"
+                strokeWidth="6.5"
+                fill="none"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                className={`${isRestingInterval ? 'stroke-[#2563EB]' : 'stroke-[#ED1C24]'} transition-all duration-1000`}
+                strokeWidth="6.5"
+                strokeDasharray="276.46"
+                strokeDashoffset={276.46 - (276.46 * timerPercent) / 100}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
+
+            {/* Dark Inner Disc with 44px White Digits (#39) */}
+            <div className="absolute w-44 h-44 rounded-full bg-[#111111] text-white flex flex-col items-center justify-center shadow-2xl">
+              <span className="text-[44px] font-bold tracking-tight font-mono leading-none">
+                {formatTimer(timerSeconds)}
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-2">
+                {isRestingInterval ? 'RESTING' : isTimerRunning ? 'HOLDING / ACTIVE' : 'PAUSED'}
+              </span>
+            </div>
+          </div>
+
+          {/* Adjusters: -10s / +10s */}
+          <div className="flex items-center justify-center gap-4 my-2">
+            <button
+              type="button"
+              onClick={() => setTimerSeconds((prev) => Math.max(5, prev - 10))}
+              className="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E5E5] text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer shadow-xs"
+            >
+              -10s
+            </button>
+            <span className="text-xs font-semibold text-slate-500">
+              Set {activeSetIdx + 1} • {currentExercise.sets[activeSetIdx]?.reps || 20} Reps
+            </span>
+            <button
+              type="button"
+              onClick={() => setTimerSeconds((prev) => prev + 10)}
+              className="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E5E5] text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer shadow-xs"
+            >
+              +10s
+            </button>
+          </div>
+        </div>
+
+        {/* Bottom Controls (#39, #40): Two Black Buttons Side-by-Side + Next Preview */}
+        <div className="px-4 sm:px-6 space-y-3 pt-2">
+          {/* Main Action Bar: Two Black Buttons (#39) */}
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setIsTimerRunning(!isTimerRunning)}
+              className="h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+            >
+              {isTimerRunning ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 fill-white" />}
+              <span>{isTimerRunning ? 'Pause' : 'Resume'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTimerSeconds(0)}
+              className="h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+            >
+              <Square className="w-4 h-4 fill-white" />
+              <span>{isRestingInterval ? 'Skip Rest' : 'Stop / Done'}</span>
+            </button>
+          </div>
+
+          {/* Next Exercise Preview Pill (#40) */}
+          {nextExercise && (
+            <div
+              onClick={() => {
+                setActiveExerciseIdx(activeExerciseIdx + 1);
+                setActiveSetIdx(0);
+                setTimerSeconds(45);
+              }}
+              className="p-3 rounded-[20px] bg-white border border-[#E5E5E5] flex items-center justify-between cursor-pointer hover:border-slate-300 transition-all shadow-xs"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-sm shrink-0">
+                  ⚡
+                </div>
+                <div>
+                  <div className="text-[12px] font-bold text-[#111111] line-clamp-1">
+                    Next: {nextExercise.name}
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    {nextExercise.sets.length} Sets • {nextExercise.muscles}
+                  </div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-400" />
+            </div>
+          )}
+        </div>
+
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // VIEW STATE: DETAIL (#36, #37, #38) - SEGMENTED VIDEO VS MUSCLE & ACCORDIONS
+  // =========================================================================
+  if (viewState === 'detail') {
+    return (
+      <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none flex flex-col justify-between p-4 sm:p-6 pb-28 animate-in fade-in">
+        
+        <div>
+          {/* Top Bar (#36) */}
+          <div className="flex items-center justify-between pt-1 pb-3">
+            <button
+              type="button"
+              onClick={() => setViewState('list')}
+              className="w-10 h-10 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center text-slate-700 hover:text-black cursor-pointer shadow-xs"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+
+            <div className="text-center">
+              <h2 className="text-[18px] font-semibold text-[#111111] truncate max-w-[220px]">
+                {currentExercise.name}
+              </h2>
+              <span className="text-xs font-semibold text-[#2563EB] block">
+                {currentExercise.tag || 'Home Workout'}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {/* ⓘ Square Button (#36) */}
+              <button
+                type="button"
+                onClick={() => setOpenAccordion((prev) => (prev ? null : 'instructions'))}
+                className="w-10 h-10 rounded-xl bg-white border border-[#E5E5E5] flex items-center justify-center text-slate-700 hover:text-black cursor-pointer shadow-xs"
+              >
+                <Info className="w-5 h-5 text-slate-600" />
+              </button>
+
+              {/* Clock Rest Button */}
+              <button
+                type="button"
+                onClick={() => setShowRestModal(true)}
+                className="w-10 h-10 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center text-slate-700 hover:text-black cursor-pointer shadow-xs"
+              >
+                <Clock className="w-5 h-5 text-slate-600" />
+              </button>
+            </div>
+          </div>
+
+          {/* Active Injury Protection Alert (#35, #36) */}
+          {userInjuries.length > 0 && !userInjuries.includes('No Injuries') && (
+            <div className="p-3 mb-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center gap-2 animate-in fade-in">
+              <Flame className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Tendon-Safe Guard: Volume adapted for {userInjuries.join(', ')}.</span>
+            </div>
+          )}
+
+          {/* Target Muscle Tiles Row (#36) */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none mb-2">
+            {currentExercise.muscleTargets.map((m) => (
+              <div
+                key={m.name}
+                className="py-2 px-3 rounded-[16px] bg-white border border-[#E5E5E5] shrink-0 flex items-center gap-1.5 shadow-2xs"
+              >
+                <span className="text-base">{m.icon}</span>
+                <span className="text-[12px] font-semibold text-[#111111] whitespace-nowrap">
+                  {m.name.split(' ')[0]}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Visual Container: Video vs Muscle Engagement (#36) */}
+          {detailTab === 'video' ? (
+            <div className="w-full h-48 bg-white border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-4 mb-3 shadow-xs relative overflow-hidden group">
+              <img
+                src={currentExercise.img}
+                alt={currentExercise.name}
+                className="max-h-32 max-w-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+              />
+              <div className="mt-2 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Calisthenics Biomechanical Keyframe Video
+                </span>
+              </div>
+            </div>
+          ) : (
+            /* Muscle Breakdown View (#36) */
+            <div className="w-full p-4 bg-white border border-[#E5E5E5] rounded-[24px] mb-3 shadow-xs space-y-2.5">
+              <span className="text-[12px] font-bold text-slate-800 uppercase tracking-wider block mb-1">
+                Target Muscle Activation
+              </span>
+              {currentExercise.muscleTargets.map((m) => (
+                <div key={m.name}>
+                  <div className="flex items-center justify-between text-xs font-semibold mb-1">
+                    <span className="flex items-center gap-1.5">
+                      <span>{m.icon}</span>
+                      <span>{m.name}</span>
+                    </span>
+                    <span className="text-[#2563EB] font-bold">{m.pct}%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                    <div
+                      className="bg-[#2563EB] h-full rounded-full transition-all duration-700"
+                      style={{ width: `${m.pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Segmented Toggle: [ Video | Muscle ] (#36) */}
+          <div className="p-1 rounded-2xl bg-[#E5E5E5] flex items-center mb-4">
+            <button
+              type="button"
+              onClick={() => setDetailTab('video')}
+              className={`flex-1 py-2 rounded-xl text-[13px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                detailTab === 'video'
+                  ? 'bg-[#111111] text-white shadow-xs'
+                  : 'text-[#9A9A9A] hover:text-black'
+              }`}
+            >
+              <Video className="w-4 h-4" />
+              <span>Video</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDetailTab('muscle')}
+              className={`flex-1 py-2 rounded-xl text-[13px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                detailTab === 'muscle'
+                  ? 'bg-[#111111] text-white shadow-xs'
+                  : 'text-[#9A9A9A] hover:text-black'
+              }`}
+            >
+              <Activity className="w-4 h-4" />
+              <span>Muscle</span>
+            </button>
+          </div>
+
+          {/* Sets Section (#36): Title "Sets" + Gray "Edit" Pill */}
+          <div className="p-4 rounded-[24px] bg-white border border-[#E5E5E5] shadow-xs mb-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-[16px] font-bold text-[#111111]">
+                Sets
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsEditingSets(!isEditingSets)}
+                className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition-all cursor-pointer"
+              >
+                {isEditingSets ? 'Done' : 'Edit'}
+              </button>
+            </div>
+
+            {/* Set Rows (#36) */}
+            <div className="space-y-2">
+              {currentExercise.sets.map((s, idx) => (
+                <div
+                  key={s.set}
+                  className={`p-3 rounded-2xl border transition-all flex items-center justify-between ${
+                    s.completed
+                      ? 'border-emerald-300 bg-emerald-50/60'
+                      : idx === activeSetIdx
+                      ? 'border-[#2563EB] bg-blue-50/30'
+                      : 'border-[#E5E5E5] bg-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    {/* Blue Numbered Circle (#36) */}
+                    <div className="w-7 h-7 rounded-full bg-[#2563EB] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                      {s.set}
+                    </div>
+
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[14px] font-bold text-[#111111]">
+                          {s.reps} Reps
+                        </span>
+                        <span className="text-[13px] font-medium text-[#9A9A9A]">
+                          {s.weight} KG
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Action: Edit Steppers or Completion Check */}
+                  {isEditingSets ? (
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateReps(-1)}
+                          className="w-6 h-6 rounded bg-white flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer text-xs font-bold"
+                          title="Decrease reps"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="text-xs font-bold px-1.5">{s.reps}x</span>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateReps(1)}
+                          className="w-6 h-6 rounded bg-white flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer text-xs font-bold"
+                          title="Increase reps"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateWeight(-1)}
+                          className="w-6 h-6 rounded bg-white flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer text-xs font-bold"
+                          title="Decrease weight"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="text-xs font-bold px-1">{s.weight}k</span>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateWeight(1)}
+                          className="w-6 h-6 rounded bg-white flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer text-xs font-bold"
+                          title="Increase weight"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSet(currentExercise.id, s.set)}
+                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                        s.completed ? 'bg-emerald-500 text-white' : 'border border-[#E5E5E5] hover:border-slate-400'
+                      }`}
+                    >
+                      {s.completed && <Check className="w-4 h-4 stroke-[3]" />}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* "How to perform" Accordions (#37) */}
+          <div className="mb-4 space-y-2">
+            <h3 className="text-[16px] font-bold text-[#111111] mb-2 px-1">
+              How to perform
+            </h3>
+
+            {/* Accordion 1: Instructions */}
+            <div className="rounded-2xl bg-white border border-[#E5E5E5] overflow-hidden shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setOpenAccordion(openAccordion === 'instructions' ? null : 'instructions')}
+                className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
+              >
+                <span className="text-[14px] font-semibold text-[#111111]">
+                  {currentExercise.name} Instructions
+                </span>
+                {openAccordion === 'instructions' ? (
+                  <ChevronUp className="w-4 h-4 text-slate-500" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-500" />
+                )}
+              </button>
+              {openAccordion === 'instructions' && (
+                <div className="px-4 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  {currentExercise.instruction}
+                </div>
+              )}
+            </div>
+
+            {/* Accordion 2: Set-Up */}
+            <div className="rounded-2xl bg-white border border-[#E5E5E5] overflow-hidden shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setOpenAccordion(openAccordion === 'setup' ? null : 'setup')}
+                className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
+              >
+                <span className="text-[14px] font-semibold text-[#111111]">
+                  Set-Up & Alignment
+                </span>
+                {openAccordion === 'setup' ? (
+                  <ChevronUp className="w-4 h-4 text-slate-500" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-500" />
+                )}
+              </button>
+              {openAccordion === 'setup' && (
+                <div className="px-4 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  Align wrists directly below shoulders. Depress your scapulae, lock glutes and quads, and maintain a hollow body throughout the movement.
+                </div>
+              )}
+            </div>
+
+            {/* Accordion 3: Execution & Form Cues */}
+            <div className="rounded-2xl bg-white border border-[#E5E5E5] overflow-hidden shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setOpenAccordion(openAccordion === 'cues' ? null : 'cues')}
+                className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
+              >
+                <span className="text-[14px] font-semibold text-[#111111]">
+                  Execution & Form Cues
+                </span>
+                {openAccordion === 'cues' ? (
+                  <ChevronUp className="w-4 h-4 text-slate-500" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-500" />
+                )}
+              </button>
+              {openAccordion === 'cues' && (
+                <div className="px-4 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  Inhale during the 3-second descent. Drive your elbows back at a 45-degree angle. Exhale forcefully as you press upward to lockout.
+                </div>
+              )}
+            </div>
+
+            {/* Accordion 4: Common Mistakes */}
+            <div className="rounded-2xl bg-white border border-[#E5E5E5] overflow-hidden shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setOpenAccordion(openAccordion === 'mistakes' ? null : 'mistakes')}
+                className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
+              >
+                <span className="text-[14px] font-semibold text-[#111111]">
+                  Common Mistakes to Avoid
+                </span>
+                {openAccordion === 'mistakes' ? (
+                  <ChevronUp className="w-4 h-4 text-slate-500" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-500" />
+                )}
+              </button>
+              {openAccordion === 'mistakes' && (
+                <div className="px-4 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  Avoid flaring elbows perpendicular to the torso (protects rotator cuff). Never allow lower back to sag—keep abs clamped tight.
+                </div>
+              )}
+            </div>
+
+            {/* Soft Red Info Banner (#37) */}
+            <div className="p-3.5 rounded-2xl bg-red-50/80 border border-red-200 text-red-900 text-xs font-medium flex items-center gap-2.5">
+              <Info className="w-4 h-4 text-[#ED1C24] shrink-0" />
+              <span>Training weight. You can adjust it to match your current level</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer Nav (#36): Previous · N of M · Next & Two Action Buttons */}
+        <div className="space-y-3 pt-2">
+          {/* Navigation between exercises in Blue (#36) */}
+          <div className="flex items-center justify-between text-xs font-semibold text-[#2563EB] px-2">
+            <button
+              type="button"
+              disabled={activeExerciseIdx === 0}
+              onClick={() => setActiveExerciseIdx((prev) => Math.max(0, prev - 1))}
+              className="flex items-center gap-1 disabled:opacity-30 hover:underline cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Previous Exercise</span>
+            </button>
+
+            <span className="text-slate-600 font-bold">
+              {activeExerciseIdx + 1} of {exercises.length}
+            </span>
+
+            <button
+              type="button"
+              disabled={activeExerciseIdx === exercises.length - 1}
+              onClick={() => setActiveExerciseIdx((prev) => Math.min(exercises.length - 1, prev + 1))}
+              className="flex items-center gap-1 disabled:opacity-30 hover:underline cursor-pointer"
+            >
+              <span>Next Exercise</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Two Buttons: Complete (Black) and Start Exercise (Blue) */}
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                handleToggleSet(currentExercise.id, currentExercise.sets[activeSetIdx]?.set || 1);
+              }}
+              className="h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Check className="w-4 h-4" />
+              <span>Complete</span>
+            </button>
+
+            {/* Start Exercise -> Opens Countdown Player (#39) */}
+            <button
+              type="button"
+              onClick={handleLaunchPlayer}
+              className="h-14 rounded-[20px] bg-[#2563EB] hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
+            >
+              <Play className="w-4 h-4 fill-white" />
+              <span>Start Exercise</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // VIEW STATE: LIST (TIMELINE)
+  // =========================================================================
   return (
     <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
       
       {/* ---------------------------------------------------- */}
       {/* 1. APP BAR (#12)                                     */}
-      {/* Back arrow, title "Today's Workout", search, kebab   */}
       {/* ---------------------------------------------------- */}
       <header className="px-4 pt-3 pb-3 flex items-center justify-between sticky top-0 z-30 bg-[#F7F7F7]/95 backdrop-blur-md border-b border-slate-200/80">
         <div className="flex items-center gap-3">
@@ -388,7 +1175,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
       {/* ---------------------------------------------------- */}
       {/* 2. MONTH LABEL & WEEK STRIP (#12)                    */}
-      {/* Blue pill for selected day, locked future days       */}
       {/* ---------------------------------------------------- */}
       <div className="px-4 pt-3 pb-2">
         <div className="flex items-center justify-between text-xs font-medium text-[#9A9A9A] mb-2 px-1">
@@ -445,7 +1231,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         
         {/* ---------------------------------------------------- */}
         {/* 3. WORKOUT PROGRESS STAT ROW (#12)                   */}
-        {/* "0 / 8" in blue, thin bar, 35 min · 8 Ex · 211 kcal  */}
         {/* ---------------------------------------------------- */}
         <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
@@ -484,7 +1269,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
         {/* ---------------------------------------------------- */}
         {/* 4. EQUIPMENT CARD (#16)                              */}
-        {/* Lavender card with purple icon, "Add" pill button    */}
         {/* ---------------------------------------------------- */}
         <div
           onClick={() => setShowEquipmentModal(true)}
@@ -514,7 +1298,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
         {/* ---------------------------------------------------- */}
         {/* 5. WARM-UP CARD (#32)                                */}
-        {/* 2 min · 2 Exercises, blue "Start" button             */}
         {/* ---------------------------------------------------- */}
         <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-3">
@@ -533,10 +1316,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              audioEngine.playChime();
-              setShowRestModal(true);
-            }}
+            onClick={() => handleOpenDetail(0)}
             className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white text-[12px] font-bold shadow-xs hover:opacity-95 cursor-pointer flex items-center gap-1"
           >
             <span>Start</span>
@@ -565,14 +1345,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
         {/* ---------------------------------------------------- */}
         {/* 7. EXERCISE TIMELINE RAIL (#33, #34)                 */}
-        {/* Vertical gray rail, circular nodes, mini set tables  */}
         {/* ---------------------------------------------------- */}
         <div className="relative pl-6 space-y-4">
           
-          {/* Vertical Connecting Rail Line */}
           <div className="absolute left-2.5 top-3 bottom-3 w-0.5 bg-slate-200 pointer-events-none" />
 
-          {exercises.map((ex) => {
+          {exercises.map((ex, exIdx) => {
             const isExDone = ex.sets.every((s) => s.completed);
 
             return (
@@ -594,13 +1372,15 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 </div>
 
                 {/* White Exercise Card (#33) */}
-                <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] shadow-xs hover:border-slate-300 transition-all">
+                <div
+                  onClick={() => handleOpenDetail(exIdx)}
+                  className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] shadow-xs hover:border-slate-300 transition-all cursor-pointer group"
+                >
                   
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3 mb-2.5">
                     <div className="flex items-center gap-3">
-                      {/* Left Thumbnail (Teal Anatomy / Calisthenics Silhouette) */}
-                      <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1.5 shadow-xs shrink-0">
+                      <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1.5 shadow-xs shrink-0 group-hover:scale-105 transition-transform">
                         <img
                           src={ex.img}
                           alt={ex.name}
@@ -626,10 +1406,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                       </div>
                     </div>
 
-                    {/* ⋮ Menu Button -> Opens Exercise Alternatives Swap Sheet (#32–#34) */}
                     <button
                       type="button"
-                      onClick={() => setSwappingExercise(ex)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSwappingExercise(ex);
+                      }}
                       className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-black cursor-pointer shrink-0"
                       aria-label="Exercise alternatives"
                     >
@@ -638,7 +1420,10 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   </div>
 
                   {/* Mini Sets Table: Set | Reps | Weight (#33) */}
-                  <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5 mb-3">
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="rounded-xl bg-slate-50 border border-slate-100 p-2.5 mb-3"
+                  >
                     <div className="grid grid-cols-4 text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider mb-1 px-2">
                       <span>Set</span>
                       <span className="text-center">Reps</span>
@@ -675,9 +1460,9 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   {/* Blue Full-Width "Start Now" Button (#33) */}
                   <button
                     type="button"
-                    onClick={() => {
-                      audioEngine.playTone(400, 0.1, 'sine');
-                      setShowRestModal(true);
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenDetail(exIdx);
                     }}
                     className="w-full h-[44px] rounded-[16px] bg-[#2563EB] hover:bg-blue-700 active:scale-[0.99] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
                   >
@@ -693,7 +1478,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
         {/* ---------------------------------------------------- */}
         {/* 8. COOL-DOWN ROUTINE CARD (#32)                      */}
-        {/* Mirrored at end of list                              */}
         {/* ---------------------------------------------------- */}
         <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-3">
@@ -714,7 +1498,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
             type="button"
             onClick={() => {
               audioEngine.playChime();
-              alert('Cool-down session completed. Your muscles and nervous system thank you!');
+              alert('Cool-down completed. Your tendons and muscles thank you!');
             }}
             className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white text-[12px] font-bold shadow-xs hover:opacity-95 cursor-pointer flex items-center gap-1"
           >
@@ -746,7 +1530,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
       {/* ---------------------------------------------------- */}
       {/* 10. STICKY BLACK "COMPLETE ALL" BUTTON               */}
-      {/* Pinned above bottom tab bar                          */}
       {/* ---------------------------------------------------- */}
       <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,16px))] left-0 right-0 max-w-[430px] mx-auto px-4 z-30">
         <button
@@ -773,7 +1556,21 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       </div>
 
       {/* ---------------------------------------------------- */}
-      {/* 11. EXERCISE ALTERNATIVES SWAP SHEET (#32–#34)       */}
+      {/* 11. INJURY CHECK BOTTOM SHEET (#35)                  */}
+      {/* ---------------------------------------------------- */}
+      <InjuryCheckModal
+        isOpen={showInjuryModal}
+        onClose={() => setShowInjuryModal(false)}
+        onContinue={(injuries) => {
+          setInjuriesVerified(true);
+          setUserInjuries(injuries);
+          setShowInjuryModal(false);
+          setViewState('detail');
+        }}
+      />
+
+      {/* ---------------------------------------------------- */}
+      {/* 12. EXERCISE ALTERNATIVES SWAP SHEET (#32–#34)       */}
       {/* ---------------------------------------------------- */}
       {swappingExercise && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-in fade-in">
@@ -798,7 +1595,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </button>
             </div>
 
-            {/* Alternatives List (#32–#34) */}
             <div className="space-y-2.5 mb-6 max-h-[300px] overflow-y-auto pr-1">
               {swappingExercise.alternatives.map((alt) => (
                 <div
@@ -841,7 +1637,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       )}
 
       {/* ---------------------------------------------------- */}
-      {/* 12. LANGUAGE SWITCH MODAL (#16)                      */}
+      {/* 13. LANGUAGE SWITCH MODAL (#16)                      */}
       {/* ---------------------------------------------------- */}
       {showLanguageModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-in fade-in">
@@ -913,7 +1709,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       )}
 
       {/* ---------------------------------------------------- */}
-      {/* 13. EQUIPMENT DRAWER MODAL (#16)                     */}
+      {/* 14. EQUIPMENT DRAWER MODAL (#16)                     */}
       {/* ---------------------------------------------------- */}
       {showEquipmentModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-in fade-in">
@@ -984,14 +1780,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       )}
 
       {/* ---------------------------------------------------- */}
-      {/* 14. 6-STEP INTERACTIVE COACH-MARK TOUR (#12–#15)     */}
-      {/* Guided tooltips with spotlight & 6 dots              */}
+      {/* 15. 6-STEP INTERACTIVE COACH-MARK TOUR (#12–#15)     */}
       {/* ---------------------------------------------------- */}
       {coachMarkStep !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in select-none">
           <div className="w-full max-w-[360px] bg-white rounded-[26px] p-6 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200">
             
-            {/* Step Icon in black circle (#13) */}
             <div className="w-12 h-12 rounded-full bg-[#111111] text-white flex items-center justify-center mb-4 shadow-sm">
               {coachMarkStep === 1 && <MoreVertical className="w-6 h-6" />}
               {coachMarkStep === 2 && <Calendar className="w-6 h-6" />}
@@ -1001,7 +1795,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               {coachMarkStep === 6 && <RotateCcw className="w-6 h-6 text-emerald-400" />}
             </div>
 
-            {/* Title & Description */}
             <h4 className="text-[18px] font-bold text-[#111111] mb-1">
               {coachMarkStep === 1 && '1. Kebab Overflow Menu'}
               {coachMarkStep === 2 && '2. Workout Week Strip'}
@@ -1019,7 +1812,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               {coachMarkStep === 6 && 'Press "Complete All" when finished to immediately log your session and update your streak.'}
             </p>
 
-            {/* Pagination Dots (6 dots) (#13) */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 {[1, 2, 3, 4, 5, 6].map((stepNo) => (
@@ -1032,7 +1824,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 ))}
               </div>
 
-              {/* Action Buttons: Skip & Next / Finish */}
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -1063,7 +1854,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         </div>
       )}
 
-      {/* Rest Time Modal */}
+      {/* Rest Time Modal (#37, #38) */}
       <RestTimeModal
         isOpen={showRestModal}
         onClose={() => setShowRestModal(false)}

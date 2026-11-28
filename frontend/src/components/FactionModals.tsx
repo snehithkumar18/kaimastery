@@ -247,11 +247,11 @@ export const RestTimeModal: React.FC<RestTimeModalProps> = ({
               <Timer className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-extrabold text-slate-900 text-lg leading-tight">
+              <h3 className="font-bold text-slate-900 text-lg leading-tight">
                 Select Rest Time
               </h3>
               <p className="text-xs text-slate-400 font-medium">
-                Rest between skill sets for neuromuscular recharge
+                Rest between sets for this workout
               </p>
             </div>
           </div>
@@ -259,13 +259,13 @@ export const RestTimeModal: React.FC<RestTimeModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Grid of Options */}
+        {/* Grid of Options (#37, #38) */}
         <div className="w-full grid grid-cols-3 gap-3 mb-6">
           {options.map((opt) => {
             const isSelected = current === opt.sec;
@@ -276,17 +276,17 @@ export const RestTimeModal: React.FC<RestTimeModalProps> = ({
                 onClick={() => setCurrent(opt.sec)}
                 className={`relative py-4 px-3 rounded-2xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
                   isSelected
-                    ? 'border-blue-600 bg-blue-50/50 shadow-sm'
+                    ? 'border-[#2563EB] bg-[#EFF6FF] shadow-sm'
                     : 'border-slate-200/90 bg-slate-50/70 hover:bg-slate-100'
                 }`}
               >
                 {opt.recommended && (
-                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-blue-600 text-[9px] font-black uppercase text-white tracking-wider whitespace-nowrap shadow-xs">
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#2563EB] text-[9px] font-black uppercase text-white tracking-wider whitespace-nowrap shadow-xs">
                     Recommended
                   </span>
                 )}
                 {isSelected && (
-                  <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center text-white">
+                  <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#2563EB] flex items-center justify-center text-white">
                     <Check className="w-2.5 h-2.5 stroke-[3]" />
                   </div>
                 )}
@@ -301,14 +301,158 @@ export const RestTimeModal: React.FC<RestTimeModalProps> = ({
           })}
         </div>
 
-        {/* Continue Button */}
+        {/* Blue Gradient Continue Button (#37, #38) */}
         <button
           type="button"
           onClick={handleContinue}
-          className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-black text-sm tracking-wide shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+          className="w-full h-14 rounded-[20px] bg-gradient-to-r from-[#3B82F6] to-[#2563EB] hover:opacity-95 active:scale-[0.99] text-white font-semibold text-[15px] shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
         >
           <span>Continue</span>
           <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 2.5. INJURY CHECK BOTTOM SHEET (#35)
+// ==========================================
+interface InjuryCheckModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onContinue: (selectedInjuries: string[]) => void;
+}
+
+export const InjuryCheckModal: React.FC<InjuryCheckModalProps> = ({
+  isOpen,
+  onClose,
+  onContinue,
+}) => {
+  const [selected, setSelected] = useState<string[]>(['No Injuries']);
+
+  if (!isOpen) return null;
+
+  const injuryOptions = [
+    { id: 'No Injuries', label: 'No Injuries', isDefault: true },
+    { id: 'Back pain', label: 'Back pain' },
+    { id: 'Ankle injury', label: 'Ankle injury' },
+    { id: 'Hip injury', label: 'Hip injury' },
+    { id: 'Elbow injury', label: 'Elbow injury' },
+    { id: 'Neck pain', label: 'Neck pain' },
+    { id: 'Knee injury', label: 'Knee injury' },
+    { id: 'Shoulder injury', label: 'Shoulder injury' },
+    { id: 'Wrist injury', label: 'Wrist injury' },
+  ];
+
+  const toggleInjury = (id: string) => {
+    if (id === 'No Injuries') {
+      setSelected(['No Injuries']);
+      return;
+    }
+    setSelected((prev) => {
+      const filtered = prev.filter((i) => i !== 'No Injuries');
+      const next = filtered.includes(id)
+        ? filtered.filter((i) => i !== id)
+        : [...filtered, id];
+      return next.length === 0 ? ['No Injuries'] : next;
+    });
+  };
+
+  const hasSpecificInjuries = selected.some((s) => s !== 'No Injuries');
+
+  const handleFinish = () => {
+    onContinue(selected);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in select-none">
+      <div
+        className="w-full max-w-[430px] bg-white rounded-t-[28px] sm:rounded-[28px] p-6 shadow-2xl border border-slate-100 flex flex-col items-center animate-in slide-in-from-bottom duration-300 max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Grabber Handle */}
+        <div className="w-12 h-1.5 bg-slate-200 rounded-full mb-4" />
+
+        {/* Top Header (#35) */}
+        <div className="w-full flex items-start justify-between mb-2">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-[#EBF5FF] text-[#2563EB] flex items-center justify-center shadow-xs">
+              <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
+            </div>
+            <div>
+              <h3 className="font-bold text-[#111111] text-lg leading-tight">
+                Any injuries or conditions?
+              </h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-black cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body (#35) */}
+        <p className="w-full text-xs text-[#9A9A9A] font-medium leading-relaxed mb-4">
+          We'll warn you before exercises that could aggravate them. Select all that apply, or continue if none do.
+        </p>
+
+        {/* 2-Column Grid (#35) */}
+        <div className="w-full grid grid-cols-2 gap-2.5 mb-5">
+          {injuryOptions.map((item) => {
+            const isChecked = selected.includes(item.id);
+            const isNoInjuries = item.id === 'No Injuries';
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => toggleInjury(item.id)}
+                className={`p-3.5 rounded-[18px] border text-left flex items-center justify-between transition-all cursor-pointer ${
+                  isChecked
+                    ? isNoInjuries
+                      ? 'border-[#111111] bg-slate-50 text-[#111111] font-bold shadow-xs'
+                      : 'border-[#ED1C24] bg-red-50/70 text-[#ED1C24] font-bold shadow-xs'
+                    : 'border-[#E5E5E5] bg-white text-slate-700 hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {isNoInjuries && (
+                    <ShieldCheck className={`w-4 h-4 ${isChecked ? 'text-[#111111]' : 'text-slate-400'}`} />
+                  )}
+                  <span className="text-[13px]">{item.label}</span>
+                </div>
+                {isChecked && (
+                  <div className={`w-4 h-4 rounded-full flex items-center justify-center ${isNoInjuries ? 'bg-[#111111] text-white' : 'bg-[#ED1C24] text-white'}`}>
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tendon warning if specific injury is selected */}
+        {hasSpecificInjuries && (
+          <div className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold mb-4 flex items-center gap-2 animate-in fade-in">
+            <Flame className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>Tendon-Safe Guard: Exercises stressing {selected.join(', ')} will be auto-flagged and regressed.</span>
+          </div>
+        )}
+
+        {/* Action Button (#35) */}
+        <button
+          type="button"
+          onClick={handleFinish}
+          className="w-full h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-[15px] shadow-lg shadow-black/10 flex items-center justify-center gap-2 transition-all cursor-pointer"
+        >
+          {hasSpecificInjuries
+            ? `Continue (${selected.length} Selected)`
+            : 'None of these — Continue'}
         </button>
       </div>
     </div>
