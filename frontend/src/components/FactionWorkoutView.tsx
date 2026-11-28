@@ -75,7 +75,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     name: 'Strict Calisthenics Push-Up',
     tag: 'Home Workout',
     muscles: 'Pectorals, Triceps, Anterior Deltoids',
-    img: '/poses/push_up.png',
+    img: '/poses/push_up.jpg',
     animClass: 'animate-exercise-pushup',
     loopGif: '/poses/kai_pushup_loop.gif',
     sets: [
@@ -101,7 +101,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     name: 'Parallel Bar Dips (Strict 90°)',
     tag: 'Home Workout',
     muscles: 'Triceps, Lower Chest, Scapula Depressors',
-    img: '/poses/dips.png',
+    img: '/poses/dips.jpg',
     animClass: 'animate-exercise-dips',
     sets: [
       { set: 1, reps: 15, weight: 0, completed: false },
@@ -125,7 +125,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     name: 'Crow Pose Arm Balance',
     tag: 'Skill Milestone',
     muscles: 'Wrist Flexors, Anterior Deltoids, Core',
-    img: '/poses/crow_pose.png',
+    img: '/poses/crow_pose.jpg',
     animClass: 'animate-exercise-elbowlever',
     sets: [
       { set: 1, reps: 30, weight: 0, completed: false },
@@ -149,7 +149,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     name: 'Inverted Australian Row',
     tag: 'Home Workout',
     muscles: 'Lats, Rhomboids, Scapula Retractors',
-    img: '/poses/inverted_row.png',
+    img: '/poses/inverted_row.jpg',
     animClass: 'animate-exercise-pullup',
     sets: [
       { set: 1, reps: 15, weight: 0, completed: false },
@@ -173,7 +173,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     name: 'Elevated Pike Push-Up',
     tag: 'Vertical Press',
     muscles: 'Deltoids, Upper Traps, Triceps',
-    img: '/poses/hspu.png',
+    img: '/poses/handstand.jpg',
     animClass: 'animate-exercise-handstand',
     sets: [
       { set: 1, reps: 12, weight: 0, completed: false },
@@ -196,7 +196,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     name: 'Hollow Body Compression Hold',
     tag: 'Core Armor',
     muscles: 'Transverse Abdominis, Hip Flexors',
-    img: '/poses/l_sit.png',
+    img: '/poses/l_sit.jpg',
     animClass: 'animate-exercise-lsit',
     sets: [
       { set: 1, reps: 45, weight: 0, completed: false },
