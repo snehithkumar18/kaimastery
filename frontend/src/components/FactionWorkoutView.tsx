@@ -443,7 +443,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   // =========================================================================
   if (viewState === 'player') {
     return (
-      <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none flex flex-col justify-between pb-8 animate-in fade-in">
+      <div className="min-h-screen w-full bg-white text-[#111111] max-w-[430px] mx-auto font-sans select-none flex flex-col justify-between pb-8 animate-in fade-in">
         
         {/* Top 40% Canvas (#39, #40): Clean White Background */}
         <div className="bg-white p-4 sm:p-6 pb-6 rounded-b-[32px] shadow-sm border-b border-[#E5E5E5]">
@@ -638,7 +638,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   // =========================================================================
   if (viewState === 'detail') {
     return (
-      <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none flex flex-col justify-between p-4 sm:p-6 pb-28 animate-in fade-in">
+      <div className="min-h-screen w-full bg-white text-[#111111] max-w-[430px] mx-auto font-sans select-none flex flex-col justify-between p-4 sm:p-6 pb-28 animate-in fade-in">
         
         <div>
           {/* Top Bar (#36) */}
@@ -1049,12 +1049,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   // VIEW STATE: LIST (TIMELINE)
   // =========================================================================
   return (
-    <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
+    <div className="min-h-screen w-full bg-white text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
       
       {/* ---------------------------------------------------- */}
       {/* 1. APP BAR (#12)                                     */}
       {/* ---------------------------------------------------- */}
-      <header className="px-4 pt-3 pb-3 flex items-center justify-between sticky top-0 z-30 bg-[#F7F7F7]/95 backdrop-blur-md border-b border-slate-200/80">
+      <header className="px-4 pt-3 pb-3 flex items-center justify-between sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
         <div className="flex items-center gap-3">
           <button
             type="button"

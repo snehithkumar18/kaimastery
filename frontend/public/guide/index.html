@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=Space+Grotesk:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #090D16;
-      --card: #111827;
-      --card-border: #1F2937;
-      --accent: #E11D48;
-      --accent-glow: rgba(225, 29, 72, 0.35);
-      --purple: #8B5CF6;
-      --text: #F3F4F6;
-      --text-muted: #9CA3AF;
-      --gold: #F59E0B;
+      --bg: #FFFFFF;
+      --card: #FFFFFF;
+      --card-border: #E5E7EB;
+      --accent: #ED1C24;
+      --accent-glow: rgba(237, 28, 36, 0.2);
+      --purple: #6C5CE7;
+      --text: #111111;
+      --text-muted: #6B7280;
+      --gold: #D97706;
     }
     * {
       box-sizing: border-box;
@@ -32,8 +32,8 @@
       padding-bottom: 80px;
     }
     header {
-      background: linear-gradient(180deg, rgba(225,29,72,0.15) 0%, rgba(9,13,22,0) 100%);
-      padding: 40px 20px 20px;
+      background: linear-gradient(180deg, rgba(237,28,36,0.06) 0%, rgba(255,255,255,1) 100%);
+      padding: 40px 20px 24px;
       text-align: center;
       border-bottom: 1px solid var(--card-border);
     }
@@ -45,9 +45,10 @@
       font-weight: 900;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      padding: 4px 12px;
+      padding: 4px 14px;
       border-radius: 999px;
       margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(237, 28, 36, 0.25);
     }
     h1 {
       font-family: 'Space Grotesk', sans-serif;
@@ -55,31 +56,34 @@
       font-weight: 900;
       line-height: 1.2;
       margin-bottom: 8px;
+      color: #111111;
     }
     h1 span {
-      background: linear-gradient(90deg, #FF4D6D, #F43F5E, #FB7185);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ED1C24;
+      background: none;
+      -webkit-text-fill-color: #ED1C24;
     }
     .subtitle {
       color: var(--text-muted);
       font-size: 14px;
       max-width: 580px;
       margin: 0 auto 16px;
+      font-weight: 500;
     }
     .container {
       max-width: 680px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 24px 20px;
     }
     .section-card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
+      border-radius: 20px;
       padding: 24px;
       margin-bottom: 24px;
       position: relative;
       overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
     }
     .section-card::before {
       content: '';
@@ -87,62 +91,65 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 3px;
+      height: 4px;
       background: linear-gradient(90deg, var(--accent), var(--purple));
     }
     h2 {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       margin-bottom: 14px;
       display: flex;
       align-items: center;
       gap: 8px;
-      color: #FFF;
+      color: #111111;
     }
     .law-item {
-      background: #0B0F19;
-      border-left: 3px solid var(--accent);
-      padding: 12px 14px;
-      border-radius: 0 8px 8px 0;
+      background: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 12px 12px 0;
       margin-bottom: 12px;
     }
     .law-title {
       font-weight: 800;
       font-size: 14px;
-      color: #FDA4AF;
+      color: #111111;
       margin-bottom: 4px;
     }
     .law-desc {
       font-size: 13px;
-      color: var(--text-muted);
+      color: #4B5563;
+      line-height: 1.5;
     }
     .skill-box {
-      background: #0B0F19;
-      border: 1px solid #1E293B;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
     }
     .skill-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .skill-name {
       font-size: 16px;
       font-weight: 800;
-      color: #FFF;
+      color: #111111;
     }
     .skill-tag {
-      background: rgba(225, 29, 72, 0.2);
-      color: #FB7185;
+      background: #FEF2F2;
+      color: #DC2626;
       font-size: 11px;
       font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(225, 29, 72, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #FECACA;
     }
     .metric-grid {
       display: grid;
@@ -152,86 +159,90 @@
       text-align: center;
     }
     .metric-pill {
-      background: #151D2F;
-      padding: 8px 4px;
-      border-radius: 8px;
+      background: #F3F4F6;
+      padding: 10px 4px;
+      border-radius: 10px;
     }
     .metric-label {
       font-size: 10px;
-      color: var(--text-muted);
+      color: #6B7280;
       text-transform: uppercase;
       font-weight: 700;
     }
     .metric-val {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
-      color: #FFF;
+      color: #111111;
       margin-top: 2px;
     }
     .cue-list {
       list-style: none;
-      font-size: 12.5px;
-      color: #D1D5DB;
-      margin-top: 8px;
+      font-size: 13px;
+      color: #374151;
+      margin-top: 10px;
     }
     .cue-list li {
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       display: flex;
       align-items: flex-start;
-      gap: 6px;
+      gap: 8px;
+      line-height: 1.5;
     }
     .cue-list li::before {
       content: '⚡';
       color: var(--accent);
+      flex-shrink: 0;
     }
     .locked-tier {
-      background: linear-gradient(135deg, rgba(30,27,75,0.7) 0%, rgba(17,24,39,0.9) 100%);
-      border: 2px dashed rgba(139,92,246,0.4);
-      border-radius: 16px;
-      padding: 24px;
+      background: #F9FAFB;
+      border: 2px dashed #D1D5DB;
+      border-radius: 20px;
+      padding: 28px 20px;
       text-align: center;
       margin-top: 30px;
     }
     .lock-icon {
-      font-size: 28px;
+      font-size: 32px;
       margin-bottom: 8px;
       display: inline-block;
     }
     .locked-tier h3 {
       font-size: 18px;
       font-weight: 900;
-      color: #C4B5FD;
+      color: #111111;
       margin-bottom: 6px;
     }
     .locked-tier p {
       font-size: 13px;
-      color: #A5B4FC;
+      color: #6B7280;
       max-width: 480px;
-      margin: 0 auto 16px;
+      margin: 0 auto 18px;
+      line-height: 1.5;
     }
     .cta-btn {
       display: inline-block;
       width: 100%;
-      background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
+      background: #ED1C24;
       color: white;
       text-decoration: none;
-      font-weight: 900;
-      font-size: 14px;
+      font-weight: 800;
+      font-size: 15px;
       text-align: center;
-      padding: 14px;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px var(--accent-glow);
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(237, 28, 36, 0.3);
       transition: all 0.2s;
     }
     .cta-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.5);
+      background: #DC2626;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(237, 28, 36, 0.4);
     }
     .secondary-btn {
       display: inline-block;
       width: 100%;
-      background: #1F2937;
-      color: #D1D5DB;
+      background: #FFFFFF;
+      color: #111111;
       text-decoration: none;
       font-weight: 700;
       font-size: 13px;
@@ -239,7 +250,11 @@
       padding: 12px;
       border-radius: 12px;
       margin-top: 10px;
-      border: 1px solid #374151;
+      border: 1px solid #D1D5DB;
+      transition: all 0.2s;
+    }
+    .secondary-btn:hover {
+      background: #F3F4F6;
     }
   </style>
 </head>

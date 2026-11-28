@@ -179,7 +179,7 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
+    <div className="min-h-screen bg-white text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
       
       {/* ---------------------------------------------------- */}
       {/* APP BAR (#30, #31)                                   */}

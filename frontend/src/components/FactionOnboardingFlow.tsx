@@ -129,7 +129,7 @@ export const FactionOnboardingFlow: React.FC<FactionOnboardingFlowProps> = ({
   // =========================================================================
   if (step === 1) {
     return (
-      <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] flex flex-col justify-between p-4 sm:p-6 font-sans select-none max-w-[430px] mx-auto">
+      <div className="min-h-screen w-full bg-white text-[#111111] flex flex-col justify-between p-4 sm:p-6 font-sans select-none max-w-[430px] mx-auto">
         
         {/* App Bar & 2-Segment Progress Bar */}
         <div>
@@ -316,7 +316,7 @@ export const FactionOnboardingFlow: React.FC<FactionOnboardingFlowProps> = ({
   // =========================================================================
   if (step === 2) {
     return (
-      <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] flex flex-col justify-between p-4 sm:p-6 font-sans select-none max-w-[430px] mx-auto overflow-y-auto">
+      <div className="min-h-screen w-full bg-white text-[#111111] flex flex-col justify-between p-4 sm:p-6 font-sans select-none max-w-[430px] mx-auto overflow-y-auto">
         
         <div>
           {/* App Bar & Both Segments Black */}

@@ -87,7 +87,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   return (
     <div
       className={`w-full max-w-[430px] mx-auto min-h-screen pb-32 font-sans select-none transition-colors duration-200 ${
-        isDarkMode ? 'bg-[#0F172A] text-[#F8FAFC]' : 'bg-[#F7F7F7] text-[#111111]'
+        isDarkMode ? 'bg-white text-[#111111]' : 'bg-white text-[#111111]'
       }`}
     >
       
@@ -97,8 +97,8 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
       <header
         className={`px-4 pt-3 pb-3 flex items-center justify-between sticky top-0 z-30 border-b backdrop-blur-md transition-colors ${
           isDarkMode
-            ? 'bg-[#0F172A]/90 border-slate-800'
-            : 'bg-[#F7F7F7]/90 border-slate-200/80'
+            ? 'bg-white/95 border-slate-200'
+            : 'bg-white/95 border-slate-200/80'
         }`}
       >
         <div>

@@ -823,6 +823,14 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                   >
                     <span>📖 Read Online (Instant Mobile Web Reader) ↗</span>
                   </a>
+
+                  {/* Action 3: Open KAI App */}
+                  <a
+                    href="/?app=true"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#111111] hover:bg-black text-white font-bold text-xs shadow-sm transition-all"
+                  >
+                    <span>🥋 Open KAI Calisthenics App 🚀</span>
+                  </a>
                 </div>
 
                 {/* Direct Social Links */}

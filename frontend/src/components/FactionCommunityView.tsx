@@ -269,7 +269,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
   const activeCommentsPost = posts.find((p) => p.id === activeCommentsPostId);
 
   return (
-    <div className="min-h-screen bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
+    <div className="min-h-screen bg-white text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
       
       {/* ---------------------------------------------------- */}
       {/* 1. HEADER BAR (#27)                                  */}

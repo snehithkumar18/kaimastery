@@ -217,7 +217,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthSuccess, onBackToI
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F7F7] text-[#111111] flex flex-col items-center justify-between p-4 sm:p-6 font-sans select-none overflow-x-hidden">
+    <div className="min-h-screen w-full bg-white text-[#111111] flex flex-col items-center justify-between p-4 sm:p-6 font-sans select-none overflow-x-hidden">
       
       {/* ---------------------------------------------------- */}
       {/* 1. APP TOP BAR WITH BACK BUTTON & KAI LOCKUP          */}

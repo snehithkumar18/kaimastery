@@ -22,9 +22,9 @@ const FactionOnboardingFlow = lazy(() =>
 
 function ScreenFallback() {
   return (
-    <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4 select-none">
-      <div className="w-10 h-10 rounded-full border-3 border-white/10 border-t-[#FF6B00] animate-spin mb-3 shadow-md shadow-[#FF6B00]/20" />
-      <span className="text-[11px] font-black uppercase tracking-[0.3em] text-[#FF6B00]">
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col items-center justify-center p-4 select-none">
+      <div className="w-10 h-10 rounded-full border-3 border-slate-200 border-t-[#ED1C24] animate-spin mb-3 shadow-md shadow-red-500/20" />
+      <span className="text-[11px] font-black uppercase tracking-[0.3em] text-[#ED1C24]">
         KAI MASTERY
       </span>
     </div>
@@ -37,13 +37,18 @@ export function App() {
     (window.location.search.includes('intro') ||
       window.location.search.includes('logo'));
 
-  const isLandingRequested =
+  const isAppExplicitlyRequested =
     typeof window !== 'undefined' &&
-    (window.location.search.includes('guide') ||
-      window.location.search.includes('landing'));
+    (window.location.search.includes('app') ||
+      window.location.search.includes('auth') ||
+      window.location.search.includes('login') ||
+      window.location.search.includes('onboarding') ||
+      window.location.hash.includes('app') ||
+      window.location.hash.includes('auth') ||
+      window.matchMedia('(display-mode: standalone)').matches);
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(!isLandingRequested);
+  const [isLoading, setIsLoading] = useState(isAppExplicitlyRequested);
 
   // App flow state: 'intro' -> 'auth' -> 'onboarding' -> 'dashboard'
   const [appPhase, setAppPhase] = useState<'intro' | 'auth' | 'onboarding' | 'dashboard'>(
@@ -53,7 +58,7 @@ export function App() {
   );
 
   useEffect(() => {
-    if (isLandingRequested) return;
+    if (!isAppExplicitlyRequested && !isIntroRequested) return;
 
     // Check if token exists in localStorage
     const savedToken = localStorage.getItem('kai_auth_token');
@@ -77,7 +82,7 @@ export function App() {
     } else {
       setIsLoading(false);
     }
-  }, [isLandingRequested, isIntroRequested]);
+  }, [isAppExplicitlyRequested, isIntroRequested]);
 
   const handleAuthSuccess = (user: User, token: string) => {
     localStorage.setItem('kai_auth_token', token);
@@ -118,8 +123,8 @@ export function App() {
     setAppPhase('dashboard');
   };
 
-  // If landing page is explicitly requested (?guide or ?landing), render the Master Guide Landing Page
-  if (isLandingRequested) {
+  // Default to the Lead Capture Details Page (for Instagram bio followers)
+  if (!isAppExplicitlyRequested && !isIntroRequested) {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <MasterGuideLandingPage />
