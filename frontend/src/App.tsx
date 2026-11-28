@@ -13,8 +13,11 @@ const DashboardScreen = lazy(() =>
 const MasterGuideLandingPage = lazy(() =>
   import('./components/MasterGuideLandingPage').then((module) => ({ default: module.MasterGuideLandingPage }))
 );
-const LogoIntroShowcase = lazy(() =>
-  import('./components/LogoIntroShowcase').then((module) => ({ default: module.LogoIntroShowcase }))
+const OpeningScreen = lazy(() =>
+  import('./components/OpeningScreen').then((module) => ({ default: module.OpeningScreen }))
+);
+const FactionOnboardingFlow = lazy(() =>
+  import('./components/FactionOnboardingFlow').then((module) => ({ default: module.FactionOnboardingFlow }))
 );
 
 function ScreenFallback() {
@@ -39,14 +42,20 @@ export function App() {
     (window.location.search.includes('app') ||
       window.location.search.includes('auth') ||
       window.location.search.includes('login') ||
+      window.location.search.includes('onboarding') ||
       window.location.hash.includes('app') ||
       window.location.hash.includes('auth'));
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(isAppExplicitlyRequested);
 
+  // App flow state: 'intro' -> 'onboarding' -> 'dashboard'
+  const [appPhase, setAppPhase] = useState<'intro' | 'onboarding' | 'dashboard'>(
+    isIntroRequested ? 'intro' : 'intro'
+  );
+
   useEffect(() => {
-    if (!isAppExplicitlyRequested) return;
+    if (!isAppExplicitlyRequested && !isIntroRequested) return;
 
     // Check if token exists in localStorage
     const savedToken = localStorage.getItem('kai_auth_token');
@@ -65,29 +74,47 @@ export function App() {
     } else {
       setIsLoading(false);
     }
-  }, [isAppExplicitlyRequested]);
+  }, [isAppExplicitlyRequested, isIntroRequested]);
 
   const handleAuthSuccess = (user: User, token: string) => {
     localStorage.setItem('kai_auth_token', token);
     setCurrentUser(user);
+    setAppPhase('dashboard');
   };
 
   const handleLogout = () => {
     localStorage.removeItem('kai_auth_token');
     setCurrentUser(null);
+    setAppPhase('intro');
   };
 
-  // If intro lab is requested, preview animated logo intro splash screen
-  if (isIntroRequested) {
-    return (
-      <Suspense fallback={<ScreenFallback />}>
-        <LogoIntroShowcase onExit={() => { window.location.href = '/'; }} />
-      </Suspense>
-    );
-  }
+  const handleOnboardingComplete = (data: any) => {
+    try {
+      localStorage.setItem('kai_user_profile', JSON.stringify(data));
+      localStorage.setItem('kai_onboarding_completed', 'true');
+    } catch {
+      // storage quota handled
+    }
 
-  // If app is not explicitly requested, render ONLY the Master Guide Landing Page (zero contact with the app)
-  if (!isAppExplicitlyRequested) {
+    // Set demo user if not logged in so they seamlessly enter the dashboard
+    if (!currentUser) {
+      const demoUser: User = {
+        id: Date.now(),
+        email: 'warrior@kaimastery.com',
+        name: data.gender === 'Female' ? 'Valkyrie' : 'Warrior',
+        fitness_goal: data.primaryGoal || 'Planche & Lever',
+        fitness_level: data.skillLevel || 'Beginner',
+        streak_days: 1,
+        created_at: new Date().toISOString(),
+      };
+      setCurrentUser(demoUser);
+    }
+
+    setAppPhase('dashboard');
+  };
+
+  // If app is not explicitly requested and intro is not requested, render ONLY the Master Guide Landing Page
+  if (!isAppExplicitlyRequested && !isIntroRequested) {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <MasterGuideLandingPage />
@@ -99,6 +126,29 @@ export function App() {
     return <ScreenFallback />;
   }
 
+  // 1. PHASE 1: OPENING INTRO ANIMATION
+  if (appPhase === 'intro') {
+    return (
+      <Suspense fallback={<ScreenFallback />}>
+        <OpeningScreen onComplete={() => setAppPhase('onboarding')} />
+      </Suspense>
+    );
+  }
+
+  // 2. PHASE 2: ONBOARDING QUESTIONS FLOW (Male/Female, Capacity, Location, Biometrics, AI Radar)
+  if (appPhase === 'onboarding') {
+    return (
+      <Suspense fallback={<ScreenFallback />}>
+        <FactionOnboardingFlow
+          initialName={currentUser?.name || 'Warrior'}
+          onComplete={handleOnboardingComplete}
+          onBack={() => setAppPhase('intro')}
+        />
+      </Suspense>
+    );
+  }
+
+  // 3. PHASE 3: AUTH / CALISTHENICS FACTION DASHBOARD
   return (
     <Suspense fallback={<ScreenFallback />}>
       {hasClerk && (
