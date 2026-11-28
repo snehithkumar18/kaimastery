@@ -399,10 +399,10 @@ export const FactionOnboardingFlow: React.FC<FactionOnboardingFlowProps> = ({
                 onChange={(e) => setSkillLevel(e.target.value)}
                 className="w-full py-3.5 px-4 bg-white/5 border border-white/10 rounded-2xl text-white font-bold text-sm appearance-none outline-none focus:border-[#FF6B00] transition-all"
               >
-                <option value="Beginner (Level 1–4)" className="bg-black text-white">Beginner (Push-up, Row, Plank base)</option>
-                <option value="Intermediate (Level 5–9)" className="bg-black text-white">Intermediate (Pull-up, Dip, Crow pose)</option>
-                <option value="Advanced Hunter (Level 10–14)" className="bg-black text-white">Advanced Hunter (Muscle-up, Handstand, L-Sit)</option>
-                <option value="Elite Master (Level 15–17)" className="bg-black text-white">Elite Master (Planche, Front Lever, Iron Cross)</option>
+                <option value="Tiers 1–4: The Foundation Monks" className="bg-black text-white">Tiers 1–4: The Foundation Monks (Crow Pose & Push-Up Base)</option>
+                <option value="Tiers 5–8: The Ascended" className="bg-black text-white">Tiers 5–8: The Ascended (Handstand & Bar Dips)</option>
+                <option value="Tiers 9–12: The Gravity Breakers" className="bg-black text-white">Tiers 9–12: The Gravity Breakers (Muscle-Up & Back Lever)</option>
+                <option value="Tiers 13–17: The Apex Gods" className="bg-black text-white">Tiers 13–17: The Apex Gods (Full Planche & Iron Cross)</option>
               </select>
               <ChevronDown className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>

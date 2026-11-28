@@ -116,69 +116,135 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           </div>
 
           <div className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
-            {/* Card 1: 30-Day Planche */}
-            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white shadow-xl shadow-blue-600/20 relative overflow-hidden flex flex-col justify-between">
+            {/* Tier 4 Card: Planche & Iron Cross */}
+            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-black via-slate-900 to-black border border-[#FF6B00]/30 text-white shadow-xl shadow-[#FF6B00]/15 relative overflow-hidden flex flex-col justify-between shrink-0">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md">
-                  30 Days
+                <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FF6B00]/20 text-[#FF6B00] border border-[#FF6B00]/30">
+                  TIERS 13–17
                 </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-white text-blue-900 shadow-xs">
-                  PRO
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#FF6B00] text-black shadow-xs">
+                  APEX GODS
                 </span>
               </div>
 
               <div className="my-5">
                 <h3 className="text-xl font-black leading-tight tracking-tight">
-                  30-DAY PLANCHE<br />ACCELERATOR
+                  FULL PLANCHE &<br />IRON CROSS
                 </h3>
-                <div className="flex items-center justify-between text-xs font-semibold text-blue-100 mt-2">
-                  <span>30 Days Left</span>
-                  <span>0.00%</span>
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mt-2">
+                  <span>Anti-Gravity Levers</span>
+                  <span className="text-[#FF6B00] font-black">Level 13+</span>
                 </div>
-                <div className="w-full bg-blue-900/60 h-1.5 rounded-full overflow-hidden mt-1">
-                  <div className="bg-white h-full w-[4%]" />
+                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
+                  <div className="bg-[#FF6B00] h-full w-[25%]" />
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onGoToWorkouts}
-                className="w-full py-2.5 rounded-2xl bg-white hover:bg-blue-50 text-blue-900 font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] text-black font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
               >
-                Start Challenge
+                Train Apex Tier →
               </button>
             </div>
 
-            {/* Card 2: 45-Day Handstand */}
-            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-black text-white shadow-xl shadow-slate-900/20 relative overflow-hidden flex flex-col justify-between">
+            {/* Tier 3 Card: Muscle-Up & Back Lever */}
+            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-orange-950/40 to-black border border-orange-500/20 text-white shadow-xl relative overflow-hidden flex flex-col justify-between shrink-0">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md">
-                  45 Days
+                <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400">
+                  TIERS 9–12
                 </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 shadow-xs">
-                  ELITE
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-500 text-black shadow-xs">
+                  BREAKERS
                 </span>
               </div>
 
               <div className="my-5">
                 <h3 className="text-xl font-black leading-tight tracking-tight">
-                  45-DAY HANDSTAND<br />FREESTANDING PLAN
+                  BAR MUSCLE-UP &<br />BACK LEVER
                 </h3>
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-300 mt-2">
-                  <span>45 Days Left</span>
-                  <span>12.5%</span>
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mt-2">
+                  <span>Explosive Transition</span>
+                  <span className="text-orange-400 font-black">Level 9+</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
-                  <div className="bg-amber-400 h-full w-[12.5%]" />
+                  <div className="bg-orange-500 h-full w-[50%]" />
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onGoToWorkouts}
-                className="w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
               >
-                Resume Plan
+                Train Breakers Tier →
+              </button>
+            </div>
+
+            {/* Tier 2 Card: Handstand & Dips */}
+            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-blue-950 via-slate-900 to-black border border-blue-500/20 text-white shadow-xl relative overflow-hidden flex flex-col justify-between shrink-0">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400">
+                  TIERS 5–8
+                </span>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-500 text-white shadow-xs">
+                  ASCENDED
+                </span>
+              </div>
+
+              <div className="my-5">
+                <h3 className="text-xl font-black leading-tight tracking-tight">
+                  HANDSTAND &<br />PARALLEL DIPS
+                </h3>
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mt-2">
+                  <span>Vertical Balance</span>
+                  <span className="text-blue-400 font-black">Level 5+</span>
+                </div>
+                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
+                  <div className="bg-blue-500 h-full w-[65%]" />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onGoToWorkouts}
+                className="w-full py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
+              >
+                Train Ascended Tier →
+              </button>
+            </div>
+
+            {/* Tier 1 Card: Foundation Monks */}
+            <div className="min-w-[280px] sm:min-w-[310px] p-5 rounded-3xl bg-gradient-to-br from-red-950 via-slate-900 to-black border border-red-500/20 text-white shadow-xl relative overflow-hidden flex flex-col justify-between shrink-0">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400">
+                  TIERS 1–4
+                </span>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#DC2626] text-white shadow-xs">
+                  MONKS
+                </span>
+              </div>
+
+              <div className="my-5">
+                <h3 className="text-xl font-black leading-tight tracking-tight">
+                  CROW POSE &<br />STRICT PUSH-UPS
+                </h3>
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mt-2">
+                  <span>Tendon Hardening</span>
+                  <span className="text-red-400 font-black">Level 1+</span>
+                </div>
+                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
+                  <div className="bg-[#DC2626] h-full w-[90%]" />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onGoToWorkouts}
+                className="w-full py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-xs tracking-wider uppercase shadow-md transition-all cursor-pointer"
+              >
+                Train Monks Tier →
               </button>
             </div>
           </div>
