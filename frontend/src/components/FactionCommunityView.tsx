@@ -8,146 +8,349 @@ import {
   Send,
   MoreVertical,
   Crown,
-  ArrowRight
+  ArrowRight,
+  X,
+  Check,
+  ShieldAlert,
+  Share2
 } from 'lucide-react';
 import type { User } from '../types';
 
 interface FactionCommunityViewProps {
   user: User;
-  onOpenUpgradeModal: () => void;
+  onOpenUpgradeModal?: () => void;
+}
+
+interface Comment {
+  id: string;
+  author: string;
+  avatar: string;
+  text: string;
+  timeAgo: string;
 }
 
 interface Post {
   id: string;
   author: string;
+  tier: string;
   avatar: string;
   timeAgo: string;
   isFollowing: boolean;
   image: string;
   caption: string;
   likes: number;
-  comments: number;
+  commentsCount: number;
   isLiked: boolean;
   isBookmarked: boolean;
+  comments: Comment[];
 }
 
 export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
   user,
   onOpenUpgradeModal,
 }) => {
+  // Segmented Control: Posts vs Community (#27)
   const [activeTab, setActiveTab] = useState<'posts' | 'community'>('posts');
+
+  // Search query & Saved filter
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchInput, setShowSearchInput] = useState(false);
+  const [filterSavedOnly, setFilterSavedOnly] = useState(false);
+
+  // Modals state
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [activeCommentsPostId, setActiveCommentsPostId] = useState<string | null>(null);
+  const [moderationPostId, setModerationPostId] = useState<string | null>(null);
+  const [newCommentText, setNewCommentText] = useState('');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // New Post Form State
+  const [newPostCaption, setNewPostCaption] = useState('');
+  const [newPostSkill, setNewPostSkill] = useState('Planche');
+  const [newPostImage, setNewPostImage] = useState('/poses/straddle_planche.png');
+
   const [posts, setPosts] = useState<Post[]>([
     {
       id: '1',
       author: 'Bhavesh Navray',
-      avatar: '🥋',
+      tier: 'Tier 14 Gravity Breaker',
+      avatar: 'BN',
       timeAgo: '10 hours ago',
       isFollowing: false,
       image: '/poses/straddle_planche.png',
-      caption: 'Strict Planche hold progression! 12s clean horizontal form. Tendons feeling fortified.',
-      likes: 42,
-      comments: 6,
+      caption: 'Unlocked clean 10-second Straddle Planche on parallettes! 18 months of scapular protraction and wrist conditioning finally paid off.',
+      likes: 142,
+      commentsCount: 18,
       isLiked: false,
       isBookmarked: false,
+      comments: [
+        {
+          id: 'c1',
+          author: 'Vikram Joshi',
+          avatar: 'VJ',
+          text: 'Incredible shoulder lean brother! What was your main progression drill?',
+          timeAgo: '8 hours ago'
+        },
+        {
+          id: 'c2',
+          author: 'Bhavesh Navray',
+          avatar: 'BN',
+          text: 'Tuck planche push-ups and band-assisted holds 3x a week!',
+          timeAgo: '6 hours ago'
+        }
+      ]
     },
     {
       id: '2',
-      author: 'Nand Suhagiya',
-      avatar: '🥊',
-      timeAgo: '2 days ago',
+      author: 'Kavya Reddy',
+      tier: 'Tier 8 Ascended',
+      avatar: 'KR',
+      timeAgo: '1 day ago',
       isFollowing: true,
-      image: '/poses/muscle_up.png',
-      caption: 'Bless of hanuman 🙏 • 8 strict false-grip muscle-ups recorded on rings today.',
-      likes: 89,
-      comments: 14,
+      image: '/poses/handstand.png',
+      caption: 'Freestanding Handstand 45s hold without walking! Focusing on shoulder elevation and gripping the floor with fingers like eagle talons.',
+      likes: 289,
+      commentsCount: 34,
       isLiked: true,
-      isBookmarked: false,
+      isBookmarked: true,
+      comments: [
+        {
+          id: 'c3',
+          author: 'Ananya Sharma',
+          avatar: 'AS',
+          text: 'That hollow body line is pure perfection! 🔥',
+          timeAgo: '22 hours ago'
+        }
+      ]
     },
     {
       id: '3',
-      author: user.name || 'Snehith Barkam',
-      avatar: '⚡',
-      timeAgo: '3 hours ago',
+      author: 'Rohit Verma',
+      tier: 'Tier 11 Bar Monk',
+      avatar: 'RV',
+      timeAgo: '2 days ago',
       isFollowing: false,
-      image: '/poses/handstand.png',
-      caption: 'Kai Mastery calibration complete. Consistency beats motivation every single day.',
-      likes: 128,
-      comments: 21,
-      isLiked: true,
-      isBookmarked: true,
+      image: '/poses/muscle_up.png',
+      caption: 'Strict Bar Muscle-Up with zero kipping. Fast transit over the bar. Kai Mastery cues made the transition click instantly.',
+      likes: 312,
+      commentsCount: 41,
+      isLiked: false,
+      isBookmarked: false,
+      comments: [
+        {
+          id: 'c4',
+          author: 'Harsh Patel',
+          avatar: 'HP',
+          text: 'The chest-over-bar cue is an absolute game-changer.',
+          timeAgo: '1 day ago'
+        }
+      ]
     }
   ]);
 
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
   const handleToggleLike = (id: string) => {
-    setPosts(
-      posts.map((p) => {
-        if (p.id === id) {
-          return {
-            ...p,
-            isLiked: !p.isLiked,
-            likes: p.isLiked ? p.likes - 1 : p.likes + 1
-          };
-        }
-        return p;
+    setPosts((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        return {
+          ...p,
+          isLiked: !p.isLiked,
+          likes: p.isLiked ? p.likes - 1 : p.likes + 1
+        };
       })
     );
   };
 
   const handleToggleBookmark = (id: string) => {
-    setPosts(
-      posts.map((p) => (p.id === id ? { ...p, isBookmarked: !p.isBookmarked } : p))
+    setPosts((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        const nextState = !p.isBookmarked;
+        showToast(nextState ? 'Post saved to bookmarks' : 'Post removed from bookmarks');
+        return { ...p, isBookmarked: nextState };
+      })
     );
   };
 
   const handleToggleFollow = (id: string) => {
-    setPosts(
-      posts.map((p) => (p.id === id ? { ...p, isFollowing: !p.isFollowing } : p))
+    setPosts((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        const nextState = !p.isFollowing;
+        showToast(nextState ? `Following ${p.author}` : `Unfollowed ${p.author}`);
+        return { ...p, isFollowing: nextState };
+      })
     );
   };
 
+  const handleAddComment = () => {
+    if (!newCommentText.trim() || !activeCommentsPostId) return;
+
+    setPosts((prev) =>
+      prev.map((p) => {
+        if (p.id !== activeCommentsPostId) return p;
+        const newC: Comment = {
+          id: Date.now().toString(),
+          author: user.name || 'You (Sensei)',
+          avatar: 'YOU',
+          text: newCommentText.trim(),
+          timeAgo: 'Just now'
+        };
+        return {
+          ...p,
+          commentsCount: p.commentsCount + 1,
+          comments: [...p.comments, newC]
+        };
+      })
+    );
+
+    setNewCommentText('');
+    showToast('Comment posted!');
+  };
+
+  const handleCreatePost = () => {
+    if (!newPostCaption.trim()) {
+      showToast('Please write a caption for your post');
+      return;
+    }
+
+    const newPost: Post = {
+      id: Date.now().toString(),
+      author: user.name || 'Athlete Snehith',
+      tier: 'Tier 1 Foundation Monk',
+      avatar: (user.name || 'A').slice(0, 2).toUpperCase(),
+      timeAgo: 'Just now',
+      isFollowing: false,
+      image: newPostImage,
+      caption: `${newPostCaption.trim()} #${newPostSkill.toLowerCase().replace(/\s+/g, '')} #kaimastery`,
+      likes: 1,
+      commentsCount: 0,
+      isLiked: true,
+      isBookmarked: false,
+      comments: []
+    };
+
+    setPosts([newPost, ...posts]);
+    setNewPostCaption('');
+    setShowCreateModal(false);
+    showToast('Calisthenics progress post shared with community!');
+  };
+
+  const handleReportPost = (_postId: string) => {
+    setModerationPostId(null);
+    showToast('Post reported. Our safety moderators will review within 24 hours.');
+  };
+
+  const handleBlockUser = (postId: string) => {
+    const post = posts.find((p) => p.id === postId);
+    setPosts((prev) => prev.filter((p) => p.id !== postId));
+    setModerationPostId(null);
+    showToast(`Blocked ${post?.author || 'user'}. Their posts won't appear again.`);
+  };
+
+  const filteredPosts = posts.filter((p) => {
+    if (filterSavedOnly && !p.isBookmarked) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      return (
+        p.author.toLowerCase().includes(q) ||
+        p.caption.toLowerCase().includes(q) ||
+        p.tier.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const activeCommentsPost = posts.find((p) => p.id === activeCommentsPostId);
+
   return (
-    <div className="min-h-screen bg-white max-w-md mx-auto font-sans text-slate-900 select-none pb-28">
+    <div className="min-h-screen bg-[#F7F7F7] text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
       
-      {/* 1. Header */}
-      <header className="px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-30 border-b border-slate-100">
-        <h1 className="text-xl font-black text-slate-900 tracking-tight">
+      {/* ---------------------------------------------------- */}
+      {/* 1. HEADER BAR (#27)                                  */}
+      {/* ---------------------------------------------------- */}
+      <header className="px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-30 border-b border-[#E5E5E5]">
+        <h1 className="text-[20px] font-bold text-[#111111] tracking-tight">
           Community
         </h1>
 
         <div className="flex items-center gap-2">
+          {/* Search Trigger */}
           <button
             type="button"
-            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors"
+            onClick={() => setShowSearchInput(!showSearchInput)}
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              showSearchInput ? 'bg-[#111111] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }`}
           >
             <Search className="w-4 h-4" />
           </button>
+
+          {/* Create Post Button (+) (#27) */}
           <button
             type="button"
-            onClick={() => alert('New Calisthenics progress post window opened!')}
-            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
+            onClick={() => setShowCreateModal(true)}
+            className="w-9 h-9 rounded-full bg-[#111111] hover:bg-black text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shadow-xs"
           >
             <Plus className="w-4 h-4" />
           </button>
+
+          {/* Bookmark Filter Button (#27) */}
           <button
             type="button"
-            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors"
+            onClick={() => setFilterSavedOnly(!filterSavedOnly)}
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              filterSavedOnly ? 'bg-[#ED1C24] text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }`}
           >
             <Bookmark className="w-4 h-4" />
           </button>
         </div>
       </header>
 
+      {/* Search Input Bar (Toggled) */}
+      {showSearchInput && (
+        <div className="px-5 pt-3 bg-white border-b border-[#E5E5E5] pb-3 animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center gap-2 bg-slate-50 border border-[#E5E5E5] rounded-[16px] px-3.5 py-2">
+            <Search className="w-4 h-4 text-slate-400 shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search athlete, skill, or milestone..."
+              className="w-full bg-transparent text-xs font-medium text-[#111111] placeholder:text-slate-400 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="text-slate-400 hover:text-black cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="px-5 pt-3 space-y-4">
         
-        {/* 2. Segmented Pill Switcher */}
-        <div className="p-1 bg-slate-100 rounded-full flex items-center border border-slate-200/60">
+        {/* ---------------------------------------------------- */}
+        {/* 2. SEGMENTED CONTROL: Posts | Community (#27)         */}
+        {/* ---------------------------------------------------- */}
+        <div className="p-1 bg-[#E5E5E5] rounded-full flex items-center">
           <button
             type="button"
             onClick={() => setActiveTab('posts')}
-            className={`flex-1 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer ${
+            className={`flex-1 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'posts'
-                ? 'bg-black text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-[#111111] text-white shadow-xs'
+                : 'text-slate-600 hover:text-black'
             }`}
           >
             Posts
@@ -155,148 +358,473 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('community')}
-            className={`flex-1 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer ${
+            className={`flex-1 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'community'
-                ? 'bg-black text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-[#111111] text-white shadow-xs'
+                : 'text-slate-600 hover:text-black'
             }`}
           >
-            Brotherhood
+            Community
           </button>
         </div>
 
-        {/* 3. Special Offer Banner */}
-        <div 
+        {/* ---------------------------------------------------- */}
+        {/* 3. PROMO BANNER CARD: 70% Off (#27)                  */}
+        {/* ---------------------------------------------------- */}
+        <div
           onClick={onOpenUpgradeModal}
-          className="p-4 rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white shadow-xl shadow-blue-600/20 flex items-center justify-between cursor-pointer hover:scale-101 transition-all"
+          className="p-4 rounded-[24px] bg-gradient-to-r from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] text-white shadow-md flex items-center justify-between cursor-pointer hover:opacity-95 transition-all"
         >
           <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider mb-1">
-              <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FFD600] mb-0.5">
+              <Crown className="w-3.5 h-3.5 fill-[#FFD600]" />
               <span>70% Off Special Offer</span>
             </div>
-            <div className="text-lg font-black tracking-tight">
-              ₹11.52 / Week <span className="text-xs font-semibold text-blue-200">• ₹599 / Year</span>
+            <div className="text-[17px] font-bold tracking-tight">
+              Unlock All Calisthenics Progression Vaults
             </div>
-            <p className="text-[11px] text-blue-100 font-medium line-clamp-1 mt-0.5">
-              Unlock complete 17-skill ladders & biomechanics lab
+            <p className="text-[11px] text-blue-100 font-medium mt-0.5">
+              <span className="line-through opacity-70 mr-1.5">₹1,999</span>
+              <span className="font-bold text-white">₹599 / Year</span> • Only ₹1.64/Day
             </p>
           </div>
 
-          <div className="w-9 h-9 rounded-full bg-white text-blue-900 flex items-center justify-center shrink-0 shadow-md">
-            <ArrowRight className="w-4 h-4" />
+          <div className="w-9 h-9 rounded-full bg-white text-[#2563EB] flex items-center justify-center shrink-0 shadow-md">
+            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
           </div>
         </div>
 
-        {/* 4. Social Posts Feed */}
-        <div className="space-y-6 pt-1">
-          {posts.map((post) => (
-            <div
-              key={post.id}
-              className="rounded-3xl bg-white border border-slate-200/90 shadow-xs overflow-hidden"
+        {/* Saved Filter Chip */}
+        {filterSavedOnly && (
+          <div className="flex items-center justify-between p-2.5 px-3 rounded-2xl bg-red-50 border border-red-200 text-xs font-bold text-[#ED1C24]">
+            <span>Showing Bookmarked Posts Only ({filteredPosts.length})</span>
+            <button
+              type="button"
+              onClick={() => setFilterSavedOnly(false)}
+              className="underline cursor-pointer"
             >
-              {/* Post Header */}
-              <div className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center text-lg shadow-xs">
-                    {post.avatar}
+              Clear
+            </button>
+          </div>
+        )}
+
+        {/* ---------------------------------------------------- */}
+        {/* 4. SOCIAL FEED OF ATHLETE POSTS (#28, #29)           */}
+        {/* ---------------------------------------------------- */}
+        {activeTab === 'posts' ? (
+          <div className="space-y-4 pt-1">
+            {filteredPosts.map((post) => (
+              <div
+                key={post.id}
+                className="rounded-[24px] bg-white border border-[#E5E5E5] shadow-xs overflow-hidden"
+              >
+                {/* Post Header (#28) */}
+                <div className="p-3.5 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-full bg-[#111111] text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                      {post.avatar}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="text-[13px] font-bold text-[#111111]">
+                          {post.author}
+                        </h3>
+                        <span className="text-[10px] text-slate-400 font-medium">
+                          • {post.timeAgo}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-semibold text-[#2563EB]">
+                        {post.tier}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-xs font-black text-slate-900">
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleFollow(post.id)}
+                      className={`py-1 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                        post.isFollowing
+                          ? 'bg-slate-100 text-slate-600'
+                          : 'border border-[#111111] text-[#111111] hover:bg-black hover:text-white'
+                      }`}
+                    >
+                      {post.isFollowing ? 'Following' : 'Follow'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setModerationPostId(post.id)}
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-black cursor-pointer"
+                    >
+                      <MoreVertical className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Post Media Visual (#28) */}
+                <div className="w-full aspect-[4/3] bg-slate-900 flex items-center justify-center overflow-hidden relative">
+                  <img
+                    src={post.image}
+                    alt={post.caption}
+                    className="w-full h-full object-contain filter drop-shadow-md"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                </div>
+
+                {/* Action Row & Caption (#28) */}
+                <div className="p-4">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center gap-4">
+                      {/* Heart (Like) */}
+                      <button
+                        type="button"
+                        onClick={() => handleToggleLike(post.id)}
+                        className="flex items-center gap-1.5 cursor-pointer text-slate-700 hover:text-rose-600 transition-colors"
+                      >
+                        <Heart
+                          className={`w-5 h-5 transition-transform active:scale-125 ${
+                            post.isLiked ? 'fill-[#ED1C24] text-[#ED1C24]' : ''
+                          }`}
+                        />
+                        <span className="text-xs font-bold">{post.likes}</span>
+                      </button>
+
+                      {/* Comment */}
+                      <button
+                        type="button"
+                        onClick={() => setActiveCommentsPostId(post.id)}
+                        className="flex items-center gap-1.5 cursor-pointer text-slate-700 hover:text-black transition-colors"
+                      >
+                        <MessageCircle className="w-5 h-5" />
+                        <span className="text-xs font-bold">{post.commentsCount}</span>
+                      </button>
+
+                      {/* Share */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          showToast('Link copied to clipboard!');
+                        }}
+                        className="cursor-pointer text-slate-700 hover:text-black transition-colors"
+                      >
+                        <Send className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    {/* Bookmark */}
+                    <button
+                      type="button"
+                      onClick={() => handleToggleBookmark(post.id)}
+                      className="cursor-pointer text-slate-700 hover:text-black transition-colors"
+                    >
+                      <Bookmark
+                        className={`w-5 h-5 ${
+                          post.isBookmarked ? 'fill-[#111111] text-[#111111]' : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Caption */}
+                  <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                    <span className="font-bold text-[#111111] mr-1.5">
                       {post.author}
-                    </h3>
-                    <span className="text-[10px] font-semibold text-slate-400">
-                      {post.timeAgo}
                     </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleFollow(post.id)}
-                    className={`py-1 px-3.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
-                      post.isFollowing
-                        ? 'bg-slate-100 text-slate-600'
-                        : 'bg-black text-white hover:bg-slate-800'
-                    }`}
-                  >
-                    {post.isFollowing ? 'Following' : 'Follow'}
-                  </button>
-                  <button
-                    type="button"
-                    className="text-slate-400 hover:text-slate-700"
-                  >
-                    <MoreVertical className="w-4 h-4" />
-                  </button>
+                    {post.caption}
+                  </p>
                 </div>
               </div>
-
-              {/* Post Image Visual */}
-              <div className="w-full aspect-4/3 bg-slate-950 flex items-center justify-center overflow-hidden relative">
-                <img
-                  src={post.image}
-                  alt={post.caption}
-                  className="w-full h-full object-contain filter drop-shadow-lg"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
-              </div>
-
-              {/* Post Actions & Caption */}
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleLike(post.id)}
-                      className="flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Heart className={`w-5 h-5 transition-colors ${
-                        post.isLiked ? 'fill-rose-500 text-rose-500' : 'text-slate-700'
-                      }`} />
-                      <span className="text-xs font-black text-slate-800">{post.likes}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <MessageCircle className="w-5 h-5 text-slate-700" />
-                      <span className="text-xs font-black text-slate-800">{post.comments}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => alert('Link copied to share with your calisthenics crew!')}
-                      className="cursor-pointer"
-                    >
-                      <Send className="w-5 h-5 text-slate-700" />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleToggleBookmark(post.id)}
-                    className="cursor-pointer"
-                  >
-                    <Bookmark className={`w-5 h-5 transition-colors ${
-                      post.isBookmarked ? 'fill-slate-900 text-slate-900' : 'text-slate-700'
-                    }`} />
-                  </button>
-                </div>
-
-                <p className="text-xs font-semibold text-slate-700 leading-relaxed">
-                  <span className="font-extrabold text-slate-900 mr-1.5">{post.author}</span>
-                  {post.caption}
-                </p>
-              </div>
+            ))}
+          </div>
+        ) : (
+          /* ---------------------------------------------------- */
+          /* BROTHERHOOD / COMMUNITY TIER CHAT (#27)              */
+          /* ---------------------------------------------------- */
+          <div className="space-y-3 pt-1">
+            <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] shadow-xs">
+              <h3 className="text-[15px] font-bold text-[#111111] mb-1">
+                KAI Mastery Regional Guilds
+              </h3>
+              <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                Connect with local calisthenics practitioners in park bars and outdoor gyms across your city.
+              </p>
             </div>
-          ))}
-        </div>
+
+            {[
+              { name: 'Hyderabad Calisthenics Street Tribe', members: '1,420 athletes', active: '18 training now' },
+              { name: 'Bangalore Cubbon Park Bar Brothers', members: '2,890 athletes', active: '42 training now' },
+              { name: 'Mumbai Shivaji Park Gravity Guild', members: '3,110 athletes', active: '65 training now' },
+              { name: 'Delhi NCR Planche & Lever Academy', members: '2,340 athletes', active: '31 training now' }
+            ].map((guild, idx) => (
+              <div
+                key={idx}
+                className="p-3.5 rounded-[20px] bg-white border border-[#E5E5E5] flex items-center justify-between shadow-2xs hover:border-slate-300 transition-all cursor-pointer"
+              >
+                <div>
+                  <h4 className="text-[13px] font-bold text-[#111111]">
+                    {guild.name}
+                  </h4>
+                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-semibold mt-0.5">
+                    <span>👥 {guild.members}</span>
+                    <span>•</span>
+                    <span className="text-emerald-600 font-bold">⚡ {guild.active}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => showToast(`Joined ${guild.name}!`)}
+                  className="px-3 py-1.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-semibold cursor-pointer shadow-xs"
+                >
+                  Join
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
       </div>
+
+      {/* ---------------------------------------------------- */}
+      {/* 5. CREATE POST BOTTOM SHEET MODAL (+) (#28)          */}
+      {/* ---------------------------------------------------- */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="w-full max-w-[430px] bg-white rounded-t-[28px] p-6 shadow-2xl animate-in slide-in-from-bottom duration-300 max-h-[85vh] overflow-y-auto">
+            <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4" />
+
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold text-[#111111] text-[18px]">
+                Create Calisthenics Post
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-black cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Skill Visual Selector */}
+            <div className="mb-4">
+              <label className="text-xs font-bold text-slate-700 block mb-2">
+                Select Skill Visual
+              </label>
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { id: 'Planche', img: '/poses/straddle_planche.png' },
+                  { id: 'Handstand', img: '/poses/handstand.png' },
+                  { id: 'Muscle-Up', img: '/poses/muscle_up.png' },
+                  { id: 'Dips', img: '/poses/dips.png' }
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setNewPostSkill(s.id);
+                      setNewPostImage(s.img);
+                    }}
+                    className={`p-2 rounded-2xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                      newPostSkill === s.id
+                        ? 'border-[#2563EB] bg-blue-50/50 shadow-xs'
+                        : 'border-[#E5E5E5] bg-slate-50'
+                    }`}
+                  >
+                    <img src={s.img} alt={s.id} className="w-10 h-10 object-contain" />
+                    <span className="text-[10px] font-bold text-slate-800">{s.id}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Caption Textarea */}
+            <div className="mb-5">
+              <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                Share your progression cue or milestone
+              </label>
+              <textarea
+                value={newPostCaption}
+                onChange={(e) => setNewPostCaption(e.target.value)}
+                rows={3}
+                placeholder="E.g., Held 10s freestanding handstand today! Focus on pressing shoulders towards ears..."
+                className="w-full p-3.5 rounded-2xl border border-[#E5E5E5] text-xs font-medium text-[#111111] placeholder:text-slate-400 focus:outline-none focus:border-black resize-none"
+              />
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="button"
+              onClick={handleCreatePost}
+              className="w-full h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-[15px] shadow-lg shadow-black/10 flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Post to Community</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ---------------------------------------------------- */}
+      {/* 6. COMMENTS BOTTOM SHEET MODAL (#28)                 */}
+      {/* ---------------------------------------------------- */}
+      {activeCommentsPostId && activeCommentsPost && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="w-full max-w-[430px] bg-white rounded-t-[28px] p-6 shadow-2xl animate-in slide-in-from-bottom duration-300 max-h-[85vh] flex flex-col">
+            <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4" />
+
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E5]">
+              <h3 className="font-bold text-[#111111] text-[16px]">
+                Comments ({activeCommentsPost.commentsCount})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActiveCommentsPostId(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-black cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Comments List */}
+            <div className="flex-1 overflow-y-auto py-4 space-y-3">
+              {activeCommentsPost.comments.length === 0 ? (
+                <div className="text-center py-8 text-xs text-slate-400">
+                  No comments yet. Be the first to congratulate this athlete!
+                </div>
+              ) : (
+                activeCommentsPost.comments.map((c) => (
+                  <div key={c.id} className="flex items-start gap-2.5">
+                    <div className="w-7 h-7 rounded-full bg-slate-200 text-slate-800 text-[10px] font-bold flex items-center justify-center shrink-0">
+                      {c.avatar}
+                    </div>
+                    <div className="flex-1 bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="text-[11px] font-bold text-[#111111]">
+                          {c.author}
+                        </span>
+                        <span className="text-[9px] text-slate-400">{c.timeAgo}</span>
+                      </div>
+                      <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                        {c.text}
+                      </p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Add Comment Input */}
+            <div className="pt-3 border-t border-[#E5E5E5] flex items-center gap-2">
+              <input
+                type="text"
+                value={newCommentText}
+                onChange={(e) => setNewCommentText(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleAddComment()}
+                placeholder="Add a word of encouragement..."
+                className="flex-1 h-11 px-3.5 rounded-xl bg-slate-50 border border-[#E5E5E5] text-xs font-medium text-[#111111] placeholder:text-slate-400 focus:outline-none focus:border-black"
+              />
+              <button
+                type="button"
+                onClick={handleAddComment}
+                className="h-11 px-4 rounded-xl bg-[#111111] hover:bg-black text-white text-xs font-semibold cursor-pointer shadow-xs"
+              >
+                Post
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---------------------------------------------------- */}
+      {/* 7. MODERATION POPUP SHEET (#29)                      */}
+      {/* ---------------------------------------------------- */}
+      {moderationPostId && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="w-full max-w-[430px] bg-white rounded-t-[28px] p-6 shadow-2xl animate-in slide-in-from-bottom duration-300">
+            <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4" />
+
+            <h3 className="font-bold text-[#111111] text-[16px] mb-4 text-center">
+              Post Options
+            </h3>
+
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  showToast('Link copied to clipboard!');
+                  setModerationPostId(null);
+                }}
+                className="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold text-left flex items-center gap-2.5 cursor-pointer"
+              >
+                <Share2 className="w-4 h-4 text-slate-500" />
+                <span>Copy Link</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleReportPost(moderationPostId)}
+                className="w-full p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold text-left flex items-center gap-2.5 cursor-pointer"
+              >
+                <ShieldAlert className="w-4 h-4 text-amber-600" />
+                <span>Report Inappropriate Content</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleBlockUser(moderationPostId)}
+                className="w-full p-3.5 rounded-2xl bg-red-50 hover:bg-red-100 text-[#ED1C24] text-xs font-bold text-left flex items-center gap-2.5 cursor-pointer"
+              >
+                <X className="w-4 h-4 text-[#ED1C24]" />
+                <span>Block User</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setModerationPostId(null)}
+                className="w-full py-3 text-center text-xs font-semibold text-slate-400 hover:text-black cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Floating "Unlock Full Access" Pill (#17-#20, #27-#29) */}
+      {onOpenUpgradeModal && (
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,16px))] right-4 z-40 animate-in fade-in slide-in-from-bottom-2">
+          <button
+            type="button"
+            onClick={onOpenUpgradeModal}
+            className="flex items-center gap-2.5 bg-[#0B0B0B] text-white pl-2.5 pr-4 py-2 rounded-full shadow-2xl border border-amber-500/30 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
+          >
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-black shadow-xs shrink-0">
+              <Crown className="w-4 h-4 fill-black" />
+            </div>
+            <div className="text-left">
+              <div className="text-[12px] font-bold leading-tight flex items-center gap-1">
+                <span>Unlock Full Access</span>
+              </div>
+              <div className="text-[10px] text-amber-400 font-medium">
+                Only ₹2/ Day
+              </div>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#111111] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 animate-in fade-in zoom-in-95">
+          <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
     </div>
   );
 };

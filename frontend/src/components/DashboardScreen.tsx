@@ -125,7 +125,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           )}
 
           {activeTab === 'diet' && (
-            <FactionDietView onBack={() => setActiveTab('home')} />
+            <FactionDietView
+              onBack={() => setActiveTab('home')}
+              onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
+            />
           )}
 
           {activeTab === 'community' && (
