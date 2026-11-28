@@ -1,5 +1,22 @@
 import React, { useState } from 'react';
-import { X, Timer, Crown, Check, CheckCircle2, ChevronRight, Award, ShieldCheck, Flame } from 'lucide-react';
+import {
+  X,
+  Timer,
+  Crown,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Award,
+  ShieldCheck,
+  Flame,
+  ArrowLeft,
+  Bell,
+  Lock,
+  QrCode,
+  Smartphone,
+  CreditCard
+} from 'lucide-react';
+import { audioEngine } from '../lib/audioEngine';
 
 // ==========================================
 // 1. GENERIC WHEEL PICKER MODAL
@@ -460,118 +477,243 @@ export const InjuryCheckModal: React.FC<InjuryCheckModalProps> = ({
 };
 
 // ==========================================
-// 3. KAI MASTERY PRO UPGRADE MODAL
+// 3. KAI MASTERY PRO UPGRADE & PAYWALL (#41, #42, #43)
 // ==========================================
 interface UpgradeProModalProps {
   isOpen: boolean;
   onClose: () => void;
   userName?: string;
+  onSuccess?: () => void;
 }
 
 export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
   isOpen,
   onClose,
-  userName = 'Warrior',
+  userName = 'Athlete',
+  onSuccess,
 }) => {
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
+  const [selectedUpiApp, setSelectedUpiApp] = useState<'PhonePe' | 'Google Pay' | 'Paytm' | 'BHIM UPI'>('PhonePe');
+  const [showCheckoutDrawer, setShowCheckoutDrawer] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'qr'>('upi');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [activeStoryIdx, setActiveStoryIdx] = useState(0);
 
   if (!isOpen) return null;
 
+  const currentPrice = selectedPlan === 'annual' ? 599 : 199;
+  const currentPeriod = selectedPlan === 'annual' ? '/ Year' : '/ Month';
+
+  const reviews = [
+    {
+      name: 'Pushkar Sharma',
+      city: 'Pune, India',
+      plan: 'Premium Yearly Access',
+      time: '14 hours ago',
+      rating: 5,
+      text: 'From struggling with 3 pull-ups to holding my first 5-second crow pose and muscle-up. The tendon-safe volume progression is 100% worth it.'
+    },
+    {
+      name: 'Aditya Varma',
+      city: 'Hyderabad, India',
+      plan: 'Premium Yearly Access',
+      time: '1 day ago',
+      rating: 5,
+      text: 'No gym fees needed. The daily cues and structured 17 tiers gave me the exact blueprint I needed to stay consistent.'
+    },
+    {
+      name: 'Rohan Mehra',
+      city: 'Bengaluru, India',
+      plan: 'Premium Yearly Access',
+      time: '3 days ago',
+      rating: 5,
+      text: 'The biomechanics cues are phenomenal. Fixed my elbow flare on dips within a week.'
+    }
+  ];
+
+  const handleStartCheckout = () => {
+    setShowCheckoutDrawer(true);
+  };
+
+  const handleConfirmPayment = () => {
+    setIsProcessing(true);
+    setTimeout(() => {
+      setIsProcessing(false);
+      audioEngine.playSuccessFanfare();
+      if (onSuccess) onSuccess();
+      alert(`🎉 Payment of ₹${currentPrice} Successful! KAI MASTERY PRO Activated.`);
+      setShowCheckoutDrawer(false);
+      onClose();
+    }, 1200);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm transition-opacity animate-in fade-in overflow-y-auto p-0 sm:p-4">
-      <div 
-        className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-6 pb-28 sm:pb-8 shadow-2xl border border-slate-100 flex flex-col items-center animate-in slide-in-from-bottom duration-300 relative my-auto"
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity animate-in fade-in overflow-y-auto p-0 sm:p-4 select-none">
+      <div
+        className="w-full max-w-[430px] bg-white rounded-t-[32px] sm:rounded-[32px] p-5 pb-32 sm:pb-8 shadow-2xl border border-slate-100 flex flex-col items-center animate-in slide-in-from-bottom duration-300 relative my-auto max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Back / Close Button */}
-        <div className="w-full flex items-center justify-between mb-4">
+        {/* Top Header (#41) */}
+        <div className="w-full flex items-center justify-between mb-3 pt-1">
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors"
+            className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors cursor-pointer shadow-xs"
           >
-            <X className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-black">
-            <Crown className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+            <Crown className="w-3.5 h-3.5 fill-[#FFD600] text-amber-600" />
             <span>KAI MASTERY PRO</span>
           </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        {/* Hero Title & Subtitle */}
-        <div className="w-full text-left mb-4">
-          <h2 className="text-2xl font-black text-slate-900 leading-tight">
-            {userName.toUpperCase()}, Ready to Master <span className="text-[#DC2626]">Elite Calisthenics</span> in 60–90 Days?
+        {/* Hero Title & Red Highlights (#41) */}
+        <div className="w-full text-left mb-3">
+          <h2 className="text-[22px] font-black text-[#111111] leading-tight">
+            {userName.toUpperCase()}, Ready to Master{' '}
+            <span className="text-[#ED1C24]">Elite Calisthenics</span> in 60–90 Days?
           </h2>
-          <div className="space-y-1.5 mt-3 text-xs font-semibold text-slate-600">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Proven 17-Skill Tier Ladders calibrated to your tendons</span>
+        </div>
+
+        {/* Before / After Transformation Pair (#41, #42) */}
+        <div className="w-full p-3.5 rounded-[24px] bg-slate-50 border border-[#E5E5E5] mb-4">
+          <div className="flex items-center justify-between gap-3">
+            {/* Day 1 Card */}
+            <div className="flex-1 bg-white p-3 rounded-2xl border border-slate-200 text-center shadow-2xs">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-wider mb-2">
+                DAY 1
+              </span>
+              <div className="w-16 h-16 mx-auto mb-1 flex items-center justify-center">
+                <img
+                  src="/poses/crow_pose.png"
+                  alt="Day 1 Baseline"
+                  className="max-h-full max-w-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+              </div>
+              <div className="text-[12px] font-bold text-[#111111]">Tuck Hold</div>
+              <div className="text-[10px] text-slate-400 font-medium">0s • Joint Prep</div>
             </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>10,000+ Calisthenics reps logged with Audio Biomechanics</span>
+
+            {/* Red "»" Circular Transition Badge (#41) */}
+            <div className="w-9 h-9 rounded-full bg-[#ED1C24] text-white flex items-center justify-center font-bold text-sm shadow-md shrink-0">
+              »
             </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Full Anatomical Muscle Lab with dynamic 3D activation</span>
+
+            {/* Day 90 Card */}
+            <div className="flex-1 bg-white p-3 rounded-2xl border border-red-200 text-center shadow-2xs">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-red-100 text-[#ED1C24] text-[10px] font-bold uppercase tracking-wider mb-2">
+                DAY 90
+              </span>
+              <div className="w-16 h-16 mx-auto mb-1 flex items-center justify-center">
+                <img
+                  src="/poses/straddle_planche.png"
+                  alt="Day 90 Mastery"
+                  className="max-h-full max-w-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+              </div>
+              <div className="text-[12px] font-bold text-[#111111]">Full Planche</div>
+              <div className="text-[10px] text-[#2563EB] font-bold">12s Hold • Iron Body</div>
             </div>
           </div>
         </div>
 
-        {/* Feature Ticker Horizontal Row */}
-        <div className="w-full flex items-center gap-2 overflow-x-auto no-scrollbar py-2 border-y border-slate-100 mb-5">
-          {[
-            'Full Skill Plans',
-            'Tendon Armor',
-            'Ad-Free Vault',
-            'Personalized Overload',
-            'Biomechanics 3D'
-          ].map((feat) => (
-            <span
-              key={feat}
-              className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold whitespace-nowrap"
-            >
-              • {feat}
-            </span>
-          ))}
+        {/* 3 Green-Check Bullets (#41) */}
+        <div className="w-full space-y-2 mb-4 text-xs font-semibold text-slate-700">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+            <span>Proven plans used by thousands of calisthenics practitioners</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+            <span>10,000+ workouts completed across 17 mastery tiers</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+            <span>Real results, progressive overload & zero tendon pain guarantee</span>
+          </div>
         </div>
 
-        {/* Pricing Cards */}
-        <div className="w-full space-y-3 mb-5">
-          {/* Annual Plan (Best Value) */}
+        {/* "What You'll Get" Horizontal 5-Tile Row (#41) */}
+        <div className="w-full mb-4">
+          <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wider block mb-2 px-1">
+            What You'll Get
+          </span>
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {[
+              { icon: '⚔️', title: 'Full Workout Plans' },
+              { icon: '🛡️', title: 'Tendon Armor' },
+              { icon: '🚫', title: 'Ad-Free Experience' },
+              { icon: '🥗', title: 'Personalized Diet' },
+              { icon: '📊', title: 'Daily Progress Tracking' }
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className="py-2 px-3 rounded-[16px] bg-slate-50 border border-[#E5E5E5] shrink-0 flex items-center gap-2 shadow-2xs"
+              >
+                <span className="text-base">{item.icon}</span>
+                <span className="text-[12px] font-semibold text-[#111111] whitespace-nowrap">
+                  {item.title}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Plan Cards (#41, #42) */}
+        <div className="w-full space-y-3 mb-4">
+          {/* Annual Plan (Best Value - 70% Off) */}
           <div
             onClick={() => setSelectedPlan('annual')}
-            className={`relative p-5 rounded-2xl border-2 transition-all cursor-pointer ${
+            className={`relative p-4 rounded-[22px] border-2 transition-all cursor-pointer ${
               selectedPlan === 'annual'
-                ? 'border-[#DC2626] bg-red-50/20 shadow-md'
-                : 'border-slate-200 bg-white hover:border-slate-300'
+                ? 'border-[#ED1C24] bg-red-50/30 shadow-md'
+                : 'border-[#E5E5E5] bg-white hover:border-slate-300'
             }`}
           >
-            <div className="absolute -top-3 left-4 px-3 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm">
+            <div className="absolute -top-3 left-4 px-3 py-0.5 rounded-full bg-[#ED1C24] text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
               <Award className="w-3 h-3" />
-              <span>Best Value</span>
+              <span>BEST VALUE</span>
             </div>
 
             <div className="flex items-start justify-between">
               <div>
-                <h4 className="font-black text-slate-900 text-base">
+                <h4 className="font-bold text-[#111111] text-[15px]">
                   Premium Annual Access
                 </h4>
-                <p className="text-xs text-slate-400 font-semibold mb-2">
-                  12 Months Unlimited Vault & Skill Coaching
+                <p className="text-xs text-slate-400 font-semibold mb-1.5">
+                  12 Months Unlimited Vault & Biomechanics Lab
                 </p>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black text-[#DC2626]">₹599</span>
+                  <span className="text-2xl font-black text-[#ED1C24]">₹599</span>
                   <span className="text-xs font-bold text-slate-500">/ Year</span>
                   <span className="text-[11px] text-slate-400 font-medium">(₹11.52 / Week)</span>
                 </div>
               </div>
 
-              <div className="flex flex-col items-end gap-1">
-                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                  selectedPlan === 'annual' ? 'border-[#DC2626] bg-[#DC2626]' : 'border-slate-300'
-                }`}>
+              <div className="flex flex-col items-end gap-1.5">
+                <div
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                    selectedPlan === 'annual'
+                      ? 'border-[#ED1C24] bg-[#ED1C24]'
+                      : 'border-slate-300'
+                  }`}
+                >
                   {selectedPlan === 'annual' && <div className="w-2 h-2 rounded-full bg-white" />}
                 </div>
                 <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-black">
@@ -584,80 +726,544 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
           {/* Monthly Plan */}
           <div
             onClick={() => setSelectedPlan('monthly')}
-            className={`p-5 rounded-2xl border-2 transition-all cursor-pointer ${
+            className={`p-4 rounded-[22px] border-2 transition-all cursor-pointer ${
               selectedPlan === 'monthly'
-                ? 'border-[#DC2626] bg-red-50/20 shadow-md'
-                : 'border-slate-200 bg-white hover:border-slate-300'
+                ? 'border-[#ED1C24] bg-red-50/30 shadow-md'
+                : 'border-[#E5E5E5] bg-white hover:border-slate-300'
             }`}
           >
             <div className="flex items-start justify-between">
               <div>
-                <h4 className="font-black text-slate-900 text-base">
+                <h4 className="font-bold text-[#111111] text-[15px]">
                   Monthly Access
                 </h4>
-                <div className="flex items-baseline gap-1.5 mt-1">
-                  <span className="text-2xl font-black text-[#DC2626]">₹199</span>
+                <p className="text-xs text-slate-400 font-semibold mb-1.5">
+                  1 Month Full Access to All Workout Ladders
+                </p>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-black text-[#ED1C24]">₹199</span>
                   <span className="text-xs font-bold text-slate-500">/ Month</span>
                   <span className="text-[11px] text-slate-400 font-medium">(₹49.75 / Week)</span>
                 </div>
               </div>
 
-              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                selectedPlan === 'monthly' ? 'border-[#DC2626] bg-[#DC2626]' : 'border-slate-300'
-              }`}>
+              <div
+                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                  selectedPlan === 'monthly'
+                    ? 'border-[#ED1C24] bg-[#ED1C24]'
+                    : 'border-slate-300'
+                }`}
+              >
                 {selectedPlan === 'monthly' && <div className="w-2 h-2 rounded-full bg-white" />}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Recently Subscribed Social Proof */}
-        <div className="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-white font-black text-xs shadow-xs">
-              <Flame className="w-4 h-4 fill-white" />
-            </div>
-            <div>
-              <div className="text-xs font-extrabold text-slate-900">
-                Pushkar • Pune, India
-              </div>
-              <div className="text-[11px] text-slate-400 font-medium">
-                Upgraded to Premium Yearly • Joined 14h ago
-              </div>
+        {/* Recently Subscribed & Real Stories Carousel (#41, #42) */}
+        <div className="w-full p-3.5 rounded-[22px] bg-slate-50 border border-[#E5E5E5] mb-4">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Verified Athlete Story
+            </span>
+            <div className="flex items-center gap-1">
+              {[0, 1, 2].map((dot) => (
+                <div
+                  key={dot}
+                  onClick={() => setActiveStoryIdx(dot)}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    activeStoryIdx === dot ? 'w-4 bg-[#111111]' : 'w-1.5 bg-slate-300'
+                  }`}
+                />
+              ))}
             </div>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">
-            PRO
-          </span>
+
+          <div className="flex items-start gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#111111] text-white flex items-center justify-center font-bold text-xs shrink-0">
+              {reviews[activeStoryIdx].name.slice(0, 2).toUpperCase()}
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold text-[#111111]">
+                  {reviews[activeStoryIdx].name}
+                </span>
+                <span className="text-[10px] text-slate-400">• {reviews[activeStoryIdx].city}</span>
+              </div>
+              <div className="flex items-center gap-1 my-0.5 text-amber-500">
+                {'★'.repeat(reviews[activeStoryIdx].rating)}
+                <span className="text-[10px] text-slate-400 ml-1">
+                  {reviews[activeStoryIdx].time}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-600 font-medium leading-relaxed">
+                "{reviews[activeStoryIdx].text}"
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Sticky Fixed Bottom Bar for Mobile */}
+        {/* Sticky Fixed Bottom Action Bar (#43) */}
         <div className="w-full pt-2 border-t border-slate-100">
           <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-2 px-1">
             <span>Pay via</span>
-            <span className="flex items-center gap-1 text-slate-900 font-extrabold">
-              📱 PhonePe / GPay / UPI ▾
-            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const apps: Array<'PhonePe' | 'Google Pay' | 'Paytm' | 'BHIM UPI'> = [
+                  'PhonePe',
+                  'Google Pay',
+                  'Paytm',
+                  'BHIM UPI',
+                ];
+                const nextIdx = (apps.indexOf(selectedUpiApp) + 1) % apps.length;
+                setSelectedUpiApp(apps[nextIdx]);
+              }}
+              className="flex items-center gap-1 text-slate-900 font-extrabold cursor-pointer hover:text-[#2563EB]"
+            >
+              <span>📱 {selectedUpiApp} ▾</span>
+            </button>
+          </div>
+
+          {/* Big Red Button with Crown (#43) */}
+          <button
+            type="button"
+            onClick={handleStartCheckout}
+            className="w-full h-14 rounded-[20px] bg-[#ED1C24] hover:bg-red-700 active:scale-[0.99] text-white font-bold text-[16px] shadow-lg shadow-red-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+          >
+            <Crown className="w-5 h-5 fill-white" />
+            <span>START PRO WITH ₹{currentPrice}{currentPeriod}</span>
+          </button>
+
+          <div className="flex items-center justify-center gap-1.5 mt-2 text-[11px] font-semibold text-slate-400">
+            <Lock className="w-3.5 h-3.5 text-emerald-600" />
+            <span>100% Secure Payment • Razorpay / Google Play Billing</span>
+          </div>
+        </div>
+
+      </div>
+
+      {/* ---------------------------------------------------- */}
+      {/* CHECKOUT DRAWER SHEET (#43)                          */}
+      {/* ---------------------------------------------------- */}
+      {showCheckoutDrawer && (
+        <div className="fixed inset-0 z-60 flex items-end justify-center bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="w-full max-w-[430px] bg-white rounded-t-[28px] p-6 shadow-2xl animate-in slide-in-from-bottom duration-300">
+            <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4" />
+
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold text-[#111111] text-[18px]">
+                Complete Your Payment
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCheckoutDrawer(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-black cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Order Summary */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 mb-4 space-y-1.5 text-xs">
+              <div className="flex justify-between text-slate-600 font-medium">
+                <span>Plan Selected:</span>
+                <span className="font-bold text-[#111111]">
+                  {selectedPlan === 'annual' ? 'Premium Annual (12 Months)' : 'Monthly Access'}
+                </span>
+              </div>
+              <div className="flex justify-between text-slate-600 font-medium">
+                <span>Amount:</span>
+                <span className="font-bold text-[#111111]">₹{currentPrice}.00</span>
+              </div>
+              <div className="flex justify-between text-slate-600 font-medium">
+                <span>Taxes & GST:</span>
+                <span className="text-emerald-600 font-bold">Included</span>
+              </div>
+              <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-bold text-[#111111]">
+                <span>Total Due:</span>
+                <span className="text-[#ED1C24]">₹{currentPrice}.00</span>
+              </div>
+            </div>
+
+            {/* Payment Method Selector */}
+            <div className="space-y-2 mb-5">
+              {[
+                { id: 'upi', label: 'UPI Fast Apps (PhonePe, GPay, Paytm)', icon: Smartphone },
+                { id: 'qr', label: 'Scan BHIM UPI QR Code', icon: QrCode },
+                { id: 'card', label: 'Debit / Credit Card / Netbanking', icon: CreditCard }
+              ].map((m) => {
+                const isSelected = paymentMethod === m.id;
+                const IconComponent = m.icon;
+                return (
+                  <div
+                    key={m.id}
+                    onClick={() => setPaymentMethod(m.id as any)}
+                    className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
+                      isSelected
+                        ? 'border-[#2563EB] bg-blue-50/50 shadow-xs'
+                        : 'border-[#E5E5E5] bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <IconComponent className={`w-4 h-4 ${isSelected ? 'text-[#2563EB]' : 'text-slate-400'}`} />
+                      <span className="text-xs font-bold text-[#111111]">{m.label}</span>
+                    </div>
+                    <div
+                      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                        isSelected ? 'border-[#2563EB] bg-[#2563EB]' : 'border-slate-300'
+                      }`}
+                    >
+                      {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* QR Simulation Preview if QR selected */}
+            {paymentMethod === 'qr' && (
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center mb-4 animate-in fade-in">
+                <div className="w-24 h-24 mx-auto bg-white border border-slate-300 rounded-xl p-2 flex items-center justify-center mb-2 shadow-2xs">
+                  <QrCode className="w-20 h-20 text-slate-900" />
+                </div>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Scan with any UPI app to pay ₹{currentPrice}
+                </span>
+              </div>
+            )}
+
+            {/* Pay Button */}
+            <button
+              type="button"
+              disabled={isProcessing}
+              onClick={handleConfirmPayment}
+              className="w-full h-14 rounded-[20px] bg-[#111111] hover:bg-black active:scale-[0.99] text-white font-bold text-[15px] shadow-lg shadow-black/10 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+            >
+              {isProcessing ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Processing Payment...</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>Pay ₹{currentPrice} & Activate PRO</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+};
+
+// ==========================================
+// 4. NOTIFICATION SETTINGS MODAL (#45)
+// ==========================================
+interface NotificationSettingsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  userName?: string;
+}
+
+export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps> = ({
+  isOpen,
+  onClose,
+  userName = 'Athlete',
+}) => {
+  const [workoutReminderTime, setWorkoutReminderTime] = useState('07:00 AM');
+  const [workoutReminderFreq, setWorkoutReminderFreq] = useState<'daily' | 'weekdays'>('daily');
+  const [hydrationAlerts, setHydrationAlerts] = useState(true);
+  const [recoveryTips, setRecoveryTips] = useState(true);
+  const [communityPings, setCommunityPings] = useState(false);
+  const [quietHours, setQuietHours] = useState(true);
+
+  if (!isOpen) return null;
+
+  const handleSave = () => {
+    alert('Notification preferences saved successfully!');
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in select-none">
+      <div
+        className="w-full max-w-[430px] bg-white rounded-t-[28px] sm:rounded-[28px] p-6 shadow-2xl border border-slate-100 flex flex-col animate-in slide-in-from-bottom duration-300 max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4" />
+
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
+              <Bell className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-bold text-[#111111] text-[17px] leading-tight">
+                Notification Settings
+              </h3>
+              <p className="text-xs text-[#9A9A9A] font-medium">
+                Personalize daily training reminders & nudges
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
-            onClick={() => {
-              alert(`Kai Mastery Pro activated for ${selectedPlan === 'annual' ? '₹599/Year' : '₹199/Month'}! Welcome to the Inner Circle.`);
-              onClose();
-            }}
-            className="w-full py-4 rounded-2xl bg-[#DC2626] hover:bg-red-700 active:scale-98 text-white font-black text-sm tracking-wide shadow-xl shadow-red-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-black cursor-pointer"
           >
-            <Crown className="w-4 h-4 fill-white" />
-            <span>START PRO WITH {selectedPlan === 'annual' ? '₹599' : '₹199'}</span>
+            <X className="w-4 h-4" />
           </button>
+        </div>
 
-          <div className="flex items-center justify-center gap-1.5 mt-2 text-[11px] font-semibold text-slate-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>100% Secure Payment • Cancel anytime</span>
+        {/* Short Friendly Nudge Preview Card (#45) */}
+        <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs font-medium text-red-900 mb-4 flex items-start gap-2.5">
+          <Flame className="w-4 h-4 text-[#ED1C24] shrink-0 mt-0.5" />
+          <div>
+            <span className="font-bold block text-[#111111] mb-0.5">
+              Live Nudge Preview (#45)
+            </span>
+            <span>
+              "Don't Quit Here! 💪 {userName}, this small step today can shape your body and build iron tendon strength."
+            </span>
           </div>
+        </div>
+
+        {/* Workout Reminder */}
+        <div className="space-y-3 mb-4">
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-[#E5E5E5] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-[13px] font-bold text-[#111111] block">
+                  Daily Workout Reminder
+                </span>
+                <span className="text-[11px] text-slate-400 font-medium">
+                  Nudge before your scheduled training session
+                </span>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#2563EB]">
+                {workoutReminderTime}
+              </span>
+            </div>
+
+            {/* Frequency Selection */}
+            <div className="flex gap-2 pt-1">
+              {(['daily', 'weekdays'] as const).map((freq) => (
+                <button
+                  key={freq}
+                  type="button"
+                  onClick={() => setWorkoutReminderFreq(freq)}
+                  className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold capitalize transition-all cursor-pointer ${
+                    workoutReminderFreq === freq
+                      ? 'bg-[#2563EB] text-white shadow-xs'
+                      : 'bg-white border border-[#E5E5E5] text-slate-600'
+                  }`}
+                >
+                  {freq === 'daily' ? 'Every Day' : 'Weekdays Only'}
+                </button>
+              ))}
+            </div>
+
+            {/* Time Presets */}
+            <div className="flex gap-2 pt-1">
+              {['06:30 AM', '07:00 AM', '05:30 PM', '07:00 PM'].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setWorkoutReminderTime(t)}
+                  className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                    workoutReminderTime === t
+                      ? 'bg-[#111111] text-white shadow-xs'
+                      : 'bg-white border border-[#E5E5E5] text-slate-600'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Hydration Reminder */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-[#E5E5E5] flex items-center justify-between">
+            <div>
+              <span className="text-[13px] font-bold text-[#111111] block">
+                Hydration Alerts (+250ml)
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                Pings every 2 hours to meet daily water goal
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={hydrationAlerts}
+              onChange={() => setHydrationAlerts(!hydrationAlerts)}
+              className="w-5 h-5 accent-[#2563EB] cursor-pointer"
+            />
+          </div>
+
+          {/* Recovery & Tendon Tips */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-[#E5E5E5] flex items-center justify-between">
+            <div>
+              <span className="text-[13px] font-bold text-[#111111] block">
+                Rest Day Recovery Tips
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                Mobility & wrist decompression guidance
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={recoveryTips}
+              onChange={() => setRecoveryTips(!recoveryTips)}
+              className="w-5 h-5 accent-[#2563EB] cursor-pointer"
+            />
+          </div>
+
+          {/* Community Pings */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-[#E5E5E5] flex items-center justify-between">
+            <div>
+              <span className="text-[13px] font-bold text-[#111111] block">
+                Community Reactions & Mentions
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                When athletes cheer your progression posts
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={communityPings}
+              onChange={() => setCommunityPings(!communityPings)}
+              className="w-5 h-5 accent-[#2563EB] cursor-pointer"
+            />
+          </div>
+
+          {/* Quiet Hours */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-[#E5E5E5] flex items-center justify-between">
+            <div>
+              <span className="text-[13px] font-bold text-[#111111] block">
+                Quiet Hours (10 PM – 7 AM)
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                Mute all audible pings during sleep
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={quietHours}
+              onChange={() => setQuietHours(!quietHours)}
+              className="w-5 h-5 accent-[#2563EB] cursor-pointer"
+            />
+          </div>
+        </div>
+
+        {/* Save Button */}
+        <button
+          type="button"
+          onClick={handleSave}
+          className="w-full h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-[15px] shadow-lg shadow-black/10 flex items-center justify-center gap-2 transition-all cursor-pointer"
+        >
+          <Check className="w-4 h-4 stroke-[2.5]" />
+          <span>Save Notification Preferences</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 5. LANGUAGE SELECT MODAL (#44)
+// ==========================================
+interface LanguageSelectModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  currentLanguage: string;
+  onSelectLanguage: (lang: string) => void;
+}
+
+export const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
+  isOpen,
+  onClose,
+  currentLanguage,
+  onSelectLanguage,
+}) => {
+  if (!isOpen) return null;
+
+  const languages = [
+    { code: 'en', name: 'English', native: 'English', flag: '🇺🇸' },
+    { code: 'hi', name: 'Hindi', native: 'हिन्दी', flag: '🇮🇳' },
+    { code: 'es', name: 'Spanish', native: 'Español', flag: '🇪🇸' },
+    { code: 'fr', name: 'French', native: 'Français', flag: '🇫🇷' },
+    { code: 'de', name: 'German', native: 'Deutsch', flag: '🇩🇪' },
+    { code: 'ja', name: 'Japanese', native: '日本語', flag: '🇯🇵' },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in select-none">
+      <div
+        className="w-full max-w-[430px] bg-white rounded-t-[28px] sm:rounded-[28px] p-6 shadow-2xl border border-slate-100 flex flex-col items-center animate-in slide-in-from-bottom duration-300 max-h-[85vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Grabber Handle */}
+        <div className="w-12 h-1.5 bg-slate-200 rounded-full mb-4" />
+
+        {/* Top Header */}
+        <div className="w-full flex items-center justify-between mb-4">
+          <h3 className="font-bold text-[#111111] text-lg leading-tight">
+            Select Language
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-black cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Languages List */}
+        <div className="w-full space-y-2 mb-6">
+          {languages.map((lang) => {
+            const isSelected = currentLanguage.toLowerCase() === lang.name.toLowerCase();
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                onClick={() => {
+                  onSelectLanguage(lang.name);
+                  onClose();
+                }}
+                className={`w-full p-4 rounded-2xl border flex items-center justify-between transition-all cursor-pointer ${
+                  isSelected
+                    ? 'border-[#2563EB] bg-blue-50/60 shadow-xs'
+                    : 'border-[#E5E5E5] bg-white hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-xl">{lang.flag}</span>
+                  <div className="text-left">
+                    <span className={`text-[14px] block font-bold ${isSelected ? 'text-[#2563EB]' : 'text-[#111111]'}`}>
+                      {lang.name}
+                    </span>
+                    <span className="text-[12px] text-slate-400 font-medium">
+                      {lang.native}
+                    </span>
+                  </div>
+                </div>
+                {isSelected && (
+                  <div className="w-5 h-5 rounded-full bg-[#2563EB] text-white flex items-center justify-center shadow-xs">
+                    <Check className="w-3 h-3 stroke-[3]" />
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
   );
 };
+

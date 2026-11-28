@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import type { User } from '../types';
-import { Home, Dumbbell, Utensils, Users, User as UserIcon, LogOut, Flame, Award, Settings, ChevronRight, Crown } from 'lucide-react';
+import { Home, Dumbbell, Utensils, Users, User as UserIcon, ChevronRight, Crown } from 'lucide-react';
 import { audioEngine } from '../lib/audioEngine';
 import { logWorkoutApi, getWorkoutHistoryApi } from '../api';
 
@@ -23,6 +23,15 @@ const FactionOnboardingFlow = lazy(() =>
 const UpgradeProModal = lazy(() =>
   import('./FactionModals').then((m) => ({ default: m.UpgradeProModal }))
 );
+const NotificationSettingsModal = lazy(() =>
+  import('./FactionModals').then((m) => ({ default: m.NotificationSettingsModal }))
+);
+const LanguageSelectModal = lazy(() =>
+  import('./FactionModals').then((m) => ({ default: m.LanguageSelectModal }))
+);
+const FactionProfileView = lazy(() =>
+  import('./FactionProfileView').then((m) => ({ default: m.FactionProfileView }))
+);
 
 function TabSkeleton() {
   return (
@@ -44,6 +53,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
   const [activeTab, setActiveTab] = useState<'home' | 'workouts' | 'diet' | 'community' | 'profile'>('home');
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState('English');
   const [history, setHistory] = useState<any[]>([]);
 
   const token = localStorage.getItem('kai_auth_token') || '';
@@ -139,110 +151,15 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           )}
 
           {activeTab === 'profile' && (
-            <div className="w-full max-w-md mx-auto p-4 sm:p-5 font-sans select-none">
-              {/* Top Profile Header */}
-              <div className="flex items-center justify-between mb-5 pt-2 safe-top">
-                <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                  Athlete Profile
-                </h1>
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
-                  title="Sign Out"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* User Card */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200/90 shadow-xs flex items-center gap-4 mb-5">
-                <div className="w-16 h-16 rounded-full bg-slate-950 text-white flex items-center justify-center text-2xl font-black shadow-md border-2 border-red-500 shrink-0">
-                  🥋
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-base sm:text-lg font-black text-slate-900 leading-tight truncate">
-                      {user.name || 'Snehith'}
-                    </h2>
-                    <span className="px-2 py-0.5 rounded-full bg-red-100 text-[#DC2626] text-[10px] font-black uppercase shrink-0">
-                      PRO
-                    </span>
-                  </div>
-                  <div className="text-xs text-slate-400 font-semibold mt-0.5 truncate">
-                    {user.email}
-                  </div>
-                  <div className="flex items-center gap-2 mt-2 text-xs font-bold text-slate-700">
-                    <span className="flex items-center gap-1 text-amber-500 font-black">
-                      <Flame className="w-3.5 h-3.5 fill-amber-500" />
-                      <span>{user.streak_days || 12} Day Streak</span>
-                    </span>
-                    <span>•</span>
-                    <span>Level 3 Hunter</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Metrics Grid */}
-              <div className="grid grid-cols-2 gap-3 mb-5">
-                <div className="p-4 rounded-3xl bg-slate-50 border border-slate-200/80 text-center">
-                  <div className="text-xs font-bold text-slate-400">Total Workouts</div>
-                  <div className="text-2xl font-black text-slate-900 mt-1">
-                    {history.length || 8}
-                  </div>
-                </div>
-                <div className="p-4 rounded-3xl bg-slate-50 border border-slate-200/80 text-center">
-                  <div className="text-xs font-bold text-slate-400">Skills Mastered</div>
-                  <div className="text-2xl font-black text-slate-900 mt-1">
-                    3 / 17
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions List */}
-              <div className="space-y-2 mb-6">
-                <button
-                  type="button"
-                  onClick={() => setIsOnboardingOpen(true)}
-                  className="w-full p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-between transition-all cursor-pointer shadow-xs"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
-                      <Settings className="w-4 h-4" />
-                    </div>
-                    <span className="text-xs font-black text-slate-900">
-                      Recalibrate Biometrics & Gear
-                    </span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsUpgradeOpen(true)}
-                  className="w-full p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-between transition-all cursor-pointer shadow-xs"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                      <Award className="w-4 h-4" />
-                    </div>
-                    <span className="text-xs font-black text-slate-900">
-                      KAI Mastery Vault Subscription
-                    </span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
-                </button>
-              </div>
-
-              {/* Logout Button */}
-              <button
-                type="button"
-                onClick={onLogout}
-                className="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 font-black text-xs uppercase tracking-wider transition-all cursor-pointer"
-              >
-                Sign Out from KAI Mastery
-              </button>
-            </div>
+            <FactionProfileView
+              user={user}
+              workoutCount={history.length > 0 ? history.length : undefined}
+              onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
+              onOpenNotificationsModal={() => setIsNotificationsOpen(true)}
+              onOpenLanguageModal={() => setIsLanguageOpen(true)}
+              onOpenOnboarding={() => setIsOnboardingOpen(true)}
+              onLogout={onLogout}
+            />
           )}
         </Suspense>
       </main>
@@ -416,14 +333,41 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
       </nav>
 
       {/* ---------------------------------------------------- */}
-      {/* LAZY LOADED KAI MASTERY PRO MODAL */}
+      {/* LAZY LOADED KAI MASTERY PRO MODAL (#41-#43)          */}
       {/* ---------------------------------------------------- */}
       {isUpgradeOpen && (
         <Suspense fallback={null}>
           <UpgradeProModal
             isOpen={isUpgradeOpen}
             onClose={() => setIsUpgradeOpen(false)}
-            userName={user.name || 'Snehith'}
+            userName={user.name || 'Athlete'}
+          />
+        </Suspense>
+      )}
+
+      {/* ---------------------------------------------------- */}
+      {/* NOTIFICATION SETTINGS MODAL (#45)                    */}
+      {/* ---------------------------------------------------- */}
+      {isNotificationsOpen && (
+        <Suspense fallback={null}>
+          <NotificationSettingsModal
+            isOpen={isNotificationsOpen}
+            onClose={() => setIsNotificationsOpen(false)}
+            userName={user.name || 'Athlete'}
+          />
+        </Suspense>
+      )}
+
+      {/* ---------------------------------------------------- */}
+      {/* LANGUAGE SELECT MODAL (#44)                          */}
+      {/* ---------------------------------------------------- */}
+      {isLanguageOpen && (
+        <Suspense fallback={null}>
+          <LanguageSelectModal
+            isOpen={isLanguageOpen}
+            onClose={() => setIsLanguageOpen(false)}
+            currentLanguage={selectedLanguage}
+            onSelectLanguage={(lang) => setSelectedLanguage(lang)}
           />
         </Suspense>
       )}
