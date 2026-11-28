@@ -37,27 +37,23 @@ export function App() {
     (window.location.search.includes('intro') ||
       window.location.search.includes('logo'));
 
-  const isAppExplicitlyRequested =
+  const isLandingRequested =
     typeof window !== 'undefined' &&
-    (window.location.search.includes('app') ||
-      window.location.search.includes('auth') ||
-      window.location.search.includes('login') ||
-      window.location.search.includes('onboarding') ||
-      window.location.hash.includes('app') ||
-      window.location.hash.includes('auth'));
+    (window.location.search.includes('guide') ||
+      window.location.search.includes('landing'));
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(isAppExplicitlyRequested);
+  const [isLoading, setIsLoading] = useState(!isLandingRequested);
 
   // App flow state: 'intro' -> 'auth' -> 'onboarding' -> 'dashboard'
   const [appPhase, setAppPhase] = useState<'intro' | 'auth' | 'onboarding' | 'dashboard'>(
     isIntroRequested 
       ? 'intro' 
-      : (window.location.search.includes('onboarding') ? 'onboarding' : (window.location.search.includes('auth') || window.location.search.includes('login') ? 'auth' : 'intro'))
+      : (typeof window !== 'undefined' && window.location.search.includes('onboarding') ? 'onboarding' : (typeof window !== 'undefined' && (window.location.search.includes('auth') || window.location.search.includes('login')) ? 'auth' : 'intro'))
   );
 
   useEffect(() => {
-    if (!isAppExplicitlyRequested && !isIntroRequested) return;
+    if (isLandingRequested) return;
 
     // Check if token exists in localStorage
     const savedToken = localStorage.getItem('kai_auth_token');
@@ -81,7 +77,7 @@ export function App() {
     } else {
       setIsLoading(false);
     }
-  }, [isAppExplicitlyRequested, isIntroRequested]);
+  }, [isLandingRequested, isIntroRequested]);
 
   const handleAuthSuccess = (user: User, token: string) => {
     localStorage.setItem('kai_auth_token', token);
@@ -122,8 +118,8 @@ export function App() {
     setAppPhase('dashboard');
   };
 
-  // If app is not explicitly requested and intro is not requested, render ONLY the Master Guide Landing Page
-  if (!isAppExplicitlyRequested && !isIntroRequested) {
+  // If landing page is explicitly requested (?guide or ?landing), render the Master Guide Landing Page
+  if (isLandingRequested) {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <MasterGuideLandingPage />

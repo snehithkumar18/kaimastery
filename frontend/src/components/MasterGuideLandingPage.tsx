@@ -430,7 +430,13 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[10px] uppercase tracking-wider">
+            <a
+              href="/"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ED1C24] hover:bg-red-700 text-white font-bold text-[11px] shadow-sm transition-all cursor-pointer"
+            >
+              <span>Launch App 🚀</span>
+            </a>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[10px] uppercase tracking-wider hidden sm:inline-flex">
               <Zap className="w-3.5 h-3.5 text-amber-600 fill-current" />
               <span>Pro Progression</span>
             </span>

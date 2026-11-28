@@ -4,8 +4,8 @@
   "description": "Scientific Calisthenics Progression System & Anime Coach with Zero Cloud Dependencies",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090D16",
-  "theme_color": "#7C3AED",
+  "background_color": "#F7F7F7",
+  "theme_color": "#ED1C24",
   "orientation": "portrait",
   "icons": [
     {
