@@ -63,6 +63,7 @@ interface Exercise {
   img: string;
   animClass?: string;
   loopGif?: string;
+  videoUrl?: string;
   sets: ExerciseSet[];
   instruction: string;
   alternatives: ExerciseAlternative[];
@@ -76,6 +77,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Home Workout',
     muscles: 'Pectorals, Triceps, Anterior Deltoids',
     img: '/poses/push_up.jpg',
+    videoUrl: '/videos/kai_pushup_loop.mp4',
     animClass: 'animate-exercise-pushup',
     loopGif: '/poses/kai_pushup_loop.gif',
     sets: [
@@ -488,18 +490,39 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
           </div>
 
           {/* Exercise Graphic / Keyframe Animation Container */}
-          <div className="w-full h-48 bg-slate-50 border border-slate-100 rounded-[24px] flex items-center justify-center p-4 my-2 shadow-xs relative overflow-hidden">
+          <div className="w-full h-52 bg-slate-50 border border-slate-100 rounded-[24px] flex items-center justify-center p-2 my-2 shadow-xs relative overflow-hidden">
             <div className="relative flex items-center justify-center w-full h-full">
-              <img
-                src={currentExercise.loopGif || currentExercise.img}
-                alt={currentExercise.name}
-                className={`max-h-full max-w-full object-contain filter drop-shadow-md transition-all ${
-                  isTimerRunning ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
-                }`}
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = currentExercise.img;
-                }}
-              />
+              {currentExercise.videoUrl ? (
+                <video
+                  key={currentExercise.id}
+                  src={currentExercise.videoUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="max-h-full max-w-full rounded-[18px] object-contain shadow-xs"
+                  ref={(el) => {
+                    if (el) {
+                      if (isTimerRunning) {
+                        el.play().catch(() => {});
+                      } else {
+                        el.pause();
+                      }
+                    }
+                  }}
+                />
+              ) : (
+                <img
+                  src={currentExercise.loopGif || currentExercise.img}
+                  alt={currentExercise.name}
+                  className={`max-h-full max-w-full object-contain filter drop-shadow-md transition-all ${
+                    isTimerRunning ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
+                  }`}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = currentExercise.img;
+                  }}
+                />
+              )}
             </div>
             {/* Live animated rep/tension aura indicator */}
             <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/80 backdrop-blur-xs text-white text-[10px] font-bold shadow-xs">
@@ -724,27 +747,39 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
           {/* Visual Container: Video vs Muscle Engagement (#36) */}
           {detailTab === 'video' ? (
-            <div className="w-full h-52 bg-slate-50 border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-4 mb-3 shadow-xs relative overflow-hidden group">
-              <div className="relative flex items-center justify-center w-full h-36">
-                <img
-                  src={currentExercise.loopGif || currentExercise.img}
-                  alt={currentExercise.name}
-                  className={`max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-105 transition-all ${
-                    currentExercise.animClass || 'animate-exercise-pushup'
-                  }`}
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = currentExercise.img;
-                  }}
-                />
+            <div className="w-full h-56 bg-slate-50 border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-2 mb-3 shadow-xs relative overflow-hidden group">
+              <div className="relative flex items-center justify-center w-full h-44">
+                {currentExercise.videoUrl ? (
+                  <video
+                    key={currentExercise.id}
+                    src={currentExercise.videoUrl}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="max-h-full max-w-full rounded-[16px] object-contain shadow-xs"
+                  />
+                ) : (
+                  <img
+                    src={currentExercise.loopGif || currentExercise.img}
+                    alt={currentExercise.name}
+                    className={`max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-105 transition-all ${
+                      currentExercise.animClass || 'animate-exercise-pushup'
+                    }`}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = currentExercise.img;
+                    }}
+                  />
+                )}
               </div>
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-1 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 <span className="text-[11px] font-semibold text-slate-600">
                   Biomechanical Form Loop & Keyframe Simulation
                 </span>
               </div>
               <div className="absolute top-2.5 right-3 px-2 py-0.5 rounded-full bg-[#111111]/80 backdrop-blur-xs text-white text-[9px] font-bold tracking-wider">
-                LIVE ANIMATION
+                {currentExercise.videoUrl ? 'HD VIDEO LOOP' : 'LIVE ANIMATION'}
               </div>
             </div>
           ) : (
