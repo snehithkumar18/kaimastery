@@ -240,3 +240,61 @@
 .animate-aura-pulse {
   animation: aura-pulse 2.4s ease-in-out infinite;
 }
+
+/* Premium Opening Screen Animations */
+@keyframes smooth-logo-entrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(14px);
+    filter: blur(8px) drop-shadow(0 0 0px rgba(255, 107, 0, 0));
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02) translateY(0);
+    filter: blur(0px) drop-shadow(0 0 35px rgba(255, 107, 0, 0.45));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px) drop-shadow(0 0 25px rgba(255, 107, 0, 0.3));
+  }
+}
+
+@keyframes smooth-title-entrance {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+    letter-spacing: 0.22em;
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.38em;
+    filter: blur(0px);
+  }
+}
+
+@keyframes ambient-glow-entrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-smooth-logo {
+  animation: smooth-logo-entrance 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-smooth-title {
+  animation: smooth-title-entrance 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+  opacity: 0;
+}
+
+.animate-ambient-glow {
+  animation: ambient-glow-entrance 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

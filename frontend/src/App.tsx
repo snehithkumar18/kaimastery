@@ -19,10 +19,10 @@ const LogoIntroShowcase = lazy(() =>
 
 function ScreenFallback() {
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4">
-      <div className="w-12 h-12 rounded-full border-4 border-purple-200 border-t-[#7C3AED] animate-spin mb-3 shadow-md" />
-      <span className="text-xs font-extrabold uppercase tracking-wider text-[#6D28D9]">
-        Loading Kai Mastery...
+    <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4 select-none">
+      <div className="w-10 h-10 rounded-full border-3 border-white/10 border-t-[#FF6B00] animate-spin mb-3 shadow-md shadow-[#FF6B00]/20" />
+      <span className="text-[11px] font-black uppercase tracking-[0.3em] text-[#FF6B00]">
+        KAI MASTERY
       </span>
     </div>
   );
