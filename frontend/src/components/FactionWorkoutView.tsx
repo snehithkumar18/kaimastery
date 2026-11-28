@@ -61,6 +61,8 @@ interface Exercise {
   tag: string;
   muscles: string;
   img: string;
+  animClass?: string;
+  loopGif?: string;
   sets: ExerciseSet[];
   instruction: string;
   alternatives: ExerciseAlternative[];
@@ -74,6 +76,8 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Home Workout',
     muscles: 'Pectorals, Triceps, Anterior Deltoids',
     img: '/poses/push_up.png',
+    animClass: 'animate-exercise-pushup',
+    loopGif: '/poses/kai_pushup_loop.gif',
     sets: [
       { set: 1, reps: 20, weight: 0, completed: false },
       { set: 2, reps: 20, weight: 0, completed: false },
@@ -98,6 +102,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Home Workout',
     muscles: 'Triceps, Lower Chest, Scapula Depressors',
     img: '/poses/dips.png',
+    animClass: 'animate-exercise-dips',
     sets: [
       { set: 1, reps: 15, weight: 0, completed: false },
       { set: 2, reps: 15, weight: 0, completed: false },
@@ -121,6 +126,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Skill Milestone',
     muscles: 'Wrist Flexors, Anterior Deltoids, Core',
     img: '/poses/crow_pose.png',
+    animClass: 'animate-exercise-elbowlever',
     sets: [
       { set: 1, reps: 30, weight: 0, completed: false },
       { set: 2, reps: 30, weight: 0, completed: false },
@@ -144,6 +150,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Home Workout',
     muscles: 'Lats, Rhomboids, Scapula Retractors',
     img: '/poses/inverted_row.png',
+    animClass: 'animate-exercise-pullup',
     sets: [
       { set: 1, reps: 15, weight: 0, completed: false },
       { set: 2, reps: 15, weight: 0, completed: false },
@@ -167,6 +174,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Vertical Press',
     muscles: 'Deltoids, Upper Traps, Triceps',
     img: '/poses/hspu.png',
+    animClass: 'animate-exercise-handstand',
     sets: [
       { set: 1, reps: 12, weight: 0, completed: false },
       { set: 2, reps: 12, weight: 0, completed: false },
@@ -189,6 +197,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Core Armor',
     muscles: 'Transverse Abdominis, Hip Flexors',
     img: '/poses/l_sit.png',
+    animClass: 'animate-exercise-lsit',
     sets: [
       { set: 1, reps: 45, weight: 0, completed: false },
       { set: 2, reps: 45, weight: 0, completed: false },
@@ -479,15 +488,24 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
           </div>
 
           {/* Exercise Graphic / Keyframe Animation Container */}
-          <div className="w-full h-44 bg-slate-50 border border-slate-100 rounded-[24px] flex items-center justify-center p-4 my-2 shadow-xs relative overflow-hidden">
-            <img
-              src={currentExercise.img}
-              alt={currentExercise.name}
-              className="max-h-full max-w-full object-contain filter drop-shadow-md"
-              onError={(e) => {
-                (e.target as HTMLElement).style.display = 'none';
-              }}
-            />
+          <div className="w-full h-48 bg-slate-50 border border-slate-100 rounded-[24px] flex items-center justify-center p-4 my-2 shadow-xs relative overflow-hidden">
+            <div className="relative flex items-center justify-center w-full h-full">
+              <img
+                src={currentExercise.loopGif || currentExercise.img}
+                alt={currentExercise.name}
+                className={`max-h-full max-w-full object-contain filter drop-shadow-md transition-all ${
+                  isTimerRunning ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
+                }`}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = currentExercise.img;
+                }}
+              />
+            </div>
+            {/* Live animated rep/tension aura indicator */}
+            <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/80 backdrop-blur-xs text-white text-[10px] font-bold shadow-xs">
+              <span className={`w-1.5 h-1.5 rounded-full ${isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
+              <span>{isTimerRunning ? 'ACTIVE FORM' : 'PAUSED'}</span>
+            </div>
           </div>
 
           {/* 3-Column Stats Card (#39, #40): Reps / Weight / Step */}
@@ -706,20 +724,27 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
           {/* Visual Container: Video vs Muscle Engagement (#36) */}
           {detailTab === 'video' ? (
-            <div className="w-full h-48 bg-white border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-4 mb-3 shadow-xs relative overflow-hidden group">
-              <img
-                src={currentExercise.img}
-                alt={currentExercise.name}
-                className="max-h-32 max-w-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
+            <div className="w-full h-52 bg-slate-50 border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-4 mb-3 shadow-xs relative overflow-hidden group">
+              <div className="relative flex items-center justify-center w-full h-36">
+                <img
+                  src={currentExercise.loopGif || currentExercise.img}
+                  alt={currentExercise.name}
+                  className={`max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-105 transition-all ${
+                    currentExercise.animClass || 'animate-exercise-pushup'
+                  }`}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = currentExercise.img;
+                  }}
+                />
+              </div>
               <div className="mt-2 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[11px] font-semibold text-slate-500">
-                  Calisthenics Biomechanical Keyframe Video
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                <span className="text-[11px] font-semibold text-slate-600">
+                  Biomechanical Form Loop & Keyframe Simulation
                 </span>
+              </div>
+              <div className="absolute top-2.5 right-3 px-2 py-0.5 rounded-full bg-[#111111]/80 backdrop-blur-xs text-white text-[9px] font-bold tracking-wider">
+                LIVE ANIMATION
               </div>
             </div>
           ) : (
@@ -1380,13 +1405,13 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3 mb-2.5">
                     <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1.5 shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+                      <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1.5 shadow-xs shrink-0 group-hover:scale-105 transition-transform overflow-hidden relative">
                         <img
-                          src={ex.img}
+                          src={ex.loopGif || ex.img}
                           alt={ex.name}
-                          className="max-h-full max-w-full object-contain filter drop-shadow-xs"
+                          className="max-h-full max-w-full object-contain filter drop-shadow-xs group-hover:scale-110 transition-transform"
                           onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
+                            (e.currentTarget as HTMLImageElement).src = ex.img;
                           }}
                         />
                       </div>
