@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ShieldCheck,
   ArrowRight,
-  Flame,
   ChevronDown,
   ExternalLink,
   Search,
@@ -417,54 +416,29 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
     <div className="min-h-screen w-full max-w-full bg-white text-slate-900 font-sans selection:bg-purple-100 selection:text-purple-900 overflow-x-hidden">
       
       {/* Top Header - Clean Professional White */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-6 py-3.5 w-full">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3.5 w-full">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#6D28D9] flex items-center justify-center font-black text-white text-xs tracking-wider shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-[#ED1C24] flex items-center justify-center font-black text-white text-xs tracking-wider shadow-sm">
               KAI
             </div>
             <div>
               <span className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight block">KAI MASTERY</span>
-              <span className="text-[9px] text-[#6D28D9] font-bold uppercase tracking-wider block">Calisthenics System</span>
+              <span className="text-[9px] text-[#ED1C24] font-bold uppercase tracking-wider block">Calisthenics System</span>
             </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <a
-              href="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ED1C24] hover:bg-red-700 text-white font-bold text-[11px] shadow-sm transition-all cursor-pointer"
-            >
-              <span>Launch App 🚀</span>
-            </a>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[10px] uppercase tracking-wider hidden sm:inline-flex">
-              <Zap className="w-3.5 h-3.5 text-amber-600 fill-current" />
-              <span>Pro Progression</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Free Master Guide
-            </span>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative px-3 sm:px-6 pt-8 pb-12 sm:pt-12 sm:pb-16 max-w-5xl mx-auto flex flex-col items-center text-center w-full">
+      <section className="relative px-4 sm:px-6 pt-6 pb-12 sm:pt-10 sm:pb-16 max-w-5xl mx-auto flex flex-col items-center text-center w-full">
         
-        {/* Curriculum Banner */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 mb-4 shadow-sm select-none">
-          <Flame className="w-3.5 h-3.5 text-amber-600" />
-          <span className="text-[11px] font-semibold text-slate-700 tracking-tight">
-            Official Calisthenics Mastery Curriculum • Instant Guide Delivery
-          </span>
-        </div>
-
         {/* Main Punchy Headline */}
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] max-w-3xl">
+        <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.2] max-w-3xl">
           THE COMPLETE SKILL-BASED CALISTHENICS WORKOUT GUIDE.
         </h1>
 
-        <p className="mt-3 text-sm sm:text-base text-slate-600 font-medium max-w-xl">
+        <p className="mt-2.5 text-xs sm:text-sm md:text-base text-slate-600 font-medium max-w-xl">
           Master the elbow lever, muscle-up, and full planche with scientific joint conditioning. Delivered directly to your email.
         </p>
 
@@ -819,17 +793,9 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     href="/guide/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border-2 border-purple-300 hover:bg-purple-50 text-purple-900 font-extrabold text-xs shadow-sm transition-all"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white border-2 border-purple-300 hover:bg-purple-50 text-purple-900 font-extrabold text-xs sm:text-sm shadow-sm transition-all"
                   >
                     <span>📖 Read Online (Instant Mobile Web Reader) ↗</span>
-                  </a>
-
-                  {/* Action 3: Open KAI App */}
-                  <a
-                    href="/?app=true"
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#111111] hover:bg-black text-white font-bold text-xs shadow-sm transition-all"
-                  >
-                    <span>🥋 Open KAI Calisthenics App 🚀</span>
                   </a>
                 </div>
 
