@@ -422,41 +422,46 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           </div>
         </div>
 
-        {/* 7. SKILL MUSCLE TARGETS (3D ANATOMICAL CARDS) */}
+        {/* 7. CALISTHENICS SKILLS CARDS */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-base font-black text-slate-900 tracking-tight">
-              Calisthenics Target Muscles
+              Calisthenics Skills
             </h2>
             <button
               type="button"
               onClick={onGoToWorkouts}
-              className="text-xs font-extrabold text-[#DC2626] hover:underline"
+              className="text-xs font-extrabold text-[#FF6B00] hover:underline"
             >
-              See All
+              See All Skills
             </button>
           </div>
 
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
             {[
-              { name: 'CHEST', sub: 'Push / Dip Base', icon: '🛡️' },
-              { name: 'BACK', sub: 'Pull & Lever Lat', icon: '🦅' },
-              { name: 'SHOULDER', sub: 'Handstand Press', icon: '⚡' },
-              { name: 'CORE', sub: 'Planche Hollow', icon: '🔥' },
-              { name: 'TRICEPS', sub: 'Lockout Strength', icon: '💪' },
-              { name: 'FOREARMS', sub: 'False Grip Armor', icon: '🥊' },
-            ].map((muscle) => (
+              { name: 'PLANCHE', sub: 'Anti-Gravity Push', icon: '🤸', level: 'Level 4' },
+              { name: 'FRONT LEVER', sub: 'Straight-Arm Pull', icon: '🧗', level: 'Level 4' },
+              { name: 'HANDSTAND', sub: 'Vertical Balance', icon: '🖐️', level: 'Level 2' },
+              { name: 'MUSCLE-UP', sub: 'Bar Surge Transition', icon: '⚡', level: 'Level 3' },
+              { name: 'HUMAN FLAG', sub: 'Lateral Core Tension', icon: '🚩', level: 'Level 4' },
+              { name: 'V-SIT', sub: 'Active Compression', icon: '📐', level: 'Level 3' },
+              { name: 'BACK LEVER', sub: 'Shoulder Tendon Armor', icon: '🦅', level: 'Level 3' },
+              { name: 'IRON CROSS', sub: 'Gymnastic Ring Apex', icon: '⭕', level: 'Level 5' },
+            ].map((skill) => (
               <div
-                key={muscle.name}
+                key={skill.name}
                 onClick={onGoToWorkouts}
-                className="min-w-[110px] p-4 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-red-300 flex flex-col items-center justify-center text-center transition-all cursor-pointer shrink-0"
+                className="min-w-[124px] p-4 rounded-3xl bg-slate-50 border border-slate-200/80 hover:border-[#FF6B00] flex flex-col items-center justify-center text-center transition-all cursor-pointer shrink-0 group hover:shadow-md"
               >
-                <div className="text-3xl mb-2">{muscle.icon}</div>
+                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">{skill.icon}</div>
                 <span className="text-xs font-black text-slate-900 tracking-wider">
-                  {muscle.name}
+                  {skill.name}
                 </span>
-                <span className="text-[10px] font-bold text-[#DC2626] mt-0.5">
-                  {muscle.sub}
+                <span className="text-[10px] font-bold text-[#FF6B00] mt-0.5">
+                  {skill.sub}
+                </span>
+                <span className="mt-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">
+                  {skill.level}
                 </span>
               </div>
             ))}
