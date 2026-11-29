@@ -154,6 +154,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Home Workout',
     muscles: 'Lats, Rhomboids, Scapula Retractors',
     img: '/poses/inverted_row.jpg',
+    videoUrl: '/videos/kai_inverted_row_loop.mp4',
     animClass: 'animate-exercise-pullup',
     sets: [
       { set: 1, reps: 15, weight: 0, completed: false },

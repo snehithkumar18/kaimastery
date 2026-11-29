@@ -110,6 +110,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 2',
     badgeBg: 'bg-emerald-600',
     img: '/poses/inverted_row.jpg',
+    videoUrl: '/videos/kai_inverted_row_loop.mp4',
     cue: 'Scapular Control & Joint Armor',
     animClass: '',
     tempo: '2-1-2 Tempo',
