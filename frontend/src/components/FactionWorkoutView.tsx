@@ -104,6 +104,8 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Home Workout',
     muscles: 'Triceps, Lower Chest, Scapula Depressors',
     img: '/poses/dips.jpg',
+    videoUrl: '/videos/kai_dips_loop.mp4',
+    loopGif: '/poses/kai_dips_loop.gif',
     animClass: 'animate-exercise-dips',
     sets: [
       { set: 1, reps: 15, weight: 0, completed: false },
