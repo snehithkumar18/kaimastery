@@ -179,6 +179,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Vertical Press',
     muscles: 'Deltoids, Upper Traps, Triceps',
     img: '/poses/handstand.jpg',
+    videoUrl: '/videos/kai_pike_pushup_loop.mp4',
     animClass: 'animate-exercise-handstand',
     sets: [
       { set: 1, reps: 12, weight: 0, completed: false },

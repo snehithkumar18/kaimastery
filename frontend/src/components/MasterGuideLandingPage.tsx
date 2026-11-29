@@ -216,6 +216,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 10',
     badgeBg: 'bg-purple-700',
     img: '/poses/handstand.jpg',
+    videoUrl: '/videos/kai_pike_pushup_loop.mp4',
     cue: 'Overhead Balance & Press',
     animClass: 'animate-exercise-handstand',
     tempo: 'Apex Static & Press',
