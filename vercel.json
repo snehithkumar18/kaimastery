@@ -19,7 +19,7 @@
       "destination": "/api/health.js"
     },
     {
-      "source": "/((?!api/.*).*)",
+      "source": "/((?!api/|videos/|poses/|guide/|assets/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]
