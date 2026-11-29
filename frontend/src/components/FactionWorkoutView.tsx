@@ -174,6 +174,32 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'pull_up',
+    name: 'Strict Bar Pull-Up',
+    tag: 'Park / Bar Workout',
+    muscles: 'Latissimus Dorsi, Biceps, Rhomboids, Forearms',
+    img: '/poses/pull_up.jpg',
+    videoUrl: '/videos/kai_pullup_loop.mp4',
+    animClass: 'animate-exercise-pullup',
+    sets: [
+      { set: 1, reps: 10, weight: 0, completed: false },
+      { set: 2, reps: 10, weight: 0, completed: false },
+      { set: 3, reps: 10, weight: 0, completed: false },
+    ],
+    instruction: 'Full dead hang lockout to chin clearing the bar. Drive elbows into pockets with zero kipping.',
+    alternatives: [
+      { id: 'band_pullup', name: 'Resistance Band Assisted Pull-Up', tag: 'Easier', muscles: 'Lats, Biceps' },
+      { id: 'negative_pullup', name: 'Slow Eccentric Negative Pull-Up', tag: 'Progression', muscles: 'Tendon Strength' },
+      { id: 'chest_to_bar', name: 'Explosive Chest-to-Bar Pull-Up', tag: 'Harder', muscles: 'Explosive Pull' },
+    ],
+    muscleTargets: [
+      { name: 'Latissimus Dorsi (Lats)', pct: 95, icon: '🦅' },
+      { name: 'Biceps Brachii', pct: 85, icon: '💪' },
+      { name: 'Scapula Retractors', pct: 80, icon: '⚙️' },
+      { name: 'Forearms & Grip', pct: 75, icon: '🥊' },
+    ],
+  },
+  {
     id: 'pike_pushup',
     name: 'Elevated Pike Push-Up',
     tag: 'Vertical Press',

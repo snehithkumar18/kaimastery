@@ -124,7 +124,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 3',
     badgeBg: 'bg-blue-600',
     img: '/poses/pull_up.jpg',
-    videoUrl: '/videos/kai_dips_loop.mp4',
+    videoUrl: '/videos/kai_pullup_loop.mp4',
     cue: 'Vertical Pull & Dip Pillars',
     animClass: 'animate-exercise-pullup',
     tempo: '3-1-1 Tempo',
