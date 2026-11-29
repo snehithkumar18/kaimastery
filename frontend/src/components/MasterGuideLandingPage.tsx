@@ -79,6 +79,7 @@ export interface SkillItem {
   badge: string;
   badgeBg: string;
   img: string;
+  videoUrl?: string;
   cue: string;
   animClass: string;
   tempo: string;
@@ -94,7 +95,8 @@ const TEN_SKILLS: SkillItem[] = [
     name: 'Push-up Foundation',
     badge: 'LEVEL 1',
     badgeBg: 'bg-emerald-600',
-    img: '/poses/kai_pushup_loop.gif',
+    img: '/poses/push_up.jpg',
+    videoUrl: '/videos/kai_pushup_loop.mp4',
     cue: 'Core Tendon Prep',
     animClass: '',
     tempo: '3-1-1 Tempo',
@@ -121,6 +123,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 3',
     badgeBg: 'bg-blue-600',
     img: '/poses/pull_up.jpg',
+    videoUrl: '/videos/kai_dips_loop.mp4',
     cue: 'Vertical Pull & Dip Pillars',
     animClass: 'animate-exercise-pullup',
     tempo: '3-1-1 Tempo',
@@ -264,6 +267,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 14',
     badgeBg: 'bg-rose-700',
     img: '/poses/planche.jpg',
+    videoUrl: '/videos/kai_planche_loop.mp4',
     cue: 'Closed Leg Levitation',
     animClass: 'animate-exercise-planche',
     tempo: 'Apex Static Hold',
@@ -970,14 +974,25 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     )}
                   </div>
 
-                  {/* Kai Toughest Exercise Pose Image - ALWAYS VISIBLE */}
-                  <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10">
-                    <img
-                      src={skill.img}
-                      alt={`Kai performing ${skill.name}`}
-                      className="max-h-full max-w-full object-contain relative z-10"
-                      loading="lazy"
-                    />
+                  {/* Kai Toughest Exercise Pose Image or Video Loop - ALWAYS VISIBLE */}
+                  <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10 overflow-hidden">
+                    {skill.videoUrl ? (
+                      <video
+                        src={skill.videoUrl}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className="max-h-full max-w-full object-contain relative z-10 rounded-lg pointer-events-none"
+                      />
+                    ) : (
+                      <img
+                        src={skill.img}
+                        alt={`Kai performing ${skill.name}`}
+                        className="max-h-full max-w-full object-contain relative z-10"
+                        loading="lazy"
+                      />
+                    )}
 
                     {/* Subtle Lock Indicator Overlay for Level 5+ */}
                     {isLocked && (

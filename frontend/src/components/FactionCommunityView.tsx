@@ -37,6 +37,7 @@ interface Post {
   timeAgo: string;
   isFollowing: boolean;
   image: string;
+  videoUrl?: string;
   caption: string;
   likes: number;
   commentsCount: number;
@@ -77,8 +78,9 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
       avatar: 'BN',
       timeAgo: '10 hours ago',
       isFollowing: false,
-      image: '/poses/straddle_planche.png',
-      caption: 'Unlocked clean 10-second Straddle Planche on parallettes! 18 months of scapular protraction and wrist conditioning finally paid off.',
+      image: '/poses/planche.jpg',
+      videoUrl: '/videos/kai_planche_loop.mp4',
+      caption: 'Unlocked clean 10-second Full Planche hover! 18 months of scapular protraction and straight-arm bicep tendon conditioning finally paid off.',
       likes: 142,
       commentsCount: 18,
       isLiked: false,
@@ -463,15 +465,26 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
                 </div>
 
                 {/* Post Media Visual (#28) */}
-                <div className="w-full aspect-[4/3] bg-slate-900 flex items-center justify-center overflow-hidden relative">
-                  <img
-                    src={post.image}
-                    alt={post.caption}
-                    className="w-full h-full object-contain filter drop-shadow-md"
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
+                <div className="w-full aspect-[4/3] bg-white flex items-center justify-center overflow-hidden relative border-y border-slate-100">
+                  {post.videoUrl ? (
+                    <video
+                      src={post.videoUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <img
+                      src={post.image}
+                      alt={post.caption}
+                      className="w-full h-full object-contain filter drop-shadow-md"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                      }}
+                    />
+                  )}
                 </div>
 
                 {/* Action Row & Caption (#28) */}
