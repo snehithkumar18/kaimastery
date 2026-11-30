@@ -200,6 +200,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'high_pullup',
+    name: 'Explosive High Pull-Up (Muscle-Up Progression)',
+    tag: 'Explosive Pull',
+    muscles: 'Latissimus Dorsi, Biceps, Upper Chest, Fast-Twitch',
+    img: '/poses/muscle_up.jpg',
+    videoUrl: '/videos/kai_high_pullup_loop.mp4',
+    animClass: 'animate-exercise-pullup',
+    sets: [
+      { set: 1, reps: 6, weight: 0, completed: false },
+      { set: 2, reps: 6, weight: 0, completed: false },
+      { set: 3, reps: 6, weight: 0, completed: false },
+    ],
+    instruction: 'Pull with explosive acceleration to drive the bar straight down to your sternum/upper abs. Essential foundational velocity for the bar muscle-up transition.',
+    alternatives: [
+      { id: 'pull_up', name: 'Strict Bar Pull-Up', tag: 'Easier', muscles: 'Lats, Biceps' },
+      { id: 'band_muscle_up', name: 'Band-Assisted Muscle-Up', tag: 'Progression', muscles: 'Full Transition' },
+    ],
+    muscleTargets: [
+      { name: 'Latissimus Dorsi (Lats)', pct: 95, icon: '🦅' },
+      { name: 'Biceps & Brachialis', pct: 90, icon: '💪' },
+      { name: 'Upper Chest & Front Delts', pct: 80, icon: '⚡' },
+      { name: 'Explosive Fast-Twitch', pct: 95, icon: '🔥' },
+    ],
+  },
+  {
     id: 'pike_pushup',
     name: 'Elevated Pike Push-Up',
     tag: 'Vertical Press',
