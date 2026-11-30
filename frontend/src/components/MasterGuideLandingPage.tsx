@@ -203,7 +203,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 9',
     badgeBg: 'bg-indigo-600',
     img: '/poses/muscle_up.jpg',
-    videoUrl: '/videos/kai_high_pullup_loop.mp4',
+    videoUrl: '/videos/kai_muscleup_loop.mp4',
     cue: 'Explosive Pull-to-Dip & Straddle FL',
     animClass: 'animate-exercise-muscleup',
     tempo: 'Explosive Drive',

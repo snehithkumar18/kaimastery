@@ -225,6 +225,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'muscle_up',
+    name: 'Strict Bar Muscle-Up (Apex)',
+    tag: 'Elite Milestone',
+    muscles: 'Lats, Chest, Triceps, Core, Fast-Twitch',
+    img: '/poses/muscle_up.jpg',
+    videoUrl: '/videos/kai_muscleup_loop.mp4',
+    animClass: 'animate-exercise-muscleup',
+    sets: [
+      { set: 1, reps: 5, weight: 0, completed: false },
+      { set: 2, reps: 5, weight: 0, completed: false },
+      { set: 3, reps: 5, weight: 0, completed: false },
+    ],
+    instruction: 'Explosive vertical pull to sternum, rapid wrist turnover to shift chest over the bar, and powerful straight-bar dip lockout.',
+    alternatives: [
+      { id: 'high_pullup', name: 'Explosive High Pull-Up', tag: 'Progression', muscles: 'Lats, Upper Chest' },
+      { id: 'straight_bar_dip', name: 'Straight Bar Dip', tag: 'Easier', muscles: 'Triceps, Lower Chest' },
+    ],
+    muscleTargets: [
+      { name: 'Latissimus Dorsi', pct: 95, icon: '🦅' },
+      { name: 'Triceps Brachii', pct: 90, icon: '💪' },
+      { name: 'Pectorals (Chest)', pct: 85, icon: '🛡️' },
+      { name: 'Core Compression', pct: 80, icon: '🔥' },
+    ],
+  },
+  {
     id: 'pike_pushup',
     name: 'Elevated Pike Push-Up',
     tag: 'Vertical Press',

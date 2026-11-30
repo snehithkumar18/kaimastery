@@ -133,6 +133,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
       timeAgo: '2 days ago',
       isFollowing: false,
       image: '/poses/muscle_up.jpg',
+      videoUrl: '/videos/kai_muscleup_loop.mp4',
       caption: 'Strict Bar Muscle-Up with zero kipping. Fast transit over the bar. Kai Mastery cues made the transition click instantly.',
       likes: 312,
       commentsCount: 41,
