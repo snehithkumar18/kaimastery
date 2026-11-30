@@ -274,6 +274,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'hspu',
+    name: 'Freestanding Handstand Push-Up',
+    tag: 'Elite Milestone',
+    muscles: 'Anterior Deltoids, Upper Traps, Triceps, Balance',
+    img: '/poses/handstand.jpg',
+    videoUrl: '/videos/kai_hspu_loop.mp4',
+    animClass: 'animate-exercise-handstand',
+    sets: [
+      { set: 1, reps: 5, weight: 0, completed: false },
+      { set: 2, reps: 5, weight: 0, completed: false },
+      { set: 3, reps: 5, weight: 0, completed: false },
+    ],
+    instruction: 'Zero wall support. Lower under full control into tripod alignment until head lightly taps the floor, then press vertically through the palms to full lockout.',
+    alternatives: [
+      { id: 'pike_pushup', name: 'Elevated Pike Push-Up', tag: 'Progression', muscles: 'Front Shoulders, Triceps' },
+      { id: 'floor_pike', name: 'Flat Floor Pike Push-Up', tag: 'Easier', muscles: 'Front Shoulders' },
+    ],
+    muscleTargets: [
+      { name: 'Anterior Deltoids', pct: 95, icon: '⚡' },
+      { name: 'Triceps Extension', pct: 90, icon: '💪' },
+      { name: 'Upper Trapezius', pct: 85, icon: '🦅' },
+      { name: 'Core Hollow Stack', pct: 80, icon: '🔥' },
+    ],
+  },
+  {
     id: 'hollow_body',
     name: 'Hollow Body Compression Hold',
     tag: 'Core Armor',
