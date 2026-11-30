@@ -595,7 +595,7 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
               </span>
               <div className="w-16 h-16 mx-auto mb-1 flex items-center justify-center">
                 <img
-                  src="/poses/crow_pose.png"
+                  src="/poses/crow_pose.jpg"
                   alt="Day 1 Baseline"
                   className="max-h-full max-w-full object-contain"
                   onError={(e) => {
@@ -619,7 +619,7 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
               </span>
               <div className="w-16 h-16 mx-auto mb-1 flex items-center justify-center">
                 <img
-                  src="/poses/straddle_planche.png"
+                  src="/poses/planche.jpg"
                   alt="Day 90 Mastery"
                   className="max-h-full max-w-full object-contain"
                   onError={(e) => {

@@ -68,7 +68,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
   // New Post Form State
   const [newPostCaption, setNewPostCaption] = useState('');
   const [newPostSkill, setNewPostSkill] = useState('Planche');
-  const [newPostImage, setNewPostImage] = useState('/poses/straddle_planche.png');
+  const [newPostImage, setNewPostImage] = useState('/poses/straddle_planche.jpg');
 
   const [posts, setPosts] = useState<Post[]>([
     {
@@ -109,7 +109,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
       avatar: 'KR',
       timeAgo: '1 day ago',
       isFollowing: true,
-      image: '/poses/handstand.png',
+      image: '/poses/handstand.jpg',
       caption: 'Freestanding Handstand 45s hold without walking! Focusing on shoulder elevation and gripping the floor with fingers like eagle talons.',
       likes: 289,
       commentsCount: 34,
@@ -132,7 +132,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
       avatar: 'RV',
       timeAgo: '2 days ago',
       isFollowing: false,
-      image: '/poses/muscle_up.png',
+      image: '/poses/muscle_up.jpg',
       caption: 'Strict Bar Muscle-Up with zero kipping. Fast transit over the bar. Kai Mastery cues made the transition click instantly.',
       likes: 312,
       commentsCount: 41,
@@ -628,10 +628,10 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { id: 'Planche', img: '/poses/straddle_planche.png' },
-                  { id: 'Handstand', img: '/poses/handstand.png' },
-                  { id: 'Muscle-Up', img: '/poses/muscle_up.png' },
-                  { id: 'Dips', img: '/poses/dips.png' }
+                  { id: 'Planche', img: '/poses/straddle_planche.jpg' },
+                  { id: 'Handstand', img: '/poses/handstand.jpg' },
+                  { id: 'Muscle-Up', img: '/poses/muscle_up.jpg' },
+                  { id: 'Dips', img: '/poses/dips.jpg' }
                 ].map((s) => (
                   <button
                     key={s.id}

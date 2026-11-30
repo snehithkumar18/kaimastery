@@ -228,7 +228,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     name: 'Hollow Body Compression Hold',
     tag: 'Core Armor',
     muscles: 'Transverse Abdominis, Hip Flexors',
-    img: '/poses/l_sit.jpg',
+    img: '/poses/hollow_body.jpg',
     animClass: 'animate-exercise-lsit',
     sets: [
       { set: 1, reps: 45, weight: 0, completed: false },
