@@ -298,7 +298,6 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 16',
     badgeBg: 'bg-red-800',
     img: '/poses/two_finger_pushup.png',
-    videoUrl: '/videos/kai_two_finger_pushup_loop.mp4',
     cue: 'Bruce Lee Martial Armor',
     animClass: '',
     tempo: 'Martial Apex',
