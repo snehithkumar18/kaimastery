@@ -299,6 +299,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'one_arm_pullup',
+    name: 'The One-Arm Pull-Up (Apex)',
+    tag: 'Elite Milestone',
+    muscles: 'Unilateral Lats, Biceps, Brachialis, Forearms',
+    img: '/poses/one_arm_pullup.png',
+    videoUrl: '/videos/kai_one_arm_pullup_loop.mp4',
+    animClass: 'animate-exercise-pullup',
+    sets: [
+      { set: 1, reps: 3, weight: 0, completed: false },
+      { set: 2, reps: 3, weight: 0, completed: false },
+      { set: 3, reps: 3, weight: 0, completed: false },
+    ],
+    instruction: 'Strict single-arm dead hang. Engage unilateral scapula, drive elbow down into ribs with zero swing until chin clears the bar, then control the negative.',
+    alternatives: [
+      { id: 'pull_up', name: 'Strict Bar Pull-Up', tag: 'Easier', muscles: 'Lats, Biceps' },
+      { id: 'high_pullup', name: 'Explosive High Pull-Up', tag: 'Progression', muscles: 'Fast-Twitch Lats' },
+    ],
+    muscleTargets: [
+      { name: 'Unilateral Lats', pct: 98, icon: '🦅' },
+      { name: 'Biceps & Brachialis', pct: 95, icon: '💪' },
+      { name: 'Scapula & Core Anti-Rotation', pct: 90, icon: '🔥' },
+      { name: 'Forearms & Tendon Grip', pct: 85, icon: '🥊' },
+    ],
+  },
+  {
     id: 'hollow_body',
     name: 'Hollow Body Compression Hold',
     tag: 'Core Armor',

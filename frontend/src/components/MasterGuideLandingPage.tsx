@@ -257,6 +257,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 13',
     badgeBg: 'bg-rose-600',
     img: '/poses/one_arm_pullup.png',
+    videoUrl: '/videos/kai_one_arm_pullup_loop.mp4',
     cue: 'Unilateral Apex & Manna',
     animClass: 'animate-exercise-pullup',
     tempo: 'Strict Dead-Hang',
