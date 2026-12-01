@@ -166,6 +166,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 6',
     badgeBg: 'bg-purple-600',
     img: '/poses/l_sit.jpg',
+    videoUrl: '/videos/kai_l_sit_loop.mp4',
     cue: 'Scapular Depression & Compression',
     animClass: 'animate-exercise-lsit',
     tempo: 'Isometric Hold',

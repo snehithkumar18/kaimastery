@@ -174,6 +174,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'l_sit',
+    name: 'Strict Floor L-Sit Hold',
+    tag: 'Skill Milestone',
+    muscles: 'Abdominals, Hip Flexors, Triceps, Scapula Depressors',
+    img: '/poses/l_sit.jpg',
+    videoUrl: '/videos/kai_l_sit_loop.mp4',
+    animClass: 'animate-exercise-lsit',
+    sets: [
+      { set: 1, reps: 30, weight: 0, completed: false },
+      { set: 2, reps: 30, weight: 0, completed: false },
+      { set: 3, reps: 30, weight: 0, completed: false },
+    ],
+    instruction: 'Plant palms flat beside hips. Lock elbows completely straight, violently depress shoulder blades downward, and lift straight legs 90 degrees parallel to the floor.',
+    alternatives: [
+      { id: 'hollow_body', name: 'Hollow Body Compression Hold', tag: 'Easier', muscles: 'Core, Hip Flexors' },
+      { id: 'v_sit', name: 'V-Sit Compression Hold', tag: 'Harder', muscles: 'Triceps, Deep Compression' },
+    ],
+    muscleTargets: [
+      { name: 'Abdominals & Core Wall', pct: 95, icon: '🔥' },
+      { name: 'Hip Flexors & Quads', pct: 90, icon: '⚡' },
+      { name: 'Scapular Depressors & Triceps', pct: 85, icon: '💪' },
+    ],
+  },
+  {
     id: 'inverted_row',
     name: 'Inverted Australian Row',
     tag: 'Home Workout',
