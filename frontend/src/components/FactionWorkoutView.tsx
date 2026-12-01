@@ -130,6 +130,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Skill Milestone',
     muscles: 'Wrist Flexors, Anterior Deltoids, Core',
     img: '/poses/crow_pose.jpg',
+    videoUrl: '/videos/kai_crow_pose_loop.mp4',
     animClass: 'animate-exercise-elbowlever',
     sets: [
       { set: 1, reps: 30, weight: 0, completed: false },

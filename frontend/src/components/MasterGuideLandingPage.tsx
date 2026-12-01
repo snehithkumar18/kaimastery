@@ -138,6 +138,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 4',
     badgeBg: 'bg-blue-600',
     img: '/poses/crow_pose.jpg',
+    videoUrl: '/videos/kai_crow_pose_loop.mp4',
     cue: 'Wrist Loading & Inversion',
     animClass: '',
     tempo: 'Isometric Hold',
