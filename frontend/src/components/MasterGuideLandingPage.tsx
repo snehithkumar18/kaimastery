@@ -152,6 +152,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 5',
     badgeBg: 'bg-purple-600',
     img: '/poses/elbow_lever.jpg',
+    videoUrl: '/videos/kai_elbow_lever_loop.mp4',
     cue: 'Horizontal Equilibrium',
     animClass: 'animate-exercise-elbowlever',
     tempo: 'Isometric Hold',

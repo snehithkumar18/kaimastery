@@ -150,6 +150,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'elbow_lever',
+    name: 'The Elbow Lever Hold',
+    tag: 'Skill Milestone',
+    muscles: 'Core & Abdominals, Anterior Deltoids, Forearms',
+    img: '/poses/elbow_lever.jpg',
+    videoUrl: '/videos/kai_elbow_lever_loop.mp4',
+    animClass: 'animate-exercise-elbowlever',
+    sets: [
+      { set: 1, reps: 25, weight: 0, completed: false },
+      { set: 2, reps: 25, weight: 0, completed: false },
+      { set: 3, reps: 25, weight: 0, completed: false },
+    ],
+    instruction: 'Anchor bent elbows firmly into your lower abdomen/hip crest. Lean chest forward slowly until straight legs levitate 180 degrees parallel to the floor.',
+    alternatives: [
+      { id: 'crow_pose', name: 'Crow Pose Arm Balance', tag: 'Easier', muscles: 'Wrists, Balance' },
+      { id: 'tuck_planche', name: 'Tuck Planche Hold', tag: 'Harder', muscles: 'Straight-Arm Delts' },
+    ],
+    muscleTargets: [
+      { name: 'Core & Abdominals', pct: 95, icon: '🔥' },
+      { name: 'Lower Back & Glutes', pct: 85, icon: '🛡️' },
+      { name: 'Anterior Delts & Forearms', pct: 80, icon: '⚡' },
+    ],
+  },
+  {
     id: 'inverted_row',
     name: 'Inverted Australian Row',
     tag: 'Home Workout',
