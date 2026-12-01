@@ -349,6 +349,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'two_finger_pushup',
+    name: 'Two-Finger Push-Up (Martial Apex)',
+    tag: 'Elite Milestone',
+    muscles: 'Inner Pectorals, Anterior Deltoids, Fingertip Tendons',
+    img: '/poses/two_finger_pushup.jpg',
+    videoUrl: '/videos/kai_two_finger_pushup_loop.mp4',
+    animClass: 'animate-exercise-pushup',
+    sets: [
+      { set: 1, reps: 8, weight: 0, completed: false },
+      { set: 2, reps: 8, weight: 0, completed: false },
+      { set: 3, reps: 8, weight: 0, completed: false },
+    ],
+    instruction: 'Balance full plank bodyweight strictly on thumb and index fingertips. Keep elbows tucked at 45 degrees, lower chest near floor under strict control, and drive up cleanly.',
+    alternatives: [
+      { id: 'knuckle_pushup', name: 'Martial Knuckle Push-Up', tag: 'Easier', muscles: 'Wrist & Knuckle Armor' },
+      { id: 'push_up', name: 'Strict Calisthenics Push-Up', tag: 'Progression', muscles: 'Chest, Triceps' },
+    ],
+    muscleTargets: [
+      { name: 'Fingertip & Wrist Tendons', pct: 98, icon: '🤲' },
+      { name: 'Pectorals (Chest)', pct: 90, icon: '🛡️' },
+      { name: 'Anterior Deltoids', pct: 85, icon: '⚡' },
+      { name: 'Triceps & Forearms', pct: 85, icon: '💪' },
+    ],
+  },
+  {
     id: 'hollow_body',
     name: 'Hollow Body Compression Hold',
     tag: 'Core Armor',
