@@ -236,6 +236,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 11',
     badgeBg: 'bg-amber-600',
     img: '/poses/human_flag.jpg',
+    videoUrl: '/videos/kai_human_flag_loop.mp4',
     cue: 'Front Horizon & Lateral Lever',
     animClass: '',
     tempo: 'Static Lockout',

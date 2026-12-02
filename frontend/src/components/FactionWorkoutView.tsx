@@ -397,6 +397,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'human_flag',
+    name: 'The Human Flag Hold',
+    tag: 'Elite Milestone',
+    muscles: 'Latissimus Dorsi, Obliques, Serratus, Rear Delts',
+    img: '/poses/human_flag.jpg',
+    videoUrl: '/videos/kai_human_flag_loop.mp4',
+    animClass: '',
+    sets: [
+      { set: 1, reps: 15, weight: 0, completed: false },
+      { set: 2, reps: 15, weight: 0, completed: false },
+      { set: 3, reps: 15, weight: 0, completed: false },
+    ],
+    instruction: 'Bottom arm pushes aggressively into the pole while the top arm pulls overhead. Stack shoulders square, squeeze obliques tight, and hold a straight horizontal line.',
+    alternatives: [
+      { id: 'back_lever', name: 'Full Back Lever Hold', tag: 'Easier', muscles: 'Bicep Tendons, Lower Back' },
+      { id: 'one_arm_pullup', name: 'The One-Arm Pull-Up (Apex)', tag: 'Harder', muscles: 'Unilateral Lats' },
+    ],
+    muscleTargets: [
+      { name: 'Latissimus Dorsi & Serratus', pct: 95, icon: '🦅' },
+      { name: 'Lateral Obliques & Core', pct: 95, icon: '🔥' },
+      { name: 'Shoulders & Pushing Tricep', pct: 85, icon: '⚡' },
+    ],
+  },
+  {
     id: 'one_arm_pullup',
     name: 'The One-Arm Pull-Up (Apex)',
     tag: 'Elite Milestone',
