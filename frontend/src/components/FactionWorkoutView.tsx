@@ -546,6 +546,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'two_finger_handstand',
+    name: 'Two-Finger Handstand (God Tier)',
+    tag: 'God Tier Apex',
+    muscles: 'Total Kinetic Chain, Fingertip Tendons, Shoulders, Core',
+    img: '/poses/two_finger_handstand.jpg',
+    videoUrl: '/videos/kai_two_finger_handstand_loop.mp4',
+    animClass: 'animate-exercise-handstand',
+    sets: [
+      { set: 1, reps: 15, weight: 0, completed: false },
+      { set: 2, reps: 15, weight: 0, completed: false },
+      { set: 3, reps: 15, weight: 0, completed: false },
+    ],
+    instruction: 'Plant only your index and middle fingertips on the floor, straddle-press smoothly overhead, and lock every joint straight in Shaolin inverted balance.',
+    alternatives: [
+      { id: 'handstand', name: 'Freestanding Handstand Hold', tag: 'Easier', muscles: 'Vertical Alignment, Core' },
+      { id: 'two_finger_pushup', name: 'Two-Finger Push-Up (Martial Apex)', tag: 'Progression', muscles: 'Fingertip Strength' },
+    ],
+    muscleTargets: [
+      { name: 'Tendon & Bone Density', pct: 99, icon: '👑' },
+      { name: 'Overhead Deltoids & Traps', pct: 95, icon: '⚡' },
+      { name: 'Forearms & Grip Stack', pct: 95, icon: '🤲' },
+      { name: 'Core & Spine Compression', pct: 90, icon: '🔥' },
+    ],
+  },
+  {
     id: 'hollow_body',
     name: 'Hollow Body Compression Hold',
     tag: 'Core Armor',

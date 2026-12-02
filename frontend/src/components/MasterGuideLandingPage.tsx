@@ -320,6 +320,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'GOD TIER',
     badgeBg: 'bg-gradient-to-r from-purple-700 via-pink-600 to-amber-400',
     img: '/poses/two_finger_handstand.jpg',
+    videoUrl: '/videos/kai_two_finger_handstand_loop.mp4',
     cue: 'Inverted Fingertip Levitation',
     animClass: '',
     tempo: 'Mythical Apex',
