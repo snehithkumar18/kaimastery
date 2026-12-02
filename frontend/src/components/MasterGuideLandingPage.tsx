@@ -194,6 +194,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 8',
     badgeBg: 'bg-indigo-600',
     img: '/poses/handstand.jpg',
+    videoUrl: '/videos/kai_handstand_loop.mp4',
     cue: 'Vertical Alignment & Bruce Lee Core',
     animClass: 'animate-exercise-handstand',
     tempo: 'Isometric Balance',

@@ -110,6 +110,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
       timeAgo: '1 day ago',
       isFollowing: true,
       image: '/poses/handstand.jpg',
+      videoUrl: '/videos/kai_handstand_loop.mp4',
       caption: 'Freestanding Handstand 45s hold without walking! Focusing on shoulder elevation and gripping the floor with fingers like eagle talons.',
       likes: 289,
       commentsCount: 34,

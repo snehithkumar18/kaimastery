@@ -222,6 +222,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'handstand',
+    name: 'Freestanding Handstand Hold',
+    tag: 'Skill Milestone',
+    muscles: 'Anterior Deltoids, Upper Trapezius, Core, Wrists',
+    img: '/poses/handstand.jpg',
+    videoUrl: '/videos/kai_handstand_loop.mp4',
+    animClass: 'animate-exercise-handstand',
+    sets: [
+      { set: 1, reps: 45, weight: 0, completed: false },
+      { set: 2, reps: 45, weight: 0, completed: false },
+      { set: 3, reps: 45, weight: 0, completed: false },
+    ],
+    instruction: 'Press cleanly into vertical alignment, push the floor away actively through locked shoulders, tuck ribs, and squeeze glutes into one solid stack.',
+    alternatives: [
+      { id: 'pike_pushup', name: 'Elevated Pike Push-Up', tag: 'Easier', muscles: 'Shoulders, Triceps' },
+      { id: 'hspu', name: 'Freestanding Handstand Push-Up', tag: 'Harder', muscles: 'Delts, Triceps, Balance' },
+    ],
+    muscleTargets: [
+      { name: 'Shoulders (Deltoids)', pct: 95, icon: '⚡' },
+      { name: 'Upper Trapezius', pct: 85, icon: '🦅' },
+      { name: 'Core Hollow Line', pct: 80, icon: '🔥' },
+      { name: 'Wrists & Finger Balance', pct: 85, icon: '🤲' },
+    ],
+  },
+  {
     id: 'inverted_row',
     name: 'Inverted Australian Row',
     tag: 'Home Workout',
