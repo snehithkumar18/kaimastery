@@ -198,6 +198,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'v_sit',
+    name: 'V-Sit Compression Hold',
+    tag: 'Elite Progression',
+    muscles: 'Deep Abdominals, Hip Flexors, Triceps, Rear Deltoids',
+    img: '/poses/v_sit.jpg',
+    videoUrl: '/videos/kai_v_sit_loop.mp4',
+    animClass: 'animate-exercise-lsit',
+    sets: [
+      { set: 1, reps: 20, weight: 0, completed: false },
+      { set: 2, reps: 20, weight: 0, completed: false },
+      { set: 3, reps: 20, weight: 0, completed: false },
+    ],
+    instruction: 'From a strict floor L-sit, violently depress scapulae, shift hips forward slightly between your arms, and compress locked straight legs upward into a steep acute V-angle.',
+    alternatives: [
+      { id: 'l_sit', name: 'Strict Floor L-Sit Hold', tag: 'Easier', muscles: 'Core, Scapula Depressors' },
+      { id: 'hollow_body', name: 'Hollow Body Compression Hold', tag: 'Progression', muscles: 'Transverse Abdominis' },
+    ],
+    muscleTargets: [
+      { name: 'Extreme Core Compression', pct: 98, icon: '🔥' },
+      { name: 'Hip Flexors & Quads', pct: 95, icon: '⚡' },
+      { name: 'Triceps & Posterior Shoulders', pct: 90, icon: '💪' },
+    ],
+  },
+  {
     id: 'back_lever',
     name: 'Full Back Lever Hold',
     tag: 'Skill Milestone',
