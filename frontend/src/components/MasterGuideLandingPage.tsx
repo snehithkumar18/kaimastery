@@ -250,6 +250,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 12',
     badgeBg: 'bg-purple-700',
     img: '/poses/straddle_planche.jpg',
+    videoUrl: '/videos/kai_straddle_planche_loop.mp4',
     cue: 'Horizontal Push & Dynamic Pull',
     animClass: 'animate-exercise-planche',
     tempo: 'Dynamic Static',

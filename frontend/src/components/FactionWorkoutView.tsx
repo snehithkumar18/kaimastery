@@ -421,6 +421,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'straddle_planche',
+    name: 'Straddle Planche Hold',
+    tag: 'Elite Milestone',
+    muscles: 'Anterior Deltoids, Bicep Tendons, Scapular Protractors, Core',
+    img: '/poses/straddle_planche.jpg',
+    videoUrl: '/videos/kai_straddle_planche_loop.mp4',
+    animClass: 'animate-exercise-planche',
+    sets: [
+      { set: 1, reps: 15, weight: 0, completed: false },
+      { set: 2, reps: 15, weight: 0, completed: false },
+      { set: 3, reps: 15, weight: 0, completed: false },
+    ],
+    instruction: 'Lock elbows completely straight, protract scapulae hard, lean shoulders deep past wrists, and float both straddled legs level with the hips parallel to the ground.',
+    alternatives: [
+      { id: 'elbow_lever', name: 'The Elbow Lever Hold', tag: 'Easier', muscles: 'Core, Horizontal Balance' },
+      { id: 'planche', name: 'Full Planche Levitation', tag: 'Harder', muscles: 'Closed-Leg Apex' },
+    ],
+    muscleTargets: [
+      { name: 'Anterior Deltoids', pct: 98, icon: '⚡' },
+      { name: 'Distal Bicep Tendons', pct: 95, icon: '💪' },
+      { name: 'Serratus & Core Protraction', pct: 90, icon: '🔥' },
+      { name: 'Glutes & Hip Abductors', pct: 85, icon: '🛡️' },
+    ],
+  },
+  {
     id: 'one_arm_pullup',
     name: 'The One-Arm Pull-Up (Apex)',
     tag: 'Elite Milestone',
