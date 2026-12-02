@@ -471,6 +471,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'iron_cross',
+    name: 'Ring Iron Cross Hold',
+    tag: 'Olympic Rings Apex',
+    muscles: 'Sternal Pectorals, Lats, Bicep Tendons, Triceps',
+    img: '/poses/iron_cross.jpg',
+    videoUrl: '/videos/kai_iron_cross_loop.mp4',
+    animClass: '',
+    sets: [
+      { set: 1, reps: 10, weight: 0, completed: false },
+      { set: 2, reps: 10, weight: 0, completed: false },
+      { set: 3, reps: 10, weight: 0, completed: false },
+    ],
+    instruction: 'Descend slowly from top ring support with locked straight arms spreading sideways to a strict 90-degree T-position. Depress shoulders and lock torso vertical.',
+    alternatives: [
+      { id: 'dips', name: 'Parallel Bar Dips (Strict 90°)', tag: 'Easier', muscles: 'Triceps, Lower Chest' },
+      { id: 'straddle_planche', name: 'Straddle Planche Hold', tag: 'Progression', muscles: 'Straight-Arm Tendons' },
+    ],
+    muscleTargets: [
+      { name: 'Sternal Pectorals', pct: 98, icon: '🛡️' },
+      { name: 'Bicep Tendons & Elbow Armor', pct: 98, icon: '💪' },
+      { name: 'Latissimus Dorsi', pct: 90, icon: '🦅' },
+      { name: 'Triceps & Shoulder Stability', pct: 85, icon: '⚡' },
+    ],
+  },
+  {
     id: 'knuckle_pushup',
     name: 'Martial Knuckle Push-Up',
     tag: 'Wrist & Tendon Armor',

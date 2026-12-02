@@ -292,6 +292,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 15',
     badgeBg: 'bg-slate-900',
     img: '/poses/iron_cross.jpg',
+    videoUrl: '/videos/kai_iron_cross_loop.mp4',
     cue: 'Crucifix Hold & Planche Dynamics',
     animClass: '',
     tempo: 'Olympic Rings',
