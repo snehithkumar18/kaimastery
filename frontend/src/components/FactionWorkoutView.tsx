@@ -198,6 +198,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'back_lever',
+    name: 'Full Back Lever Hold',
+    tag: 'Skill Milestone',
+    muscles: 'Bicep Tendons, Lower Back, Glutes, Rear Deltoids',
+    img: '/poses/back_lever.jpg',
+    videoUrl: '/videos/kai_back_lever_loop.mp4',
+    animClass: '',
+    sets: [
+      { set: 1, reps: 20, weight: 0, completed: false },
+      { set: 2, reps: 20, weight: 0, completed: false },
+      { set: 3, reps: 20, weight: 0, completed: false },
+    ],
+    instruction: 'Lock elbows completely straight behind your back. Protract shoulders, squeeze glutes tight, and hold your body face-down in a dead-flat 180-degree horizontal line.',
+    alternatives: [
+      { id: 'l_sit', name: 'Strict Floor L-Sit Hold', tag: 'Easier', muscles: 'Core, Scapula' },
+      { id: 'planche', name: 'Full Planche Levitation', tag: 'Harder', muscles: 'Anterior Delts, Tendons' },
+    ],
+    muscleTargets: [
+      { name: 'Distal Bicep Tendons', pct: 95, icon: '💪' },
+      { name: 'Lower Back & Glutes', pct: 90, icon: '🛡️' },
+      { name: 'Lats & Rear Deltoids', pct: 85, icon: '🦅' },
+    ],
+  },
+  {
     id: 'inverted_row',
     name: 'Inverted Australian Row',
     tag: 'Home Workout',

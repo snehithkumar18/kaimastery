@@ -180,6 +180,7 @@ const TEN_SKILLS: SkillItem[] = [
     badge: 'LEVEL 7',
     badgeBg: 'bg-indigo-600',
     img: '/poses/back_lever.jpg',
+    videoUrl: '/videos/kai_back_lever_loop.mp4',
     cue: 'Posterior Chain Levitation',
     animClass: '',
     tempo: 'Isometric Hold',
