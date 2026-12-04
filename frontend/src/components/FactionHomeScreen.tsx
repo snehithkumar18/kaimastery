@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Bell,
   Moon,
@@ -13,25 +13,51 @@ import {
   Dumbbell,
   Play,
   History,
-  Shield
+  Shield,
+  SlidersHorizontal
 } from 'lucide-react';
 import type { User } from '../types';
 import { audioEngine } from '../lib/audioEngine';
+import {
+  ALL_17_LEVEL_WORKOUTS,
+  buildPersonalizedLevelWorkout,
+  loadAthleteProfile,
+  mapSkillToRecommendedLevel
+} from '../lib/personalizedWorkoutEngine';
 
 interface FactionHomeScreenProps {
   user: User;
-  onGoToWorkouts: () => void;
+  profileVersion?: number;
+  onGoToWorkouts: (level?: number) => void;
   onGoToDiet: () => void;
   onOpenUpgradeModal: () => void;
+  onOpenOnboarding?: () => void;
 }
 
 export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   user,
+  profileVersion = 0,
   onGoToWorkouts,
   onGoToDiet,
   onOpenUpgradeModal,
+  onOpenOnboarding,
 }) => {
-  const [workoutMode, setWorkoutMode] = useState<'Home' | 'Park'>('Home');
+  const athleteProfile = useMemo(
+    () => loadAthleteProfile(user),
+    [user, profileVersion]
+  );
+  const recommendedLevel = mapSkillToRecommendedLevel(
+    athleteProfile.skillLevel,
+    athleteProfile.primarySkill
+  );
+  const recommendedSession = useMemo(
+    () => buildPersonalizedLevelWorkout(recommendedLevel, athleteProfile),
+    [recommendedLevel, athleteProfile]
+  );
+
+  const [workoutMode, setWorkoutMode] = useState<'Home' | 'Park'>(
+    athleteProfile.trainLocation.toLowerCase().includes('park') ? 'Park' : 'Home'
+  );
   const [selectedDayIdx, setSelectedDayIdx] = useState(3); // Thursday / Today
   const [waterLiters, setWaterLiters] = useState(1.25);
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -56,31 +82,31 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
 
   const waterPercent = Math.min(100, Math.round((waterLiters / 3.0) * 100));
 
-  // Body Parts & Calisthenics Skills Carousel Pages (#20–#24)
+  // Body Parts & Calisthenics Skills Carousel Pages (#20–#24) — linked directly to exact Level Workouts
   const skillPages = [
-    // Page 1: Push / Dips Base
+    // Page 1: Push / Pull Foundation
     [
-      { name: 'PUSH BASE', sub: 'Push / Dip Base', icon: '🛡️', level: 'Level 1' },
-      { name: 'PULL LAT', sub: 'Pull & Lever Lat', icon: '🦅', level: 'Level 2' },
-      { name: 'SHOULDER', sub: 'Handstand Press', icon: '⚡', level: 'Level 3' },
+      { name: 'PUSH BASE', sub: 'Chest & Core Stretch', icon: '🛡️', level: 'Level 1', targetLevel: 1 },
+      { name: 'PULL LAT', sub: 'Pull & Dips Pillars', icon: '🦅', level: 'Level 3', targetLevel: 3 },
+      { name: 'CROW POSE', sub: 'Wrist & Delts Flow', icon: '⚡', level: 'Level 4', targetLevel: 4 },
     ],
     // Page 2: Aerial & Balance Levers
     [
-      { name: 'HANDSTAND', sub: 'Vertical Balance', icon: '🖐️', level: 'Level 2' },
-      { name: 'MUSCLE-UP', sub: 'Bar Surge Transition', icon: '⚡', level: 'Level 3' },
-      { name: 'HUMAN FLAG', sub: 'Lateral Core Tension', icon: '🚩', level: 'Level 4' },
+      { name: 'HANDSTAND', sub: 'Vertical Alignment', icon: '🖐️', level: 'Level 8', targetLevel: 8 },
+      { name: 'MUSCLE-UP', sub: 'Bar Surge Transition', icon: '⚡', level: 'Level 9', targetLevel: 9 },
+      { name: 'HUMAN FLAG', sub: 'Lateral Core Tension', icon: '🚩', level: 'Level 11', targetLevel: 11 },
     ],
     // Page 3: Apex Straight-Arm Levers
     [
-      { name: 'PLANCHE', sub: 'Anti-Gravity Push', icon: '🤸', level: 'Level 4' },
-      { name: 'FRONT LEVER', sub: 'Straight-Arm Pull', icon: '🧗', level: 'Level 4' },
-      { name: 'BACK LEVER', sub: 'Shoulder Tendon Armor', icon: '🦅', level: 'Level 3' },
+      { name: 'FULL PLANCHE', sub: 'Anti-Gravity Push', icon: '🤸', level: 'Level 14', targetLevel: 14 },
+      { name: 'OAP PULL', sub: 'Unilateral Pull', icon: '🧗', level: 'Level 13', targetLevel: 13 },
+      { name: 'BACK LEVER', sub: 'Shoulder Tendon Armor', icon: '🦅', level: 'Level 7', targetLevel: 7 },
     ],
     // Page 4: Gymnastic Apex & Mobility
     [
-      { name: 'IRON CROSS', sub: 'Ring Apex Hold', icon: '⭕', level: 'Level 5' },
-      { name: 'V-SIT', sub: 'Active Compression', icon: '📐', level: 'Level 3' },
-      { name: 'PISTOL SQUAT', sub: 'Unilateral Tension', icon: '🦵', level: 'Level 2' },
+      { name: 'IRON CROSS', sub: 'Ring Apex Hold', icon: '⭕', level: 'Level 15', targetLevel: 15 },
+      { name: 'V-SIT / HSPU', sub: 'Active Compression', icon: '📐', level: 'Level 10', targetLevel: 10 },
+      { name: 'TWO-FINGER', sub: 'God-Tier Stand', icon: '🔥', level: 'Level 17', targetLevel: 17 },
     ],
   ];
 
@@ -107,7 +133,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               isDarkMode ? 'text-white' : 'text-[#111111]'
             }`}
           >
-            Hey, {user.name || 'Snehith'} 👋
+            Hey, {athleteProfile.name || user.name || 'Warrior'} 👋
           </h1>
           <button
             type="button"
@@ -181,7 +207,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </h2>
             <button
               type="button"
-              onClick={onGoToWorkouts}
+              onClick={() => onGoToWorkouts()}
               className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
@@ -215,7 +241,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
 
               <button
                 type="button"
-                onClick={onGoToWorkouts}
+                onClick={() => onGoToWorkouts(3)}
                 className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
               >
                 START
@@ -228,7 +254,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                 <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-xs">
                   45Days
                 </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#ED1C24] text-white shadow-xs">
+                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#ED1C24] text-white shadow-xs">
                   PRO
                 </span>
               </div>
@@ -248,7 +274,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
 
               <button
                 type="button"
-                onClick={onGoToWorkouts}
+                onClick={() => onGoToWorkouts(8)}
                 className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
               >
                 START
@@ -281,7 +307,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
 
               <button
                 type="button"
-                onClick={onGoToWorkouts}
+                onClick={() => onGoToWorkouts(14)}
                 className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
               >
                 START
@@ -301,7 +327,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </h2>
             <button
               type="button"
-              onClick={onGoToWorkouts}
+              onClick={() => onGoToWorkouts()}
               className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
@@ -360,61 +386,96 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           {/* Top Label & Progress Pill */}
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] bg-purple-50 px-2.5 py-0.5 rounded-full">
-              TODAY'S WORKOUT
+              TAILORED FOR {athleteProfile.name.toUpperCase()} • LEVEL {recommendedLevel}
             </span>
-            <span className="text-[12px] font-bold text-[#6C5CE7] bg-purple-50 px-2.5 py-0.5 rounded-full">
-              0 / 8
-            </span>
+            {onOpenOnboarding && (
+              <button
+                type="button"
+                onClick={onOpenOnboarding}
+                className="text-[11px] font-bold text-slate-600 hover:text-black bg-slate-100 px-2.5 py-0.5 rounded-full flex items-center gap-1 cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3 h-3" />
+                <span>{athleteProfile.weight}kg · Edit</span>
+              </button>
+            )}
           </div>
 
           <div className="flex items-center justify-between mt-1">
             <div>
-              <h3 className={`text-[20px] font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
-                {workoutMode} Calisthenics
+              <h3 className={`text-[19px] font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+                {recommendedSession.blueprint.title}
               </h3>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
-                  📊 Advanced
+              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                  {recommendedSession.personalization.goalMode}
                 </span>
-                <span className="text-[12px] text-[#9A9A9A]">
-                  Shoulder Tendon Armor & Push-Up
+                <span className="text-[11px] text-[#ED1C24] font-semibold">
+                  1st: {recommendedSession.stretches.length} Muscle Stretches
                 </span>
               </div>
             </div>
 
             {/* Workout Illustration / Thumbnail */}
-            <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-3xl shadow-xs shrink-0">
-              🤸
+            <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
+              <img
+                src={recommendedSession.blueprint.heroImg}
+                alt={recommendedSession.blueprint.title}
+                className="w-full h-full object-contain p-1"
+              />
             </div>
           </div>
 
-          {/* Info Row: 35 Min · 8 Exercises · 211 kcal */}
-          <div className="flex items-center gap-3 my-4 text-[12px] font-medium text-slate-500 border-t border-slate-100 pt-3">
+          {/* Info Row: dynamic duration · stretch + exercises · kcal */}
+          <div className="flex items-center gap-2.5 my-4 text-[11px] font-medium text-slate-500 border-t border-slate-100 pt-3">
             <span className="flex items-center gap-1">
               <Timer className="w-3.5 h-3.5 text-blue-600" />
-              <span>35 Min</span>
+              <span>{recommendedSession.personalization.estimatedMinutes} Min</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
               <Dumbbell className="w-3.5 h-3.5 text-purple-600" />
-              <span>8 Exercises</span>
+              <span>{recommendedSession.stretches.length} Stretches + {recommendedSession.exercises.length} Drills</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
               <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>211 kcal</span>
+              <span>{recommendedSession.personalization.estimatedCalories} kcal</span>
             </span>
           </div>
 
           {/* Purple Start Workout Button (#18) */}
           <button
             type="button"
-            onClick={onGoToWorkouts}
+            onClick={() => onGoToWorkouts(recommendedLevel)}
             className="w-full h-[52px] rounded-[18px] bg-[#6C5CE7] hover:bg-[#5b4cc4] active:scale-[0.99] text-white font-semibold text-[16px] shadow-md shadow-purple-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <Play className="w-4 h-4 fill-white" />
-            <span>Start Workout</span>
+            <span>Start Stretch & Level {recommendedLevel}</span>
           </button>
+
+          {/* Direct 1-17 Level Picker Pills */}
+          <div className="mt-3 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+              <span>Jump to Any Level Workout (1–17)</span>
+              <span className="text-[#6C5CE7]">Stretch Warm-Up Included</span>
+            </div>
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {ALL_17_LEVEL_WORKOUTS.map((lvl) => (
+                <button
+                  key={lvl.level}
+                  type="button"
+                  onClick={() => onGoToWorkouts(lvl.level)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition-all cursor-pointer ${
+                    lvl.level === recommendedLevel
+                      ? 'bg-[#111111] text-white border-[#111111]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-400'
+                  }`}
+                >
+                  L{lvl.level}: {lvl.shortTitle}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* ---------------------------------------------------- */}
@@ -488,7 +549,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </h2>
             <button
               type="button"
-              onClick={onGoToWorkouts}
+              onClick={() => onGoToWorkouts()}
               className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
@@ -509,14 +570,14 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                 Workout
               </span>
               <div className="text-[22px] font-bold tracking-tight my-0.5">
-                0 / 8
+                Level {recommendedLevel}
               </div>
               <span className="text-[11px] text-slate-500 mb-2">
-                Workout Completed
+                {recommendedSession.stretches.length} Stretches + {recommendedSession.exercises.length} Drills
               </span>
               <button
                 type="button"
-                onClick={onGoToWorkouts}
+                onClick={() => onGoToWorkouts(recommendedLevel)}
                 className="w-full h-8 rounded-xl bg-[#6C5CE7] hover:bg-purple-700 text-white font-bold text-[12px] transition-all cursor-pointer"
               >
                 Start Now
@@ -664,7 +725,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </h2>
             <button
               type="button"
-              onClick={onGoToWorkouts}
+              onClick={() => onGoToWorkouts()}
               className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
@@ -676,11 +737,11 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             {skillPages[skillsPage].map((skill) => (
               <div
                 key={skill.name}
-                onClick={onGoToWorkouts}
+                onClick={() => onGoToWorkouts(skill.targetLevel)}
                 className={`p-3.5 rounded-[22px] border flex flex-col items-center justify-between text-center transition-all cursor-pointer shadow-xs group hover:scale-[1.02] ${
                   isDarkMode
                     ? 'bg-[#1E293B] border-slate-700/80 hover:border-slate-600'
-                    : 'bg-white border-[#E5E5E5] hover:border-slate-300'
+                    : 'bg-white border-[#E5E5E5] hover:border-purple-300'
                 }`}
               >
                 <div className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl mb-1.5 group-hover:scale-110 transition-transform">
@@ -690,7 +751,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                   {skill.name}
                 </span>
                 <span className="text-[10px] font-bold text-[#ED1C24] mt-0.5 line-clamp-1">
-                  {skill.sub}
+                  {skill.level} • {skill.sub}
                 </span>
               </div>
             ))}
@@ -888,7 +949,9 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               <h3 className={`font-bold text-[15px] ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
                 Daily Weight Report
               </h3>
-              <span className="text-[12px] text-slate-400">Target: 70.0 kg • Current: 72.0 kg</span>
+              <span className="text-[12px] text-slate-400">
+                Target: {athleteProfile.targetWeight} kg • Current: {athleteProfile.weight} kg
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -932,9 +995,11 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium pt-2 border-t border-slate-100">
-            <span>Starting: 74 kg</span>
-            <span className="font-bold text-[#ED1C24]">Current: 72.0 kg (-2.0 kg)</span>
-            <span>Goal: 70 kg</span>
+            <span>Age: {athleteProfile.age} yrs • {athleteProfile.height}cm</span>
+            <span className="font-bold text-[#ED1C24]">
+              Current: {athleteProfile.weight} kg (BMI {recommendedSession.personalization.bmi})
+            </span>
+            <span>Goal: {athleteProfile.targetWeight} kg</span>
           </div>
         </div>
 

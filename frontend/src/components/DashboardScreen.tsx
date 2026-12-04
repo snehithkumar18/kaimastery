@@ -43,14 +43,29 @@ function TabSkeleton() {
   );
 }
 
+import { loadAthleteProfile, mapSkillToRecommendedLevel } from '../lib/personalizedWorkoutEngine';
+
 interface DashboardScreenProps {
   user: User;
   onLogout: () => void;
+  initialSelectedLevel?: number;
+  initialTab?: 'home' | 'workouts' | 'diet' | 'community' | 'profile';
 }
 
-export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialUser, onLogout }) => {
+export const DashboardScreen: React.FC<DashboardScreenProps> = ({
+  user: initialUser,
+  onLogout,
+  initialSelectedLevel,
+  initialTab = 'home'
+}) => {
   const [user, setUser] = useState<User>(initialUser);
-  const [activeTab, setActiveTab] = useState<'home' | 'workouts' | 'diet' | 'community' | 'profile'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'workouts' | 'diet' | 'community' | 'profile'>(initialTab);
+  const [selectedLevel, setSelectedLevel] = useState<number>(() => {
+    if (initialSelectedLevel) return initialSelectedLevel;
+    const prof = loadAthleteProfile(initialUser);
+    return mapSkillToRecommendedLevel(prof.skillLevel, prof.primarySkill);
+  });
+  const [profileVersion, setProfileVersion] = useState(0);
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -97,12 +112,23 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
         <FactionOnboardingFlow
           initialName={user.name || 'Snehith'}
           onComplete={(data) => {
+            try {
+              localStorage.setItem('kai_user_profile', JSON.stringify(data));
+              localStorage.setItem('kai_onboarding_completed', 'true');
+            } catch {
+              // ignore storage error
+            }
+            const nextLevel = mapSkillToRecommendedLevel(data.skillLevel, data.primarySkill || data.primaryGoal);
+            setSelectedLevel(nextLevel);
+            setProfileVersion((v) => v + 1);
             setUser({
               ...user,
+              name: data.name || user.name,
               fitness_level: data.skillLevel,
-              fitness_goal: data.primaryGoal,
+              fitness_goal: data.primarySkill || data.primaryGoal || user.fitness_goal,
             });
             setIsOnboardingOpen(false);
+            setActiveTab('workouts');
             audioEngine.playSuccessFanfare();
           }}
           onBack={() => setIsOnboardingOpen(false)}
@@ -122,15 +148,24 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ user: initialU
           {activeTab === 'home' && (
             <FactionHomeScreen
               user={user}
-              onGoToWorkouts={() => setActiveTab('workouts')}
+              profileVersion={profileVersion}
+              onGoToWorkouts={(lvl?: number) => {
+                if (lvl) setSelectedLevel(lvl);
+                setActiveTab('workouts');
+              }}
               onGoToDiet={() => setActiveTab('diet')}
               onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
+              onOpenOnboarding={() => setIsOnboardingOpen(true)}
             />
           )}
 
           {activeTab === 'workouts' && (
             <FactionWorkoutView
               user={user}
+              selectedLevel={selectedLevel}
+              profileVersion={profileVersion}
+              onSelectLevel={(lvl) => setSelectedLevel(lvl)}
+              onOpenOnboarding={() => setIsOnboardingOpen(true)}
               onBack={() => setActiveTab('home')}
               onWorkoutComplete={handleWorkoutComplete}
             />

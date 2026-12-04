@@ -65,7 +65,7 @@ function getExerciseVisual(name: string, id: string): {
 
   if (query.includes('pull') || query.includes('hang') || query.includes('row')) {
     return {
-      src: '/poses/pull_up.png',
+      src: '/poses/pull_up.jpg',
       animClass: 'animate-exercise-pullup',
       kinematicName: 'Vertical Lat Scapular Retraction',
       accentColor: 'from-blue-600/20 to-indigo-900/40'
@@ -74,7 +74,7 @@ function getExerciseVisual(name: string, id: string): {
   if (query.includes('push') || query.includes('plank')) {
     const isPushup = query.includes('push');
     return {
-      src: isPushup ? '/poses/kai_pushup_loop.gif' : '/poses/push_up.png',
+      src: isPushup ? '/poses/kai_pushup_loop.gif' : '/poses/push_up.jpg',
       animClass: isPushup ? '' : 'animate-exercise-pushup',
       kinematicName: 'Horizontal Scapular Protraction',
       accentColor: 'from-purple-600/20 to-slate-900/40'
@@ -82,7 +82,7 @@ function getExerciseVisual(name: string, id: string): {
   }
   if (query.includes('dip')) {
     return {
-      src: '/poses/dips.png',
+      src: '/poses/dips.jpg',
       animClass: 'animate-exercise-dips',
       kinematicName: 'Pectoral & Tricep Depressor Chain',
       accentColor: 'from-violet-600/20 to-purple-950/40'
@@ -90,7 +90,7 @@ function getExerciseVisual(name: string, id: string): {
   }
   if (query.includes('squat') || query.includes('leg') || query.includes('calf') || query.includes('lunge')) {
     return {
-      src: '/poses/squat.png',
+      src: '/poses/squat.jpg',
       animClass: 'animate-exercise-squat',
       kinematicName: 'Posterior & Femoral Kinetic Power',
       accentColor: 'from-emerald-600/20 to-slate-900/40'
@@ -98,7 +98,7 @@ function getExerciseVisual(name: string, id: string): {
   }
   if (query.includes('l-sit') || query.includes('lsit') || query.includes('core') || query.includes('compression')) {
     return {
-      src: '/poses/l_sit.png',
+      src: '/poses/l_sit.jpg',
       animClass: 'animate-exercise-lsit',
       kinematicName: 'Pelvic Abdominal Compression Hold',
       accentColor: 'from-amber-600/20 to-slate-900/40'
@@ -106,7 +106,7 @@ function getExerciseVisual(name: string, id: string): {
   }
   if (query.includes('handstand') || query.includes('pike') || query.includes('overhead')) {
     return {
-      src: '/poses/handstand.png',
+      src: '/poses/handstand.jpg',
       animClass: 'animate-exercise-handstand',
       kinematicName: 'Inverted Trapezius Overhead Lock',
       accentColor: 'from-sky-600/20 to-slate-900/40'
@@ -114,7 +114,7 @@ function getExerciseVisual(name: string, id: string): {
   }
   if (query.includes('front lever') || query.includes('lever')) {
     return {
-      src: '/poses/front_lever.png',
+      src: '/poses/front_lever.jpg',
       animClass: 'animate-exercise-frontlever',
       kinematicName: '180° Horizontal Straight-Arm Lever',
       accentColor: 'from-rose-600/20 to-slate-900/40'
@@ -122,7 +122,7 @@ function getExerciseVisual(name: string, id: string): {
   }
   if (query.includes('planche') || query.includes('lean')) {
     return {
-      src: '/poses/planche.png',
+      src: '/poses/planche.jpg',
       animClass: 'animate-exercise-planche',
       kinematicName: 'Straight-Arm Anterior Deltoid Apex',
       accentColor: 'from-amber-500/20 to-rose-950/40'
@@ -130,7 +130,7 @@ function getExerciseVisual(name: string, id: string): {
   }
   if (query.includes('muscle')) {
     return {
-      src: '/poses/muscle_up.png',
+      src: '/poses/muscle_up.jpg',
       animClass: 'animate-exercise-muscleup',
       kinematicName: 'False-Grip Explosive Bar Transition',
       accentColor: 'from-red-600/20 to-black/50'
@@ -138,7 +138,7 @@ function getExerciseVisual(name: string, id: string): {
   }
 
   return {
-    src: '/poses/push_up.png',
+    src: '/poses/push_up.jpg',
     animClass: 'animate-exercise-pushup',
     kinematicName: 'Standard Calisthenics Biomechanics',
     accentColor: 'from-purple-600/20 to-slate-900/40'
@@ -483,7 +483,7 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
                 alt={currentBlock.name}
                 className={`max-h-36 sm:max-h-40 w-auto object-contain select-none ${visual.animClass}`}
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/poses/push_up.png';
+                  (e.target as HTMLImageElement).src = '/poses/push_up.jpg';
                 }}
               />
             </div>

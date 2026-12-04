@@ -32,6 +32,14 @@ function ScreenFallback() {
 }
 
 export function App() {
+  const urlParams =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const levelParamRaw = urlParams ? Number(urlParams.get('level')) : NaN;
+  const requestedLevel =
+    Number.isFinite(levelParamRaw) && levelParamRaw >= 1 && levelParamRaw <= 17
+      ? Math.round(levelParamRaw)
+      : undefined;
+
   const isIntroRequested =
     typeof window !== 'undefined' &&
     (window.location.search.includes('intro') ||
@@ -40,6 +48,7 @@ export function App() {
   const isAppExplicitlyRequested =
     typeof window !== 'undefined' &&
     (window.location.search.includes('app') ||
+      window.location.search.includes('level') ||
       window.location.search.includes('auth') ||
       window.location.search.includes('login') ||
       window.location.search.includes('onboarding') ||
@@ -54,15 +63,16 @@ export function App() {
   const [appPhase, setAppPhase] = useState<'intro' | 'auth' | 'onboarding' | 'dashboard'>(
     isIntroRequested 
       ? 'intro' 
-      : (typeof window !== 'undefined' && window.location.search.includes('onboarding') ? 'onboarding' : (typeof window !== 'undefined' && (window.location.search.includes('auth') || window.location.search.includes('login')) ? 'auth' : 'intro'))
+      : (typeof window !== 'undefined' && (window.location.search.includes('onboarding') || Boolean(requestedLevel)) ? 'onboarding' : (typeof window !== 'undefined' && (window.location.search.includes('auth') || window.location.search.includes('login')) ? 'auth' : 'intro'))
   );
 
   useEffect(() => {
     if (!isAppExplicitlyRequested && !isIntroRequested) return;
 
-    // Check if token exists in localStorage
+    // Check if token or completed local athlete profile exists in localStorage
     const savedToken = localStorage.getItem('kai_auth_token');
     const hasCompletedOnboarding = localStorage.getItem('kai_onboarding_completed') === 'true';
+    const savedProfileRaw = localStorage.getItem('kai_user_profile');
 
     if (savedToken) {
       getMeApi(savedToken)
@@ -74,11 +84,49 @@ export function App() {
         })
         .catch(() => {
           localStorage.removeItem('kai_auth_token');
-          setCurrentUser(null);
+          if (hasCompletedOnboarding && savedProfileRaw) {
+            try {
+              const p = JSON.parse(savedProfileRaw);
+              setCurrentUser({
+                id: Date.now(),
+                email: 'warrior@kaimastery.com',
+                name: p.name || (p.gender === 'Female' ? 'Valkyrie' : 'Warrior'),
+                fitness_goal: p.primarySkill || p.primaryGoal || 'Planche & Lever',
+                fitness_level: p.skillLevel || 'Beginner',
+                streak_days: 1,
+                created_at: new Date().toISOString()
+              });
+              if (!window.location.search.includes('onboarding') && !isIntroRequested) {
+                setAppPhase('dashboard');
+              }
+            } catch {
+              setCurrentUser(null);
+            }
+          } else {
+            setCurrentUser(null);
+          }
         })
         .finally(() => {
           setIsLoading(false);
         });
+    } else if (hasCompletedOnboarding && savedProfileRaw && !window.location.search.includes('onboarding') && !isIntroRequested) {
+      try {
+        const p = JSON.parse(savedProfileRaw);
+        setCurrentUser({
+          id: Date.now(),
+          email: 'warrior@kaimastery.com',
+          name: p.name || (p.gender === 'Female' ? 'Valkyrie' : 'Warrior'),
+          fitness_goal: p.primarySkill || p.primaryGoal || 'Planche & Lever',
+          fitness_level: p.skillLevel || 'Beginner',
+          streak_days: 1,
+          created_at: new Date().toISOString()
+        });
+        setAppPhase('dashboard');
+      } catch {
+        // ignore invalid local profile
+      } finally {
+        setIsLoading(false);
+      }
     } else {
       setIsLoading(false);
     }
@@ -106,19 +154,16 @@ export function App() {
       // storage quota handled
     }
 
-    // Set demo user if not logged in so they seamlessly enter the dashboard
-    if (!currentUser) {
-      const demoUser: User = {
-        id: Date.now(),
-        email: 'warrior@kaimastery.com',
-        name: data.gender === 'Female' ? 'Valkyrie' : 'Warrior',
-        fitness_goal: data.primaryGoal || 'Planche & Lever',
-        fitness_level: data.skillLevel || 'Beginner',
-        streak_days: 1,
-        created_at: new Date().toISOString(),
-      };
-      setCurrentUser(demoUser);
-    }
+    // Set or update user from onboarding biometrics so tailored workouts immediately reflect their profile
+    setCurrentUser((prev) => ({
+      id: prev?.id || Date.now(),
+      email: prev?.email || 'warrior@kaimastery.com',
+      name: data.name || prev?.name || (data.gender === 'Female' ? 'Valkyrie' : 'Warrior'),
+      fitness_goal: data.primarySkill || data.primaryGoal || 'Planche & Lever',
+      fitness_level: data.skillLevel || 'Beginner',
+      streak_days: prev?.streak_days || 1,
+      created_at: prev?.created_at || new Date().toISOString(),
+    }));
 
     setAppPhase('dashboard');
   };
@@ -180,7 +225,12 @@ export function App() {
         />
       )}
       {currentUser ? (
-        <DashboardScreen user={currentUser} onLogout={handleLogout} />
+        <DashboardScreen
+          user={currentUser}
+          onLogout={handleLogout}
+          initialSelectedLevel={requestedLevel}
+          initialTab={requestedLevel ? 'workouts' : undefined}
+        />
       ) : (
         <AuthScreen
           onAuthSuccess={handleAuthSuccess}

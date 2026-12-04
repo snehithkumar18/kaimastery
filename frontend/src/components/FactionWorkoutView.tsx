@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
   Search,
@@ -29,14 +29,26 @@ import {
   Info,
   ChevronDown,
   ChevronUp,
-  Minus
+  Minus,
+  SlidersHorizontal
 } from 'lucide-react';
 import { RestTimeModal, InjuryCheckModal } from './FactionModals';
+import { StretchAnimationVisual } from './StretchAnimationVisual';
 import { audioEngine } from '../lib/audioEngine';
+import {
+  ALL_17_LEVEL_WORKOUTS,
+  buildPersonalizedLevelWorkout,
+  loadAthleteProfile,
+  mapSkillToRecommendedLevel
+} from '../lib/personalizedWorkoutEngine';
 import type { User } from '../types';
 
 interface FactionWorkoutViewProps {
   user: User;
+  selectedLevel?: number;
+  profileVersion?: number;
+  onSelectLevel?: (level: number) => void;
+  onOpenOnboarding?: () => void;
   onBack: () => void;
   onWorkoutComplete?: () => void;
 }
@@ -474,7 +486,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     name: 'The One-Arm Pull-Up (Apex)',
     tag: 'Elite Milestone',
     muscles: 'Unilateral Lats, Biceps, Brachialis, Forearms',
-    img: '/poses/one_arm_pullup.png',
+    img: '/poses/one_arm_pullup.jpg',
     videoUrl: '/videos/kai_one_arm_pullup_loop.mp4',
     animClass: 'animate-exercise-pullup',
     sets: [
@@ -621,7 +633,11 @@ const INITIAL_EXERCISES: Exercise[] = [
 ];
 
 export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
-  user: _user,
+  user,
+  selectedLevel,
+  profileVersion = 0,
+  onSelectLevel,
+  onOpenOnboarding,
   onBack,
   onWorkoutComplete,
 }) => {
@@ -630,6 +646,22 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   const [activeExerciseIdx, setActiveExerciseIdx] = useState(0);
   const [activeSetIdx, setActiveSetIdx] = useState(0);
   const [detailTab, setDetailTab] = useState<'video' | 'muscle'>('video');
+
+  // Selected Curriculum Level (1–17)
+  const [activeLevel, setActiveLevel] = useState<number>(() => {
+    if (selectedLevel && selectedLevel >= 1 && selectedLevel <= 17) return selectedLevel;
+    const prof = loadAthleteProfile(user);
+    return mapSkillToRecommendedLevel(prof.skillLevel, prof.primarySkill);
+  });
+
+  useEffect(() => {
+    if (selectedLevel && selectedLevel >= 1 && selectedLevel <= 17) {
+      setActiveLevel(selectedLevel);
+      setViewState('list');
+      setActiveExerciseIdx(0);
+      setActiveSetIdx(0);
+    }
+  }, [selectedLevel]);
 
   // Week Strip State (#12)
   const [selectedDayIdx, setSelectedDayIdx] = useState(3); // Thursday default
@@ -643,24 +675,126 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     { day: 'Sun', date: 26, isFuture: true, isCompleted: false, isLocked: true },
   ];
 
-  // Exercises list state with swap capability
-  const [exercises, setExercises] = useState<Exercise[]>(INITIAL_EXERCISES);
-
   // Kebab Menu & Modals State
   const [showKebabMenu, setShowKebabMenu] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('English');
   const [showEquipmentModal, setShowEquipmentModal] = useState(false);
-  const [userEquipment, setUserEquipment] = useState<string[]>([
-    'Pull-Up Bar',
-    'Parallettes',
-    'Resistance Bands',
-  ]);
+  const [userEquipment, setUserEquipment] = useState<string[]>(() => {
+    const prof = loadAthleteProfile(user);
+    return prof.equipment;
+  });
 
   // Injury Pre-Check State (#35)
   const [showInjuryModal, setShowInjuryModal] = useState(false);
   const [injuriesVerified, setInjuriesVerified] = useState(false);
   const [userInjuries, setUserInjuries] = useState<string[]>(['No Injuries']);
+
+  // Build Personalized Level Session (Stretches First + Level Workout Stack)
+  const activeInjuriesFilter = useMemo(
+    () => userInjuries.filter((i) => !i.toLowerCase().includes('no injur')),
+    [userInjuries]
+  );
+
+  const athleteProfile = useMemo(() => {
+    const base = loadAthleteProfile(user, activeInjuriesFilter);
+    return {
+      ...base,
+      equipment: userEquipment.length > 0 ? userEquipment : base.equipment,
+      injuries: activeInjuriesFilter.length > 0 ? activeInjuriesFilter : base.injuries,
+    };
+  }, [user, profileVersion, userEquipment, activeInjuriesFilter]);
+
+  const personalizedSession = useMemo(
+    () => buildPersonalizedLevelWorkout(activeLevel, athleteProfile),
+    [activeLevel, athleteProfile]
+  );
+
+  const buildExercisesFromSession = (session: ReturnType<typeof buildPersonalizedLevelWorkout>): Exercise[] => {
+    return session.exercises.map((pex) => {
+      const ref = INITIAL_EXERCISES.find((e) => e.id === pex.id) || INITIAL_EXERCISES[0];
+      return {
+        id: pex.id,
+        name: pex.name,
+        tag: `${pex.tag} • ${pex.whyTailored}`,
+        muscles: pex.muscles,
+        img: pex.img,
+        animClass: ref.animClass,
+        loopGif: ref.loopGif,
+        videoUrl: pex.videoUrl,
+        sets: pex.sets,
+        instruction: pex.instruction,
+        alternatives: ref.alternatives,
+        muscleTargets: ref.muscleTargets,
+      };
+    });
+  };
+
+  // Exercises list state dynamically generated from the Level + User Biometrics
+  const [exercises, setExercises] = useState<Exercise[]>(() =>
+    buildExercisesFromSession(personalizedSession)
+  );
+
+  useEffect(() => {
+    setExercises(buildExercisesFromSession(personalizedSession));
+    setActiveExerciseIdx(0);
+    setActiveSetIdx(0);
+    setCompletedStretchIds([]);
+  }, [personalizedSession]);
+
+  // Targeted Muscle Stretch State (Phase 1 Warm-Up)
+  const [completedStretchIds, setCompletedStretchIds] = useState<string[]>([]);
+  const [activeStretchIdx, setActiveStretchIdx] = useState<number | null>(null);
+  const [stretchTimerSec, setStretchTimerSec] = useState(30);
+  const [isStretchRunning, setIsStretchRunning] = useState(false);
+
+  useEffect(() => {
+    let interval: any = null;
+    if (activeStretchIdx !== null && isStretchRunning && stretchTimerSec > 0) {
+      interval = setInterval(() => {
+        setStretchTimerSec((prev) => {
+          const next = prev - 1;
+          if (next >= 1 && next <= 3) audioEngine.playCountdownTick(false);
+          if (next === 0) audioEngine.playCountdownTick(true);
+          return next;
+        });
+      }, 1000);
+    } else if (activeStretchIdx !== null && isStretchRunning && stretchTimerSec === 0) {
+      setIsStretchRunning(false);
+      audioEngine.playChime(1046.5);
+      const currentStretch = personalizedSession.stretches[activeStretchIdx];
+      if (currentStretch) {
+        setCompletedStretchIds((prev) =>
+          prev.includes(currentStretch.id) ? prev : [...prev, currentStretch.id]
+        );
+      }
+      if (activeStretchIdx < personalizedSession.stretches.length - 1) {
+        const nextIdx = activeStretchIdx + 1;
+        setActiveStretchIdx(nextIdx);
+        setStretchTimerSec(personalizedSession.stretches[nextIdx].personalizedSeconds);
+        setIsStretchRunning(true);
+      } else {
+        setActiveStretchIdx(null);
+      }
+    }
+    return () => clearInterval(interval);
+  }, [activeStretchIdx, isStretchRunning, stretchTimerSec, personalizedSession.stretches]);
+
+  const handleStartStretchPlayer = (idx: number) => {
+    const st = personalizedSession.stretches[idx];
+    if (!st) return;
+    setActiveStretchIdx(idx);
+    setStretchTimerSec(st.personalizedSeconds);
+    setIsStretchRunning(true);
+    audioEngine.playTone(500, 0.1, 'sine');
+  };
+
+  const handleToggleStretchDone = (stretchId: string) => {
+    audioEngine.playTone(460, 0.08, 'sine');
+    setCompletedStretchIds((prev) =>
+      prev.includes(stretchId) ? prev.filter((id) => id !== stretchId) : [...prev, stretchId]
+    );
+  };
 
   // Exercise Detail & Sets Edit State (#36)
   const [isEditingSets, setIsEditingSets] = useState(false);
@@ -1526,9 +1660,14 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-[18px] font-semibold text-[#111111]">
-            Today's Workout
-          </h1>
+          <div className="min-w-0">
+            <h1 className="text-[16px] font-bold text-[#111111] truncate">
+              Level {activeLevel}: {personalizedSession.blueprint.shortTitle}
+            </h1>
+            <span className="text-[10px] font-semibold text-[#6C5CE7] block truncate">
+              Tailored for {athleteProfile.name} • {athleteProfile.weight}kg
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5 relative">
@@ -1714,19 +1853,79 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
           <div className="flex items-center justify-around text-[12px] font-medium text-slate-500 pt-1 border-t border-slate-100">
             <span className="flex items-center gap-1.5">
               <Timer className="w-3.5 h-3.5 text-blue-600" />
-              <span>35 min</span>
+              <span>{personalizedSession.personalization.estimatedMinutes} min</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1.5">
               <Dumbbell className="w-3.5 h-3.5 text-purple-600" />
-              <span>{exercises.length} Exercises</span>
+              <span>{personalizedSession.stretches.length} Stretches + {exercises.length} Drills</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1.5">
               <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>211 kcal</span>
+              <span>{personalizedSession.personalization.estimatedCalories} kcal</span>
             </span>
           </div>
+        </div>
+
+        {/* ---------------------------------------------------- */}
+        {/* 3.5 LEVEL 1-17 SWITCHER & ATHLETE PERSONALIZATION    */}
+        {/* ---------------------------------------------------- */}
+        <div className="p-3.5 rounded-[22px] bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#6C5CE7] block">
+                SELECT LEVEL WORKOUT (1–17)
+              </span>
+              <span className="text-[11px] font-semibold text-slate-600">
+                {athleteProfile.gender} • {athleteProfile.age} yrs • {athleteProfile.weight}kg → {athleteProfile.targetWeight}kg ({personalizedSession.personalization.goalMode})
+              </span>
+            </div>
+            {onOpenOnboarding && (
+              <button
+                type="button"
+                onClick={onOpenOnboarding}
+                className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-800 hover:border-purple-400 flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs"
+              >
+                <SlidersHorizontal className="w-3 h-3 text-[#6C5CE7]" />
+                <span>Adjust</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {ALL_17_LEVEL_WORKOUTS.map((lvl) => (
+              <button
+                key={lvl.level}
+                type="button"
+                onClick={() => {
+                  setActiveLevel(lvl.level);
+                  if (onSelectLevel) onSelectLevel(lvl.level);
+                  audioEngine.playTone(420, 0.08, 'sine');
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition-all cursor-pointer ${
+                  activeLevel === lvl.level
+                    ? 'bg-[#111111] text-white border-[#111111] shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-purple-400'
+                }`}
+              >
+                L{lvl.level}: {lvl.shortTitle}
+              </button>
+            ))}
+          </div>
+
+          {personalizedSession.personalization.adaptationNotes.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-0.5">
+              {personalizedSession.personalization.adaptationNotes.slice(0, 2).map((note, idx) => (
+                <span
+                  key={idx}
+                  className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600"
+                >
+                  ✓ {note}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* ---------------------------------------------------- */}
@@ -1759,39 +1958,98 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         </div>
 
         {/* ---------------------------------------------------- */}
-        {/* 5. WARM-UP CARD (#32)                                */}
+        {/* 5. STEP 1: TARGETED MUSCLE STRETCHING FIRST          */}
         {/* ---------------------------------------------------- */}
-        <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] flex items-center justify-between shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-2xl">
-              🔥
-            </div>
-            <div>
-              <div className="text-[14px] font-bold text-[#111111]">
-                Warm-Up Routine
+        <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-xl">
+                🔥
               </div>
-              <div className="text-[11px] text-slate-500">
-                2 min • 2 Exercises • Wrist & shoulder primer
+              <div>
+                <div className="text-[14px] font-bold text-[#111111]">
+                  Step 1: Stretch Target Muscles ({completedStretchIds.length}/{personalizedSession.stretches.length})
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  Required before Level {activeLevel} • Tailored for your joints
+                </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => handleStartStretchPlayer(0)}
+              className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#ED1C24] to-[#E11D48] text-white text-[11px] font-bold shadow-xs hover:opacity-95 cursor-pointer flex items-center gap-1 shrink-0"
+            >
+              <Play className="w-3 h-3 fill-white" />
+              <span>Stretch Flow</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => handleOpenDetail(0)}
-            className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white text-[12px] font-bold shadow-xs hover:opacity-95 cursor-pointer flex items-center gap-1"
-          >
-            <span>Start</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="space-y-2.5">
+            {personalizedSession.stretches.map((st, sIdx) => {
+              const isStDone = completedStretchIds.includes(st.id);
+              return (
+                <div
+                  key={st.id}
+                  onClick={() => handleStartStretchPlayer(sIdx)}
+                  className={`p-2.5 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer ${
+                    isStDone
+                      ? 'bg-emerald-50/50 border-emerald-200'
+                      : 'bg-slate-50/80 border-slate-200 hover:border-purple-300'
+                  }`}
+                >
+                  <div className="w-24 shrink-0">
+                    <StretchAnimationVisual
+                      animationType={st.animationType}
+                      gender={athleteProfile.gender}
+                      musclePart={st.musclePart}
+                      compact
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[10px] font-extrabold uppercase text-[#6C5CE7]">
+                        {st.musclePart}
+                      </span>
+                      <span className="text-[10px] font-bold text-slate-500">
+                        {st.sets}×{st.personalizedSeconds}s
+                      </span>
+                    </div>
+                    <h4 className="text-[13px] font-bold text-slate-900 leading-tight mt-0.5">
+                      {st.name}
+                    </h4>
+                    <p className="text-[10px] text-slate-500 mt-0.5 line-clamp-2">
+                      {st.tailoredReason}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleStretchDone(st.id);
+                    }}
+                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                      isStDone
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-white border border-slate-300 text-slate-400 hover:border-slate-500'
+                    }`}
+                    aria-label="Mark stretch complete"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* ---------------------------------------------------- */}
-        {/* 6. SECTION ROW: HOME WORKOUT WITH "+ ADD" CHIP (#33)  */}
+        {/* 6. SECTION ROW: STEP 2 LEVEL WORKOUT WITH "+ ADD"    */}
         {/* ---------------------------------------------------- */}
         <div className="flex items-center justify-between pt-1">
           <h2 className="text-[17px] font-bold text-[#111111] tracking-tight">
-            Home Calisthenics Routine
+            Step 2: Level {activeLevel} ({personalizedSession.blueprint.shortTitle})
           </h2>
           <button
             type="button"
@@ -1842,15 +2100,27 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3 mb-2.5">
                     <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1.5 shadow-xs shrink-0 group-hover:scale-105 transition-transform overflow-hidden relative">
-                        <img
-                          src={ex.loopGif || ex.img}
-                          alt={ex.name}
-                          className="max-h-full max-w-full object-contain filter drop-shadow-xs group-hover:scale-110 transition-transform"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = ex.img;
-                          }}
-                        />
+                      <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1 shadow-xs shrink-0 group-hover:scale-105 transition-transform overflow-hidden relative">
+                        {ex.videoUrl ? (
+                          <video
+                            src={ex.videoUrl}
+                            poster={ex.img}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            className="max-h-full max-w-full object-contain rounded-xl"
+                          />
+                        ) : (
+                          <img
+                            src={ex.loopGif || ex.img}
+                            alt={ex.name}
+                            className="max-h-full max-w-full object-contain filter drop-shadow-xs group-hover:scale-110 transition-transform"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = ex.img;
+                            }}
+                          />
+                        )}
                       </div>
 
                       <div>
@@ -2323,6 +2593,87 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         selectedSeconds={restDuration}
         onSelect={(sec) => setRestDuration(sec)}
       />
+
+      {/* Interactive Guided Muscle Stretch Player Modal */}
+      {activeStretchIdx !== null && personalizedSession.stretches[activeStretchIdx] && (() => {
+        const currentStretch = personalizedSession.stretches[activeStretchIdx];
+        return (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="w-full max-w-[390px] bg-white rounded-[28px] p-5 shadow-2xl border border-slate-200 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#ED1C24] block">
+                    STRETCH {activeStretchIdx + 1} OF {personalizedSession.stretches.length} • {currentStretch.musclePart}
+                  </span>
+                  <h3 className="text-base font-extrabold text-slate-900 leading-tight">
+                    {currentStretch.name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStretchRunning(false);
+                    setActiveStretchIdx(null);
+                  }}
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <StretchAnimationVisual
+                animationType={currentStretch.animationType}
+                gender={athleteProfile.gender}
+                musclePart={currentStretch.musclePart}
+              />
+
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+                <p className="font-bold text-[#6C5CE7]">Breath: {currentStretch.breathCue}</p>
+                <p>{currentStretch.formCue}</p>
+              </div>
+
+              <div className="flex items-center justify-between bg-[#111111] text-white rounded-2xl p-3.5">
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-bold">
+                    Hold Remaining
+                  </span>
+                  <span className="text-3xl font-black tabular-nums">
+                    {stretchTimerSec}s
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsStretchRunning(!isStretchRunning)}
+                    className="px-4 py-2 rounded-xl bg-white text-[#111111] font-bold text-xs cursor-pointer flex items-center gap-1.5"
+                  >
+                    {isStretchRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-[#111111]" />}
+                    <span>{isStretchRunning ? 'Pause' : 'Resume'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleToggleStretchDone(currentStretch.id);
+                      if (activeStretchIdx < personalizedSession.stretches.length - 1) {
+                        const nxt = activeStretchIdx + 1;
+                        setActiveStretchIdx(nxt);
+                        setStretchTimerSec(personalizedSession.stretches[nxt].personalizedSeconds);
+                        setIsStretchRunning(true);
+                      } else {
+                        setIsStretchRunning(false);
+                        setActiveStretchIdx(null);
+                      }
+                    }}
+                    className="px-3 py-2 rounded-xl bg-[#ED1C24] text-white font-bold text-xs cursor-pointer"
+                  >
+                    {activeStretchIdx < personalizedSession.stretches.length - 1 ? 'Next →' : 'Done ✓'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );

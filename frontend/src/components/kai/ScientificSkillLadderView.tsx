@@ -63,7 +63,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
             const isActive = skill.id === activeSkill.id;
             const isProLevel = skill.level >= 5;
             const poseData = SKILL_TOUGHEST_POSE_MAP[skill.id] || LEVEL_TOUGHEST_POSE_MAP[skill.level];
-            const poseImg = poseData?.img || '/poses/push_up.png';
+            const poseImg = poseData?.img || '/poses/push_up.jpg';
             const poseName = poseData?.name || skill.name;
 
             return (
