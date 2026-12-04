@@ -239,7 +239,8 @@ export const FactionOnboardingFlow: React.FC<FactionOnboardingFlowProps> = ({
                 <select
                   value={skillLevel}
                   onChange={(e) => setSkillLevel(e.target.value)}
-                  className="w-full h-[52px] px-4 rounded-[16px] bg-white border border-[#E5E5E5] focus:border-[#ED1C24] focus:ring-2 focus:ring-[#ED1C24]/10 text-sm font-semibold text-[#111111] appearance-none outline-hidden transition-all shadow-xs cursor-pointer"
+                  style={{ WebkitAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
+                  className="w-full h-[52px] px-4 pr-10 rounded-[16px] bg-white border border-[#E5E5E5] focus:border-[#ED1C24] focus:ring-2 focus:ring-[#ED1C24]/10 text-sm font-semibold text-[#111111] appearance-none outline-hidden transition-all shadow-xs cursor-pointer"
                 >
                   <option value="Beginner (Level 1–4)">Beginner (Tiers 1–4: Crow Pose & Push-Up Base)</option>
                   <option value="Intermediate (Level 5–8)">Intermediate (Tiers 5–8: Handstand & Dips)</option>
@@ -260,6 +261,7 @@ export const FactionOnboardingFlow: React.FC<FactionOnboardingFlowProps> = ({
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
+                  style={{ WebkitAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
                   className="w-full h-[52px] pl-11 pr-10 rounded-[16px] bg-white border border-[#E5E5E5] focus:border-[#ED1C24] focus:ring-2 focus:ring-[#ED1C24]/10 text-sm font-semibold text-[#111111] appearance-none outline-hidden transition-all shadow-xs cursor-pointer"
                 >
                   <option value="English">English</option>

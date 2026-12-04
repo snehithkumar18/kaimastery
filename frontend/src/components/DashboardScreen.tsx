@@ -201,9 +201,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
       {/* ---------------------------------------------------- */}
       {/* FLOATING "UNLOCK FULL ACCESS" PILL (#17-#20, #27-#29) */}
-      {/* Floats above tab bar, bottom-right, on Home, Workouts, Community */}
+      {/* Floats above tab bar, bottom-right, on Home & Community */}
       {/* ---------------------------------------------------- */}
-      {['home', 'workouts', 'community'].includes(activeTab) && (
+      {['home', 'community'].includes(activeTab) && (
         <aside
           role="complementary"
           aria-label="Unlock full access promotion"

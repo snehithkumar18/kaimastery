@@ -1280,8 +1280,8 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                 </span>
               </div>
               <div className="space-y-2.5">
-                {previewSession.exercises.map((ex) => (
-                  <div key={ex.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                {previewSession.exercises.map((ex, idx) => (
+                  <div key={`${ex.id}-${idx}`} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
                     <div className="w-20 h-16 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                       <video
                         src={ex.videoUrl}

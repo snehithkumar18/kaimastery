@@ -1234,8 +1234,11 @@ export const ALL_17_LEVEL_WORKOUTS: LevelWorkoutBlueprint[] = [
 export function mapSkillToRecommendedLevel(skillLevel?: string, primarySkill?: string): number {
   const skillLower = (primarySkill || '').toLowerCase();
   if (skillLower.includes('planche')) return 12;
+  if (skillLower.includes('human flag')) return 11;
   if (skillLower.includes('muscle')) return 9;
   if (skillLower.includes('handstand')) return 8;
+  if (skillLower.includes('front lever') || skillLower.includes('back lever')) return 7;
+  if (skillLower.includes('l-sit') || skillLower.includes('l sit')) return 6;
   if (skillLower.includes('pull')) return 3;
 
   const levelLower = (skillLevel || '').toLowerCase();
@@ -1430,6 +1433,7 @@ export function buildPersonalizedLevelWorkout(
   });
 
   // Phase 2 & 3: Level Exercises tailored to user biometrics, home/park equipment & injuries
+  const usedExerciseIds = new Set<string>();
   const exercises: PersonalizedLevelExercise[] = blueprint.exercises.map((tpl) => {
     let finalId = tpl.id;
     let finalName = tpl.name;
@@ -1439,34 +1443,48 @@ export function buildPersonalizedLevelWorkout(
     let finalInstruction = tpl.instruction;
     let adaptedFromOriginal: string | undefined;
 
-    // Home / No-Bar Adaptation
+    // Home / No-Bar Adaptation (deduplicated so multiple bar moves don't collapse into identical rows)
     if (tpl.requiresBarOrRings && !hasBar) {
       adaptedFromOriginal = tpl.name;
-      if (tpl.id === 'pull_up' || tpl.id === 'high_pullup' || tpl.id === 'one_arm_pullup') {
+      if ((tpl.id === 'pull_up' || tpl.id === 'high_pullup' || tpl.id === 'one_arm_pullup') && !usedExerciseIds.has('inverted_row')) {
         finalId = 'inverted_row';
         finalName = 'Doorframe / Table Bodyweight Row';
         finalImg = '/poses/inverted_row.jpg';
         finalVideo = '/videos/kai_inverted_row_loop.mp4';
         finalMuscles = 'Mid Back, Lats, Rear Delts (No-Bar Home Swap)';
         finalInstruction = 'Use a sturdy table edge or bedsheet doorframe anchor until bar access is available.';
-      } else if (tpl.id === 'dips' || tpl.id === 'muscle_up') {
+      } else if ((tpl.id === 'dips' || tpl.id === 'muscle_up') && !usedExerciseIds.has('push_up')) {
         finalId = 'push_up';
         finalName = 'Deep Protraction Push-Up (Home Dip Alt)';
         finalImg = '/poses/push_up.jpg';
         finalVideo = '/videos/kai_pushup_loop.mp4';
         finalMuscles = 'Chest, Triceps, Front Delts (Home Swap)';
-      } else {
+      } else if (!usedExerciseIds.has('pike_pushup') && (tpl.id === 'high_pullup' || tpl.id === 'one_arm_pullup')) {
+        finalId = 'pike_pushup';
+        finalName = 'Explosive Floor Pike Shoulder Drive (Home Alt)';
+        finalImg = '/poses/handstand.jpg';
+        finalVideo = '/videos/kai_pike_pushup_loop.mp4';
+        finalMuscles = 'Scapular Stability, Delts, Upper Back (Home Swap)';
+        finalInstruction = 'Explosive floor drive builds pulling/overhead scapular power when no bar is mounted.';
+      } else if (!usedExerciseIds.has('hollow_body')) {
         finalId = 'hollow_body';
         finalName = 'Hollow Body Straight-Arm Conditioning';
         finalImg = '/poses/hollow_body.jpg';
         finalVideo = '/videos/kai_hollow_body_loop.mp4';
         finalMuscles = 'Full Core, Straight-Arm Tension (Home Floor Alt)';
         finalInstruction = 'Floor core lever tension builder prepping your spine until bar/rings are mounted.';
+      } else {
+        finalId = 'knuckle_pushup';
+        finalName = 'Neutral-Wrist Knuckle Armor Conditioning';
+        finalImg = '/poses/knuckle_pushup.jpg';
+        finalVideo = '/videos/kai_knuckle_pushup_loop.mp4';
+        finalMuscles = 'Forearms, Wrists, Anterior Core (Home Swap)';
+        finalInstruction = 'Conditions forearm & wrist tensile armor for advanced pulling grip transfer.';
       }
     }
 
     // Wrist Injury Guard
-    if (hasWristInjury && tpl.wristIntensive && finalId === 'push_up') {
+    if (hasWristInjury && tpl.wristIntensive && finalId === 'push_up' && !usedExerciseIds.has('knuckle_pushup')) {
       adaptedFromOriginal = adaptedFromOriginal || tpl.name;
       finalId = 'knuckle_pushup';
       finalName = 'Neutral-Wrist Knuckle Push-Up';
@@ -1474,6 +1492,8 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_knuckle_pushup_loop.mp4';
       finalInstruction = 'Neutral wrist alignment removes hyperextension stress from injured wrists.';
     }
+
+    usedExerciseIds.add(finalId);
 
     const mult = tpl.isIsometric
       ? personalization.holdMultiplier

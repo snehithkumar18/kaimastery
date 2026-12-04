@@ -2074,7 +2074,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
             const isExDone = ex.sets.every((s) => s.completed);
 
             return (
-              <div key={ex.id} className="relative">
+              <div key={`${ex.id}-${exIdx}`} className="relative">
                 
                 {/* Timeline Circular Node on Left (#33) */}
                 <div
