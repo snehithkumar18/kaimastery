@@ -161,6 +161,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'bench_dips',
+    name: 'Bent-Knee Support Dips',
+    tag: 'Beginner Push Foundation',
+    muscles: 'Triceps Brachii, Anterior Deltoids, Lower Pectorals',
+    img: '/poses/bench_dips.jpg',
+    videoUrl: '/videos/kai_bench_dips_loop.mp4',
+    animClass: 'animate-exercise-dips',
+    sets: [
+      { set: 1, reps: 12, weight: 0, completed: false },
+      { set: 2, reps: 12, weight: 0, completed: false },
+      { set: 3, reps: 12, weight: 0, completed: false },
+    ],
+    instruction: 'Grip the bench edge beside your hips with knees bent ~90° and feet flat. Lower straight down keeping back close to the bench, then press to locked arms.',
+    alternatives: [
+      { id: 'incline_pushup', name: 'Elevated Incline Push-Up', tag: 'Easier', muscles: 'Chest, Triceps' },
+      { id: 'dips', name: 'Parallel Bar Dips (Strict 90°)', tag: 'Harder', muscles: 'Triceps, Lower Chest' },
+    ],
+    muscleTargets: [
+      { name: 'Triceps Brachii', pct: 92, icon: '💪' },
+      { name: 'Anterior Delts & Scapula', pct: 80, icon: '⚡' },
+      { name: 'Lower Pectorals', pct: 72, icon: '🛡️' },
+    ],
+  },
+  {
     id: 'dips',
     name: 'Parallel Bar Dips (Strict 90°)',
     tag: 'Home Workout',
@@ -236,6 +260,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'tuck_l_sit',
+    name: 'Tuck Floor L-Sit Hold',
+    tag: 'Beginner Compression Skill',
+    muscles: 'Abdominals, Hip Flexors, Triceps, Scapula Depressors',
+    img: '/poses/tuck_l_sit.jpg',
+    videoUrl: '/videos/kai_tuck_l_sit_loop.mp4',
+    animClass: 'animate-exercise-lsit',
+    sets: [
+      { set: 1, reps: 20, weight: 0, completed: false },
+      { set: 2, reps: 20, weight: 0, completed: false },
+      { set: 3, reps: 20, weight: 0, completed: false },
+    ],
+    instruction: 'Plant palms flat beside your hips, lock elbows straight, depress shoulders forcefully, and pull both bent knees tightly toward your chest off the floor.',
+    alternatives: [
+      { id: 'hollow_body', name: 'Hollow Body Compression Hold', tag: 'Easier', muscles: 'Core, Hip Flexors' },
+      { id: 'l_sit', name: 'Strict Floor L-Sit Hold', tag: 'Harder', muscles: 'Straight-Leg Compression' },
+    ],
+    muscleTargets: [
+      { name: 'Abdominals & Core Compression', pct: 92, icon: '🔥' },
+      { name: 'Hip Flexors', pct: 88, icon: '⚡' },
+      { name: 'Scapular Depressors & Triceps', pct: 84, icon: '💪' },
+    ],
+  },
+  {
     id: 'l_sit',
     name: 'Strict Floor L-Sit Hold',
     tag: 'Skill Milestone',
@@ -250,6 +298,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Plant palms flat beside hips. Lock elbows completely straight, violently depress shoulder blades downward, and lift straight legs 90 degrees parallel to the floor.',
     alternatives: [
+      { id: 'tuck_l_sit', name: 'Tuck Floor L-Sit Hold', tag: 'Easier', muscles: 'Core, Hip Flexors' },
       { id: 'hollow_body', name: 'Hollow Body Compression Hold', tag: 'Easier', muscles: 'Core, Hip Flexors' },
       { id: 'v_sit', name: 'V-Sit Compression Hold', tag: 'Harder', muscles: 'Triceps, Deep Compression' },
     ],
@@ -429,6 +478,31 @@ const INITIAL_EXERCISES: Exercise[] = [
       { name: 'Lower Trapezius & Rhomboids', pct: 95, icon: '⚙️' },
       { name: 'Latissimus Dorsi (Initial Pull)', pct: 85, icon: '🦅' },
       { name: 'Forearms & Grip', pct: 80, icon: '🥊' },
+    ],
+  },
+  {
+    id: 'negative_pullup',
+    name: 'Slow Eccentric Negative Pull-Up',
+    tag: 'Pull-Up Strength Bridge',
+    muscles: 'Latissimus Dorsi, Biceps Brachii, Brachioradialis, Core',
+    img: '/poses/negative_pullup.jpg',
+    videoUrl: '/videos/kai_negative_pullup_loop.mp4',
+    animClass: 'animate-exercise-pullup',
+    sets: [
+      { set: 1, reps: 5, weight: 0, completed: false },
+      { set: 2, reps: 5, weight: 0, completed: false },
+      { set: 3, reps: 5, weight: 0, completed: false },
+    ],
+    instruction: 'Start with chin above the bar, lock ribs down into a hollow body, and lower yourself as slowly and smoothly as possible without swinging.',
+    alternatives: [
+      { id: 'scapular_pullup', name: 'Scapular Pull-Up Shrugs', tag: 'Easier', muscles: 'Lower Traps, Rhomboids' },
+      { id: 'dead_hang', name: 'Active-to-Passive Dead Hang', tag: 'Easier', muscles: 'Grip, Scapular Health' },
+      { id: 'pull_up', name: 'Strict Bar Pull-Up', tag: 'Harder', muscles: 'Lats, Biceps' },
+    ],
+    muscleTargets: [
+      { name: 'Latissimus Dorsi (Eccentric)', pct: 95, icon: '🦅' },
+      { name: 'Biceps & Forearms', pct: 90, icon: '💪' },
+      { name: 'Scapular Control & Tendons', pct: 85, icon: '⚙️' },
     ],
   },
   {

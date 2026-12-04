@@ -1494,6 +1494,13 @@ export function buildPersonalizedLevelWorkout(
         finalVideo = '/videos/kai_inverted_row_loop.mp4';
         finalMuscles = 'Mid Back, Lats, Rear Delts (No-Bar Home Swap)';
         finalInstruction = 'Use a sturdy table edge or bedsheet doorframe anchor until bar access is available.';
+      } else if (tpl.id === 'dips' && !usedExerciseIds.has('bench_dips')) {
+        finalId = 'bench_dips';
+        finalName = 'Bent-Knee Support Dips (Home Alt)';
+        finalImg = '/poses/bench_dips.jpg';
+        finalVideo = '/videos/kai_bench_dips_loop.mp4';
+        finalMuscles = 'Triceps Brachii, Anterior Delts, Lower Chest (Home Swap)';
+        finalInstruction = 'Use a sturdy chair or bed edge beside your hips with knees bent ~90°, lower smoothly, and press to lockout.';
       } else if ((tpl.id === 'dips' || tpl.id === 'muscle_up') && !usedExerciseIds.has('push_up')) {
         finalId = 'push_up';
         finalName = 'Deep Protraction Push-Up (Home Dip Alt)';
@@ -1583,6 +1590,30 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_scapular_pullup_loop.mp4';
       finalMuscles = 'Lower Trapezius, Rhomboids, Lats (Beginner Pull Prep)';
       finalInstruction = 'Depress and retract shoulder blades downward from a hang, pause cleanly, and lower under control.';
+    } else if (
+      finalId === 'dips' &&
+      !usedExerciseIds.has('bench_dips') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'bench_dips';
+      finalName = 'Bent-Knee Support Dips';
+      finalImg = '/poses/bench_dips.jpg';
+      finalVideo = '/videos/kai_bench_dips_loop.mp4';
+      finalMuscles = 'Triceps Brachii, Anterior Delts, Lower Pectorals (Beginner Support)';
+      finalInstruction = 'Support body on a bench edge with knees bent ~90°, lower straight down, and press to locked arms.';
+    } else if (
+      finalId === 'l_sit' &&
+      !usedExerciseIds.has('tuck_l_sit') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'tuck_l_sit';
+      finalName = 'Tuck Floor L-Sit Hold';
+      finalImg = '/poses/tuck_l_sit.jpg';
+      finalVideo = '/videos/kai_tuck_l_sit_loop.mp4';
+      finalMuscles = 'Abdominals, Hip Flexors, Triceps, Scapula Depressors (Beginner Compression)';
+      finalInstruction = 'Plant palms flat beside hips, depress shoulders forcefully, and pull bent knees tightly toward your chest.';
     }
 
     usedExerciseIds.add(finalId);
