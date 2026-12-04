@@ -1545,6 +1545,18 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_incline_pushup_loop.mp4';
       finalMuscles = 'Chest, Triceps, Front Delts (Joint-Friendly Incline)';
       finalInstruction = 'Hands elevated on a box/bench reduces upper-body load while building crisp 45° elbow tuck.';
+    } else if (
+      finalId === 'knuckle_pushup' &&
+      !usedExerciseIds.has('knee_pushup') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'knee_pushup';
+      finalName = 'Strict Knee Push-Up';
+      finalImg = '/poses/knee_pushup.jpg';
+      finalVideo = '/videos/kai_knee_pushup_loop.mp4';
+      finalMuscles = 'Pectorals, Triceps, Core Plank Control (Beginner)';
+      finalInstruction = 'Kneel with straight hip-to-shoulder plank alignment, lower chest smoothly, and press to locked arms.';
     }
 
     usedExerciseIds.add(finalId);

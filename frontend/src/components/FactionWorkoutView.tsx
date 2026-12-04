@@ -126,6 +126,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Plant hands firmly on a waist-high box or bench. Hold a rigid 45° body line, lower chest smoothly to the edge with elbows tucked, and press to locked arms.',
     alternatives: [
+      { id: 'knee_pushup', name: 'Strict Knee Push-Up', tag: 'Easier', muscles: 'Chest, Triceps, Core' },
       { id: 'push_up', name: 'Strict Calisthenics Push-Up', tag: 'Harder', muscles: 'Chest, Triceps, Core' },
       { id: 'knuckle_pushup', name: 'Martial Knuckle Push-Up', tag: 'Progression', muscles: 'Wrists, Chest' },
     ],
@@ -133,6 +134,30 @@ const INITIAL_EXERCISES: Exercise[] = [
       { name: 'Lower & Mid Pectorals', pct: 82, icon: '🛡️' },
       { name: 'Triceps Brachii', pct: 72, icon: '💪' },
       { name: 'Core Plank Stability', pct: 60, icon: '🔥' },
+    ],
+  },
+  {
+    id: 'knee_pushup',
+    name: 'Strict Knee Push-Up',
+    tag: 'Beginner Foundation',
+    muscles: 'Pectorals, Triceps, Anterior Deltoids, Core',
+    img: '/poses/knee_pushup.jpg',
+    videoUrl: '/videos/kai_knee_pushup_loop.mp4',
+    animClass: 'animate-exercise-pushup',
+    sets: [
+      { set: 1, reps: 12, weight: 0, completed: false },
+      { set: 2, reps: 12, weight: 0, completed: false },
+      { set: 3, reps: 12, weight: 0, completed: false },
+    ],
+    instruction: 'Kneel with straight hip-to-shoulder plank alignment, lower chest smoothly to floor height with 45° elbow tuck, and drive back up to locked arms.',
+    alternatives: [
+      { id: 'incline_pushup', name: 'Elevated Incline Push-Up', tag: 'Easier', muscles: 'Chest, Triceps' },
+      { id: 'push_up', name: 'Strict Calisthenics Push-Up', tag: 'Harder', muscles: 'Full-Body Push' },
+    ],
+    muscleTargets: [
+      { name: 'Pectorals (Chest)', pct: 84, icon: '🛡️' },
+      { name: 'Triceps Brachii', pct: 74, icon: '💪' },
+      { name: 'Core Plank Control', pct: 58, icon: '🔥' },
     ],
   },
   {
