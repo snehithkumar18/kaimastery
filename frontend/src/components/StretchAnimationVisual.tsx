@@ -21,7 +21,8 @@ const STRETCH_COLOR_MAP: Record<StretchAnimationType, { accent: string; badge: s
 };
 
 const STRETCH_VIDEO_MAP: Partial<Record<StretchAnimationType, string>> = {
-  wrist_circles: '/videos/kai_stretch_wrist_loop.mp4'
+  wrist_circles: '/videos/kai_stretch_wrist_loop.mp4',
+  chest_opener: '/videos/kai_stretch_chest_loop.mp4'
 };
 
 export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
