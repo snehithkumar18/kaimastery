@@ -258,6 +258,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'pistol_squat',
+    name: 'Single-Leg Pistol Squat',
+    tag: 'Lower-Body Mastery',
+    muscles: 'Quadriceps, Glutes, Ankle Mobility, Core Stability',
+    img: '/poses/pistol_squat.jpg',
+    videoUrl: '/videos/kai_pistol_squat_loop.mp4',
+    animClass: 'animate-exercise-squat',
+    sets: [
+      { set: 1, reps: 6, weight: 0, completed: false },
+      { set: 2, reps: 6, weight: 0, completed: false },
+      { set: 3, reps: 6, weight: 0, completed: false },
+    ],
+    instruction: 'Extend free leg straight ahead parallel to the floor, arms counterbalancing forward. Lower steadily on one leg keeping heel rooted, pause cleanly at bottom, and drive upright.',
+    alternatives: [
+      { id: 'hollow_body', name: 'Hollow Body Compression Hold', tag: 'Easier', muscles: 'Core Hip Flexion' },
+      { id: 'l_sit', name: 'Strict Floor L-Sit Hold', tag: 'Progression', muscles: 'Hip Flexor Compression' },
+    ],
+    muscleTargets: [
+      { name: 'Quadriceps & Vastus Medialis', pct: 95, icon: '🦵' },
+      { name: 'Glutes & Single-Leg Balance', pct: 88, icon: '🛡️' },
+      { name: 'Ankle Dorsiflexion & Hip Flexor', pct: 82, icon: '🔥' },
+    ],
+  },
+  {
     id: 'handstand',
     name: 'Freestanding Handstand Hold',
     tag: 'Skill Milestone',

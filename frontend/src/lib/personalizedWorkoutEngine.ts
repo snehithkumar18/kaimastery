@@ -631,6 +631,19 @@ export const ALL_17_LEVEL_WORKOUTS: LevelWorkoutBlueprint[] = [
         img: '/poses/elbow_lever.jpg',
         videoUrl: '/videos/kai_elbow_lever_loop.mp4',
         instruction: 'Reinforces 180° straight horizontal awareness.'
+      },
+      {
+        id: 'pistol_squat',
+        name: 'Single-Leg Pistol Squat',
+        role: 'Tendon & Core Armor',
+        defaultSets: 3,
+        defaultReps: 6,
+        isIsometric: false,
+        defaultRestSec: 75,
+        muscles: 'Quadriceps, Glutes, Ankle Mobility, Core Stability',
+        img: '/poses/pistol_squat.jpg',
+        videoUrl: '/videos/kai_pistol_squat_loop.mp4',
+        instruction: 'Extend free leg straight forward, descend under control keeping heel rooted, drive straight back up.'
       }
     ]
   },
