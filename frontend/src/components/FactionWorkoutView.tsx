@@ -600,6 +600,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     tag: 'Core Armor',
     muscles: 'Transverse Abdominis, Hip Flexors',
     img: '/poses/hollow_body.jpg',
+    videoUrl: '/videos/kai_hollow_body_loop.mp4',
     animClass: 'animate-exercise-lsit',
     sets: [
       { set: 1, reps: 45, weight: 0, completed: false },
