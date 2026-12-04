@@ -457,6 +457,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'front_lever',
+    name: 'Full Front Lever Hold',
+    tag: 'Elite Milestone',
+    muscles: 'Latissimus Dorsi, Core Compression, Rear Delts, Teres Major',
+    img: '/poses/front_lever.jpg',
+    videoUrl: '/videos/kai_front_lever_loop.mp4',
+    animClass: 'animate-exercise-frontlever',
+    sets: [
+      { set: 1, reps: 15, weight: 0, completed: false },
+      { set: 2, reps: 15, weight: 0, completed: false },
+      { set: 3, reps: 15, weight: 0, completed: false },
+    ],
+    instruction: 'Depress straight arms forcefully downward into hips while engaging posterior pelvic tilt and holding a straight 180° horizontal line parallel to the ground.',
+    alternatives: [
+      { id: 'back_lever', name: 'Full Back Lever Hold', tag: 'Easier', muscles: 'Lower Back, Bicep Tendons' },
+      { id: 'human_flag', name: 'The Human Flag Hold', tag: 'Progression', muscles: 'Obliques, Lats' },
+    ],
+    muscleTargets: [
+      { name: 'Latissimus Dorsi & Teres Major', pct: 98, icon: '🦅' },
+      { name: 'Abdominal Anti-Extension', pct: 92, icon: '🔥' },
+      { name: 'Rear Deltoids & Scapula', pct: 88, icon: '⚡' },
+    ],
+  },
+  {
     id: 'straddle_planche',
     name: 'Straddle Planche Hold',
     tag: 'Elite Milestone',

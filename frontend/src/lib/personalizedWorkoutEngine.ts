@@ -844,6 +844,20 @@ export const ALL_17_LEVEL_WORKOUTS: LevelWorkoutBlueprint[] = [
         instruction: 'Bottom arm pushes aggressively through locked shoulder while top arm pulls downward. Stack hips square.'
       },
       {
+        id: 'front_lever',
+        name: 'Full Front Lever Hold',
+        role: 'Primary Skill',
+        requiresBarOrRings: true,
+        defaultSets: 4,
+        defaultReps: 15,
+        isIsometric: true,
+        defaultRestSec: 120,
+        muscles: 'Latissimus Dorsi, Core, Teres Major, Rear Delts',
+        img: '/poses/front_lever.jpg',
+        videoUrl: '/videos/kai_front_lever_loop.mp4',
+        instruction: 'Pull straight locked arms downward depressing bar into hips until entire body holds crisp 180° horizontal parallel to the floor.'
+      },
+      {
         id: 'handstand',
         name: 'Freestanding Handstand Hold',
         role: 'Progression Builder',
@@ -902,6 +916,20 @@ export const ALL_17_LEVEL_WORKOUTS: LevelWorkoutBlueprint[] = [
         img: '/poses/straddle_planche.jpg',
         videoUrl: '/videos/kai_straddle_planche_loop.mp4',
         instruction: 'Elbows locked 100% straight, protract scapulae maximally, lean shoulders ahead of hands with wide straddle float.'
+      },
+      {
+        id: 'front_lever',
+        name: 'Full Front Lever Hold',
+        role: 'Antagonist Balance',
+        requiresBarOrRings: true,
+        defaultSets: 4,
+        defaultReps: 15,
+        isIsometric: true,
+        defaultRestSec: 120,
+        muscles: 'Latissimus Dorsi, Core Compression, Rear Delts',
+        img: '/poses/front_lever.jpg',
+        videoUrl: '/videos/kai_front_lever_loop.mp4',
+        instruction: 'Balance horizontal pushing torque with locked straight-arm Front Lever suspension.'
       },
       {
         id: 'hspu',
