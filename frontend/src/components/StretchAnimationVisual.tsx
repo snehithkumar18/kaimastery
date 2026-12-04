@@ -27,7 +27,8 @@ const STRETCH_VIDEO_MAP: Partial<Record<StretchAnimationType, string>> = {
   lat_hang_stretch: '/videos/kai_stretch_lat_loop.mp4',
   pike_hamstring: '/videos/kai_stretch_pike_loop.mp4',
   bicep_wall_stretch: '/videos/kai_stretch_bicep_loop.mp4',
-  shoulder_dislocate: '/videos/kai_stretch_shoulder_arc_loop.mp4'
+  shoulder_dislocate: '/videos/kai_stretch_shoulder_arc_loop.mp4',
+  side_bend_reach: '/videos/kai_stretch_oblique_loop.mp4'
 };
 
 export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
