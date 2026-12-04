@@ -20,6 +20,10 @@ const STRETCH_COLOR_MAP: Record<StretchAnimationType, { accent: string; badge: s
   finger_tendon_prep: { accent: '#DC2626', badge: 'Digital Pulley Armor', jointAngle: 'Active Tendon Flare' }
 };
 
+const STRETCH_VIDEO_MAP: Partial<Record<StretchAnimationType, string>> = {
+  wrist_circles: '/videos/kai_stretch_wrist_loop.mp4'
+};
+
 export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
   animationType,
   gender = 'Male',
@@ -30,6 +34,7 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
   const shoulderW = isFemale ? 14 : 18;
   const hipW = isFemale ? 14 : 12;
   const meta = STRETCH_COLOR_MAP[animationType];
+  const videoUrl = STRETCH_VIDEO_MAP[animationType];
 
   const renderAnimatedFigure = () => {
     switch (animationType) {
@@ -259,7 +264,18 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
       </div>
 
       <div className="flex-1 flex items-center justify-center min-h-0">
-        {renderAnimatedFigure()}
+        {videoUrl ? (
+          <video
+            src={videoUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="max-h-full max-w-full object-contain rounded-xl"
+          />
+        ) : (
+          renderAnimatedFigure()
+        )}
       </div>
 
       {!compact && (
