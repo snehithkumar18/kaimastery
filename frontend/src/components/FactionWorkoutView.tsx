@@ -99,6 +99,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Lower under control for 3 seconds. Elbows tucked at 45 degrees, body aligned like an iron arrow.',
     alternatives: [
+      { id: 'incline_pushup', name: 'Elevated Incline Push-Up', tag: 'Easier', muscles: 'Chest, Arms, Core' },
       { id: 'knee_pushup', name: 'Knee Push-Up Base', tag: 'Easier', muscles: 'Chest, Arms' },
       { id: 'diamond_pushup', name: 'Diamond Push-Up Tricep Focus', tag: 'Harder', muscles: 'Triceps, Inner Chest' },
       { id: 'decline_pushup', name: 'Feet-Elevated Decline Push-Up', tag: 'Progression', muscles: 'Upper Chest, Deltoids' },
@@ -108,6 +109,30 @@ const INITIAL_EXERCISES: Exercise[] = [
       { name: 'Triceps Brachii', pct: 75, icon: '💪' },
       { name: 'Anterior Deltoids', pct: 60, icon: '⚡' },
       { name: 'Core Plank Wall', pct: 50, icon: '🔥' },
+    ],
+  },
+  {
+    id: 'incline_pushup',
+    name: 'Elevated Incline Push-Up',
+    tag: 'Beginner Foundation',
+    muscles: 'Pectorals, Triceps, Anterior Deltoids, Core',
+    img: '/poses/incline_pushup.jpg',
+    videoUrl: '/videos/kai_incline_pushup_loop.mp4',
+    animClass: 'animate-exercise-pushup',
+    sets: [
+      { set: 1, reps: 12, weight: 0, completed: false },
+      { set: 2, reps: 12, weight: 0, completed: false },
+      { set: 3, reps: 12, weight: 0, completed: false },
+    ],
+    instruction: 'Plant hands firmly on a waist-high box or bench. Hold a rigid 45° body line, lower chest smoothly to the edge with elbows tucked, and press to locked arms.',
+    alternatives: [
+      { id: 'push_up', name: 'Strict Calisthenics Push-Up', tag: 'Harder', muscles: 'Chest, Triceps, Core' },
+      { id: 'knuckle_pushup', name: 'Martial Knuckle Push-Up', tag: 'Progression', muscles: 'Wrists, Chest' },
+    ],
+    muscleTargets: [
+      { name: 'Lower & Mid Pectorals', pct: 82, icon: '🛡️' },
+      { name: 'Triceps Brachii', pct: 72, icon: '💪' },
+      { name: 'Core Plank Stability', pct: 60, icon: '🔥' },
     ],
   },
   {

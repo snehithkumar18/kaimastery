@@ -1532,6 +1532,19 @@ export function buildPersonalizedLevelWorkout(
       finalImg = '/poses/knuckle_pushup.jpg';
       finalVideo = '/videos/kai_knuckle_pushup_loop.mp4';
       finalInstruction = 'Neutral wrist alignment removes hyperextension stress from injured wrists.';
+    } else if (
+      finalId === 'push_up' &&
+      !usedExerciseIds.has('incline_pushup') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      // Beginner / Heavy-Leverage / 45+ Regression Guard
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'incline_pushup';
+      finalName = 'Elevated Incline Push-Up';
+      finalImg = '/poses/incline_pushup.jpg';
+      finalVideo = '/videos/kai_incline_pushup_loop.mp4';
+      finalMuscles = 'Chest, Triceps, Front Delts (Joint-Friendly Incline)';
+      finalInstruction = 'Hands elevated on a box/bench reduces upper-body load while building crisp 45° elbow tuck.';
     }
 
     usedExerciseIds.add(finalId);
