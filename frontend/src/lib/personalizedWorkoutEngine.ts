@@ -1557,6 +1557,19 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_knee_pushup_loop.mp4';
       finalMuscles = 'Pectorals, Triceps, Core Plank Control (Beginner)';
       finalInstruction = 'Kneel with straight hip-to-shoulder plank alignment, lower chest smoothly, and press to locked arms.';
+    } else if (
+      hasBar &&
+      finalId === 'pull_up' &&
+      !usedExerciseIds.has('dead_hang') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'dead_hang';
+      finalName = 'Active-to-Passive Dead Hang';
+      finalImg = '/poses/dead_hang.jpg';
+      finalVideo = '/videos/kai_dead_hang_loop.mp4';
+      finalMuscles = 'Forearms & Grip, Scapular Stabilizers, Lats (Beginner Bar Foundation)';
+      finalInstruction = 'Grip the bar cleanly at shoulder width, depress shoulders slightly, and hold steady without swinging.';
     }
 
     usedExerciseIds.add(finalId);
