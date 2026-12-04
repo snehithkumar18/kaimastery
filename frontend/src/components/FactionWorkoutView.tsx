@@ -396,6 +396,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Grip the overhead bar cleanly at shoulder width, engage scapulae and core lightly, and hold steady without swinging.',
     alternatives: [
+      { id: 'scapular_pullup', name: 'Scapular Pull-Up Shrugs', tag: 'Progression', muscles: 'Lower Traps, Scapular Depression' },
       { id: 'inverted_row', name: 'Horizontal Inverted Row', tag: 'Progression', muscles: 'Mid Back, Lats' },
       { id: 'pull_up', name: 'Strict Bar Pull-Up', tag: 'Harder', muscles: 'Lats, Biceps' },
     ],
@@ -403,6 +404,31 @@ const INITIAL_EXERCISES: Exercise[] = [
       { name: 'Forearms & Crush Grip', pct: 95, icon: '🥊' },
       { name: 'Scapular Stabilizers & Shoulder Health', pct: 88, icon: '⚙️' },
       { name: 'Latissimus Dorsi & Core Tension', pct: 75, icon: '🦅' },
+    ],
+  },
+  {
+    id: 'scapular_pullup',
+    name: 'Scapular Pull-Up Shrugs',
+    tag: 'Beginner Pull Foundation',
+    muscles: 'Lower Trapezius, Rhomboids, Latissimus Dorsi, Forearms',
+    img: '/poses/scapular_pullup.jpg',
+    videoUrl: '/videos/kai_scapular_pullup_loop.mp4',
+    animClass: 'animate-exercise-pullup',
+    sets: [
+      { set: 1, reps: 10, weight: 0, completed: false },
+      { set: 2, reps: 10, weight: 0, completed: false },
+      { set: 3, reps: 10, weight: 0, completed: false },
+    ],
+    instruction: 'Hang with straight arms, depress and retract your shoulder blades downward to lift your chest cleanly, pause, and lower under control.',
+    alternatives: [
+      { id: 'dead_hang', name: 'Active-to-Passive Dead Hang', tag: 'Easier', muscles: 'Grip, Scapular Health' },
+      { id: 'inverted_row', name: 'Horizontal Inverted Row', tag: 'Progression', muscles: 'Mid Back, Lats' },
+      { id: 'pull_up', name: 'Strict Bar Pull-Up', tag: 'Harder', muscles: 'Lats, Biceps' },
+    ],
+    muscleTargets: [
+      { name: 'Lower Trapezius & Rhomboids', pct: 95, icon: '⚙️' },
+      { name: 'Latissimus Dorsi (Initial Pull)', pct: 85, icon: '🦅' },
+      { name: 'Forearms & Grip', pct: 80, icon: '🥊' },
     ],
   },
   {
@@ -421,6 +447,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     instruction: 'Full dead hang lockout to chin clearing the bar. Drive elbows into pockets with zero kipping.',
     alternatives: [
       { id: 'dead_hang', name: 'Active-to-Passive Dead Hang', tag: 'Easier', muscles: 'Grip, Scapular Health' },
+      { id: 'scapular_pullup', name: 'Scapular Pull-Up Shrugs', tag: 'Easier', muscles: 'Lower Traps, Rhomboids' },
       { id: 'band_pullup', name: 'Resistance Band Assisted Pull-Up', tag: 'Easier', muscles: 'Lats, Biceps' },
       { id: 'negative_pullup', name: 'Slow Eccentric Negative Pull-Up', tag: 'Progression', muscles: 'Tendon Strength' },
       { id: 'chest_to_bar', name: 'Explosive Chest-to-Bar Pull-Up', tag: 'Harder', muscles: 'Explosive Pull' },

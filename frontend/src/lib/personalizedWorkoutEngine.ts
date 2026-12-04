@@ -1570,6 +1570,19 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_dead_hang_loop.mp4';
       finalMuscles = 'Forearms & Grip, Scapular Stabilizers, Lats (Beginner Bar Foundation)';
       finalInstruction = 'Grip the bar cleanly at shoulder width, depress shoulders slightly, and hold steady without swinging.';
+    } else if (
+      hasBar &&
+      finalId === 'high_pullup' &&
+      !usedExerciseIds.has('scapular_pullup') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'scapular_pullup';
+      finalName = 'Scapular Pull-Up Shrugs';
+      finalImg = '/poses/scapular_pullup.jpg';
+      finalVideo = '/videos/kai_scapular_pullup_loop.mp4';
+      finalMuscles = 'Lower Trapezius, Rhomboids, Lats (Beginner Pull Prep)';
+      finalInstruction = 'Depress and retract shoulder blades downward from a hang, pause cleanly, and lower under control.';
     }
 
     usedExerciseIds.add(finalId);
