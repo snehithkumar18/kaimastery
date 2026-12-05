@@ -1032,25 +1032,14 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     )}
                   </div>
 
-                  {/* Kai Toughest Exercise Pose Image or Video Loop - ALWAYS VISIBLE */}
+                  {/* Kai Toughest Exercise Pose Image - Lightweight for Grid */}
                   <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10 overflow-hidden">
-                    {skill.videoUrl ? (
-                      <video
-                        src={skill.videoUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="max-h-full max-w-full object-contain relative z-10 rounded-lg pointer-events-none"
-                      />
-                    ) : (
-                      <img
-                        src={skill.img}
-                        alt={`Kai performing ${skill.name}`}
-                        className="max-h-full max-w-full object-contain relative z-10"
-                        loading="lazy"
-                      />
-                    )}
+                    <img
+                      src={skill.img}
+                      alt={`Kai performing ${skill.name}`}
+                      className="max-h-full max-w-full object-contain relative z-10"
+                      loading="lazy"
+                    />
 
                     {/* Subtle Lock Indicator Overlay for Level 5+ */}
                     {isLocked && (
@@ -1283,13 +1272,10 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                 {previewSession.exercises.map((ex, idx) => (
                   <div key={`${ex.id}-${idx}`} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
                     <div className="w-20 h-16 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
-                      <video
-                        src={ex.videoUrl}
-                        poster={ex.img}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
+                      <img
+                        src={ex.img}
+                        alt={ex.name}
+                        loading="lazy"
                         className="w-full h-full object-contain"
                       />
                     </div>

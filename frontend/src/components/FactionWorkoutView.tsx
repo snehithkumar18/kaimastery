@@ -2827,26 +2827,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   <div className="flex items-start justify-between gap-3 mb-2.5">
                     <div className="flex items-center gap-3">
                       <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1 shadow-xs shrink-0 group-hover:scale-105 transition-transform overflow-hidden relative">
-                        {ex.videoUrl ? (
-                          <video
-                            src={ex.videoUrl}
-                            poster={ex.img}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            className="max-h-full max-w-full object-contain rounded-xl"
-                          />
-                        ) : (
-                          <img
-                            src={ex.loopGif || ex.img}
-                            alt={ex.name}
-                            className="max-h-full max-w-full object-contain filter drop-shadow-xs group-hover:scale-110 transition-transform"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = ex.img;
-                            }}
-                          />
-                        )}
+                        <img
+                          src={ex.img}
+                          alt={ex.name}
+                          loading="lazy"
+                          className="max-h-full max-w-full object-contain filter drop-shadow-xs group-hover:scale-110 transition-transform"
+                        />
                       </div>
 
                       <div>
