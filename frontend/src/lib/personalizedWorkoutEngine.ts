@@ -1677,6 +1677,18 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_skin_the_cat_loop.mp4';
       finalMuscles = 'Shoulders, Distal Bicep Tendons, Lats (Lever Mobility Prep)';
       finalInstruction = 'Tuck knees to chest and rotate smoothly into a controlled German hang stretch with straight arms.';
+    } else if (
+      finalId === 'hspu' &&
+      !usedExerciseIds.has('wall_hspu') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'wall_hspu';
+      finalName = 'Chest-to-Wall Handstand Push-Up';
+      finalImg = '/poses/wall_hspu.jpg';
+      finalVideo = '/videos/kai_wall_hspu_loop.mp4';
+      finalMuscles = 'Anterior Deltoids, Triceps, Upper Trapezius (Wall-Supported Press)';
+      finalInstruction = 'Facing the wall in a hollow stack, lower into a tripod path with vertical forearms and press to lockout.';
     }
 
     usedExerciseIds.add(finalId);

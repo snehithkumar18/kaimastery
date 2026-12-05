@@ -782,6 +782,32 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'wall_hspu',
+    name: 'Chest-to-Wall Handstand Push-Up',
+    tag: 'Vertical Press Progression',
+    muscles: 'Anterior Deltoids, Triceps, Upper Trapezius, Hollow Core',
+    img: '/poses/wall_hspu.jpg',
+    videoUrl: '/videos/kai_wall_hspu_loop.mp4',
+    loopGif: '/poses/kai_wall_hspu_loop.gif',
+    animClass: 'animate-exercise-handstand',
+    sets: [
+      { set: 1, reps: 6, weight: 0, completed: false },
+      { set: 2, reps: 6, weight: 0, completed: false },
+      { set: 3, reps: 6, weight: 0, completed: false },
+    ],
+    instruction: 'Facing the wall in a strict hollow chest-to-wall handstand, lower your head forward into a tripod path with vertical forearms, touch lightly, and press to full shoulder lockout.',
+    alternatives: [
+      { id: 'wall_handstand', name: 'Chest-to-Wall Handstand Alignment', tag: 'Easier', muscles: 'Vertical Line, Shoulders' },
+      { id: 'pike_pushup', name: 'Elevated Pike Push-Up', tag: 'Easier', muscles: 'Shoulders, Triceps' },
+      { id: 'hspu', name: 'Freestanding Handstand Push-Up', tag: 'Harder', muscles: 'Delts, Triceps, Balance' },
+    ],
+    muscleTargets: [
+      { name: 'Anterior Deltoids', pct: 95, icon: '⚡' },
+      { name: 'Triceps Extension', pct: 92, icon: '💪' },
+      { name: 'Upper Trapezius & Core', pct: 86, icon: '🦅' },
+    ],
+  },
+  {
     id: 'hspu',
     name: 'Freestanding Handstand Push-Up',
     tag: 'Elite Milestone',
@@ -796,6 +822,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Zero wall support. Lower under full control into tripod alignment until head lightly taps the floor, then press vertically through the palms to full lockout.',
     alternatives: [
+      { id: 'wall_hspu', name: 'Chest-to-Wall Handstand Push-Up', tag: 'Easier', muscles: 'Delts, Triceps, Wall Line' },
       { id: 'pike_pushup', name: 'Elevated Pike Push-Up', tag: 'Progression', muscles: 'Front Shoulders, Triceps' },
       { id: 'floor_pike', name: 'Flat Floor Pike Push-Up', tag: 'Easier', muscles: 'Front Shoulders' },
     ],
