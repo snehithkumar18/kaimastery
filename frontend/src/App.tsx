@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import type { User } from './types';
-import { getMeApi } from './api';
+import { getMeApi, syncLocalLeadsApi } from './api';
 import { hasClerk, ClerkListener } from './components/ClerkAuthComponents';
 
 // React Lazy Loading for rapid initial bundle download and optimized code splitting
@@ -65,6 +65,10 @@ export function App() {
       ? 'intro' 
       : (typeof window !== 'undefined' && (window.location.search.includes('onboarding') || Boolean(requestedLevel)) ? 'onboarding' : (typeof window !== 'undefined' && (window.location.search.includes('auth') || window.location.search.includes('login')) ? 'auth' : 'intro'))
   );
+
+  useEffect(() => {
+    syncLocalLeadsApi();
+  }, []);
 
   useEffect(() => {
     if (!isAppExplicitlyRequested && !isIntroRequested) return;

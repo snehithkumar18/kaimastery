@@ -51,6 +51,48 @@ export default async function handler(req, res) {
       escapeCsv(lead.source)
     ].join(',');
 
+    // 0. Save directly to Turso Cloud (LibSQL HTTP pipeline) if configured
+    let syncedToTurso = false;
+    const tursoUrl = process.env.TURSO_DATABASE_URL;
+    const tursoToken = process.env.TURSO_AUTH_TOKEN;
+    if (tursoUrl && tursoToken) {
+      try {
+        const httpUrl = tursoUrl.replace(/^libsql:\/\//i, 'https://').replace(/\/$/, '') + '/v2/pipeline';
+        const tursoRes = await fetch(httpUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${tursoToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            requests: [
+              {
+                type: 'execute',
+                stmt: {
+                  sql: `INSERT INTO leads (name, email, country_code, contact_number, source, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?)`,
+                  args: [
+                    { type: 'text', value: lead.name },
+                    { type: 'text', value: lead.email },
+                    { type: 'text', value: lead.countryCode },
+                    { type: 'text', value: lead.contactNumber },
+                    { type: 'text', value: lead.source },
+                    { type: 'text', value: lead.createdAt }
+                  ]
+                }
+              },
+              { type: 'close' }
+            ]
+          })
+        });
+        if (tursoRes.ok) {
+          syncedToTurso = true;
+        }
+      } catch (tursoErr) {
+        console.warn('Turso lead sync error:', tursoErr);
+      }
+    }
+
     // 1. Live Google Sheets Webhook Delivery (Real-time Sheet row)
     const GOOGLE_SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzz5x8U8keee9wx-jmMi2aVcFPsVe15xHpcBVGVN1OyyvWwBjp1QfEcdFFntsKtm6YJ/exec';
     const webhookUrl = process.env.LEADS_WEBHOOK_URL || GOOGLE_SHEETS_WEBHOOK;
@@ -123,6 +165,7 @@ export default async function handler(req, res) {
     return res.status(201).json({
       success: true,
       message: 'Full guide will be sent to you via email soon. Catch our upcoming updates below.',
+      syncedToTurso,
       syncedToGoogleSheet,
       syncedToGithub,
       lead

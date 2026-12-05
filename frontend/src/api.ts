@@ -352,6 +352,52 @@ export const captureLeadApi = async (payload: {
   return { success: true, message: 'Details received! Access granted.', leadId: Date.now() };
 };
 
+export const syncLocalLeadsApi = async (): Promise<void> => {
+  try {
+    const raw = localStorage.getItem('kai_local_leads');
+    if (!raw) return;
+    const pending: Array<{
+      name: string;
+      email: string;
+      countryCode: string;
+      contactNumber: string;
+      source?: string;
+      timestamp?: string;
+    }> = JSON.parse(raw);
+    if (!Array.isArray(pending) || pending.length === 0) return;
+
+    const remaining: typeof pending = [];
+    for (const lead of pending) {
+      try {
+        const res = await fetch(`${API_BASE}/leads/capture`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: lead.name,
+            email: lead.email,
+            countryCode: lead.countryCode || '+91',
+            contactNumber: lead.contactNumber,
+            source: lead.source || 'instagram',
+          }),
+        });
+        if (!res.ok) {
+          remaining.push(lead);
+        }
+      } catch {
+        remaining.push(lead);
+      }
+    }
+
+    if (remaining.length === 0) {
+      localStorage.removeItem('kai_local_leads');
+    } else {
+      localStorage.setItem('kai_local_leads', JSON.stringify(remaining));
+    }
+  } catch {
+    // Ignore storage parse errors
+  }
+};
+
 export const clerkSyncApi = async (payload: {
   clerkId: string;
   email: string;
