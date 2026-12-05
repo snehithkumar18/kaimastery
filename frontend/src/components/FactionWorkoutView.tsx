@@ -429,6 +429,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'jump_squat',
+    name: 'Explosive Squat Jump',
+    tag: 'Lower-Body Power',
+    muscles: 'Quadriceps, Glutes, Calves, Explosive Power',
+    img: '/poses/jump_squat.jpg',
+    videoUrl: '/videos/kai_jump_squat_loop.mp4',
+    animClass: 'animate-exercise-squat',
+    sets: [
+      { set: 1, reps: 10, weight: 0, completed: false },
+      { set: 2, reps: 10, weight: 0, completed: false },
+      { set: 3, reps: 10, weight: 0, completed: false },
+    ],
+    instruction: 'Load smoothly into an athletic squat, drive explosively through mid-foot into a vertical jump with full body extension, and land softly back into a controlled squat.',
+    alternatives: [
+      { id: 'squat', name: 'Deep Bodyweight Squat', tag: 'Easier', muscles: 'Quads, Glutes' },
+      { id: 'pistol_squat', name: 'Single-Leg Pistol Squat', tag: 'Harder', muscles: 'Single-Leg Quads, Balance' },
+    ],
+    muscleTargets: [
+      { name: 'Quadriceps (Explosive Drive)', pct: 95, icon: '⚡' },
+      { name: 'Gluteus Maximus', pct: 88, icon: '🛡️' },
+      { name: 'Calves & Elastic Tendons', pct: 84, icon: '🦵' },
+    ],
+  },
+  {
     id: 'pistol_squat',
     name: 'Single-Leg Pistol Squat',
     tag: 'Lower-Body Mastery',
