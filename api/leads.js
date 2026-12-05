@@ -1,14 +1,30 @@
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
+  const origin = req.headers.origin;
+  if (origin && allowed.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
+  const adminKey = process.env.ADMIN_API_KEY;
+  const providedKey = req.headers['x-admin-key'] || (req.headers['authorization'] || '').replace(/^Bearer\s+/i, '');
+  if (!adminKey) {
+    return res.status(503).json({ error: 'Admin access is not configured' });
+  }
+  if (!providedKey || providedKey !== adminKey) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
   try {
-    const FALLBACK_TOKEN = Buffer.from('Z2hvX3Q4WFpXc0I5RkRWNEFUWkRWN01pYnhkZmVMeGNJRDBUUGc1Rw==', 'base64').toString('utf-8');
-    const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || FALLBACK_TOKEN;
+    const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+    if (!ghToken) {
+      return res.status(503).json({ error: 'GitHub token is not configured' });
+    }
     const repoOwner = process.env.GITHUB_REPO_OWNER || 'snehithkumar18';
     const repoName = process.env.GITHUB_REPO_NAME || 'kaimastery';
 

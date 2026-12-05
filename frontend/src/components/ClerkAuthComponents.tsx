@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { useUser, useClerk, SignInButton } from '@clerk/react';
+import { useUser, useClerk, useAuth, SignInButton } from '@clerk/react';
 import { clerkSyncApi } from '../api';
 import type { User } from '../types';
 
@@ -15,6 +15,7 @@ interface ClerkListenerProps {
 
 export const ClerkListener: React.FC<ClerkListenerProps> = ({ hasUser, onAuthSuccess }) => {
   const { isLoaded, isSignedIn, user } = useUser();
+  const { getToken } = useAuth();
   const isSyncing = useRef(false);
 
   useEffect(() => {
@@ -24,12 +25,16 @@ export const ClerkListener: React.FC<ClerkListenerProps> = ({ hasUser, onAuthSuc
       const name = user.fullName || user.firstName || 'Athlete';
       const avatarUrl = user.imageUrl || '';
 
-      clerkSyncApi({
-        clerkId: user.id,
-        email,
-        name,
-        avatarUrl
-      })
+      getToken()
+        .then((clerkToken) =>
+          clerkSyncApi({
+            clerkId: user.id,
+            email,
+            name,
+            avatarUrl,
+            clerkToken: clerkToken || undefined
+          })
+        )
         .then((res) => {
           onAuthSuccess(res.user, res.token);
         })
@@ -38,7 +43,7 @@ export const ClerkListener: React.FC<ClerkListenerProps> = ({ hasUser, onAuthSuc
           isSyncing.current = false;
         });
     }
-  }, [isLoaded, isSignedIn, user, hasUser, onAuthSuccess]);
+  }, [isLoaded, isSignedIn, user, hasUser, onAuthSuccess, getToken]);
 
   return null;
 };

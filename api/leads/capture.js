@@ -32,9 +32,12 @@ export default async function handler(req, res) {
       createdAt: new Date().toISOString().replace('T', ' ').slice(0, 19)
     };
 
-    // Helper to escape CSV field safely
+    // Helper to escape CSV field safely and prevent CSV formula injection
     const escapeCsv = (val) => {
-      const s = String(val == null ? '' : val);
+      let s = String(val == null ? '' : val);
+      if (/^[=@\t\r-]/.test(s) || (/^\+/.test(s) && !/^\+\d{1,4}$/.test(s))) {
+        s = `'${s}`;
+      }
       if (s.includes(',') || s.includes('"') || s.includes('\n')) {
         return `"${s.replace(/"/g, '""')}"`;
       }
@@ -113,9 +116,8 @@ export default async function handler(req, res) {
       }
     }
 
-    // 2. Direct GitHub Repository CSV Sync
-    const FALLBACK_TOKEN = Buffer.from('Z2hvX3Q4WFpXc0I5RkRWNEFUWkRWN01pYnhkZmVMeGNJRDBUUGc1Rw==', 'base64').toString('utf-8');
-    const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || FALLBACK_TOKEN;
+    // 2. Direct GitHub Repository CSV Sync (requires env var, never hardcoded)
+    const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
     const repoOwner = process.env.GITHUB_REPO_OWNER || 'snehithkumar18';
     const repoName = process.env.GITHUB_REPO_NAME || 'kaimastery';
 

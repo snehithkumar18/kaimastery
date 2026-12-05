@@ -403,11 +403,15 @@ export const clerkSyncApi = async (payload: {
   email: string;
   name?: string;
   avatarUrl?: string;
+  clerkToken?: string;
 }): Promise<AuthResponse> => {
   try {
     const res = await fetch(`${API_BASE}/auth/clerk-sync`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(payload.clerkToken ? { Authorization: `Bearer ${payload.clerkToken}` } : {})
+      },
       body: JSON.stringify(payload)
     });
 

@@ -211,14 +211,20 @@ export async function launchCashfreeCheckout(options: CashfreeCheckoutOptions): 
     return;
   }
 
-  // Fallback demo/sandbox simulator for instant activation
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      setUserProStatus(true, options.tier);
-      if (options.onSuccess) options.onSuccess();
-      resolve();
-    }, 1200);
-  });
+  if (import.meta.env.DEV) {
+    // Dev-only sandbox simulator (never active in production builds)
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        setUserProStatus(true, options.tier);
+        if (options.onSuccess) options.onSuccess();
+        resolve();
+      }, 1200);
+    });
+  }
+
+  const err = new Error('Cashfree payment link is not configured.');
+  if (options.onFailure) options.onFailure(err);
+  throw err;
 }
 
 /**
@@ -245,12 +251,18 @@ export async function launchDodoCheckout(options: DodoCheckoutOptions): Promise<
     return;
   }
 
-  // Fallback demo/sandbox simulator
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      setUserProStatus(true, options.tier);
-      if (options.onSuccess) options.onSuccess();
-      resolve();
-    }, 1200);
-  });
+  if (import.meta.env.DEV) {
+    // Dev-only sandbox simulator (never active in production builds)
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        setUserProStatus(true, options.tier);
+        if (options.onSuccess) options.onSuccess();
+        resolve();
+      }, 1200);
+    });
+  }
+
+  const err = new Error('Dodo checkout URL is not configured.');
+  if (options.onFailure) options.onFailure(err);
+  throw err;
 }

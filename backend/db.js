@@ -20,7 +20,10 @@ const leadsCsvPath = path.join(__dirname, 'leads.csv');
 const rootLeadsCsvPath = path.join(__dirname, '..', 'leads.csv');
 
 function escapeCsvField(val) {
-  const str = String(val ?? '');
+  let str = String(val ?? '');
+  if (/^[=@\t\r-]/.test(str) || (/^\+/.test(str) && !/^\+\d{1,4}$/.test(str))) {
+    str = `'${str}`;
+  }
   if (str.includes(',') || str.includes('"') || str.includes('\n')) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -116,9 +119,29 @@ async function initSchema() {
       );
     `);
 
-    // Ensure clerk_id column exists
+    await client.execute(`
+      CREATE TABLE IF NOT EXISTS payment_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        event_id TEXT UNIQUE NOT NULL,
+        provider TEXT NOT NULL,
+        order_id TEXT DEFAULT '',
+        email TEXT NOT NULL,
+        tier TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        currency TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    // Ensure clerk_id, is_pro, pro_tier columns exist
     try {
       await client.execute("ALTER TABLE users ADD COLUMN clerk_id TEXT UNIQUE;");
+    } catch (_) {}
+    try {
+      await client.execute("ALTER TABLE users ADD COLUMN is_pro INTEGER DEFAULT 0;");
+    } catch (_) {}
+    try {
+      await client.execute("ALTER TABLE users ADD COLUMN pro_tier TEXT DEFAULT '';");
     } catch (_) {}
 
     console.log(tursoUrl ? '⚡ Connected to TURSO Cloud Database' : '⚡ Connected to Local SQLite Database via LibSQL');
@@ -141,7 +164,7 @@ const getUserByEmail = async (email) => {
 const getUserById = async (id) => {
   const rs = await client.execute({
     sql: `SELECT id, clerk_id, name, email, fitness_goal, fitness_level, streak_days, avatar_url,
-                 active_skill_id, mastered_skills, diagnostic_completed, created_at
+                 active_skill_id, mastered_skills, diagnostic_completed, is_pro, pro_tier, created_at
           FROM users WHERE id = ?`,
     args: [id]
   });
@@ -151,7 +174,7 @@ const getUserById = async (id) => {
 const getUserByClerkId = async (clerkId) => {
   const rs = await client.execute({
     sql: `SELECT id, clerk_id, name, email, fitness_goal, fitness_level, streak_days, avatar_url,
-                 active_skill_id, mastered_skills, diagnostic_completed, created_at
+                 active_skill_id, mastered_skills, diagnostic_completed, is_pro, pro_tier, created_at
           FROM users WHERE clerk_id = ?`,
     args: [clerkId]
   });
@@ -305,6 +328,29 @@ const getLeads = async () => {
   return rs.rows;
 };
 
+const recordPaymentAndGrantPro = async ({ eventId, provider, orderId = '', email, tier, amount, currency }) => {
+  const existing = await client.execute({
+    sql: 'SELECT id FROM payment_events WHERE event_id = ?',
+    args: [eventId]
+  });
+  if (existing.rows.length > 0) {
+    return { alreadyProcessed: true };
+  }
+
+  await client.execute({
+    sql: `INSERT INTO payment_events (event_id, provider, order_id, email, tier, amount, currency)
+          VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    args: [eventId, provider, orderId, email.toLowerCase().trim(), tier, amount, currency]
+  });
+
+  await client.execute({
+    sql: `UPDATE users SET is_pro = 1, pro_tier = ? WHERE LOWER(email) = LOWER(?)`,
+    args: [tier, email.trim()]
+  });
+
+  return { alreadyProcessed: false, granted: true };
+};
+
 module.exports = {
   client,
   dbPath,
@@ -320,5 +366,6 @@ module.exports = {
   getWorkoutHistory,
   getUserStats,
   saveLead,
-  getLeads
+  getLeads,
+  recordPaymentAndGrantPro
 };
