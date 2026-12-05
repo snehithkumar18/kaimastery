@@ -371,12 +371,37 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Stand shoulder-width with arms extended forward for balance, sink hips below parallel keeping heels flat and chest tall, and drive smoothly upright.',
     alternatives: [
+      { id: 'lunge', name: 'Alternating Forward Lunge', tag: 'Progression', muscles: 'Unilateral Quads, Glutes' },
       { id: 'pistol_squat', name: 'Single-Leg Pistol Squat', tag: 'Harder', muscles: 'Single-Leg Quads, Balance' },
     ],
     muscleTargets: [
       { name: 'Quadriceps & Vastus Medialis', pct: 92, icon: '🦵' },
       { name: 'Gluteus Maximus', pct: 86, icon: '🛡️' },
       { name: 'Ankle & Hip Mobility', pct: 78, icon: '🔥' },
+    ],
+  },
+  {
+    id: 'lunge',
+    name: 'Alternating Forward Lunge',
+    tag: 'Unilateral Lower Foundation',
+    muscles: 'Quadriceps, Glutes, Hip Stability, Core',
+    img: '/poses/lunge.jpg',
+    videoUrl: '/videos/kai_lunge_loop.mp4',
+    animClass: 'animate-exercise-squat',
+    sets: [
+      { set: 1, reps: 12, weight: 0, completed: false },
+      { set: 2, reps: 12, weight: 0, completed: false },
+      { set: 3, reps: 12, weight: 0, completed: false },
+    ],
+    instruction: 'Step forward into a crisp 90/90 lunge with torso tall and front shin vertical, hover back knee cleanly above the floor, and drive off the front heel back to standing.',
+    alternatives: [
+      { id: 'squat', name: 'Deep Bodyweight Squat', tag: 'Easier', muscles: 'Quads, Glutes' },
+      { id: 'pistol_squat', name: 'Single-Leg Pistol Squat', tag: 'Harder', muscles: 'Single-Leg Quads, Balance' },
+    ],
+    muscleTargets: [
+      { name: 'Quadriceps (Lead Leg)', pct: 94, icon: '🦵' },
+      { name: 'Gluteus Maximus & Medius', pct: 88, icon: '🛡️' },
+      { name: 'Single-Leg Stability', pct: 82, icon: '⚡' },
     ],
   },
   {
