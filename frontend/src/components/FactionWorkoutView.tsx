@@ -381,6 +381,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'wall_walk',
+    name: 'Controlled Wall Walk Prep',
+    tag: 'Beginner Inversion Prep',
+    muscles: 'Anterior Deltoids, Core Plank, Triceps, Scapular Stability',
+    img: '/poses/wall_walk.jpg',
+    videoUrl: '/videos/kai_wall_walk_loop.mp4',
+    animClass: 'animate-exercise-handstand',
+    sets: [
+      { set: 1, reps: 5, weight: 0, completed: false },
+      { set: 2, reps: 5, weight: 0, completed: false },
+      { set: 3, reps: 5, weight: 0, completed: false },
+    ],
+    instruction: 'Start in a high plank with feet against the wall base, step feet smoothly up while walking hands slightly back under control, pause, and walk down cleanly.',
+    alternatives: [
+      { id: 'pike_pushup', name: 'Elevated Pike Push-Up', tag: 'Easier', muscles: 'Shoulders, Triceps' },
+      { id: 'wall_handstand', name: 'Chest-to-Wall Handstand Alignment', tag: 'Harder', muscles: 'Vertical Line, Shoulders' },
+    ],
+    muscleTargets: [
+      { name: 'Anterior Deltoids & Traps', pct: 92, icon: '⚡' },
+      { name: 'Core Anti-Extension', pct: 88, icon: '🔥' },
+      { name: 'Triceps & Wrist Strength', pct: 82, icon: '💪' },
+    ],
+  },
+  {
     id: 'wall_handstand',
     name: 'Chest-to-Wall Handstand Alignment',
     tag: 'Beginner Handstand Foundation',
@@ -395,6 +419,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Plant palms ~6 inches from the wall, push tall through locked shoulders, tuck ribs down into a hollow core line, and lightly kiss toes to the wall.',
     alternatives: [
+      { id: 'wall_walk', name: 'Controlled Wall Walk Prep', tag: 'Easier', muscles: 'Shoulders, Core Control' },
       { id: 'pike_pushup', name: 'Elevated Pike Push-Up', tag: 'Easier', muscles: 'Shoulders, Triceps' },
       { id: 'handstand', name: 'Freestanding Handstand Hold', tag: 'Harder', muscles: 'Freestanding Balance' },
     ],
