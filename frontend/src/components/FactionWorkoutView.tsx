@@ -733,6 +733,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'false_grip',
+    name: 'False Grip Hang',
+    tag: 'Muscle-Up Grip Foundation',
+    muscles: 'Forearm Flexors, Wrist Tendons, Biceps, Latissimus Dorsi',
+    img: '/poses/false_grip.jpg',
+    videoUrl: '/videos/kai_false_grip_loop.mp4',
+    animClass: 'animate-exercise-pullup',
+    sets: [
+      { set: 1, reps: 25, weight: 0, completed: false },
+      { set: 2, reps: 25, weight: 0, completed: false },
+      { set: 3, reps: 25, weight: 0, completed: false },
+    ],
+    instruction: 'Flex wrists deeply over the top of the bar, lock elbows or hold steady with hollow core tension, and build crushing wrist-over-bar endurance for strict muscle-ups.',
+    alternatives: [
+      { id: 'dead_hang', name: 'Active-to-Passive Dead Hang', tag: 'Easier', muscles: 'Grip, Scapular Health' },
+      { id: 'muscle_up', name: 'Strict Bar Muscle-Up', tag: 'Harder', muscles: 'Explosive Transition' },
+    ],
+    muscleTargets: [
+      { name: 'Forearm Flexors & Wrist Tendons', pct: 96, icon: '🥊' },
+      { name: 'Biceps & Brachialis', pct: 84, icon: '💪' },
+      { name: 'Scapular Stability', pct: 80, icon: '⚙️' },
+    ],
+  },
+  {
     id: 'muscle_up',
     name: 'Strict Bar Muscle-Up (Apex)',
     tag: 'Elite Milestone',
@@ -1030,6 +1054,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'archer_pullup',
+    name: 'Archer Pull-Up',
+    tag: 'One-Arm Pull-Up Bridge',
+    muscles: 'Unilateral Latissimus Dorsi, Biceps, Rear Delts, Core',
+    img: '/poses/archer_pullup.jpg',
+    videoUrl: '/videos/kai_archer_pullup_loop.mp4',
+    loopGif: '/poses/kai_archer_pullup_loop.gif',
+    animClass: 'animate-exercise-pullup',
+    sets: [
+      { set: 1, reps: 6, weight: 0, completed: false },
+      { set: 2, reps: 6, weight: 0, completed: false },
+      { set: 3, reps: 6, weight: 0, completed: false },
+    ],
+    instruction: 'Take a wide pronated grip, pull your chest diagonally up toward one hand while keeping the opposite assist arm locked straight along the bar, lower to center, and alternate.',
+    alternatives: [
+      { id: 'pull_up', name: 'Strict Bar Pull-Up', tag: 'Easier', muscles: 'Lats, Biceps' },
+      { id: 'one_arm_pullup', name: 'The One-Arm Pull-Up (Apex)', tag: 'Harder', muscles: 'Unilateral Lats' },
+    ],
+    muscleTargets: [
+      { name: 'Unilateral Latissimus Dorsi', pct: 96, icon: '🦅' },
+      { name: 'Biceps & Brachialis', pct: 90, icon: '💪' },
+      { name: 'Rear Delts & Anti-Rotation', pct: 86, icon: '🔥' },
+    ],
+  },
+  {
     id: 'one_arm_pullup',
     name: 'The One-Arm Pull-Up (Apex)',
     tag: 'Elite Milestone',
@@ -1044,6 +1093,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Strict single-arm dead hang. Engage unilateral scapula, drive elbow down into ribs with zero swing until chin clears the bar, then control the negative.',
     alternatives: [
+      { id: 'archer_pullup', name: 'Archer Pull-Up', tag: 'Easier', muscles: 'Unilateral Lats, Biceps' },
       { id: 'pull_up', name: 'Strict Bar Pull-Up', tag: 'Easier', muscles: 'Lats, Biceps' },
       { id: 'high_pullup', name: 'Explosive High Pull-Up', tag: 'Progression', muscles: 'Fast-Twitch Lats' },
     ],

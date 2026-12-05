@@ -1689,6 +1689,19 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_wall_hspu_loop.mp4';
       finalMuscles = 'Anterior Deltoids, Triceps, Upper Trapezius (Wall-Supported Press)';
       finalInstruction = 'Facing the wall in a hollow stack, lower into a tripod path with vertical forearms and press to lockout.';
+    } else if (
+      hasBar &&
+      finalId === 'one_arm_pullup' &&
+      !usedExerciseIds.has('archer_pullup') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'archer_pullup';
+      finalName = 'Archer Pull-Up';
+      finalImg = '/poses/archer_pullup.jpg';
+      finalVideo = '/videos/kai_archer_pullup_loop.mp4';
+      finalMuscles = 'Unilateral Lats, Biceps, Rear Delts (One-Arm Bridge)';
+      finalInstruction = 'Pull diagonally toward one hand while keeping the opposite arm locked straight along the bar, then alternate.';
     }
 
     usedExerciseIds.add(finalId);
