@@ -732,6 +732,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'planche_lean',
+    name: 'Straight-Arm Planche Lean',
+    tag: 'Planche Strength Foundation',
+    muscles: 'Anterior Deltoids, Distal Bicep Tendons, Serratus Anterior, Core',
+    img: '/poses/planche_lean.jpg',
+    videoUrl: '/videos/kai_planche_lean_loop.mp4',
+    animClass: 'animate-exercise-planche',
+    sets: [
+      { set: 1, reps: 25, weight: 0, completed: false },
+      { set: 2, reps: 25, weight: 0, completed: false },
+      { set: 3, reps: 25, weight: 0, completed: false },
+    ],
+    instruction: 'Plant hands flat with fingers turned slightly outward, lock elbows 100% straight, protract scapulae hard, and lean shoulders well past your wrists with a hollow plank.',
+    alternatives: [
+      { id: 'push_up', name: 'Strict Protraction Push-Up', tag: 'Easier', muscles: 'Chest, Anterior Delts' },
+      { id: 'straddle_planche', name: 'Straddle Planche Hold', tag: 'Harder', muscles: 'Full Straight-Arm Planche' },
+    ],
+    muscleTargets: [
+      { name: 'Anterior Deltoids', pct: 95, icon: '⚡' },
+      { name: 'Distal Bicep Tendons', pct: 90, icon: '💪' },
+      { name: 'Serratus Anterior & Protraction', pct: 88, icon: '🔥' },
+    ],
+  },
+  {
     id: 'straddle_planche',
     name: 'Straddle Planche Hold',
     tag: 'Elite Milestone',
@@ -746,6 +770,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Lock elbows completely straight, protract scapulae hard, lean shoulders deep past wrists, and float both straddled legs level with the hips parallel to the ground.',
     alternatives: [
+      { id: 'planche_lean', name: 'Straight-Arm Planche Lean', tag: 'Easier', muscles: 'Anterior Delts, Protraction' },
       { id: 'elbow_lever', name: 'The Elbow Lever Hold', tag: 'Easier', muscles: 'Core, Horizontal Balance' },
       { id: 'planche', name: 'Full Planche Levitation', tag: 'Harder', muscles: 'Closed-Leg Apex' },
     ],
