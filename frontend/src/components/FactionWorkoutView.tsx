@@ -405,6 +405,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'glute_bridge',
+    name: 'Single-Leg Glute Bridge',
+    tag: 'Posterior Chain Foundation',
+    muscles: 'Gluteus Maximus, Hamstrings, Lower Back, Core',
+    img: '/poses/glute_bridge.jpg',
+    videoUrl: '/videos/kai_glute_bridge_loop.mp4',
+    animClass: 'animate-exercise-squat',
+    sets: [
+      { set: 1, reps: 12, weight: 0, completed: false },
+      { set: 2, reps: 12, weight: 0, completed: false },
+      { set: 3, reps: 12, weight: 0, completed: false },
+    ],
+    instruction: 'Plant one foot flat and extend the opposite leg straight. Drive through your planted heel to lift hips into a straight shoulder-to-knee bridge line, squeeze at the top, and lower with control.',
+    alternatives: [
+      { id: 'squat', name: 'Deep Bodyweight Squat', tag: 'Progression', muscles: 'Quads, Glutes' },
+      { id: 'lunge', name: 'Alternating Forward Lunge', tag: 'Harder', muscles: 'Unilateral Quads, Glutes' },
+    ],
+    muscleTargets: [
+      { name: 'Gluteus Maximus', pct: 95, icon: '🛡️' },
+      { name: 'Hamstrings', pct: 86, icon: '🦵' },
+      { name: 'Spinal & Hip Stability', pct: 78, icon: '🔥' },
+    ],
+  },
+  {
     id: 'pistol_squat',
     name: 'Single-Leg Pistol Squat',
     tag: 'Lower-Body Mastery',
