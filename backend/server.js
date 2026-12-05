@@ -81,7 +81,7 @@ const isValidEmail = (email) => typeof email === 'string' && email.length <= 254
 
 const EXPECTED_PLAN_PRICES = {
   hunter_pass: { INR: 99, USD: 2 },
-  shadow_monarch: { INR: 199, USD: 4 },
+  monarch_lifetime: { INR: 199, USD: 4 },
 };
 
 // Verified Payment Webhook (raw body required for HMAC signature check)
@@ -358,13 +358,16 @@ app.post('/api/skills/calibrate-ladder', authenticateToken, async (req, res) => 
   try {
     const { activeSkillId, masteredSkills } = req.body;
 
-    if (!activeSkillId) {
-      return res.status(400).json({ error: 'activeSkillId is required' });
+    if (typeof activeSkillId !== 'string' || !activeSkillId.trim() || activeSkillId.length > 64) {
+      return res.status(400).json({ error: 'Valid activeSkillId is required' });
     }
+    const safeMastered = Array.isArray(masteredSkills)
+      ? masteredSkills.filter((s) => typeof s === 'string' && s.length <= 64).slice(0, 50)
+      : [];
 
     const updatedUser = await updateUserSkillProgress(req.user.id, {
-      activeSkillId,
-      masteredSkills: masteredSkills || [],
+      activeSkillId: activeSkillId.trim(),
+      masteredSkills: safeMastered,
       diagnosticCompleted: 1
     });
 
@@ -441,17 +444,23 @@ app.post('/api/workouts/log', authenticateToken, async (req, res) => {
       sets
     } = req.body;
 
+    const safeDuration = Math.max(0, Math.min(86400, Number(durationSeconds) || 0));
+    const safeSetsCompleted = Math.max(0, Math.min(200, Number(setsCompleted) || 0));
+    const safeEffort = Math.max(1, Math.min(5, Number(effortRating) || 3));
+    const safeNotes = typeof notes === 'string' ? notes.slice(0, 1000) : '';
+    const safeSets = Array.isArray(sets) ? sets.slice(0, 100) : [];
+
     const result = await saveWorkoutSession({
       userId: req.user.id,
-      skillId,
-      stageId,
-      templateName,
-      durationSeconds,
-      setsCompleted,
-      effortRating,
-      discomfortFlag,
-      notes,
-      sets
+      skillId: typeof skillId === 'string' ? skillId.slice(0, 64) : 'push_up',
+      stageId: typeof stageId === 'string' ? stageId.slice(0, 64) : 'stage_1',
+      templateName: typeof templateName === 'string' ? templateName.slice(0, 120) : 'Calisthenics Session',
+      durationSeconds: safeDuration,
+      setsCompleted: safeSetsCompleted,
+      effortRating: safeEffort,
+      discomfortFlag: Boolean(discomfortFlag),
+      notes: safeNotes,
+      sets: safeSets
     });
 
     const updatedUser = await getUserById(req.user.id);

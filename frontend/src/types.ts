@@ -9,6 +9,8 @@ export interface User {
   active_skill_id?: string;
   mastered_skills?: string | string[];
   diagnostic_completed?: number;
+  is_pro?: number | boolean;
+  pro_tier?: string;
   created_at: string;
 }
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import type { User } from './types';
 import { getMeApi, syncLocalLeadsApi } from './api';
+import { setUserProStatus } from './lib/paymentConfig';
 import { hasClerk, ClerkListener } from './components/ClerkAuthComponents';
 
 // React Lazy Loading for rapid initial bundle download and optimized code splitting
@@ -69,6 +70,13 @@ export function App() {
   useEffect(() => {
     syncLocalLeadsApi();
   }, []);
+
+  useEffect(() => {
+    if (currentUser && currentUser.is_pro !== undefined) {
+      const tier = currentUser.pro_tier === 'monarch_lifetime' ? 'monarch_lifetime' : 'hunter_pass';
+      setUserProStatus(Boolean(currentUser.is_pro), tier);
+    }
+  }, [currentUser]);
 
   useEffect(() => {
     if (!isAppExplicitlyRequested && !isIntroRequested) return;
