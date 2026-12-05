@@ -895,12 +895,61 @@ const INITIAL_EXERCISES: Exercise[] = [
     instruction: 'Plant hands flat with fingers turned slightly outward, lock elbows 100% straight, protract scapulae hard, and lean shoulders well past your wrists with a hollow plank.',
     alternatives: [
       { id: 'push_up', name: 'Strict Protraction Push-Up', tag: 'Easier', muscles: 'Chest, Anterior Delts' },
+      { id: 'tuck_planche', name: 'Tuck Planche Hold', tag: 'Progression', muscles: 'Straight-Arm Delts' },
       { id: 'straddle_planche', name: 'Straddle Planche Hold', tag: 'Harder', muscles: 'Full Straight-Arm Planche' },
     ],
     muscleTargets: [
       { name: 'Anterior Deltoids', pct: 95, icon: '⚡' },
       { name: 'Distal Bicep Tendons', pct: 90, icon: '💪' },
       { name: 'Serratus Anterior & Protraction', pct: 88, icon: '🔥' },
+    ],
+  },
+  {
+    id: 'tuck_planche',
+    name: 'Tuck Planche Hold',
+    tag: 'Planche Skill Bridge',
+    muscles: 'Anterior Deltoids, Distal Bicep Tendons, Scapular Protractors, Core',
+    img: '/poses/tuck_planche.jpg',
+    videoUrl: '/videos/kai_tuck_planche_loop.mp4',
+    animClass: 'animate-exercise-planche',
+    sets: [
+      { set: 1, reps: 20, weight: 0, completed: false },
+      { set: 2, reps: 20, weight: 0, completed: false },
+      { set: 3, reps: 20, weight: 0, completed: false },
+    ],
+    instruction: 'Plant palms flat with fingers turned outward, lock elbows 100% straight, protract scapulae, lean shoulders forward over your hands, and float tucked knees level with hips.',
+    alternatives: [
+      { id: 'planche_lean', name: 'Straight-Arm Planche Lean', tag: 'Easier', muscles: 'Anterior Delts, Protraction' },
+      { id: 'straddle_planche', name: 'Straddle Planche Hold', tag: 'Harder', muscles: 'Straddle Straight-Arm Planche' },
+    ],
+    muscleTargets: [
+      { name: 'Anterior Deltoids', pct: 96, icon: '⚡' },
+      { name: 'Distal Bicep Tendons', pct: 92, icon: '💪' },
+      { name: 'Serratus & Core Compression', pct: 88, icon: '🔥' },
+    ],
+  },
+  {
+    id: 'tuck_planche',
+    name: 'Tuck Planche Hold',
+    tag: 'Planche Skill Progression',
+    muscles: 'Anterior Deltoids, Distal Bicep Tendons, Scapular Protractors, Core',
+    img: '/poses/tuck_planche.jpg',
+    videoUrl: '/videos/kai_tuck_planche_loop.mp4',
+    animClass: 'animate-exercise-planche',
+    sets: [
+      { set: 1, reps: 15, weight: 0, completed: false },
+      { set: 2, reps: 15, weight: 0, completed: false },
+      { set: 3, reps: 15, weight: 0, completed: false },
+    ],
+    instruction: 'Plant palms flat with fingers turned slightly outward, lock elbows 100% straight, protract shoulders forward over hands, and float knees tucked tightly off the floor.',
+    alternatives: [
+      { id: 'planche_lean', name: 'Straight-Arm Planche Lean', tag: 'Easier', muscles: 'Anterior Delts, Protraction' },
+      { id: 'straddle_planche', name: 'Straddle Planche Hold', tag: 'Harder', muscles: 'Straddle Straight-Arm Planche' },
+    ],
+    muscleTargets: [
+      { name: 'Anterior Deltoids', pct: 97, icon: '⚡' },
+      { name: 'Distal Bicep Tendons', pct: 93, icon: '💪' },
+      { name: 'Serratus & Core Compression', pct: 90, icon: '🔥' },
     ],
   },
   {
