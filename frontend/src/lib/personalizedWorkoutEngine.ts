@@ -1651,6 +1651,32 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_squat_loop.mp4';
       finalMuscles = 'Quadriceps, Glutes, Hamstrings (Joint-Friendly Lower Base)';
       finalInstruction = 'Sink hips below parallel with heels flat and chest upright, then drive smoothly back to standing.';
+    } else if (
+      hasBar &&
+      finalId === 'front_lever' &&
+      !usedExerciseIds.has('tuck_front_lever') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'tuck_front_lever';
+      finalName = 'Tuck Front Lever Hold';
+      finalImg = '/poses/tuck_front_lever.jpg';
+      finalVideo = '/videos/kai_tuck_front_lever_loop.mp4';
+      finalMuscles = 'Latissimus Dorsi, Core Compression, Rear Delts (Lever Prep)';
+      finalInstruction = 'Depress straight arms into hips while tucking knees tightly to chest with active lat tension.';
+    } else if (
+      hasBar &&
+      finalId === 'back_lever' &&
+      !usedExerciseIds.has('skin_the_cat') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'skin_the_cat';
+      finalName = 'Skin-the-Cat (Shoulder & Lever Mobility)';
+      finalImg = '/poses/skin_the_cat.jpg';
+      finalVideo = '/videos/kai_skin_the_cat_loop.mp4';
+      finalMuscles = 'Shoulders, Distal Bicep Tendons, Lats (Lever Mobility Prep)';
+      finalInstruction = 'Tuck knees to chest and rotate smoothly into a controlled German hang stretch with straight arms.';
     }
 
     usedExerciseIds.add(finalId);

@@ -333,6 +333,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'skin_the_cat',
+    name: 'Skin-the-Cat (Shoulder & Lever Mobility)',
+    tag: 'Lever & Shoulder Prep',
+    muscles: 'Shoulders, Distal Bicep Tendons, Latissimus Dorsi, Core',
+    img: '/poses/skin_the_cat.jpg',
+    videoUrl: '/videos/kai_skin_the_cat_loop.mp4',
+    loopGif: '/poses/kai_skin_the_cat_loop.gif',
+    animClass: '',
+    sets: [
+      { set: 1, reps: 5, weight: 0, completed: false },
+      { set: 2, reps: 5, weight: 0, completed: false },
+      { set: 3, reps: 5, weight: 0, completed: false },
+    ],
+    instruction: 'Hang with straight locked arms, tuck knees tightly to chest, rotate hips smoothly backward through your arms into a controlled German hang stretch, pause, and pull back cleanly.',
+    alternatives: [
+      { id: 'dead_hang', name: 'Active-to-Passive Dead Hang', tag: 'Easier', muscles: 'Grip, Scapular Health' },
+      { id: 'back_lever', name: 'Full Back Lever Hold', tag: 'Harder', muscles: 'Bicep Tendons, Lower Back' },
+    ],
+    muscleTargets: [
+      { name: 'Anterior Shoulders & Capsule', pct: 95, icon: '⚡' },
+      { name: 'Distal Bicep Tendons', pct: 90, icon: '💪' },
+      { name: 'Latissimus Dorsi & Core Tuck', pct: 85, icon: '🦅' },
+    ],
+  },
+  {
     id: 'back_lever',
     name: 'Full Back Lever Hold',
     tag: 'Skill Milestone',
@@ -347,6 +372,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Lock elbows completely straight behind your back. Protract shoulders, squeeze glutes tight, and hold your body face-down in a dead-flat 180-degree horizontal line.',
     alternatives: [
+      { id: 'skin_the_cat', name: 'Skin-the-Cat (Shoulder & Lever Mobility)', tag: 'Easier', muscles: 'Shoulders, Tendons' },
       { id: 'l_sit', name: 'Strict Floor L-Sit Hold', tag: 'Easier', muscles: 'Core, Scapula' },
       { id: 'planche', name: 'Full Planche Levitation', tag: 'Harder', muscles: 'Anterior Delts, Tendons' },
     ],
@@ -805,6 +831,30 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'tuck_front_lever',
+    name: 'Tuck Front Lever Hold',
+    tag: 'Front Lever Progression',
+    muscles: 'Latissimus Dorsi, Core Compression, Rear Delts, Scapular Depressors',
+    img: '/poses/tuck_front_lever.jpg',
+    videoUrl: '/videos/kai_tuck_front_lever_loop.mp4',
+    animClass: 'animate-exercise-frontlever',
+    sets: [
+      { set: 1, reps: 20, weight: 0, completed: false },
+      { set: 2, reps: 20, weight: 0, completed: false },
+      { set: 3, reps: 20, weight: 0, completed: false },
+    ],
+    instruction: 'Depress straight arms forcefully downward into hips while tucking knees tightly toward your chest and locking shoulders and lats under full tension.',
+    alternatives: [
+      { id: 'scapular_pullup', name: 'Scapular Pull-Up Shrugs', tag: 'Easier', muscles: 'Lower Traps, Lats' },
+      { id: 'front_lever', name: 'Full Front Lever Hold', tag: 'Harder', muscles: 'Full 180° Lever' },
+    ],
+    muscleTargets: [
+      { name: 'Latissimus Dorsi & Teres Major', pct: 95, icon: '🦅' },
+      { name: 'Core Compression & Hip Flexors', pct: 90, icon: '🔥' },
+      { name: 'Rear Deltoids & Straight Arms', pct: 85, icon: '⚡' },
+    ],
+  },
+  {
     id: 'front_lever',
     name: 'Full Front Lever Hold',
     tag: 'Elite Milestone',
@@ -819,6 +869,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Depress straight arms forcefully downward into hips while engaging posterior pelvic tilt and holding a straight 180° horizontal line parallel to the ground.',
     alternatives: [
+      { id: 'tuck_front_lever', name: 'Tuck Front Lever Hold', tag: 'Easier', muscles: 'Lats, Core Compression' },
       { id: 'back_lever', name: 'Full Back Lever Hold', tag: 'Easier', muscles: 'Lower Back, Bicep Tendons' },
       { id: 'human_flag', name: 'The Human Flag Hold', tag: 'Progression', muscles: 'Obliques, Lats' },
     ],
