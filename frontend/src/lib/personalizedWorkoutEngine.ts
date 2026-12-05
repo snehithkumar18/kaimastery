@@ -1614,6 +1614,18 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_tuck_l_sit_loop.mp4';
       finalMuscles = 'Abdominals, Hip Flexors, Triceps, Scapula Depressors (Beginner Compression)';
       finalInstruction = 'Plant palms flat beside hips, depress shoulders forcefully, and pull bent knees tightly toward your chest.';
+    } else if (
+      finalId === 'handstand' &&
+      !usedExerciseIds.has('wall_handstand') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'wall_handstand';
+      finalName = 'Chest-to-Wall Handstand Alignment';
+      finalImg = '/poses/wall_handstand.jpg';
+      finalVideo = '/videos/kai_wall_handstand_loop.mp4';
+      finalMuscles = 'Anterior Deltoids, Upper Trapezius, Hollow Core (Wall Support)';
+      finalInstruction = 'Plant palms ~6 inches from the wall, push tall through locked shoulders, and hold a strict hollow line.';
     }
 
     usedExerciseIds.add(finalId);

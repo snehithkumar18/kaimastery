@@ -381,6 +381,31 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'wall_handstand',
+    name: 'Chest-to-Wall Handstand Alignment',
+    tag: 'Beginner Handstand Foundation',
+    muscles: 'Anterior Deltoids, Upper Trapezius, Core Hollow Line, Wrists',
+    img: '/poses/wall_handstand.jpg',
+    videoUrl: '/videos/kai_wall_handstand_loop.mp4',
+    animClass: 'animate-exercise-handstand',
+    sets: [
+      { set: 1, reps: 40, weight: 0, completed: false },
+      { set: 2, reps: 40, weight: 0, completed: false },
+      { set: 3, reps: 40, weight: 0, completed: false },
+    ],
+    instruction: 'Plant palms ~6 inches from the wall, push tall through locked shoulders, tuck ribs down into a hollow core line, and lightly kiss toes to the wall.',
+    alternatives: [
+      { id: 'pike_pushup', name: 'Elevated Pike Push-Up', tag: 'Easier', muscles: 'Shoulders, Triceps' },
+      { id: 'handstand', name: 'Freestanding Handstand Hold', tag: 'Harder', muscles: 'Freestanding Balance' },
+    ],
+    muscleTargets: [
+      { name: 'Shoulders (Deltoids)', pct: 95, icon: '⚡' },
+      { name: 'Upper Trapezius & Elevation', pct: 90, icon: '🦅' },
+      { name: 'Core Hollow Line', pct: 85, icon: '🔥' },
+      { name: 'Wrists & Finger Control', pct: 80, icon: '🤲' },
+    ],
+  },
+  {
     id: 'handstand',
     name: 'Freestanding Handstand Hold',
     tag: 'Skill Milestone',
@@ -395,6 +420,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Press cleanly into vertical alignment, push the floor away actively through locked shoulders, tuck ribs, and squeeze glutes into one solid stack.',
     alternatives: [
+      { id: 'wall_handstand', name: 'Chest-to-Wall Handstand Alignment', tag: 'Easier', muscles: 'Vertical Line, Shoulders' },
       { id: 'pike_pushup', name: 'Elevated Pike Push-Up', tag: 'Easier', muscles: 'Shoulders, Triceps' },
       { id: 'hspu', name: 'Freestanding Handstand Push-Up', tag: 'Harder', muscles: 'Delts, Triceps, Balance' },
     ],
