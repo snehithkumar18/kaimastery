@@ -1639,6 +1639,18 @@ export function buildPersonalizedLevelWorkout(
       finalVideo = '/videos/kai_planche_lean_loop.mp4';
       finalMuscles = 'Anterior Deltoids, Distal Bicep Tendons, Serratus (Planche Prep)';
       finalInstruction = 'Lock elbows straight, protract scapulae hard, and lean shoulders forward past your wrists in a hollow plank.';
+    } else if (
+      finalId === 'pistol_squat' &&
+      !usedExerciseIds.has('squat') &&
+      (profile.skillLevel.toLowerCase().includes('beginner') || personalization.bmi >= 27 || profile.age >= 45)
+    ) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'squat';
+      finalName = 'Deep Bodyweight Squat';
+      finalImg = '/poses/squat.jpg';
+      finalVideo = '/videos/kai_squat_loop.mp4';
+      finalMuscles = 'Quadriceps, Glutes, Hamstrings (Joint-Friendly Lower Base)';
+      finalInstruction = 'Sink hips below parallel with heels flat and chest upright, then drive smoothly back to standing.';
     }
 
     usedExerciseIds.add(finalId);

@@ -357,6 +357,29 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
   },
   {
+    id: 'squat',
+    name: 'Deep Bodyweight Squat',
+    tag: 'Beginner Lower-Body Foundation',
+    muscles: 'Quadriceps, Glutes, Hamstrings, Ankle Mobility',
+    img: '/poses/squat.jpg',
+    videoUrl: '/videos/kai_squat_loop.mp4',
+    animClass: 'animate-exercise-squat',
+    sets: [
+      { set: 1, reps: 15, weight: 0, completed: false },
+      { set: 2, reps: 15, weight: 0, completed: false },
+      { set: 3, reps: 15, weight: 0, completed: false },
+    ],
+    instruction: 'Stand shoulder-width with arms extended forward for balance, sink hips below parallel keeping heels flat and chest tall, and drive smoothly upright.',
+    alternatives: [
+      { id: 'pistol_squat', name: 'Single-Leg Pistol Squat', tag: 'Harder', muscles: 'Single-Leg Quads, Balance' },
+    ],
+    muscleTargets: [
+      { name: 'Quadriceps & Vastus Medialis', pct: 92, icon: '🦵' },
+      { name: 'Gluteus Maximus', pct: 86, icon: '🛡️' },
+      { name: 'Ankle & Hip Mobility', pct: 78, icon: '🔥' },
+    ],
+  },
+  {
     id: 'pistol_squat',
     name: 'Single-Leg Pistol Squat',
     tag: 'Lower-Body Mastery',
@@ -371,6 +394,7 @@ const INITIAL_EXERCISES: Exercise[] = [
     ],
     instruction: 'Extend free leg straight ahead parallel to the floor, arms counterbalancing forward. Lower steadily on one leg keeping heel rooted, pause cleanly at bottom, and drive upright.',
     alternatives: [
+      { id: 'squat', name: 'Deep Bodyweight Squat', tag: 'Easier', muscles: 'Quads, Glutes, Mobility' },
       { id: 'hollow_body', name: 'Hollow Body Compression Hold', tag: 'Easier', muscles: 'Core Hip Flexion' },
       { id: 'l_sit', name: 'Strict Floor L-Sit Hold', tag: 'Progression', muscles: 'Hip Flexor Compression' },
     ],
