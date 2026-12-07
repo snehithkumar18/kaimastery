@@ -46,13 +46,11 @@ export const CASUAL_QUICK_FOODS: Array<{
 }> = [
   { id: 'q_egg', emoji: '🥚', name: 'Boiled Egg', serving: '1 large egg', calories: 78, protein: 6, carbs: 1, fats: 5 },
   { id: 'q_banana', emoji: '🍌', name: 'Banana', serving: '1 medium', calories: 105, protein: 1, carbs: 27, fats: 0 },
-  { id: 'q_milk', emoji: '🥛', name: 'Milk', serving: '250ml glass', calories: 150, protein: 8, carbs: 12, fats: 8 },
-  { id: 'q_rice', emoji: '🍚', name: 'Cooked Rice', serving: '1 cup (180g)', calories: 230, protein: 4, carbs: 50, fats: 1 },
-  { id: 'q_roti', emoji: '🫓', name: '2 Whole Wheat Roti', serving: '2 rotis', calories: 210, protein: 6, carbs: 42, fats: 2 },
-  { id: 'q_chicken', emoji: '🍗', name: 'Chicken Breast', serving: '150g cooked', calories: 245, protein: 46, carbs: 0, fats: 5 },
-  { id: 'q_paneer', emoji: '🧀', name: 'Paneer', serving: '100g', calories: 265, protein: 18, carbs: 3, fats: 20 },
-  { id: 'q_oats', emoji: '🥣', name: 'Rolled Oats', serving: '50g dry', calories: 190, protein: 7, carbs: 33, fats: 3 },
-  { id: 'q_pb', emoji: '🥜', name: 'Peanut Butter', serving: '1 tbsp (16g)', calories: 95, protein: 4, carbs: 3, fats: 8 },
+  { id: 'q_apple', emoji: '🍎', name: 'Apple', serving: '1 medium', calories: 95, protein: 0, carbs: 25, fats: 0 },
+  { id: 'q_roti', emoji: '🫓', name: 'Whole Wheat Roti', serving: '1 roti', calories: 105, protein: 3, carbs: 21, fats: 1 },
+  { id: 'q_bread', emoji: '🍞', name: 'Whole Wheat Bread', serving: '1 slice', calories: 75, protein: 3, carbs: 14, fats: 1 },
+  { id: 'q_pb', emoji: '🥜', name: 'Peanut Butter', serving: '1 tbsp', calories: 95, protein: 4, carbs: 3, fats: 8 },
+  { id: 'q_almonds', emoji: '🌰', name: 'Almonds', serving: '10 pieces', calories: 70, protein: 3, carbs: 2, fats: 6 },
   { id: 'q_whey', emoji: '🥤', name: 'Whey / Protein Shake', serving: '1 scoop', calories: 120, protein: 24, carbs: 3, fats: 1 },
 ];
 
