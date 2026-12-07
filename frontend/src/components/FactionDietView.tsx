@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -10,9 +10,11 @@ import {
   Flame,
   Sparkles,
   RotateCcw,
-  Crown
+  Crown,
+  Trash2
 } from 'lucide-react';
 import { WheelPickerModal } from './FactionModals';
+import { CalAiFoodScanner, type LoggedFoodEntry } from './kai/CalAiFoodScanner';
 
 interface FactionDietViewProps {
   onBack?: () => void;
@@ -27,12 +29,88 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
   const [hasPlanGenerated, setHasPlanGenerated] = useState(true);
   const [view, setView] = useState<'meals' | 'plan_setup'>('meals');
 
-  // Diet Profile State (#30)
-  const [weight, setWeight] = useState(75);
-  const [height, setHeight] = useState(170);
-  const [goal, setGoal] = useState<'Gain Weight' | 'Loss Weight' | 'Maintain Weight'>('Gain Weight');
-  const [eatType, setEatType] = useState<'Vegetarian' | 'Non Vegetarian' | 'All'>('Vegetarian');
+  // Diet Profile State seeded from onboarding profile if available
+  const [weight, setWeight] = useState(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem('kai_user_profile') || '{}');
+      return Number(p.weight) || 70;
+    } catch {
+      return 70;
+    }
+  });
+  const [height, setHeight] = useState(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem('kai_user_profile') || '{}');
+      return Number(p.height) || 172;
+    } catch {
+      return 172;
+    }
+  });
+  const [goal, setGoal] = useState<'Gain Weight' | 'Loss Weight' | 'Maintain Weight'>(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem('kai_user_profile') || '{}');
+      if (p.primaryGoal === 'Fat Loss' || p.primaryGoal === 'Lean & Shredded') return 'Loss Weight';
+      if (p.primaryGoal === 'Maintain' || p.primaryGoal === 'Skill Mastery') return 'Maintain Weight';
+    } catch {
+      // ignore
+    }
+    return 'Gain Weight';
+  });
+  const [eatType, setEatType] = useState<'Vegetarian' | 'Non Vegetarian' | 'All'>('All');
   const [activity, setActivity] = useState('Moderately Active');
+
+  const todayKey = `kai_daily_food_log_${new Date().toISOString().slice(0, 10)}`;
+  const [extraFoods, setExtraFoods] = useState<LoggedFoodEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem(todayKey);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(todayKey, JSON.stringify(extraFoods));
+    } catch {
+      // ignore
+    }
+  }, [extraFoods, todayKey]);
+
+  const handleAddFoodEntry = (entry: Omit<LoggedFoodEntry, 'id' | 'timestamp'>) => {
+    setExtraFoods((prev) => [
+      {
+        ...entry,
+        id: `food_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleRemoveFoodEntry = (id: string) => {
+    setExtraFoods((prev) => prev.filter((f) => f.id !== id));
+  };
+
+  // Personalized Calorie & Macro Targets from weight, height, activity & goal
+  const targets = useMemo(() => {
+    const bmr = 10 * weight + 6.25 * height - 5 * 25 + 5;
+    const actMult =
+      activity === 'Sedentary'
+        ? 1.2
+        : activity === 'Lightly Active'
+        ? 1.375
+        : activity === 'Very Active'
+        ? 1.725
+        : 1.55;
+    const tdee = bmr * actMult;
+    const goalDelta = goal === 'Gain Weight' ? 350 : goal === 'Loss Weight' ? -400 : 0;
+    const calories = Math.max(1400, Math.round((tdee + goalDelta) / 10) * 10);
+    const protein = Math.round(weight * (goal === 'Loss Weight' ? 2.0 : 1.8));
+    const fats = Math.round((calories * 0.25) / 9);
+    const carbs = Math.max(80, Math.round((calories - protein * 4 - fats * 9) / 4));
+    return { calories, protein, carbs, fats };
+  }, [weight, height, activity, goal]);
 
   const [activePicker, setActivePicker] = useState<'weight' | 'height' | null>(null);
 
@@ -92,85 +170,107 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
     }
   };
 
-  // Athlete Daily Plan Meals (#31)
-  const [meals, setMeals] = useState([
-    {
-      id: '1',
-      period: 'Breakfast',
-      timeLabel: '08:00 AM',
-      title: 'Sprouted Moong & Paneer Scramble',
-      cals: '420 kcal',
-      time: '10 Min',
-      protein: '28g',
-      carbs: '42g',
-      fat: '14g',
-      icon: '🌱',
-      ingredients: 'Sprouted green moong, 100g low-fat paneer, turmeric, green chillies, lemon.',
-      logged: false
-    },
-    {
-      id: '2',
-      period: 'Mid-Morning Primer',
-      timeLabel: '11:00 AM',
-      title: 'Coconut Water & Roasted Almonds',
-      cals: '180 kcal',
-      time: '3 Min',
-      protein: '6g',
-      carbs: '14g',
-      fat: '11g',
-      icon: '🥥',
-      ingredients: 'Fresh tender coconut water, 12 raw soaked almonds.',
-      logged: false
-    },
-    {
-      id: '3',
-      period: 'Lunch',
-      timeLabel: '01:30 PM',
-      title: 'Brown Rice, Dal Tadka & Grilled Paneer Bowl',
-      cals: '650 kcal',
-      time: '20 Min',
-      protein: '38g',
-      carbs: '82g',
-      fat: '18g',
-      icon: '🥗',
-      ingredients: '1 cup steamed brown rice, yellow dal tadka, 150g grilled spiced paneer, cucumber salad.',
-      logged: true
-    },
-    {
-      id: '4',
-      period: 'Pre-Workout Fuel',
-      timeLabel: '04:30 PM',
-      title: 'Boiled Sweet Potato with Banana Shake',
-      cals: '320 kcal',
-      time: '5 Min',
-      protein: '12g',
-      carbs: '64g',
-      fat: '4g',
-      icon: '🍌',
-      ingredients: '1 medium boiled sweet potato, 1 robusta banana, 250ml soy/almond milk.',
-      logged: false
-    },
-    {
-      id: '5',
-      period: 'Dinner',
-      timeLabel: '08:30 PM',
-      title: 'Quinoa Khichdi with Soya Chunks & Spinach',
-      cals: '540 kcal',
-      time: '15 Min',
-      protein: '36g',
-      carbs: '68g',
-      fat: '12g',
-      icon: '🍲',
-      ingredients: 'Organic quinoa, whole moong dal, 40g meal-maker soya chunks, baby spinach leaves.',
-      logged: false
-    }
-  ]);
+  // Athlete Daily Plan Meals dynamically tuned to eatType & goal
+  const [loggedMealIds, setLoggedMealIds] = useState<string[]>([]);
+
+  const meals = useMemo(() => {
+    const scale = Math.max(0.75, Math.min(1.35, targets.calories / 2250));
+    const s = (n: number) => Math.round(n * scale);
+    const isNonVeg = eatType === 'Non Vegetarian' || eatType === 'All';
+
+    return [
+      {
+        id: '1',
+        period: 'Breakfast',
+        timeLabel: '08:00 AM',
+        title: isNonVeg ? '3-Egg Omelette + Whole Wheat Toast' : 'Sprouted Moong & Paneer Scramble',
+        cals: s(420),
+        protein: s(28),
+        carbs: s(40),
+        fat: s(14),
+        icon: isNonVeg ? '🍳' : '🌱',
+        ingredients: isNonVeg
+          ? '3 whole eggs, 2 slices whole wheat toast, spinach, black pepper.'
+          : 'Sprouted green moong, 100g low-fat paneer, turmeric, green chillies, lemon.',
+      },
+      {
+        id: '2',
+        period: 'Mid-Morning Primer',
+        timeLabel: '11:00 AM',
+        title: 'Banana, Whey/Milk & Roasted Almonds',
+        cals: s(260),
+        protein: s(16),
+        carbs: s(32),
+        fat: s(8),
+        icon: '🍌',
+        ingredients: '1 ripe banana, 250ml milk or 1 scoop protein, 10 soaked almonds.',
+      },
+      {
+        id: '3',
+        period: 'Lunch',
+        timeLabel: '01:30 PM',
+        title: isNonVeg ? 'Grilled Chicken Breast, Rice & Salad' : 'Brown Rice, Dal Tadka & Grilled Paneer Bowl',
+        cals: s(640),
+        protein: s(44),
+        carbs: s(74),
+        fat: s(16),
+        icon: '🥗',
+        ingredients: isNonVeg
+          ? '160g grilled chicken breast, 1.5 cups steamed rice, cucumber-tomato salad.'
+          : '1 cup steamed brown rice, yellow dal tadka, 150g grilled spiced paneer, cucumber salad.',
+      },
+      {
+        id: '4',
+        period: 'Pre-Workout Fuel',
+        timeLabel: '04:30 PM',
+        title: 'Oats, Peanut Butter & Black Coffee',
+        cals: s(320),
+        protein: s(12),
+        carbs: s(48),
+        fat: s(9),
+        icon: '🥣',
+        ingredients: '50g rolled oats, 1 tbsp peanut butter, cinnamon, black coffee 30m pre-training.',
+      },
+      {
+        id: '5',
+        period: 'Dinner',
+        timeLabel: '08:30 PM',
+        title: isNonVeg ? 'Egg Bhurji / Fish with 2 Roti & Veggies' : 'Quinoa Khichdi with Soya Chunks & Spinach',
+        cals: s(540),
+        protein: s(36),
+        carbs: s(58),
+        fat: s(14),
+        icon: '🍲',
+        ingredients: isNonVeg
+          ? '3-egg bhurji or 150g grilled fish, 2 whole wheat rotis, sautéed greens.'
+          : 'Organic quinoa, whole moong dal, 40g soya chunks, baby spinach leaves.',
+      },
+    ].map((m) => ({ ...m, logged: loggedMealIds.includes(m.id) }));
+  }, [targets.calories, eatType, loggedMealIds]);
 
   const toggleLogMeal = (id: string) => {
-    setMeals((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, logged: !m.logged } : m))
+    setLoggedMealIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
+
+  const consumed = useMemo(() => {
+    const planLogged = meals.filter((m) => m.logged);
+    return {
+      calories:
+        planLogged.reduce((acc, m) => acc + m.cals, 0) +
+        extraFoods.reduce((acc, f) => acc + f.calories, 0),
+      protein:
+        planLogged.reduce((acc, m) => acc + m.protein, 0) +
+        extraFoods.reduce((acc, f) => acc + f.protein, 0),
+      carbs:
+        planLogged.reduce((acc, m) => acc + m.carbs, 0) +
+        extraFoods.reduce((acc, f) => acc + f.carbs, 0),
+      fats:
+        planLogged.reduce((acc, m) => acc + m.fat, 0) +
+        extraFoods.reduce((acc, f) => acc + f.fats, 0),
+    };
+  }, [meals, extraFoods]);
 
   const handleGeneratePlan = () => {
     setHasPlanGenerated(true);
@@ -478,31 +578,82 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
                 Daily Macro Blueprint
               </span>
               <span className="text-xs font-semibold text-slate-400">
-                Target: {goal}
+                {weight}kg • {goal}
               </span>
             </div>
 
-            <div className="flex items-baseline gap-2 mb-3">
-              <span className="text-3xl font-black tracking-tight">2,450</span>
-              <span className="text-sm font-bold text-slate-400">kcal / day</span>
+            <div className="flex items-baseline justify-between gap-2 mb-3">
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-black tracking-tight">{consumed.calories.toLocaleString()}</span>
+                <span className="text-sm font-bold text-slate-400">/ {targets.calories.toLocaleString()} kcal</span>
+              </div>
+              <span className="text-xs font-bold text-emerald-400">
+                {Math.max(0, targets.calories - consumed.calories)} left
+              </span>
             </div>
 
-            {/* Macro Breakdown Row */}
+            {/* Macro Breakdown Row with Consumed / Target */}
             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10">
               <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
                 <span className="text-[10px] text-slate-400 uppercase font-bold block">Protein</span>
-                <span className="text-[14px] font-bold text-[#3B82F6]">165g</span>
+                <span className="text-[13px] font-bold text-[#3B82F6]">
+                  {consumed.protein}g / {targets.protein}g
+                </span>
               </div>
               <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
                 <span className="text-[10px] text-slate-400 uppercase font-bold block">Carbs</span>
-                <span className="text-[14px] font-bold text-[#22C55E]">240g</span>
+                <span className="text-[13px] font-bold text-[#22C55E]">
+                  {consumed.carbs}g / {targets.carbs}g
+                </span>
               </div>
               <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
                 <span className="text-[10px] text-slate-400 uppercase font-bold block">Fats</span>
-                <span className="text-[14px] font-bold text-[#F0A05A]">65g</span>
+                <span className="text-[13px] font-bold text-[#F0A05A]">
+                  {consumed.fats}g / {targets.fats}g
+                </span>
               </div>
             </div>
           </div>
+
+          {/* Cal AI Food Photo Scanner + 1-Tap Casual Foods */}
+          <CalAiFoodScanner onAddFood={handleAddFoodEntry} />
+
+          {/* Logged Scanned / Quick-Add Foods Today */}
+          {extraFoods.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-[14px] font-bold text-[#111111] px-1">
+                Logged Today ({extraFoods.length})
+              </h3>
+              {extraFoods.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-3 rounded-2xl bg-white border border-[#E5E5E5] flex items-center justify-between gap-2 shadow-2xs"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-[#111111] truncate">{item.name}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-bold uppercase text-slate-600">
+                        {item.source === 'scan' ? 'AI Scan' : 'Quick Add'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      {item.serving} · {item.caloriesRange ? `${item.caloriesRange[0]}–${item.caloriesRange[1]}` : item.calories} kcal ·{' '}
+                      {item.proteinRange ? `${item.proteinRange[0]}–${item.proteinRange[1]}g` : `${item.protein}g`} P ·{' '}
+                      {item.carbsRange ? `${item.carbsRange[0]}–${item.carbsRange[1]}g` : `${item.carbs}g`} C
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveFoodEntry(item.id)}
+                    aria-label="Remove food item"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-[#ED1C24] cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Meals Timeline (#31) */}
           <div className="space-y-3.5">
@@ -563,19 +714,19 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
                     <span className="px-2 py-0.5 rounded-lg bg-blue-50 text-[#2563EB] font-bold text-[11px]">
-                      P: {meal.protein}
+                      P: {meal.protein}g
                     </span>
                     <span className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px]">
-                      C: {meal.carbs}
+                      C: {meal.carbs}g
                     </span>
                     <span className="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 font-bold text-[11px]">
-                      F: {meal.fat}
+                      F: {meal.fat}g
                     </span>
                   </div>
 
                   <div className="flex items-center gap-1 font-bold text-slate-600 text-[11px]">
                     <Flame className="w-3.5 h-3.5 text-orange-500" />
-                    <span>{meal.cals}</span>
+                    <span>{meal.cals} kcal</span>
                   </div>
                 </div>
               </div>

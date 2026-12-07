@@ -1,0 +1,407 @@
+import React, { useState, useRef } from 'react';
+import { Camera, Upload, Sparkles, Plus, Search, Loader2, Check, X } from 'lucide-react';
+import { FOOD_DATABASE } from './DailyNutritionScanner';
+import { audioEngine } from '../../lib/audioEngine';
+
+export interface LoggedFoodEntry {
+  id: string;
+  name: string;
+  serving: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+  caloriesRange?: [number, number];
+  proteinRange?: [number, number];
+  carbsRange?: [number, number];
+  fatsRange?: [number, number];
+  source: 'plan' | 'quick' | 'scan';
+  timestamp: string;
+}
+
+interface ScanEstimate {
+  name: string;
+  serving: string;
+  confidence?: number;
+  calories: number;
+  caloriesRange?: [number, number];
+  protein: number;
+  proteinRange?: [number, number];
+  carbs: number;
+  carbsRange?: [number, number];
+  fats: number;
+  fatsRange?: [number, number];
+  notes?: string;
+}
+
+export const CASUAL_QUICK_FOODS: Array<{
+  id: string;
+  emoji: string;
+  name: string;
+  serving: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+}> = [
+  { id: 'q_egg', emoji: '🥚', name: 'Boiled Egg', serving: '1 large egg', calories: 78, protein: 6, carbs: 1, fats: 5 },
+  { id: 'q_banana', emoji: '🍌', name: 'Banana', serving: '1 medium', calories: 105, protein: 1, carbs: 27, fats: 0 },
+  { id: 'q_milk', emoji: '🥛', name: 'Milk', serving: '250ml glass', calories: 150, protein: 8, carbs: 12, fats: 8 },
+  { id: 'q_rice', emoji: '🍚', name: 'Cooked Rice', serving: '1 cup (180g)', calories: 230, protein: 4, carbs: 50, fats: 1 },
+  { id: 'q_roti', emoji: '🫓', name: '2 Whole Wheat Roti', serving: '2 rotis', calories: 210, protein: 6, carbs: 42, fats: 2 },
+  { id: 'q_chicken', emoji: '🍗', name: 'Chicken Breast', serving: '150g cooked', calories: 245, protein: 46, carbs: 0, fats: 5 },
+  { id: 'q_paneer', emoji: '🧀', name: 'Paneer', serving: '100g', calories: 265, protein: 18, carbs: 3, fats: 20 },
+  { id: 'q_oats', emoji: '🥣', name: 'Rolled Oats', serving: '50g dry', calories: 190, protein: 7, carbs: 33, fats: 3 },
+  { id: 'q_pb', emoji: '🥜', name: 'Peanut Butter', serving: '1 tbsp (16g)', calories: 95, protein: 4, carbs: 3, fats: 8 },
+  { id: 'q_whey', emoji: '🥤', name: 'Whey / Protein Shake', serving: '1 scoop', calories: 120, protein: 24, carbs: 3, fats: 1 },
+];
+
+async function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.onload = () => {
+        const maxDim = 768;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+interface CalAiFoodScannerProps {
+  onAddFood: (entry: Omit<LoggedFoodEntry, 'id' | 'timestamp'>) => void;
+}
+
+export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood }) => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [estimate, setEstimate] = useState<ScanEstimate | null>(null);
+  const [multiplier, setMultiplier] = useState<number>(1);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setScanError(null);
+    setEstimate(null);
+    setMultiplier(1);
+
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      setPreviewUrl(dataUrl);
+      setIsScanning(true);
+
+      const res = await fetch('/api/nutrition/scan-food', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageBase64: dataUrl }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.estimate) {
+        throw new Error(json.error || 'Could not analyze food photo');
+      }
+      setEstimate(json.estimate);
+      audioEngine.playChime(880);
+    } catch (err: any) {
+      setScanError(err?.message || 'Food photo scan failed. You can still use Quick Add or Search below.');
+    } finally {
+      setIsScanning(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleLogEstimate = () => {
+    if (!estimate) return;
+    const scale = (n: number) => Math.round(n * multiplier);
+    const scaleRange = (r?: [number, number]): [number, number] | undefined =>
+      r ? [scale(r[0]), scale(r[1])] : undefined;
+
+    onAddFood({
+      name: estimate.name,
+      serving: multiplier === 1 ? estimate.serving : `${multiplier}× (${estimate.serving})`,
+      calories: scale(estimate.calories),
+      protein: scale(estimate.protein),
+      carbs: scale(estimate.carbs),
+      fats: scale(estimate.fats),
+      caloriesRange: scaleRange(estimate.caloriesRange),
+      proteinRange: scaleRange(estimate.proteinRange),
+      carbsRange: scaleRange(estimate.carbsRange),
+      fatsRange: scaleRange(estimate.fatsRange),
+      source: 'scan',
+    });
+
+    setEstimate(null);
+    setPreviewUrl(null);
+    audioEngine.playSuccessFanfare();
+  };
+
+  const searchResults = searchQuery.trim()
+    ? FOOD_DATABASE.filter((f) => f.name.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 6)
+    : [];
+
+  return (
+    <div className="space-y-4">
+      {/* 1. Cal AI Style Photo Scanner Card */}
+      <div className="p-4 rounded-[24px] bg-[#111111] text-white shadow-lg border border-slate-800 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1">
+              <Sparkles className="w-3 h-3" />
+              KAI Vision • Cal AI Scanner
+            </span>
+            <h3 className="text-[16px] font-black mt-0.5">Scan Any Meal or Plate</h3>
+            <p className="text-[11px] text-slate-400">
+              Snap a photo to estimate calories, protein, carbs &amp; fat ranges automatically.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isScanning}
+            className="px-3.5 py-2.5 rounded-2xl bg-[#ED1C24] hover:bg-red-600 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer shadow-md"
+          >
+            {isScanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+            <span>{isScanning ? 'Scanning...' : 'Scan Food'}</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleFileSelected}
+            className="hidden"
+          />
+        </div>
+
+        {/* Preview + Estimated Nutrient Range Result */}
+        {previewUrl && (
+          <div className="rounded-2xl bg-slate-900/90 border border-slate-700 overflow-hidden p-3 space-y-3">
+            <div className="relative w-full h-44 rounded-xl overflow-hidden bg-black flex items-center justify-center">
+              <img src={previewUrl} alt="Scanned meal" className="w-full h-full object-cover" />
+              {isScanning && (
+                <div className="absolute inset-0 bg-black/55 flex flex-col items-center justify-center gap-2">
+                  <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
+                  <span className="text-xs font-bold text-white">Estimating portions &amp; macros...</span>
+                </div>
+              )}
+              {!isScanning && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreviewUrl(null);
+                    setEstimate(null);
+                    setScanError(null);
+                  }}
+                  aria-label="Clear food photo"
+                  className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {scanError && (
+              <div className="p-2.5 rounded-xl bg-red-950/70 border border-red-700/60 text-xs text-red-200 font-medium">
+                {scanError}
+              </div>
+            )}
+
+            {estimate && (
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-black text-white">{estimate.name}</h4>
+                    <p className="text-[11px] text-slate-400">{estimate.serving}</p>
+                  </div>
+                  {estimate.confidence && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+                      {estimate.confidence}% match
+                    </span>
+                  )}
+                </div>
+
+                {/* Estimated Nutrient Ranges */}
+                <div className="grid grid-cols-4 gap-1.5 text-center">
+                  <div className="p-2 rounded-xl bg-slate-800">
+                    <span className="text-[10px] text-slate-400 block">Calories</span>
+                    <span className="text-xs font-black text-white">
+                      {estimate.caloriesRange
+                        ? `${Math.round(estimate.caloriesRange[0] * multiplier)}–${Math.round(estimate.caloriesRange[1] * multiplier)}`
+                        : Math.round(estimate.calories * multiplier)}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-slate-800">
+                    <span className="text-[10px] text-slate-400 block">Protein</span>
+                    <span className="text-xs font-black text-emerald-400">
+                      {estimate.proteinRange
+                        ? `${Math.round(estimate.proteinRange[0] * multiplier)}–${Math.round(estimate.proteinRange[1] * multiplier)}g`
+                        : `${Math.round(estimate.protein * multiplier)}g`}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-slate-800">
+                    <span className="text-[10px] text-slate-400 block">Carbs</span>
+                    <span className="text-xs font-black text-amber-400">
+                      {estimate.carbsRange
+                        ? `${Math.round(estimate.carbsRange[0] * multiplier)}–${Math.round(estimate.carbsRange[1] * multiplier)}g`
+                        : `${Math.round(estimate.carbs * multiplier)}g`}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-slate-800">
+                    <span className="text-[10px] text-slate-400 block">Fat</span>
+                    <span className="text-xs font-black text-rose-400">
+                      {estimate.fatsRange
+                        ? `${Math.round(estimate.fatsRange[0] * multiplier)}–${Math.round(estimate.fatsRange[1] * multiplier)}g`
+                        : `${Math.round(estimate.fats * multiplier)}g`}
+                    </span>
+                  </div>
+                </div>
+
+                {estimate.notes && <p className="text-[11px] text-slate-300">{estimate.notes}</p>}
+
+                {/* Portion Size Multiplier + Log Button */}
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-1">
+                    {[0.5, 1, 1.5, 2].map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setMultiplier(m)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                          multiplier === m ? 'bg-white text-black' : 'bg-slate-800 text-slate-300'
+                        }`}
+                      >
+                        {m}×
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleLogEstimate}
+                    className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black text-xs font-black flex items-center gap-1 cursor-pointer"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Log Food</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {!previewUrl && (
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full py-2.5 rounded-xl border border-dashed border-slate-700 hover:border-slate-500 text-xs font-semibold text-slate-300 flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Upload food photo or take picture</span>
+          </button>
+        )}
+      </div>
+
+      {/* 2. 1-Tap Casual Foods Quick Add */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            Quick Add Casual Foods (1-Tap)
+          </h4>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {CASUAL_QUICK_FOODS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                audioEngine.playTone(620, 0.08, 'sine');
+                onAddFood({
+                  name: item.name,
+                  serving: item.serving,
+                  calories: item.calories,
+                  protein: item.protein,
+                  carbs: item.carbs,
+                  fats: item.fats,
+                  source: 'quick',
+                });
+              }}
+              className="px-3 py-1.5 rounded-full bg-white border border-[#E5E5E5] hover:border-slate-400 text-xs font-bold text-[#111111] flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95 transition-transform"
+            >
+              <span>{item.emoji}</span>
+              <span>{item.name}</span>
+              <span className="text-[10px] text-slate-400 font-semibold">
+                {item.calories}kcal · {item.protein}g P
+              </span>
+              <Plus className="w-3 h-3 text-[#ED1C24]" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. Search 60+ Foods Fallback */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-[#E5E5E5]">
+          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search 60+ Indian & global foods (e.g. paneer, dosa, egg)..."
+            className="w-full bg-transparent text-xs font-medium text-[#111111] placeholder:text-slate-400 focus:outline-none"
+          />
+        </div>
+        {searchResults.length > 0 && (
+          <div className="space-y-1.5">
+            {searchResults.map((food) => (
+              <div
+                key={food.id}
+                className="p-2.5 rounded-xl bg-white border border-[#E5E5E5] flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#111111] truncate">{food.name}</p>
+                  <p className="text-[10px] text-slate-500">
+                    {food.serving} · {food.calories} kcal · {food.protein}g P · {food.carbs}g C · {food.fats}g F
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAddFood({
+                      name: food.name,
+                      serving: food.serving,
+                      calories: food.calories,
+                      protein: food.protein,
+                      carbs: food.carbs,
+                      fats: food.fats,
+                      source: 'quick',
+                    });
+                    setSearchQuery('');
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#111111] text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                >
+                  + Add
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

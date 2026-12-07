@@ -31,6 +31,7 @@
     { "source": "/api/skills/calibrate-ladder", "destination": "/api/skills/calibrate-ladder.js" },
     { "source": "/api/skills/verify-mastery", "destination": "/api/skills/verify-mastery.js" },
     { "source": "/api/skills/reset-diagnostic", "destination": "/api/skills/reset-diagnostic.js" },
+    { "source": "/api/nutrition/scan-food", "destination": "/api/nutrition/scan-food.js" },
     {
       "source": "/api/leads/capture",
       "destination": "/api/leads/capture.js"

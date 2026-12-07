@@ -487,6 +487,81 @@ app.get('/api/workouts/history', authenticateToken, async (req, res) => {
   }
 });
 
+// AI Food Photo Scanner (Cal AI style - requires 4mb limit for base64 food photo)
+app.post('/api/nutrition/scan-food', leadLimiter, express.json({ limit: '4mb' }), async (req, res) => {
+  try {
+    const { imageBase64 } = req.body || {};
+    if (typeof imageBase64 !== 'string' || imageBase64.length < 50) {
+      return res.status(400).json({ error: 'Valid food photo is required' });
+    }
+    const groqKey = process.env.GROQ_API_KEY;
+    if (!groqKey) {
+      return res.status(503).json({
+        error: 'Food photo AI scanner is not configured (missing GROQ_API_KEY). Use Quick Add or Search below.',
+      });
+    }
+
+    const prompt = `You are a precision sports nutritionist AI (like Cal AI). Analyze this food photo and return ONLY valid JSON (no markdown, no backticks) with this exact schema:
+{
+  "name": "Short dish/food name",
+  "serving": "Estimated portion size (e.g. 1 plate ~350g, 2 eggs, 1 bowl)",
+  "confidence": 85,
+  "calories": 420,
+  "caloriesRange": [370, 470],
+  "protein": 26,
+  "proteinRange": [22, 30],
+  "carbs": 48,
+  "carbsRange": [42, 54],
+  "fats": 14,
+  "fatsRange": [11, 18],
+  "notes": "Brief 1-sentence breakdown of visible ingredients"
+}`;
+
+    const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${groqKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+        temperature: 0.2,
+        max_tokens: 400,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: prompt },
+              {
+                type: 'image_url',
+                image_url: {
+                  url: imageBase64.startsWith('data:')
+                    ? imageBase64
+                    : `data:image/jpeg;base64,${imageBase64}`,
+                },
+              },
+            ],
+          },
+        ],
+      }),
+    });
+
+    if (!groqRes.ok) {
+      const errText = await groqRes.text();
+      throw new Error(`Vision API error ${groqRes.status}: ${errText}`);
+    }
+
+    const data = await groqRes.json();
+    const raw = data?.choices?.[0]?.message?.content || '';
+    const cleaned = raw.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+    const estimate = JSON.parse(cleaned);
+    return res.status(200).json({ success: true, estimate });
+  } catch (error) {
+    console.error('Food scan error:', error);
+    return res.status(500).json({ error: 'Could not analyze food photo. Please try again or use Quick Add.' });
+  }
+});
+
 // Capture Lead from Landing Page
 app.post('/api/leads/capture', leadLimiter, async (req, res) => {
   try {
