@@ -92,23 +92,24 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   };
 
   const token = localStorage.getItem('kai_auth_token') || '';
+  const hasValidJwt = token.split('.').length === 3;
 
   // Load history from API
   useEffect(() => {
-    if (token) {
+    if (hasValidJwt) {
       getWorkoutHistoryApi(token)
         .then((res) => {
           if (res.history) setHistory(res.history);
         })
         .catch(() => {});
     }
-  }, [token]);
+  }, [token, hasValidJwt]);
 
   const handleWorkoutComplete = () => {
     audioEngine.playSuccessFanfare();
     trackEvent('workout_completed', { skillId: user.active_skill_id || 'push_up' });
     setIsLevelUpExplainerOpen(true);
-    if (token) {
+    if (hasValidJwt) {
       logWorkoutApi(token, {
         skillId: user.active_skill_id || 'push_up',
         stageId: user.active_skill_id || 'push_up',
@@ -164,7 +165,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         onClick={toggleDarkMode}
         aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
         title={isDarkMode ? 'Light mode' : 'Dark mode'}
-        className="fixed top-3 right-3 z-40 w-9 h-9 rounded-full bg-white/90 border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 hover:scale-105 transition-transform cursor-pointer"
+        className="fixed bottom-24 right-4 z-40 w-10 h-10 rounded-full bg-white/95 border border-slate-200 shadow-md flex items-center justify-center text-slate-700 hover:scale-105 transition-transform cursor-pointer"
       >
         {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
       </button>
