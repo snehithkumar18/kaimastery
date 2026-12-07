@@ -64,16 +64,26 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   const [todayActivityPage, setTodayActivityPage] = useState(0); // 0 to 8 (9 dots)
   const [skillsPage, setSkillsPage] = useState(0); // 0 to 3 (4 dots)
 
-  // 7-Day Date Strip (#17, #18)
-  const weekDays = [
-    { day: 'Mon', date: 20, isCompleted: true },
-    { day: 'Tue', date: 21, isCompleted: true },
-    { day: 'Wed', date: 22, isCompleted: false },
-    { day: 'Thu', date: 23, isToday: true, isCompleted: false },
-    { day: 'Fri', date: 24, isFuture: true, isCompleted: false },
-    { day: 'Sat', date: 25, isFuture: true, isCompleted: false },
-    { day: 'Sun', date: 26, isFuture: true, isCompleted: false },
-  ];
+  // Real 7-Day Date Strip anchored to today
+  const weekDays = (() => {
+    const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const today = new Date();
+    const dayOfWeek = today.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(today);
+      d.setDate(today.getDate() + mondayOffset + i);
+      const isToday = d.toDateString() === today.toDateString();
+      const isFuture = d > today && !isToday;
+      return {
+        day: names[d.getDay()],
+        date: d.getDate(),
+        isToday,
+        isFuture,
+        isCompleted: false,
+      };
+    });
+  })();
 
   const handleAddWater = (amount = 0.25) => {
     audioEngine.playTone(480, 0.1, 'sine');

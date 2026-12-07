@@ -125,11 +125,11 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
             </button>
           </div>
 
-          {/* Three Stats: Posts / Followers / Following */}
+          {/* Three Stats: Streak / Workouts / Mastered Skills */}
           <div className="flex-1 grid grid-cols-3 text-center gap-1">
             <div className="p-2 rounded-2xl bg-white border border-[#E5E5E5] shadow-2xs">
               <span className="text-[17px] font-black text-[#111111] block leading-tight">
-                14
+                {user.streak_days ?? 0}
               </span>
               <span className="text-[11px] font-semibold text-[#9A9A9A]">
                 Streak 🔥
@@ -138,7 +138,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
 
             <div className="p-2 rounded-2xl bg-white border border-[#E5E5E5] shadow-2xs">
               <span className="text-[17px] font-black text-[#111111] block leading-tight">
-                {workoutCount ?? 28}
+                {workoutCount ?? 0}
               </span>
               <span className="text-[11px] font-semibold text-[#9A9A9A]">
                 Workouts
@@ -147,10 +147,19 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
 
             <div className="p-2 rounded-2xl bg-white border border-[#E5E5E5] shadow-2xs">
               <span className="text-[17px] font-black text-[#111111] block leading-tight">
-                1.4k
+                {(() => {
+                  try {
+                    const m = typeof user.mastered_skills === 'string'
+                      ? JSON.parse(user.mastered_skills || '[]')
+                      : (user.mastered_skills || []);
+                    return Array.isArray(m) ? m.length : 0;
+                  } catch {
+                    return 0;
+                  }
+                })()}
               </span>
               <span className="text-[11px] font-semibold text-[#9A9A9A]">
-                Followers
+                Mastered
               </span>
             </div>
           </div>
@@ -162,11 +171,13 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <h2 className="text-[18px] font-bold text-[#111111] leading-tight">
-              {user.name || 'Snehith Barkam'}
+              {user.name || 'Athlete'}
             </h2>
-            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase">
-              PRO ATHLETE
-            </span>
+            {Boolean(user.is_pro) && (
+              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase">
+                PRO ATHLETE
+              </span>
+            )}
           </div>
 
           <p className="text-xs text-[#9A9A9A] font-medium">

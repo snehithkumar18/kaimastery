@@ -70,87 +70,15 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
   const [newPostSkill, setNewPostSkill] = useState('Planche');
   const [newPostImage, setNewPostImage] = useState('/poses/straddle_planche.jpg');
 
-  const [posts, setPosts] = useState<Post[]>([
-    {
-      id: '1',
-      author: 'Bhavesh Navray',
-      tier: 'Tier 14 Gravity Breaker',
-      avatar: 'BN',
-      timeAgo: '10 hours ago',
-      isFollowing: false,
-      image: '/poses/planche.jpg',
-      videoUrl: '/videos/kai_planche_loop.mp4',
-      caption: 'Unlocked clean 10-second Full Planche hover! 18 months of scapular protraction and straight-arm bicep tendon conditioning finally paid off.',
-      likes: 142,
-      commentsCount: 18,
-      isLiked: false,
-      isBookmarked: false,
-      comments: [
-        {
-          id: 'c1',
-          author: 'Vikram Joshi',
-          avatar: 'VJ',
-          text: 'Incredible shoulder lean brother! What was your main progression drill?',
-          timeAgo: '8 hours ago'
-        },
-        {
-          id: 'c2',
-          author: 'Bhavesh Navray',
-          avatar: 'BN',
-          text: 'Tuck planche push-ups and band-assisted holds 3x a week!',
-          timeAgo: '6 hours ago'
-        }
-      ]
-    },
-    {
-      id: '2',
-      author: 'Kavya Reddy',
-      tier: 'Tier 8 Ascended',
-      avatar: 'KR',
-      timeAgo: '1 day ago',
-      isFollowing: true,
-      image: '/poses/handstand.jpg',
-      videoUrl: '/videos/kai_handstand_loop.mp4',
-      caption: 'Freestanding Handstand 45s hold without walking! Focusing on shoulder elevation and gripping the floor with fingers like eagle talons.',
-      likes: 289,
-      commentsCount: 34,
-      isLiked: true,
-      isBookmarked: true,
-      comments: [
-        {
-          id: 'c3',
-          author: 'Ananya Sharma',
-          avatar: 'AS',
-          text: 'That hollow body line is pure perfection! 🔥',
-          timeAgo: '22 hours ago'
-        }
-      ]
-    },
-    {
-      id: '3',
-      author: 'Rohit Verma',
-      tier: 'Tier 11 Bar Monk',
-      avatar: 'RV',
-      timeAgo: '2 days ago',
-      isFollowing: false,
-      image: '/poses/muscle_up.jpg',
-      videoUrl: '/videos/kai_muscleup_loop.mp4',
-      caption: 'Strict Bar Muscle-Up with zero kipping. Fast transit over the bar. Kai Mastery cues made the transition click instantly.',
-      likes: 312,
-      commentsCount: 41,
-      isLiked: false,
-      isBookmarked: false,
-      comments: [
-        {
-          id: 'c4',
-          author: 'Harsh Patel',
-          avatar: 'HP',
-          text: 'The chest-over-bar cue is an absolute game-changer.',
-          timeAgo: '1 day ago'
-        }
-      ]
+  const [posts, setPosts] = useState<Post[]>(() => {
+    try {
+      const saved = localStorage.getItem('kai_community_posts');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore storage error
     }
-  ]);
+    return [];
+  });
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -417,6 +345,21 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
         {/* ---------------------------------------------------- */}
         {activeTab === 'posts' ? (
           <div className="space-y-4 pt-1">
+            {filteredPosts.length === 0 && (
+              <div className="p-8 rounded-[24px] bg-white border border-[#E5E5E5] text-center space-y-3">
+                <p className="text-sm font-bold text-[#111111]">No community posts yet</p>
+                <p className="text-xs text-slate-500">
+                  Be the first to log a milestone or share your calisthenics progress.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(true)}
+                  className="px-4 py-2 rounded-full bg-[#ED1C24] text-white text-xs font-bold cursor-pointer"
+                >
+                  + Share Milestone
+                </button>
+              </div>
+            )}
             {filteredPosts.map((post) => (
               <div
                 key={post.id}
@@ -569,10 +512,10 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
             </div>
 
             {[
-              { name: 'Hyderabad Calisthenics Street Tribe', members: '1,420 athletes', active: '18 training now' },
-              { name: 'Bangalore Cubbon Park Bar Brothers', members: '2,890 athletes', active: '42 training now' },
-              { name: 'Mumbai Shivaji Park Gravity Guild', members: '3,110 athletes', active: '65 training now' },
-              { name: 'Delhi NCR Planche & Lever Academy', members: '2,340 athletes', active: '31 training now' }
+              { name: 'Hyderabad Calisthenics Street Tribe', subtitle: 'Outdoor Bars & Pull-Up Parks' },
+              { name: 'Bangalore Cubbon Park Bar Brothers', subtitle: 'Morning Calisthenics & Handstands' },
+              { name: 'Mumbai Shivaji Park Gravity Guild', subtitle: 'Street Workout & Freestyle' },
+              { name: 'Delhi NCR Planche & Lever Academy', subtitle: 'Static Holds & Strength' }
             ].map((guild, idx) => (
               <div
                 key={idx}
@@ -583,9 +526,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
                     {guild.name}
                   </h4>
                   <div className="flex items-center gap-2 text-[10px] text-slate-400 font-semibold mt-0.5">
-                    <span>👥 {guild.members}</span>
-                    <span>•</span>
-                    <span className="text-emerald-600 font-bold">⚡ {guild.active}</span>
+                    <span>{guild.subtitle}</span>
                   </div>
                 </div>
                 <button

@@ -40,7 +40,7 @@ export interface PricingPlan {
 
 export const LAUNCH_OFFER = {
   totalSlots: 500,
-  claimedSlots: 418,
+  claimedSlots: 0,
   get remainingSlots() {
     return this.totalSlots - this.claimedSlots;
   },

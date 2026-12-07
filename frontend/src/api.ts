@@ -15,14 +15,14 @@ function getLocalStoredUser(): User {
 
   const defaultUser: User = {
     id: 1,
-    name: 'Shadow Hunter',
-    email: 'hunter@kaimastery.com',
+    name: 'Athlete',
+    email: 'athlete@kaimastery.com',
     fitness_goal: 'Calisthenics Mastery',
-    fitness_level: 'Intermediate',
-    streak_days: 5,
+    fitness_level: 'Beginner',
+    streak_days: 0,
     active_skill_id: 'push_up',
-    mastered_skills: JSON.stringify(['push_up']),
-    diagnostic_completed: 1,
+    mastered_skills: JSON.stringify([]),
+    diagnostic_completed: 0,
     created_at: new Date().toISOString()
   };
   localStorage.setItem(LOCAL_STORAGE_USER_KEY, JSON.stringify(defaultUser));
