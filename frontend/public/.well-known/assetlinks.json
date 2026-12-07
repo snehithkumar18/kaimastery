@@ -5,7 +5,7 @@
       "namespace": "android_app",
       "package_name": "com.kaimastery.app",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_YOUR_RELEASE_KEYSTORE_SHA256_FINGERPRINT"
+        "31:A5:4B:8F:CA:45:8D:A5:DD:2B:A8:4D:04:D1:A1:99:81:51:30:DB:EC:E3:A7:C3:0B:AA:C4:52:2D:5C:DA:28"
       ]
     }
   }

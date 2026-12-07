@@ -69,6 +69,13 @@ export function App() {
 
   useEffect(() => {
     syncLocalLeadsApi();
+    try {
+      if (localStorage.getItem('kai_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {
+      // ignore storage error
+    }
   }, []);
 
   useEffect(() => {

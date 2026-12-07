@@ -182,6 +182,34 @@ export function setUserProStatus(isPro: boolean, tier: ProTier = 'hunter_pass'):
   }
 }
 
+export function isPlayStoreTwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (import.meta.env.VITE_PLAY_STORE_BUILD === 'true') return true;
+  if (typeof document !== 'undefined' && document.referrer.startsWith('android-app://')) return true;
+  return 'getDigitalGoodsService' in window;
+}
+
+export async function launchPlayStoreBilling(tier: ProTier): Promise<boolean> {
+  if (typeof window === 'undefined' || !('getDigitalGoodsService' in window)) {
+    return false;
+  }
+  try {
+    const service = await (window as any).getDigitalGoodsService('https://play.google.com/billing');
+    const sku = tier === 'monarch_lifetime' ? 'kai_monarch_lifetime' : 'kai_hunter_pass_1yr';
+    const details = await service.getDetails([sku]);
+    if (!details || details.length === 0) return false;
+    const request = new PaymentRequest(
+      [{ supportedMethods: 'https://play.google.com/billing', data: { sku } }],
+      { total: { label: details[0].title, amount: details[0].price } }
+    );
+    const response = await request.show();
+    await response.complete('success');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Cashfree configuration & checkout launcher
  */
@@ -195,6 +223,17 @@ export interface CashfreeCheckoutOptions {
 }
 
 export async function launchCashfreeCheckout(options: CashfreeCheckoutOptions): Promise<void> {
+  if (isPlayStoreTwa()) {
+    const ok = await launchPlayStoreBilling(options.tier);
+    if (ok) {
+      if (options.onSuccess) options.onSuccess();
+      return;
+    }
+    const playErr = new Error('In-app purchases in the Android app use Google Play Billing.');
+    if (options.onFailure) options.onFailure(playErr);
+    throw playErr;
+  }
+
   const plan = PRO_TIERS.find((p) => p.id === options.tier) || PRO_TIERS[0];
   const amount = plan.price.IN.discounted;
 
@@ -238,6 +277,17 @@ export interface DodoCheckoutOptions {
 }
 
 export async function launchDodoCheckout(options: DodoCheckoutOptions): Promise<void> {
+  if (isPlayStoreTwa()) {
+    const ok = await launchPlayStoreBilling(options.tier);
+    if (ok) {
+      if (options.onSuccess) options.onSuccess();
+      return;
+    }
+    const playErr = new Error('In-app purchases in the Android app use Google Play Billing.');
+    if (options.onFailure) options.onFailure(playErr);
+    throw playErr;
+  }
+
   const plan = PRO_TIERS.find((p) => p.id === options.tier) || PRO_TIERS[0];
   const dodoCheckoutUrl = import.meta.env.VITE_DODO_PAYMENTS_URL || '';
 

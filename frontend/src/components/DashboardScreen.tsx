@@ -1,8 +1,10 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import type { User } from '../types';
-import { Home, Dumbbell, Utensils, Users, User as UserIcon, ChevronRight, Crown } from 'lucide-react';
+import { Home, Dumbbell, Utensils, Users, User as UserIcon, ChevronRight, Crown, Moon, Sun } from 'lucide-react';
 import { audioEngine } from '../lib/audioEngine';
 import { logWorkoutApi, getWorkoutHistoryApi } from '../api';
+import { trackEvent } from '../lib/telemetry';
+import { LevelUpExplainerModal } from './kai/LevelUpExplainerModal';
 
 // React Lazy Loading for rapid initial bundle download & instant tab switching
 const FactionHomeScreen = lazy(() =>
@@ -72,6 +74,22 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('English');
   const [history, setHistory] = useState<any[]>([]);
+  const [isLevelUpExplainerOpen, setIsLevelUpExplainerOpen] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
+
+  const toggleDarkMode = () => {
+    const next = !isDarkMode;
+    setIsDarkMode(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('kai_theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+    trackEvent('theme_toggled', { theme: next ? 'dark' : 'light' });
+  };
 
   const token = localStorage.getItem('kai_auth_token') || '';
 
@@ -88,6 +106,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   const handleWorkoutComplete = () => {
     audioEngine.playSuccessFanfare();
+    trackEvent('workout_completed', { skillId: user.active_skill_id || 'push_up' });
+    setIsLevelUpExplainerOpen(true);
     if (token) {
       logWorkoutApi(token, {
         skillId: user.active_skill_id || 'push_up',
@@ -139,6 +159,15 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-red-100 selection:text-red-900 overflow-x-hidden">
+      <button
+        type="button"
+        onClick={toggleDarkMode}
+        aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={isDarkMode ? 'Light mode' : 'Dark mode'}
+        className="fixed top-3 right-3 z-40 w-9 h-9 rounded-full bg-white/90 border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 hover:scale-105 transition-transform cursor-pointer"
+      >
+        {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+      </button>
       
       {/* ---------------------------------------------------- */}
       {/* MAIN TAB CONTENT VIEW WITH LAZY LOADING SUSPENSE */}
@@ -406,6 +435,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           />
         </Suspense>
       )}
+
+      <LevelUpExplainerModal
+        isOpen={isLevelUpExplainerOpen}
+        onClose={() => setIsLevelUpExplainerOpen(false)}
+        skillName={user.active_skill_id || 'Strict Push-Up'}
+        historyCount={history.length + 1}
+        streakDays={user.streak_days || 1}
+      />
 
     </div>
   );

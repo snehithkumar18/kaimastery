@@ -1,0 +1,48 @@
+{
+  "packageId": "com.kaimastery.app",
+  "host": "kaimastery.vercel.app",
+  "name": "KAI Calisthenics Mastery",
+  "launcherName": "KAI",
+  "display": "standalone",
+  "themeColor": "#ED1C24",
+  "themeColorDark": "#090D16",
+  "navigationColor": "#090D16",
+  "navigationColorDark": "#090D16",
+  "navigationDividerColor": "#090D16",
+  "navigationDividerColorDark": "#090D16",
+  "backgroundColor": "#F7F7F7",
+  "enableNotifications": true,
+  "startUrl": "/?app=true",
+  "iconUrl": "https://kaimastery.vercel.app/icon-512.png",
+  "maskableIconUrl": "https://kaimastery.vercel.app/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:\\Users\\NEHITH\\.android\\kaimastery-upload.jks",
+    "alias": "kaimastery"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://kaimastery.vercel.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "orientation": "portrait",
+  "fingerprints": [
+    {
+      "name": "kaimastery-upload",
+      "value": "31:A5:4B:8F:CA:45:8D:A5:DD:2B:A8:4D:04:D1:A1:99:81:51:30:DB:EC:E3:A7:C3:0B:AA:C4:52:2D:5C:DA:28"
+    }
+  ],
+  "minSdkVersion": 24
+}

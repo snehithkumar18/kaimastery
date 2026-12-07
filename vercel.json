@@ -22,6 +22,15 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/auth/signup", "destination": "/api/auth/signup.js" },
+    { "source": "/api/auth/login", "destination": "/api/auth/login.js" },
+    { "source": "/api/auth/clerk-sync", "destination": "/api/auth/clerk-sync.js" },
+    { "source": "/api/auth/me", "destination": "/api/auth/me.js" },
+    { "source": "/api/workouts/log", "destination": "/api/workouts/log.js" },
+    { "source": "/api/workouts/history", "destination": "/api/workouts/history.js" },
+    { "source": "/api/skills/calibrate-ladder", "destination": "/api/skills/calibrate-ladder.js" },
+    { "source": "/api/skills/verify-mastery", "destination": "/api/skills/verify-mastery.js" },
+    { "source": "/api/skills/reset-diagnostic", "destination": "/api/skills/reset-diagnostic.js" },
     {
       "source": "/api/leads/capture",
       "destination": "/api/leads/capture.js"

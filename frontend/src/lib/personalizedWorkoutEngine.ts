@@ -1393,8 +1393,8 @@ export function computePersonalizationSummary(profile: AthleteProfile): Personal
 
   // Equipment & Location note
   const hasBar =
-    profile.trainLocation.toLowerCase().includes('park') ||
-    profile.equipment.some((eq) =>
+    (profile.trainLocation || '').toLowerCase().includes('park') ||
+    (profile.equipment || []).some((eq) =>
       eq.toLowerCase().includes('bar') || eq.toLowerCase().includes('ring')
     );
   if (!hasBar) {
