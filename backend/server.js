@@ -80,8 +80,8 @@ const webhookLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60 });
 const isValidEmail = (email) => typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
 const EXPECTED_PLAN_PRICES = {
-  hunter_pass: { INR: 99, USD: 2 },
-  monarch_lifetime: { INR: 199, USD: 4 },
+  hunter_pass: { INR: 499, USD: 19.99 },
+  monarch_lifetime: { INR: 1499, USD: 49.99 },
 };
 
 // Verified Payment Webhook (raw body required for HMAC signature check)

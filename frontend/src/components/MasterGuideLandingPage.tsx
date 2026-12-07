@@ -1129,6 +1129,24 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
             >
               <span>Terms</span>
             </a>
+            <span>&bull;</span>
+            <a
+              href="/refund.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#7C3AED] transition-colors"
+            >
+              <span>Refund Policy</span>
+            </a>
+            <span>&bull;</span>
+            <a
+              href="/contact.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#7C3AED] transition-colors"
+            >
+              <span>Contact Us</span>
+            </a>
           </div>
 
           <span className="text-[10px] text-slate-500 font-medium">
