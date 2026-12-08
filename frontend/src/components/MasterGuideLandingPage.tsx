@@ -476,14 +476,6 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
               <span className="text-[9px] text-[#ED1C24] font-bold uppercase tracking-wider block">Calisthenics System</span>
             </div>
           </div>
-
-          <a
-            href="/?app=true"
-            className="px-3.5 py-2 rounded-full bg-[#111111] hover:bg-black text-white text-[11px] font-bold flex items-center gap-1.5 shadow-sm transition-all"
-          >
-            <Play className="w-3 h-3 fill-white" />
-            <span>Open Training App</span>
-          </a>
         </div>
       </header>
 
