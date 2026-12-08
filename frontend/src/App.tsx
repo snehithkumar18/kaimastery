@@ -202,8 +202,8 @@ export function App() {
     return <ScreenFallback />;
   }
 
-  // 1. PHASE 1: OPENING INTRO ANIMATION
-  if (appPhase === 'intro') {
+  // 1. PHASE 1: OPENING INTRO ANIMATION (only if user hasn't signed in yet)
+  if (!currentUser && appPhase === 'intro') {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <OpeningScreen onComplete={() => setAppPhase('auth')} />
@@ -211,10 +211,16 @@ export function App() {
     );
   }
 
-  // 1.5. PHASE 1.5: REGISTER & LOGIN (with Google, Phone, Strong Password, OTP Verification)
-  if (appPhase === 'auth') {
+  // 2. PHASE 2: SIGN UP / LOGIN (always allow users to register & sign in)
+  if (!currentUser) {
     return (
       <Suspense fallback={<ScreenFallback />}>
+        {hasClerk && (
+          <ClerkListener
+            hasUser={Boolean(currentUser)}
+            onAuthSuccess={handleAuthSuccess}
+          />
+        )}
         <AuthScreen
           onAuthSuccess={handleAuthSuccess}
           onBackToIntro={() => setAppPhase('intro')}
@@ -223,12 +229,52 @@ export function App() {
     );
   }
 
-  // 2. PHASE 2 (PHASE B): ONBOARDING QUESTIONS FLOW (Male/Female, Capacity, Location, Biometrics, AI Radar)
+  const IS_MAINTENANCE_MODE = true;
+
+  // 3. MAINTENANCE / EARLY ACCESS GATE (do not grant dashboard/workout access yet)
+  if (IS_MAINTENANCE_MODE) {
+    return (
+      <div className="min-h-screen bg-[#090D16] text-white flex flex-col items-center justify-center p-6 text-center select-none font-sans">
+        <div className="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-800 p-7 shadow-2xl space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+            Scheduled Maintenance • Early Access
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            Your Skills Are On The Way
+          </h1>
+
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Welcome, <span className="font-bold text-white">{currentUser.name || 'Athlete'}</span>! Your account (
+            <span className="text-slate-200 font-semibold">{currentUser.email}</span>) is registered and saved.
+            We&apos;re calibrating the 17-level training system for launch—your skills will unlock here soon.
+          </p>
+
+          <div className="pt-2 space-y-2.5">
+            <a
+              href="/guide/index.html"
+              className="w-full py-3 px-5 rounded-2xl bg-[#ED1C24] hover:bg-red-600 text-white text-sm font-extrabold flex items-center justify-center transition-colors shadow-lg shadow-red-600/20"
+            >
+              Read Free 7-Skill Master Guide →
+            </a>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full py-2.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+            >
+              Sign Out / Switch Account
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (appPhase === 'onboarding') {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <FactionOnboardingFlow
-          initialName={currentUser?.name || 'Warrior'}
+          initialName={currentUser.name || 'Warrior'}
           onComplete={handleOnboardingComplete}
           onBack={() => setAppPhase('auth')}
         />
@@ -236,28 +282,14 @@ export function App() {
     );
   }
 
-  // 3. PHASE 3: AUTH / CALISTHENICS FACTION DASHBOARD
   return (
     <Suspense fallback={<ScreenFallback />}>
-      {hasClerk && (
-        <ClerkListener
-          hasUser={Boolean(currentUser)}
-          onAuthSuccess={handleAuthSuccess}
-        />
-      )}
-      {currentUser ? (
-        <DashboardScreen
-          user={currentUser}
-          onLogout={handleLogout}
-          initialSelectedLevel={requestedLevel}
-          initialTab={requestedLevel ? 'workouts' : undefined}
-        />
-      ) : (
-        <AuthScreen
-          onAuthSuccess={handleAuthSuccess}
-          onBackToIntro={() => setAppPhase('intro')}
-        />
-      )}
+      <DashboardScreen
+        user={currentUser}
+        onLogout={handleLogout}
+        initialSelectedLevel={requestedLevel}
+        initialTab={requestedLevel ? 'workouts' : undefined}
+      />
     </Suspense>
   );
 }
