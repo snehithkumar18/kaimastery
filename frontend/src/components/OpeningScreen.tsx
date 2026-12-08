@@ -95,6 +95,9 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({ onComplete }) => {
             MASTERY
           </span>
         </div>
+        <p className="mt-3 text-xs sm:text-sm font-bold tracking-wide text-slate-500 animate-pulse">
+          Your skills are on the way...
+        </p>
       </div>
 
       {/* 3. Bottom Sleek Loading Progress Bar (Image #2 Orange & Gray Bar) */}

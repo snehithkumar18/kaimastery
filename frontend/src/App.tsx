@@ -28,6 +28,9 @@ function ScreenFallback() {
       <span className="text-[11px] font-black uppercase tracking-[0.3em] text-[#ED1C24]">
         KAI MASTERY
       </span>
+      <span className="text-xs font-semibold text-slate-500 mt-1.5">
+        Your skills are on the way...
+      </span>
     </div>
   );
 }
@@ -41,21 +44,20 @@ export function App() {
       ? Math.round(levelParamRaw)
       : undefined;
 
+  const isLandingRequested =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/start' ||
+      window.location.pathname === '/free' ||
+      window.location.pathname === '/landing' ||
+      window.location.search.includes('guide=true') ||
+      window.location.hostname.startsWith('guide.'));
+
   const isIntroRequested =
     typeof window !== 'undefined' &&
     (window.location.search.includes('intro') ||
       window.location.search.includes('logo'));
 
-  const isAppExplicitlyRequested =
-    typeof window !== 'undefined' &&
-    (window.location.search.includes('app') ||
-      window.location.search.includes('level') ||
-      window.location.search.includes('auth') ||
-      window.location.search.includes('login') ||
-      window.location.search.includes('onboarding') ||
-      window.location.hash.includes('app') ||
-      window.location.hash.includes('auth') ||
-      window.matchMedia('(display-mode: standalone)').matches);
+  const isAppExplicitlyRequested = !isLandingRequested;
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(isAppExplicitlyRequested);
@@ -187,8 +189,8 @@ export function App() {
     setAppPhase('dashboard');
   };
 
-  // Default to the Lead Capture Details Page (for Instagram bio followers)
-  if (!isAppExplicitlyRequested && !isIntroRequested) {
+  // Short link Landing Page route (/start, /free, ?guide=true, or guide.* subdomain)
+  if (isLandingRequested) {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <MasterGuideLandingPage />
