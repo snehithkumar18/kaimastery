@@ -1,6 +1,24 @@
 import { applyCors, executeSql, verifyRequestUser } from '../_lib/turso.js';
+import { encryptImageDataUrl } from '../_lib/cryptoMedia.js';
+
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: '3mb',
+    },
+  },
+};
 
 async function ensureCommunityTables() {
+  await executeSql(`
+    CREATE TABLE IF NOT EXISTS encrypted_media (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      mime_type TEXT NOT NULL,
+      encrypted_blob TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
   await executeSql(`
     CREATE TABLE IF NOT EXISTS community_posts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -81,15 +99,24 @@ export default async function handler(req, res) {
     if (!authUser?.id) return res.status(401).json({ error: 'Access token required' });
 
     if (req.method === 'POST') {
-      const { caption, image, tier } = req.body || {};
+      const { caption, image, uploadedImageDataUrl, tier } = req.body || {};
       if (typeof caption !== 'string' || !caption.trim() || caption.trim().length > 1000) {
         return res.status(400).json({ error: 'Valid post caption (1-1000 chars) is required' });
       }
 
       const authorName = String(authUser.name || 'Athlete').slice(0, 80);
       const authorAvatar = authorName.slice(0, 2).toUpperCase();
-      const safeImage = typeof image === 'string' && image.startsWith('/poses/') ? image.slice(0, 120) : '/poses/straddle_planche.jpg';
+      let safeImage = typeof image === 'string' && image.startsWith('/poses/') ? image.slice(0, 120) : '/poses/straddle_planche.jpg';
       const safeTier = typeof tier === 'string' ? tier.slice(0, 60) : 'KAI Athlete';
+
+      if (typeof uploadedImageDataUrl === 'string' && uploadedImageDataUrl.startsWith('data:image/')) {
+        const { mimeType, encryptedBlob } = encryptImageDataUrl(uploadedImageDataUrl);
+        const mediaIns = await executeSql(
+          'INSERT INTO encrypted_media (user_id, mime_type, encrypted_blob) VALUES (?, ?, ?)',
+          [authUser.id, mimeType, encryptedBlob]
+        );
+        safeImage = `/api/community/media?id=${mediaIns.lastInsertRowid}`;
+      }
 
       const ins = await executeSql(
         `INSERT INTO community_posts (user_id, author_name, author_avatar, tier, image_url, caption, likes_count)

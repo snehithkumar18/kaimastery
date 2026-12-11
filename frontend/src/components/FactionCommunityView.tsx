@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Search,
   Plus,
@@ -12,7 +12,10 @@ import {
   X,
   Check,
   ShieldAlert,
-  Share2
+  Share2,
+  Camera,
+  Lock,
+  Users
 } from 'lucide-react';
 import type { User } from '../types';
 
@@ -53,10 +56,11 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
   // Segmented Control: Posts vs Community (#27)
   const [activeTab, setActiveTab] = useState<'posts' | 'community'>('posts');
 
-  // Search query & Saved filter
+  // Search query, Saved filter & My Circle filter
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [filterSavedOnly, setFilterSavedOnly] = useState(false);
+  const [filterCircleOnly, setFilterCircleOnly] = useState(false);
 
   // Modals state
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -69,6 +73,9 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
   const [newPostCaption, setNewPostCaption] = useState('');
   const [newPostSkill, setNewPostSkill] = useState('Planche');
   const [newPostImage, setNewPostImage] = useState('/poses/straddle_planche.jpg');
+  const [uploadedImageDataUrl, setUploadedImageDataUrl] = useState<string | null>(null);
+  const [isUploadingPost, setIsUploadingPost] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const [posts, setPosts] = useState<Post[]>(() => {
     try {
@@ -199,12 +206,39 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
     showToast('Comment posted!');
   };
 
+  const handleProgressPhotoSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 900;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setUploadedImageDataUrl(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setUploadedImageDataUrl(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    if (photoInputRef.current) photoInputRef.current.value = '';
+  };
+
   const handleCreatePost = async () => {
     if (!newPostCaption.trim()) {
       showToast('Please write a caption for your post');
       return;
     }
 
+    setIsUploadingPost(true);
     const caption = `${newPostCaption.trim()} #${newPostSkill.toLowerCase().replace(/\s+/g, '')} #kaimastery`;
     const tier = user.fitness_level || 'KAI Athlete';
     let newPost: Post = {
@@ -213,8 +247,8 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
       tier,
       avatar: (user.name || 'A').slice(0, 2).toUpperCase(),
       timeAgo: 'Just now',
-      isFollowing: false,
-      image: newPostImage,
+      isFollowing: true,
+      image: uploadedImageDataUrl || newPostImage,
       caption,
       likes: 0,
       commentsCount: 0,
@@ -229,11 +263,16 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
         const res = await fetch('/api/community/posts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` },
-          body: JSON.stringify({ caption, image: newPostImage, tier })
+          body: JSON.stringify({
+            caption,
+            image: newPostImage,
+            uploadedImageDataUrl: uploadedImageDataUrl || undefined,
+            tier
+          })
         });
         if (res.ok) {
           const data = await res.json();
-          if (data?.post) newPost = data.post;
+          if (data?.post) newPost = { ...data.post, isFollowing: true };
         }
       } catch {
         // fallback to local post
@@ -242,8 +281,10 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
 
     setPosts((prev) => [newPost, ...prev]);
     setNewPostCaption('');
+    setUploadedImageDataUrl(null);
+    setIsUploadingPost(false);
     setShowCreateModal(false);
-    showToast('Calisthenics progress post shared with community!');
+    showToast(uploadedImageDataUrl ? 'Encrypted progress photo shared!' : 'Calisthenics progress post shared!');
   };
 
   const handleReportPost = (_postId: string) => {
@@ -260,6 +301,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
 
   const filteredPosts = posts.filter((p) => {
     if (filterSavedOnly && !p.isBookmarked) return false;
+    if (filterCircleOnly && !p.isFollowing) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       return (
@@ -303,6 +345,19 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
             className="w-9 h-9 rounded-full bg-[#111111] hover:bg-black text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shadow-xs"
           >
             <Plus className="w-4 h-4" />
+          </button>
+
+          {/* My Circle Filter Button */}
+          <button
+            type="button"
+            onClick={() => setFilterCircleOnly(!filterCircleOnly)}
+            title="My Fitness Circle"
+            aria-label="Filter by My Fitness Circle"
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              filterCircleOnly ? 'bg-[#2563EB] text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }`}
+          >
+            <Users className="w-4 h-4" />
           </button>
 
           {/* Bookmark Filter Button (#27) */}
@@ -637,6 +692,50 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
               </button>
             </div>
 
+            {/* Personal Goal / Progress Photo Upload (AES-256 Encrypted) */}
+            <div className="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-[#E5E5E5] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold text-slate-800 block">
+                    Upload Progress / Goal Photo
+                  </span>
+                  <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    Stored with AES-256-GCM Encryption
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  className="px-3 py-1.5 rounded-xl bg-[#111111] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>{uploadedImageDataUrl ? 'Change' : 'Upload'}</span>
+                </button>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleProgressPhotoSelected}
+                  className="hidden"
+                />
+              </div>
+
+              {uploadedImageDataUrl && (
+                <div className="relative w-full h-36 rounded-xl overflow-hidden bg-black">
+                  <img src={uploadedImageDataUrl} alt="Progress preview" className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setUploadedImageDataUrl(null)}
+                    aria-label="Remove uploaded photo"
+                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+
             {/* Skill Visual Selector */}
             <div className="mb-4">
               <label className="text-xs font-bold text-slate-700 block mb-2">
@@ -687,10 +786,11 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
             <button
               type="button"
               onClick={handleCreatePost}
-              className="w-full h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-[15px] shadow-lg shadow-black/10 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              disabled={isUploadingPost}
+              className="w-full h-14 rounded-[20px] bg-[#111111] hover:bg-black disabled:opacity-60 text-white font-semibold text-[15px] shadow-lg shadow-black/10 flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Post to Community</span>
+              <span>{isUploadingPost ? 'Encrypting & Posting...' : 'Post to Community'}</span>
             </button>
           </div>
         </div>

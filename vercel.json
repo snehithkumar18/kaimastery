@@ -33,6 +33,7 @@
     { "source": "/api/skills/reset-diagnostic", "destination": "/api/skills/reset-diagnostic.js" },
     { "source": "/api/nutrition/scan-food", "destination": "/api/nutrition/scan-food.js" },
     { "source": "/api/community/posts", "destination": "/api/community/posts.js" },
+    { "source": "/api/community/media", "destination": "/api/community/media.js" },
     { "source": "/api/community/comments", "destination": "/api/community/comments.js" },
     { "source": "/api/diet/logs", "destination": "/api/diet/logs.js" },
     {

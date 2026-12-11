@@ -693,16 +693,38 @@ app.get('/api/community/posts', async (req, res) => {
   }
 });
 
-app.post('/api/community/posts', authenticateToken, async (req, res) => {
+app.post('/api/community/posts', express.json({ limit: '3mb' }), authenticateToken, async (req, res) => {
   try {
-    const { caption, image, tier } = req.body || {};
+    await client.execute(`CREATE TABLE IF NOT EXISTS encrypted_media (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, mime_type TEXT NOT NULL, encrypted_blob TEXT NOT NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);`);
+    const { caption, image, uploadedImageDataUrl, tier } = req.body || {};
     if (typeof caption !== 'string' || !caption.trim() || caption.trim().length > 1000) {
       return res.status(400).json({ error: 'Valid caption required' });
     }
     const authorName = String(req.user.name || 'Athlete').slice(0, 80);
     const authorAvatar = authorName.slice(0, 2).toUpperCase();
-    const safeImage = typeof image === 'string' && image.startsWith('/poses/') ? image.slice(0, 120) : '/poses/straddle_planche.jpg';
+    let safeImage = typeof image === 'string' && image.startsWith('/poses/') ? image.slice(0, 120) : '/poses/straddle_planche.jpg';
     const safeTier = typeof tier === 'string' ? tier.slice(0, 60) : 'KAI Athlete';
+
+    if (typeof uploadedImageDataUrl === 'string' && uploadedImageDataUrl.startsWith('data:image/')) {
+      const match = uploadedImageDataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
+      if (!match) return res.status(400).json({ error: 'Only JPEG, PNG, and WebP images are allowed' });
+      const plainBuf = Buffer.from(match[2], 'base64');
+      if (plainBuf.length === 0 || plainBuf.length > 1_500_000) {
+        return res.status(400).json({ error: 'Image size must be under 1.5 MB' });
+      }
+      const key = crypto.createHash('sha256').update(process.env.IMAGE_ENCRYPTION_KEY || JWT_SECRET).digest();
+      const iv = crypto.randomBytes(12);
+      const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+      const enc = Buffer.concat([cipher.update(plainBuf), cipher.final()]);
+      const tag = cipher.getAuthTag();
+      const blob = `${iv.toString('base64')}:${tag.toString('base64')}:${enc.toString('base64')}`;
+      const mIns = await client.execute({
+        sql: 'INSERT INTO encrypted_media (user_id, mime_type, encrypted_blob) VALUES (?, ?, ?)',
+        args: [req.user.id, match[1].toLowerCase(), blob],
+      });
+      safeImage = `/api/community/media?id=${mIns.lastInsertRowid}`;
+    }
+
     const ins = await client.execute({
       sql: 'INSERT INTO community_posts (user_id, author_name, author_avatar, tier, image_url, caption, likes_count) VALUES (?, ?, ?, ?, ?, ?, 0)',
       args: [req.user.id, authorName, authorAvatar, safeTier, safeImage, caption.trim()],
@@ -713,6 +735,28 @@ app.post('/api/community/posts', authenticateToken, async (req, res) => {
   } catch (err) {
     console.error('Community POST error:', err);
     res.status(500).json({ error: 'Failed to create post' });
+  }
+});
+
+app.get('/api/community/media', async (req, res) => {
+  try {
+    const id = Number(req.query?.id);
+    if (!id) return res.status(400).json({ error: 'Valid media id required' });
+    const rs = await client.execute({ sql: 'SELECT mime_type, encrypted_blob FROM encrypted_media WHERE id = ?', args: [id] });
+    const row = rs.rows[0];
+    if (!row) return res.status(404).json({ error: 'Media not found' });
+    const [ivB64, tagB64, dataB64] = String(row.encrypted_blob || '').split(':');
+    const key = crypto.createHash('sha256').update(process.env.IMAGE_ENCRYPTION_KEY || JWT_SECRET).digest();
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivB64, 'base64'));
+    decipher.setAuthTag(Buffer.from(tagB64, 'base64'));
+    const plain = Buffer.concat([decipher.update(Buffer.from(dataB64, 'base64')), decipher.final()]);
+    res.setHeader('Content-Type', row.mime_type || 'image/jpeg');
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(plain);
+  } catch (err) {
+    console.error('Media decrypt error:', err);
+    res.status(500).json({ error: 'Failed to decrypt media' });
   }
 });
 
