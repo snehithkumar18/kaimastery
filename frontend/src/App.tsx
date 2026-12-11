@@ -229,7 +229,8 @@ export function App() {
     );
   }
 
-  const IS_MAINTENANCE_MODE = true;
+  // Production stays in maintenance/early-access mode; local dev lets you test every feature
+  const IS_MAINTENANCE_MODE = import.meta.env.PROD;
 
   // 3. MAINTENANCE / EARLY ACCESS GATE (do not grant dashboard/workout access yet)
   if (IS_MAINTENANCE_MODE) {
