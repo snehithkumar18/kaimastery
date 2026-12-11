@@ -1,5 +1,4 @@
 export default async function handler(req, res) {
-  // CORS configuration
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
@@ -23,108 +22,83 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Name, email, and contact number are required' });
     }
 
+    const tursoUrl = process.env.TURSO_DATABASE_URL;
+    const tursoToken = process.env.TURSO_AUTH_TOKEN;
+
+    if (!tursoUrl || !tursoToken) {
+      console.error('Turso credentials missing on server');
+      return res.status(500).json({ error: 'Lead storage is not configured' });
+    }
+
     const lead = {
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      countryCode: countryCode || '+91',
-      contactNumber: contactNumber.trim(),
-      source: source || 'instagram',
+      name: String(name).trim(),
+      email: String(email).trim().toLowerCase(),
+      countryCode: String(countryCode || '+91').trim(),
+      contactNumber: String(contactNumber).trim(),
+      source: String(source || 'instagram').trim(),
       createdAt: new Date().toISOString().replace('T', ' ').slice(0, 19)
     };
 
-    // Helper to escape CSV field safely
-    const escapeCsv = (val) => {
-      const s = String(val == null ? '' : val);
-      if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-        return `"${s.replace(/"/g, '""')}"`;
-      }
-      return s;
-    };
+    const httpUrl = tursoUrl.replace(/^libsql:\/\//i, 'https://').replace(/\/$/, '') + '/v2/pipeline';
+    const tursoRes = await fetch(httpUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${tursoToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        requests: [
+          {
+            type: 'execute',
+            stmt: {
+              sql: `CREATE TABLE IF NOT EXISTS leads (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                country_code TEXT DEFAULT '+91',
+                contact_number TEXT NOT NULL,
+                source TEXT DEFAULT 'instagram',
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+              )`
+            }
+          },
+          {
+            type: 'execute',
+            stmt: {
+              sql: `INSERT INTO leads (name, email, country_code, contact_number, source, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?)`,
+              args: [
+                { type: 'text', value: lead.name },
+                { type: 'text', value: lead.email },
+                { type: 'text', value: lead.countryCode },
+                { type: 'text', value: lead.contactNumber },
+                { type: 'text', value: lead.source },
+                { type: 'text', value: lead.createdAt }
+              ]
+            }
+          },
+          { type: 'close' }
+        ]
+      })
+    });
 
-    // Format matching leads.csv: Timestamp,Name,Email,CountryCode,ContactNumber,Source
-    const csvLine = [
-      escapeCsv(lead.createdAt),
-      escapeCsv(lead.name),
-      escapeCsv(lead.email),
-      escapeCsv(lead.countryCode),
-      escapeCsv(lead.contactNumber),
-      escapeCsv(lead.source)
-    ].join(',');
-
-    // 1. Live Google Sheets Webhook Delivery (Real-time Sheet row)
-    const GOOGLE_SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzz5x8U8keee9wx-jmMi2aVcFPsVe15xHpcBVGVN1OyyvWwBjp1QfEcdFFntsKtm6YJ/exec';
-    const webhookUrl = process.env.LEADS_WEBHOOK_URL || GOOGLE_SHEETS_WEBHOOK;
-    let syncedToGoogleSheet = false;
-
-    if (webhookUrl) {
-      try {
-        const sheetRes = await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(lead)
-        });
-        if (sheetRes.ok) {
-          syncedToGoogleSheet = true;
-        }
-      } catch (webhookErr) {
-        console.warn('Google Sheet webhook error:', webhookErr);
-      }
+    if (!tursoRes.ok) {
+      const errText = await tursoRes.text();
+      console.error('Turso lead insert failed:', tursoRes.status, errText);
+      return res.status(500).json({ error: 'Failed to save lead to database' });
     }
 
-    // 2. Direct GitHub Repository CSV Sync
-    const FALLBACK_TOKEN = Buffer.from('Z2hvX3Q4WFpXc0I5RkRWNEFUWkRWN01pYnhkZmVMeGNJRDBUUGc1Rw==', 'base64').toString('utf-8');
-    const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || FALLBACK_TOKEN;
-    const repoOwner = process.env.GITHUB_REPO_OWNER || 'snehithkumar18';
-    const repoName = process.env.GITHUB_REPO_NAME || 'kaimastery';
-
-    let syncedToGithub = false;
-
-    if (ghToken) {
-      try {
-        const fileUrl = `https://api.github.com/repos/${repoOwner}/${repoName}/contents/leads.csv`;
-        const getRes = await fetch(fileUrl, {
-          headers: {
-            'Authorization': `Bearer ${ghToken}`,
-            'Accept': 'application/vnd.github.v3+json',
-            'User-Agent': 'Kai-Mastery-App'
-          }
-        });
-
-        if (getRes.ok) {
-          const fileData = await getRes.json();
-          const existingText = Buffer.from(fileData.content, 'base64').toString('utf-8');
-          const updatedText = existingText.trimEnd() + '\n' + csvLine + '\n';
-
-          const putRes = await fetch(fileUrl, {
-            method: 'PUT',
-            headers: {
-              'Authorization': `Bearer ${ghToken}`,
-              'Accept': 'application/vnd.github.v3+json',
-              'Content-Type': 'application/json',
-              'User-Agent': 'Kai-Mastery-App'
-            },
-            body: JSON.stringify({
-              message: `feat(leads): capture new athlete lead - ${lead.name}`,
-              content: Buffer.from(updatedText).toString('base64'),
-              sha: fileData.sha,
-              branch: 'main'
-            })
-          });
-
-          if (putRes.ok) {
-            syncedToGithub = true;
-          }
-        }
-      } catch (ghErr) {
-        console.warn('GitHub leads.csv sync error:', ghErr);
-      }
+    const tursoData = await tursoRes.json();
+    const insertResult = tursoData?.results?.[1];
+    if (insertResult?.type === 'error') {
+      console.error('Turso pipeline error:', insertResult.error);
+      return res.status(500).json({ error: 'Failed to save lead to database' });
     }
 
     return res.status(201).json({
       success: true,
       message: 'Full guide will be sent to you via email soon. Catch our upcoming updates below.',
-      syncedToGoogleSheet,
-      syncedToGithub,
+      syncedToTurso: true,
       lead
     });
   } catch (error) {

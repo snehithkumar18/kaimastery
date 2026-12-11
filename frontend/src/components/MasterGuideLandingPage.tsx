@@ -876,7 +876,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                 </div>
 
                 <div className="pt-2 text-[10px] text-emerald-700 font-bold flex items-center justify-center gap-1">
-                  <span>✓ Contact details securely saved to leads.csv</span>
+                  <span>✓ Contact details securely saved</span>
                 </div>
               </div>
             )}
