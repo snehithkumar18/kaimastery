@@ -14,8 +14,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const tursoUrl = process.env.TURSO_DATABASE_URL;
-    const tursoToken = process.env.TURSO_AUTH_TOKEN;
+    const tursoUrl = (process.env.TURSO_DATABASE_URL || '').trim().replace(/^["']|["']$/g, '');
+    const tursoToken = (process.env.TURSO_AUTH_TOKEN || '').trim().replace(/^["']|["']$/g, '');
     if (!tursoUrl || !tursoToken) {
       return res.status(500).json({ error: 'Turso database not configured' });
     }

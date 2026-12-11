@@ -22,8 +22,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Name, email, and contact number are required' });
     }
 
-    const tursoUrl = process.env.TURSO_DATABASE_URL;
-    const tursoToken = process.env.TURSO_AUTH_TOKEN;
+    const tursoUrl = (process.env.TURSO_DATABASE_URL || '').trim().replace(/^["']|["']$/g, '');
+    const tursoToken = (process.env.TURSO_AUTH_TOKEN || '').trim().replace(/^["']|["']$/g, '');
 
     if (!tursoUrl || !tursoToken) {
       console.error('Turso credentials missing on server');
