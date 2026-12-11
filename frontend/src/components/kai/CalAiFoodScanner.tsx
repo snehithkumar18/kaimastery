@@ -22,6 +22,9 @@ export interface LoggedFoodEntry {
 interface ScanEstimate {
   name: string;
   serving: string;
+  isMeasurableByWeight?: boolean;
+  unitLabel?: 'g' | 'ml';
+  estimatedGrams?: number;
   confidence?: number;
   calories: number;
   caloriesRange?: [number, number];
@@ -92,6 +95,7 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
   const [scanError, setScanError] = useState<string | null>(null);
   const [estimate, setEstimate] = useState<ScanEstimate | null>(null);
   const [multiplier, setMultiplier] = useState<number>(1);
+  const [customGrams, setCustomGrams] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -100,6 +104,7 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
     setScanError(null);
     setEstimate(null);
     setMultiplier(1);
+    setCustomGrams('');
 
     try {
       const dataUrl = await compressImageToDataUrl(file);
@@ -112,10 +117,25 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
         body: JSON.stringify({ imageBase64: dataUrl }),
       });
       const json = await res.json();
-      if (!res.ok || !json.estimate) {
+      if (!res.ok) {
         throw new Error(json.error || 'Could not analyze food photo');
       }
+      if (json.status === 'not_food' || json.status === 'unclear') {
+        setScanError(
+          json.message ||
+            (json.status === 'not_food'
+              ? 'Not a food image. Please upload a photo of your meal.'
+              : 'Image is not clear enough. Please take a sharper, well-lit photo.')
+        );
+        return;
+      }
+      if (!json.estimate) {
+        throw new Error('Could not analyze food photo');
+      }
       setEstimate(json.estimate);
+      if (json.estimate.estimatedGrams) {
+        setCustomGrams(String(Math.round(json.estimate.estimatedGrams)));
+      }
       audioEngine.playChime(880);
     } catch (err: any) {
       setScanError(err?.message || 'Food photo scan failed. You can still use Quick Add or Search below.');
@@ -125,15 +145,30 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
     }
   };
 
+  const baseGrams = estimate?.estimatedGrams && estimate.estimatedGrams > 0 ? estimate.estimatedGrams : 0;
+  const parsedGrams = Number(customGrams);
+  const effectiveMultiplier =
+    baseGrams > 0 && Number.isFinite(parsedGrams) && parsedGrams > 0
+      ? parsedGrams / baseGrams
+      : multiplier;
+
   const handleLogEstimate = () => {
     if (!estimate) return;
-    const scale = (n: number) => Math.round(n * multiplier);
+    const scale = (n: number) => Math.round(n * effectiveMultiplier);
     const scaleRange = (r?: [number, number]): [number, number] | undefined =>
       r ? [scale(r[0]), scale(r[1])] : undefined;
 
+    const unit = estimate.unitLabel || 'g';
+    const servingText =
+      baseGrams > 0 && Number.isFinite(parsedGrams) && parsedGrams > 0
+        ? `${Math.round(parsedGrams)}${unit}`
+        : effectiveMultiplier === 1
+        ? estimate.serving
+        : `${effectiveMultiplier}× (${estimate.serving})`;
+
     onAddFood({
       name: estimate.name,
-      serving: multiplier === 1 ? estimate.serving : `${multiplier}× (${estimate.serving})`,
+      serving: servingText,
       calories: scale(estimate.calories),
       protein: scale(estimate.protein),
       carbs: scale(estimate.carbs),
@@ -147,6 +182,7 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
 
     setEstimate(null);
     setPreviewUrl(null);
+    setCustomGrams('');
     audioEngine.playSuccessFanfare();
   };
 
@@ -241,37 +277,58 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
                     <span className="text-[10px] text-slate-400 block">Calories</span>
                     <span className="text-xs font-black text-white">
                       {estimate.caloriesRange
-                        ? `${Math.round(estimate.caloriesRange[0] * multiplier)}–${Math.round(estimate.caloriesRange[1] * multiplier)}`
-                        : Math.round(estimate.calories * multiplier)}
+                        ? `${Math.round(estimate.caloriesRange[0] * effectiveMultiplier)}–${Math.round(estimate.caloriesRange[1] * effectiveMultiplier)}`
+                        : Math.round(estimate.calories * effectiveMultiplier)}
                     </span>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-800">
                     <span className="text-[10px] text-slate-400 block">Protein</span>
                     <span className="text-xs font-black text-emerald-400">
                       {estimate.proteinRange
-                        ? `${Math.round(estimate.proteinRange[0] * multiplier)}–${Math.round(estimate.proteinRange[1] * multiplier)}g`
-                        : `${Math.round(estimate.protein * multiplier)}g`}
+                        ? `${Math.round(estimate.proteinRange[0] * effectiveMultiplier)}–${Math.round(estimate.proteinRange[1] * effectiveMultiplier)}g`
+                        : `${Math.round(estimate.protein * effectiveMultiplier)}g`}
                     </span>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-800">
                     <span className="text-[10px] text-slate-400 block">Carbs</span>
                     <span className="text-xs font-black text-amber-400">
                       {estimate.carbsRange
-                        ? `${Math.round(estimate.carbsRange[0] * multiplier)}–${Math.round(estimate.carbsRange[1] * multiplier)}g`
-                        : `${Math.round(estimate.carbs * multiplier)}g`}
+                        ? `${Math.round(estimate.carbsRange[0] * effectiveMultiplier)}–${Math.round(estimate.carbsRange[1] * effectiveMultiplier)}g`
+                        : `${Math.round(estimate.carbs * effectiveMultiplier)}g`}
                     </span>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-800">
                     <span className="text-[10px] text-slate-400 block">Fat</span>
                     <span className="text-xs font-black text-rose-400">
                       {estimate.fatsRange
-                        ? `${Math.round(estimate.fatsRange[0] * multiplier)}–${Math.round(estimate.fatsRange[1] * multiplier)}g`
-                        : `${Math.round(estimate.fats * multiplier)}g`}
+                        ? `${Math.round(estimate.fatsRange[0] * effectiveMultiplier)}–${Math.round(estimate.fatsRange[1] * effectiveMultiplier)}g`
+                        : `${Math.round(estimate.fats * effectiveMultiplier)}g`}
                     </span>
                   </div>
                 </div>
 
                 {estimate.notes && <p className="text-[11px] text-slate-300">{estimate.notes}</p>}
+
+                {/* Grams / ml Input for exact portion (rice, milk, oats, etc.) */}
+                {baseGrams > 0 && (
+                  <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                    <label className="text-[11px] font-bold text-slate-300">
+                      Enter exact {estimate.unitLabel === 'ml' ? 'volume (ml)' : 'weight (grams)'}:
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min={1}
+                        max={5000}
+                        value={customGrams}
+                        onChange={(e) => setCustomGrams(e.target.value)}
+                        aria-label="Portion weight in grams or ml"
+                        className="w-20 px-2 py-1 rounded-lg bg-slate-900 border border-slate-600 text-xs font-black text-white text-right focus:outline-none focus:border-amber-400"
+                      />
+                      <span className="text-xs font-bold text-slate-400">{estimate.unitLabel || 'g'}</span>
+                    </div>
+                  </div>
+                )}
 
                 {/* Portion Size Multiplier + Log Button */}
                 <div className="flex items-center justify-between gap-2 pt-1">
@@ -280,9 +337,12 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
                       <button
                         key={m}
                         type="button"
-                        onClick={() => setMultiplier(m)}
+                        onClick={() => {
+                          setMultiplier(m);
+                          if (baseGrams > 0) setCustomGrams(String(Math.round(baseGrams * m)));
+                        }}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                          multiplier === m ? 'bg-white text-black' : 'bg-slate-800 text-slate-300'
+                          Math.abs(effectiveMultiplier - m) < 0.05 ? 'bg-white text-black' : 'bg-slate-800 text-slate-300'
                         }`}
                       >
                         {m}×

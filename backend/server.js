@@ -502,19 +502,39 @@ app.post('/api/nutrition/scan-food', leadLimiter, express.json({ limit: '4mb' })
       });
     }
 
-    const prompt = `You are a precision sports nutritionist AI (like Cal AI). Analyze this food photo and return ONLY valid JSON (no markdown, no backticks) with this exact schema:
+    const prompt = `You are a strict, honest sports nutritionist AI (like Cal AI).
+First inspect whether the image actually shows real food or a beverage and whether it is clear enough to analyze.
+Return ONLY valid JSON (no markdown, no backticks) matching ONE of these 3 cases:
+
+Case 1 — Image is NOT food or drink (e.g. person, wall, object, text, empty plate, gym equipment):
 {
+  "status": "not_food",
+  "message": "This is not a food image. Please take or upload a photo of your meal."
+}
+
+Case 2 — Image is too blurry, dark, obstructed, or unclear to identify food reliably:
+{
+  "status": "unclear",
+  "message": "Image is not clear enough to identify the food. Please take a sharper, well-lit photo."
+}
+
+Case 3 — Clear food or drink:
+{
+  "status": "ok",
   "name": "Short dish/food name",
-  "serving": "Estimated portion size (e.g. 1 plate ~350g, 2 eggs, 1 bowl)",
+  "serving": "Estimated portion size (e.g. 1 plate ~250g, 2 boiled eggs, 1 glass ~250ml)",
+  "isMeasurableByWeight": true,
+  "unitLabel": "g",
+  "estimatedGrams": 250,
   "confidence": 85,
-  "calories": 420,
-  "caloriesRange": [370, 470],
-  "protein": 26,
-  "proteinRange": [22, 30],
-  "carbs": 48,
-  "carbsRange": [42, 54],
-  "fats": 14,
-  "fatsRange": [11, 18],
+  "calories": 325,
+  "caloriesRange": [290, 360],
+  "protein": 7,
+  "proteinRange": [6, 9],
+  "carbs": 70,
+  "carbsRange": [62, 78],
+  "fats": 1,
+  "fatsRange": [0, 2],
   "notes": "Brief 1-sentence breakdown of visible ingredients"
 }`;
 
@@ -526,8 +546,8 @@ app.post('/api/nutrition/scan-food', leadLimiter, express.json({ limit: '4mb' })
       },
       body: JSON.stringify({
         model: 'meta-llama/llama-4-scout-17b-16e-instruct',
-        temperature: 0.2,
-        max_tokens: 400,
+        temperature: 0.1,
+        max_tokens: 450,
         messages: [
           {
             role: 'user',
@@ -555,8 +575,11 @@ app.post('/api/nutrition/scan-food', leadLimiter, express.json({ limit: '4mb' })
     const data = await groqRes.json();
     const raw = data?.choices?.[0]?.message?.content || '';
     const cleaned = raw.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
-    const estimate = JSON.parse(cleaned);
-    return res.status(200).json({ success: true, estimate });
+    const result = JSON.parse(cleaned);
+    if (result?.status === 'not_food' || result?.status === 'unclear') {
+      return res.status(200).json({ success: false, status: result.status, message: result.message });
+    }
+    return res.status(200).json({ success: true, status: 'ok', estimate: result });
   } catch (error) {
     console.error('Food scan error:', error);
     return res.status(500).json({ error: 'Could not analyze food photo. Please try again or use Quick Add.' });
