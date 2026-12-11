@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Search,
   Plus,
@@ -80,22 +80,56 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
     return [];
   });
 
+  useEffect(() => {
+    fetch('/api/community/posts')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.posts && Array.isArray(data.posts)) {
+          setPosts(data.posts);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kai_community_posts', JSON.stringify(posts));
+    } catch {
+      // ignore
+    }
+  }, [posts]);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const getJwt = () => {
+    const t = localStorage.getItem('kai_auth_token') || '';
+    return t.split('.').length === 3 ? t : '';
+  };
+
   const handleToggleLike = (id: string) => {
+    const target = posts.find((p) => p.id === id);
+    const delta = target?.isLiked ? -1 : 1;
     setPosts((prev) =>
       prev.map((p) => {
         if (p.id !== id) return p;
         return {
           ...p,
           isLiked: !p.isLiked,
-          likes: p.isLiked ? p.likes - 1 : p.likes + 1
+          likes: Math.max(0, p.likes + delta)
         };
       })
     );
+    const jwt = getJwt();
+    if (jwt && /^\d+$/.test(id)) {
+      fetch('/api/community/posts', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` },
+        body: JSON.stringify({ postId: Number(id), delta })
+      }).catch(() => {});
+    }
   };
 
   const handleToggleBookmark = (id: string) => {
@@ -120,23 +154,43 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
     );
   };
 
-  const handleAddComment = () => {
+  const handleAddComment = async () => {
     if (!newCommentText.trim() || !activeCommentsPostId) return;
+    const text = newCommentText.trim();
+    const postId = activeCommentsPostId;
+
+    const jwt = getJwt();
+    let createdComment: Comment = {
+      id: Date.now().toString(),
+      author: user.name || 'Athlete',
+      avatar: (user.name || 'A').slice(0, 2).toUpperCase(),
+      text,
+      timeAgo: 'Just now'
+    };
+
+    if (jwt && /^\d+$/.test(postId)) {
+      try {
+        const res = await fetch('/api/community/comments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` },
+          body: JSON.stringify({ postId: Number(postId), text })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.comment) createdComment = data.comment;
+        }
+      } catch {
+        // fallback to local update
+      }
+    }
 
     setPosts((prev) =>
       prev.map((p) => {
-        if (p.id !== activeCommentsPostId) return p;
-        const newC: Comment = {
-          id: Date.now().toString(),
-          author: user.name || 'You (Sensei)',
-          avatar: 'YOU',
-          text: newCommentText.trim(),
-          timeAgo: 'Just now'
-        };
+        if (p.id !== postId) return p;
         return {
           ...p,
           commentsCount: p.commentsCount + 1,
-          comments: [...p.comments, newC]
+          comments: [...p.comments, createdComment]
         };
       })
     );
@@ -145,29 +199,48 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
     showToast('Comment posted!');
   };
 
-  const handleCreatePost = () => {
+  const handleCreatePost = async () => {
     if (!newPostCaption.trim()) {
       showToast('Please write a caption for your post');
       return;
     }
 
-    const newPost: Post = {
+    const caption = `${newPostCaption.trim()} #${newPostSkill.toLowerCase().replace(/\s+/g, '')} #kaimastery`;
+    const tier = user.fitness_level || 'KAI Athlete';
+    let newPost: Post = {
       id: Date.now().toString(),
-      author: user.name || 'Athlete Snehith',
-      tier: 'Tier 1 Foundation Monk',
+      author: user.name || 'Athlete',
+      tier,
       avatar: (user.name || 'A').slice(0, 2).toUpperCase(),
       timeAgo: 'Just now',
       isFollowing: false,
       image: newPostImage,
-      caption: `${newPostCaption.trim()} #${newPostSkill.toLowerCase().replace(/\s+/g, '')} #kaimastery`,
-      likes: 1,
+      caption,
+      likes: 0,
       commentsCount: 0,
-      isLiked: true,
+      isLiked: false,
       isBookmarked: false,
       comments: []
     };
 
-    setPosts([newPost, ...posts]);
+    const jwt = getJwt();
+    if (jwt) {
+      try {
+        const res = await fetch('/api/community/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` },
+          body: JSON.stringify({ caption, image: newPostImage, tier })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.post) newPost = data.post;
+        }
+      } catch {
+        // fallback to local post
+      }
+    }
+
+    setPosts((prev) => [newPost, ...prev]);
     setNewPostCaption('');
     setShowCreateModal(false);
     showToast('Calisthenics progress post shared with community!');

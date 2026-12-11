@@ -59,7 +59,8 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
   const [eatType, setEatType] = useState<'Vegetarian' | 'Non Vegetarian' | 'All'>('All');
   const [activity, setActivity] = useState('Moderately Active');
 
-  const todayKey = `kai_daily_food_log_${new Date().toISOString().slice(0, 10)}`;
+  const todayDate = new Date().toISOString().slice(0, 10);
+  const todayKey = `kai_daily_food_log_${todayDate}`;
   const [extraFoods, setExtraFoods] = useState<LoggedFoodEntry[]>(() => {
     try {
       const saved = localStorage.getItem(todayKey);
@@ -70,6 +71,34 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
   });
 
   useEffect(() => {
+    const t = localStorage.getItem('kai_auth_token') || '';
+    if (t.split('.').length === 3) {
+      fetch(`/api/diet/logs?date=${encodeURIComponent(todayDate)}`, {
+        headers: { Authorization: `Bearer ${t}` },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.logs && Array.isArray(data.logs) && data.logs.length > 0) {
+            setExtraFoods(
+              data.logs.map((l: any) => ({
+                id: String(l.id),
+                name: l.name,
+                serving: l.serving,
+                calories: Number(l.calories || 0),
+                protein: Number(l.protein || 0),
+                carbs: Number(l.carbs || 0),
+                fats: Number(l.fats || 0),
+                source: (l.source === 'scan' ? 'scan' : 'quick') as 'scan' | 'quick',
+                timestamp: l.created_at || '',
+              }))
+            );
+          }
+        })
+        .catch(() => {});
+    }
+  }, [todayDate]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(todayKey, JSON.stringify(extraFoods));
     } catch {
@@ -77,11 +106,28 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
     }
   }, [extraFoods, todayKey]);
 
-  const handleAddFoodEntry = (entry: Omit<LoggedFoodEntry, 'id' | 'timestamp'>) => {
+  const handleAddFoodEntry = async (entry: Omit<LoggedFoodEntry, 'id' | 'timestamp'>) => {
+    let newId = `food_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const t = localStorage.getItem('kai_auth_token') || '';
+    if (t.split('.').length === 3) {
+      try {
+        const res = await fetch('/api/diet/logs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
+          body: JSON.stringify({ ...entry, date: todayDate }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.log?.id) newId = String(data.log.id);
+        }
+      } catch {
+        // fallback to local
+      }
+    }
     setExtraFoods((prev) => [
       {
         ...entry,
-        id: `food_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: newId,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
       ...prev,
@@ -90,6 +136,13 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
 
   const handleRemoveFoodEntry = (id: string) => {
     setExtraFoods((prev) => prev.filter((f) => f.id !== id));
+    const t = localStorage.getItem('kai_auth_token') || '';
+    if (t.split('.').length === 3 && /^\d+$/.test(id)) {
+      fetch(`/api/diet/logs?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${t}` },
+      }).catch(() => {});
+    }
   };
 
   // Personalized Calorie & Macro Targets from weight, height, activity & goal

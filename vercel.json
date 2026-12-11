@@ -32,6 +32,9 @@
     { "source": "/api/skills/verify-mastery", "destination": "/api/skills/verify-mastery.js" },
     { "source": "/api/skills/reset-diagnostic", "destination": "/api/skills/reset-diagnostic.js" },
     { "source": "/api/nutrition/scan-food", "destination": "/api/nutrition/scan-food.js" },
+    { "source": "/api/community/posts", "destination": "/api/community/posts.js" },
+    { "source": "/api/community/comments", "destination": "/api/community/comments.js" },
+    { "source": "/api/diet/logs", "destination": "/api/diet/logs.js" },
     {
       "source": "/api/leads/capture",
       "destination": "/api/leads/capture.js"

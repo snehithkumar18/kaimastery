@@ -7,6 +7,7 @@ const fs = require('node:fs');
 require('dotenv').config();
 
 const {
+  client,
   dbPath,
   leadsCsvPath,
   getUserByEmail,
@@ -628,6 +629,137 @@ app.get('/api/leads/csv', requireAdminKey, (req, res) => {
   } catch (error) {
     console.error('Download leads CSV error:', error);
     res.status(500).json({ error: 'Failed to download leads CSV' });
+  }
+});
+
+// Community Posts & Comments (Turso Cloud)
+app.get('/api/community/posts', async (req, res) => {
+  try {
+    await client.execute(`CREATE TABLE IF NOT EXISTS community_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, author_name TEXT NOT NULL, author_avatar TEXT NOT NULL, tier TEXT DEFAULT 'KAI Athlete', image_url TEXT DEFAULT '/poses/straddle_planche.jpg', caption TEXT NOT NULL, likes_count INTEGER DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);`);
+    await client.execute(`CREATE TABLE IF NOT EXISTS community_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL, user_id INTEGER NOT NULL, author_name TEXT NOT NULL, author_avatar TEXT NOT NULL, text TEXT NOT NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);`);
+    const postsRs = await client.execute('SELECT id, user_id, author_name, author_avatar, tier, image_url, caption, likes_count, created_at FROM community_posts ORDER BY id DESC LIMIT 30');
+    const commentsRs = await client.execute('SELECT id, post_id, author_name, author_avatar, text, created_at FROM community_comments ORDER BY id ASC LIMIT 200');
+    const byPost = new Map();
+    for (const c of commentsRs.rows) {
+      const list = byPost.get(c.post_id) || [];
+      list.push({ id: String(c.id), author: c.author_name, avatar: c.author_avatar, text: c.text, timeAgo: c.created_at });
+      byPost.set(c.post_id, list);
+    }
+    const posts = postsRs.rows.map((p) => {
+      const comments = byPost.get(p.id) || [];
+      return {
+        id: String(p.id),
+        author: p.author_name,
+        avatar: p.author_avatar,
+        tier: p.tier || 'KAI Athlete',
+        image: p.image_url || '/poses/straddle_planche.jpg',
+        caption: p.caption,
+        likes: Number(p.likes_count || 0),
+        commentsCount: comments.length,
+        isLiked: false,
+        isBookmarked: false,
+        isFollowing: false,
+        timeAgo: p.created_at,
+        comments,
+      };
+    });
+    res.json({ posts });
+  } catch (err) {
+    console.error('Community GET error:', err);
+    res.status(500).json({ error: 'Failed to load community posts' });
+  }
+});
+
+app.post('/api/community/posts', authenticateToken, async (req, res) => {
+  try {
+    const { caption, image, tier } = req.body || {};
+    if (typeof caption !== 'string' || !caption.trim() || caption.trim().length > 1000) {
+      return res.status(400).json({ error: 'Valid caption required' });
+    }
+    const authorName = String(req.user.name || 'Athlete').slice(0, 80);
+    const authorAvatar = authorName.slice(0, 2).toUpperCase();
+    const safeImage = typeof image === 'string' && image.startsWith('/poses/') ? image.slice(0, 120) : '/poses/straddle_planche.jpg';
+    const safeTier = typeof tier === 'string' ? tier.slice(0, 60) : 'KAI Athlete';
+    const ins = await client.execute({
+      sql: 'INSERT INTO community_posts (user_id, author_name, author_avatar, tier, image_url, caption, likes_count) VALUES (?, ?, ?, ?, ?, ?, 0)',
+      args: [req.user.id, authorName, authorAvatar, safeTier, safeImage, caption.trim()],
+    });
+    res.status(201).json({
+      post: { id: String(ins.lastInsertRowid), author: authorName, avatar: authorAvatar, tier: safeTier, image: safeImage, caption: caption.trim(), likes: 0, commentsCount: 0, isLiked: false, isBookmarked: false, isFollowing: false, timeAgo: 'Just now', comments: [] },
+    });
+  } catch (err) {
+    console.error('Community POST error:', err);
+    res.status(500).json({ error: 'Failed to create post' });
+  }
+});
+
+app.patch('/api/community/posts', authenticateToken, async (req, res) => {
+  try {
+    const id = Number(req.body?.postId);
+    const step = Number(req.body?.delta) < 0 ? -1 : 1;
+    if (!id) return res.status(400).json({ error: 'Valid postId required' });
+    await client.execute({ sql: 'UPDATE community_posts SET likes_count = MAX(0, likes_count + ?) WHERE id = ?', args: [step, id] });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to update likes' });
+  }
+});
+
+app.post('/api/community/comments', authenticateToken, async (req, res) => {
+  try {
+    const id = Number(req.body?.postId);
+    const text = req.body?.text;
+    if (!id || typeof text !== 'string' || !text.trim() || text.trim().length > 500) {
+      return res.status(400).json({ error: 'Valid postId and comment required' });
+    }
+    const authorName = String(req.user.name || 'Athlete').slice(0, 80);
+    const authorAvatar = authorName.slice(0, 2).toUpperCase();
+    const ins = await client.execute({
+      sql: 'INSERT INTO community_comments (post_id, user_id, author_name, author_avatar, text) VALUES (?, ?, ?, ?, ?)',
+      args: [id, req.user.id, authorName, authorAvatar, text.trim()],
+    });
+    res.status(201).json({ comment: { id: String(ins.lastInsertRowid), author: authorName, avatar: authorAvatar, text: text.trim(), timeAgo: 'Just now' } });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to add comment' });
+  }
+});
+
+// Diet Logs (Turso Cloud)
+app.get('/api/diet/logs', authenticateToken, async (req, res) => {
+  try {
+    await client.execute(`CREATE TABLE IF NOT EXISTS diet_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, log_date TEXT NOT NULL, name TEXT NOT NULL, serving TEXT NOT NULL, calories INTEGER DEFAULT 0, protein INTEGER DEFAULT 0, carbs INTEGER DEFAULT 0, fats INTEGER DEFAULT 0, source TEXT DEFAULT 'quick', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);`);
+    const date = String(req.query?.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const rs = await client.execute({ sql: 'SELECT id, log_date, name, serving, calories, protein, carbs, fats, source, created_at FROM diet_logs WHERE user_id = ? AND log_date = ? ORDER BY id DESC LIMIT 100', args: [req.user.id, date] });
+    res.json({ logs: rs.rows });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to load diet logs' });
+  }
+});
+
+app.post('/api/diet/logs', authenticateToken, async (req, res) => {
+  try {
+    await client.execute(`CREATE TABLE IF NOT EXISTS diet_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, log_date TEXT NOT NULL, name TEXT NOT NULL, serving TEXT NOT NULL, calories INTEGER DEFAULT 0, protein INTEGER DEFAULT 0, carbs INTEGER DEFAULT 0, fats INTEGER DEFAULT 0, source TEXT DEFAULT 'quick', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);`);
+    const { date, name, serving, calories, protein, carbs, fats, source } = req.body || {};
+    if (typeof name !== 'string' || !name.trim()) return res.status(400).json({ error: 'Food name required' });
+    const logDate = String(date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const ins = await client.execute({
+      sql: 'INSERT INTO diet_logs (user_id, log_date, name, serving, calories, protein, carbs, fats, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      args: [req.user.id, logDate, name.trim().slice(0, 120), String(serving || '1 serving').slice(0, 80), Math.round(Number(calories) || 0), Math.round(Number(protein) || 0), Math.round(Number(carbs) || 0), Math.round(Number(fats) || 0), String(source || 'quick').slice(0, 20)],
+    });
+    res.status(201).json({ log: { id: String(ins.lastInsertRowid), log_date: logDate, name: name.trim(), serving: String(serving || '1 serving'), calories: Math.round(Number(calories) || 0), protein: Math.round(Number(protein) || 0), carbs: Math.round(Number(carbs) || 0), fats: Math.round(Number(fats) || 0), source: String(source || 'quick') } });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save diet log' });
+  }
+});
+
+app.delete('/api/diet/logs', authenticateToken, async (req, res) => {
+  try {
+    const id = Number(req.query?.id || req.body?.id);
+    if (!id) return res.status(400).json({ error: 'Valid id required' });
+    await client.execute({ sql: 'DELETE FROM diet_logs WHERE id = ? AND user_id = ?', args: [id, req.user.id] });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete diet log' });
   }
 });
 
