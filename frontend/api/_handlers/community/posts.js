@@ -1,5 +1,5 @@
-import { applyCors, executeSql, verifyRequestUser } from '../_lib/turso.js';
-import { encryptImageDataUrl } from '../_lib/cryptoMedia.js';
+import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
+import { encryptImageDataUrl } from '../../_lib/cryptoMedia.js';
 
 export const config = {
   api: {

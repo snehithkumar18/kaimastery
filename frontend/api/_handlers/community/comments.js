@@ -1,4 +1,4 @@
-import { applyCors, executeSql, verifyRequestUser } from '../_lib/turso.js';
+import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST,OPTIONS');
