@@ -18,6 +18,16 @@ export default defineConfig({
       }
     }
   },
+  preview: {
+    host: '0.0.0.0',
+    port: 3000,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true
+      }
+    }
+  },
   build: {
     target: 'esnext',
     cssCodeSplit: true,
@@ -30,6 +40,12 @@ export default defineConfig({
           }
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons';
+          }
+          if (id.includes('node_modules/@clerk')) {
+            return 'vendor-clerk';
+          }
+          if (id.includes('node_modules/@sentry') || id.includes('node_modules/posthog-js')) {
+            return 'vendor-telemetry';
           }
         }
       }

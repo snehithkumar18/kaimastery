@@ -63,7 +63,7 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({ onComplete }) => {
         {/* Official Concept 1 Full Planche Logo */}
         <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl overflow-hidden shadow-2xl shadow-orange-500/20 border border-orange-500/20 animate-smooth-logo">
           <img
-            src="/logo-1024.png"
+            src="/icon-192.png"
             alt="KAI Mastery Logo"
             className="w-full h-full object-cover"
           />
