@@ -1767,7 +1767,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     };
 
     return (
-      <div className="fixed inset-0 z-[100] bg-white dark:bg-[#090D16] text-[#111111] dark:text-white font-sans select-none overflow-y-auto">
+      <div className="fixed inset-0 z-[100] bg-white text-[#111111] font-sans select-none overflow-y-auto">
         <div className="min-h-full w-full max-w-md mx-auto flex flex-col justify-between px-4 sm:px-6 pt-4 pb-8">
 
           {/* 1. CLEAN FULL-SCREEN TOP BAR WITH PROGRESS */}
@@ -1780,16 +1780,16 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   setViewState('list');
                 }}
                 aria-label="Exit workout"
-                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
 
               <div className="flex-1 text-center min-w-0">
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#2563EB]">
                   Exercise {activeExerciseIdx + 1}/{exercises.length} • Set {activeSetIdx + 1}/{currentExercise.sets.length}
                 </div>
-                <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+                <div className="w-full h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
                   <div
                     className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
                     style={{ width: `${overallProgressPct}%` }}
@@ -1801,7 +1801,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 type="button"
                 onClick={() => setShowRestModal(true)}
                 aria-label="Rest timer settings"
-                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0"
               >
                 <Clock className="w-5 h-5" />
               </button>
@@ -1809,16 +1809,16 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
             {/* Exercise Title */}
             <div className="text-center mt-1 mb-3">
-              <h2 className="text-xl font-black tracking-tight text-[#111111] dark:text-white leading-tight">
+              <h2 className="text-xl font-black tracking-tight text-[#111111] leading-tight">
                 {currentExercise.name}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+              <p className="text-xs text-slate-500 mt-1 line-clamp-2">
                 {currentExercise.instruction}
               </p>
             </div>
 
             {/* 2. EXERCISE VIDEO / VISUAL STAGE */}
-            <div className="w-full h-56 sm:h-64 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[24px] flex items-center justify-center p-2 relative overflow-hidden shadow-xs">
+            <div className="w-full h-56 sm:h-64 bg-white border border-slate-200 rounded-[24px] flex items-center justify-center p-2 relative overflow-hidden shadow-xs">
               {currentExercise.videoUrl ? (
                 <video
                   key={currentExercise.id}
@@ -1864,7 +1864,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               <>
                 <div className="relative w-44 h-44 flex items-center justify-center">
                   <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="44" className="stroke-slate-200 dark:stroke-slate-800" strokeWidth="7" fill="none" />
+                    <circle cx="50" cy="50" r="44" className="stroke-slate-200" strokeWidth="7" fill="none" />
                     <circle
                       cx="50"
                       cy="50"
@@ -1878,7 +1878,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-4xl font-black font-mono tracking-tight text-[#111111] dark:text-white">
+                    <span className="text-4xl font-black font-mono tracking-tight text-[#111111]">
                       {formatTimer(timerSeconds)}
                     </span>
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2563EB] mt-1">
@@ -1891,28 +1891,28 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setTimerSeconds((prev) => Math.max(5, prev - 10))}
-                    className="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-full bg-slate-100 text-xs font-bold cursor-pointer"
                   >
                     -10s
                   </button>
                   <button
                     type="button"
                     onClick={() => setTimerSeconds((prev) => prev + 10)}
-                    className="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-full bg-slate-100 text-xs font-bold cursor-pointer"
                   >
                     +10s
                   </button>
                 </div>
               </>
             ) : (
-              <div className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[24px] p-5 text-center space-y-2">
+              <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-5 text-center space-y-2">
                 <div className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
                   Target For This Set
                 </div>
-                <div className="text-5xl font-black tracking-tight text-[#111111] dark:text-white">
+                <div className="text-5xl font-black tracking-tight text-[#111111]">
                   {currentTargetReps} <span className="text-xl font-bold text-slate-400">REPS</span>
                 </div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-mono font-bold text-slate-600">
                   <Timer className="w-3.5 h-3.5 text-[#ED1C24]" />
                   <span>{formatTimer(timerSeconds)}</span>
                 </div>
@@ -1937,7 +1937,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   type="button"
                   onClick={() => setIsTimerRunning(!isTimerRunning)}
                   aria-label={isTimerRunning ? 'Pause' : 'Resume'}
-                  className="w-16 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-[#111111] dark:text-white flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-16 h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#111111] flex items-center justify-center cursor-pointer shrink-0"
                 >
                   {isTimerRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                 </button>
@@ -1961,13 +1961,13 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   setActiveSetIdx(0);
                   setTimerSeconds(45);
                 }}
-                className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-left cursor-pointer hover:border-slate-300"
+                className="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-left cursor-pointer hover:border-slate-300"
               >
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Up Next
                   </div>
-                  <div className="text-xs font-bold text-[#111111] dark:text-white truncate">
+                  <div className="text-xs font-bold text-[#111111] truncate">
                     {nextExercise.name} ({nextExercise.sets.length} × {nextExercise.sets[0]?.reps || 10})
                   </div>
                 </div>
