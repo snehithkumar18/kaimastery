@@ -1499,7 +1499,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       ? personalizedSession.stretches[0]?.personalizedSeconds || 30
       : 30
   );
-  const [isStretchRunning, setIsStretchRunning] = useState(() => autoStartMode === 'warmup');
+  const [isStretchRunning, setIsStretchRunning] = useState(false);
   const [flowToWorkoutAfterWarmup, setFlowToWorkoutAfterWarmup] = useState(
     () => autoStartMode === 'warmup'
   );
@@ -1528,7 +1528,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         const nextIdx = activeStretchIdx + 1;
         setActiveStretchIdx(nextIdx);
         setStretchTimerSec(personalizedSession.stretches[nextIdx].personalizedSeconds);
-        setIsStretchRunning(true);
+        setIsStretchRunning(false);
       } else {
         setActiveStretchIdx(null);
         if (flowToWorkoutAfterWarmup) {
@@ -1537,7 +1537,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
           setActiveSetIdx(0);
           setTimerSeconds(45);
           setIsRestingInterval(false);
-          setIsTimerRunning(true);
+          setIsTimerRunning(false);
           setViewState('player');
         }
       }
@@ -1550,7 +1550,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     if (!st) return;
     setActiveStretchIdx(idx);
     setStretchTimerSec(st.personalizedSeconds);
-    setIsStretchRunning(true);
+    setIsStretchRunning(false);
     audioEngine.playTone(500, 0.1, 'sine');
   };
 
@@ -1685,7 +1685,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     }
   };
 
-  // Launch Countdown Player (#39, #40)
+  // Launch Countdown Player (#39, #40) - waits for user to click Start
   const handleLaunchPlayer = (exerciseIdx?: number) => {
     if (typeof exerciseIdx === 'number') {
       setActiveExerciseIdx(exerciseIdx);
@@ -1693,7 +1693,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     }
     setTimerSeconds(45);
     setIsRestingInterval(false);
-    setIsTimerRunning(true);
+    setIsTimerRunning(false);
     setViewState('player');
     audioEngine.playTone(520, 0.12, 'sine');
   };
@@ -1861,17 +1861,18 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </p>
             </div>
 
-            {/* 2. EXERCISE VIDEO / VISUAL STAGE */}
-            <div className="w-full h-56 sm:h-64 bg-white border border-slate-200 rounded-[24px] flex items-center justify-center p-2 relative overflow-hidden shadow-xs">
+            {/* 2. EXERCISE VIDEO / VISUAL STAGE (Clean, gap-free white canvas) */}
+            <div className="w-full h-64 sm:h-72 bg-white rounded-[24px] flex items-center justify-center relative overflow-hidden">
               {currentExercise.videoUrl ? (
                 <video
                   key={currentExercise.id}
                   src={currentExercise.videoUrl}
-                  autoPlay
+                  poster={currentExercise.img}
                   loop
                   muted
                   playsInline
-                  className="max-h-full max-w-full rounded-[18px] object-contain"
+                  preload="auto"
+                  className="w-full h-full object-contain"
                   ref={(el) => {
                     if (el) {
                       if (isTimerRunning && !isRestingInterval) {
@@ -1886,7 +1887,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 <img
                   src={currentExercise.loopGif || currentExercise.img}
                   alt={currentExercise.name}
-                  className={`max-h-full max-w-full object-contain transition-all ${
+                  className={`w-full h-full object-contain transition-all ${
                     isTimerRunning && !isRestingInterval ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
                   }`}
                   onError={(e) => {
@@ -1895,9 +1896,9 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 />
               )}
 
-              <div className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-bold">
+              <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-bold">
                 <span className={`w-1.5 h-1.5 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
-                <span>{isRestingInterval ? 'RESTING' : isTimerRunning ? 'ACTIVE SET' : 'PAUSED'}</span>
+                <span>{isRestingInterval ? 'RESTING' : isTimerRunning ? 'ACTIVE SET' : 'READY'}</span>
               </div>
             </div>
           </div>
@@ -1975,15 +1976,37 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 <span>Skip Rest & Start Next Set</span>
                 <ChevronRight className="w-5 h-5" />
               </button>
+            ) : !isTimerRunning ? (
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsTimerRunning(true);
+                    audioEngine.playTone(520, 0.12, 'sine');
+                  }}
+                  className="flex-1 h-14 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+                >
+                  <Play className="w-5 h-5 fill-white" />
+                  <span>Start</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCompleteSetNow}
+                  className="px-5 h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#111111] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Check className="w-4 h-4 stroke-[3]" />
+                  <span>Done</span>
+                </button>
+              </div>
             ) : (
               <div className="flex gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsTimerRunning(!isTimerRunning)}
-                  aria-label={isTimerRunning ? 'Pause' : 'Resume'}
+                  onClick={() => setIsTimerRunning(false)}
+                  aria-label="Pause"
                   className="w-16 h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#111111] flex items-center justify-center cursor-pointer shrink-0"
                 >
-                  {isTimerRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                  <Pause className="w-5 h-5" />
                 </button>
                 <button
                   type="button"
@@ -3416,7 +3439,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   </p>
                 </div>
 
-                <div className="bg-white rounded-[24px] border border-slate-200 p-2 shadow-xs">
+                <div className="bg-white rounded-[24px] overflow-hidden">
                   <StretchAnimationVisual
                     animationType={currentStretch.animationType}
                     gender={athleteProfile.gender}
@@ -3440,14 +3463,28 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 </div>
 
                 <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setIsStretchRunning(!isStretchRunning)}
-                    aria-label={isStretchRunning ? 'Pause warm-up' : 'Resume warm-up'}
-                    className="w-16 h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#111111] flex items-center justify-center cursor-pointer shrink-0"
-                  >
-                    {isStretchRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-                  </button>
+                  {!isStretchRunning ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsStretchRunning(true);
+                        audioEngine.playTone(520, 0.12, 'sine');
+                      }}
+                      className="flex-1 h-14 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+                    >
+                      <Play className="w-5 h-5 fill-white" />
+                      <span>Start</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setIsStretchRunning(false)}
+                      aria-label="Pause warm-up"
+                      className="w-16 h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#111111] flex items-center justify-center cursor-pointer shrink-0"
+                    >
+                      <Pause className="w-5 h-5" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -3456,7 +3493,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                         const nxt = activeStretchIdx + 1;
                         setActiveStretchIdx(nxt);
                         setStretchTimerSec(personalizedSession.stretches[nxt].personalizedSeconds);
-                        setIsStretchRunning(true);
+                        setIsStretchRunning(false);
                       } else if (flowToWorkoutAfterWarmup) {
                         goToMainWorkout();
                       } else {
@@ -3464,15 +3501,15 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                         setActiveStretchIdx(null);
                       }
                     }}
-                    className="flex-1 h-14 rounded-2xl bg-[#16A34A] hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+                    className={`${isStretchRunning ? 'flex-1' : 'px-5'} h-14 rounded-2xl bg-[#16A34A] hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all shrink-0`}
                   >
                     <Check className="w-5 h-5 stroke-[3]" />
                     <span>
                       {activeStretchIdx < totalStretches - 1
-                        ? 'Next Stretch'
+                        ? 'Next'
                         : flowToWorkoutAfterWarmup
-                        ? 'Start Main Workout'
-                        : 'Finish Warm-Up'}
+                        ? 'Start Workout'
+                        : 'Done'}
                     </span>
                   </button>
                 </div>

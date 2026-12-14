@@ -279,7 +279,7 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
             loop
             muted
             playsInline
-            className="max-h-full max-w-full object-contain rounded-xl"
+            className="w-full h-full object-contain"
           />
         ) : (
           renderAnimatedFigure()
