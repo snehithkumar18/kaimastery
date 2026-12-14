@@ -1435,12 +1435,15 @@ export function buildPersonalizedLevelWorkout(
     ALL_17_LEVEL_WORKOUTS.find((l) => l.level === clampedLevel) || ALL_17_LEVEL_WORKOUTS[0];
   const personalization = computePersonalizationSummary(profile);
 
+  const eqLower = profile.equipment.map((eq) => eq.toLowerCase());
+  const isPark = profile.trainLocation.toLowerCase().includes('park');
   const hasBar =
-    profile.trainLocation.toLowerCase().includes('park') ||
-    profile.equipment.some((eq) => {
-      const lower = eq.toLowerCase();
-      return lower.includes('bar') || lower.includes('ring') || lower.includes('parallettes');
-    });
+    isPark ||
+    eqLower.some((eq) => eq.includes('pull-up') || eq.includes('bar') || eq.includes('ring'));
+  const hasRings = eqLower.some((eq) => eq.includes('ring'));
+  const hasParallettes = eqLower.some((eq) => eq.includes('parallette'));
+  const hasDipStation = isPark || eqLower.some((eq) => eq.includes('dip')) || hasRings || hasParallettes;
+  const hasBands = eqLower.some((eq) => eq.includes('band'));
 
   const hasWristInjury = profile.injuries.some((i) => i.toLowerCase().includes('wrist'));
   const hasShoulderInjury = profile.injuries.some((i) => i.toLowerCase().includes('shoulder'));
@@ -1529,6 +1532,40 @@ export function buildPersonalizedLevelWorkout(
         finalMuscles = 'Forearms, Wrists, Anterior Core (Home Swap)';
         finalInstruction = 'Conditions forearm & wrist tensile armor for advanced pulling grip transfer.';
       }
+    }
+
+    // Specific Equipment Personalization (Rings, Parallettes, Dip Station, Resistance Bands)
+    if (finalId === 'dips' && !hasDipStation && !usedExerciseIds.has('bench_dips')) {
+      adaptedFromOriginal = adaptedFromOriginal || tpl.name;
+      finalId = 'bench_dips';
+      finalName = 'Bent-Knee Support Dips (No Dip Station)';
+      finalImg = '/poses/bench_dips.jpg';
+      finalVideo = '/videos/kai_bench_dips_loop.mp4';
+      finalInstruction = 'Use a sturdy chair or bed edge beside your hips until a dip station is available.';
+    } else if (hasRings) {
+      if (finalId === 'dips') {
+        finalName = 'Gymnastic Ring Dips (Turnout)';
+        finalInstruction = 'Keep rings close to ribs and turn rings out slightly at lockout for shoulder stability.';
+      } else if (finalId === 'push_up') {
+        finalName = 'Gymnastic Ring Push-Up';
+        finalInstruction = 'Lower chest between the rings with full scapular control and zero core sag.';
+      } else if (finalId === 'inverted_row') {
+        finalName = 'Gymnastic Ring Row';
+        finalInstruction = 'Pull rings to lower chest with palms rotating to neutral at the top.';
+      }
+    } else if (hasParallettes) {
+      if (finalId === 'l_sit' || finalId === 'tuck_l_sit') {
+        finalName = `${finalName} (Parallettes)`;
+        finalInstruction = 'Grip parallettes with neutral wrists, lock elbows 100%, and depress shoulders away from ears.';
+      } else if (finalId === 'push_up' || finalId === 'decline_pushup') {
+        finalName = `${finalName} (Deep Parallette ROM)`;
+        finalInstruction = 'Use parallettes for extra chest depth while keeping neutral wrists and 45° elbow tuck.';
+      }
+    }
+
+    if (hasBands && (finalId === 'pull_up' || finalId === 'dips' || finalId === 'muscle_up' || finalId.includes('lever'))) {
+      finalName = `Band-Assisted ${finalName}`;
+      finalInstruction = `Loop a resistance band for clean full-range tension. ${finalInstruction}`;
     }
 
     // Wrist Injury Guard

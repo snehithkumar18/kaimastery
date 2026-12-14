@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import type { User } from '../types';
-import { Home, Dumbbell, Utensils, Users, User as UserIcon, ChevronRight, Crown, Moon, Sun } from 'lucide-react';
+import { Home, Dumbbell, Utensils, Users, User as UserIcon, ChevronRight, Crown } from 'lucide-react';
 import { audioEngine } from '../lib/audioEngine';
 import { logWorkoutApi, getWorkoutHistoryApi } from '../api';
 import { trackEvent } from '../lib/telemetry';
@@ -68,6 +68,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
     return mapSkillToRecommendedLevel(prof.skillLevel, prof.primarySkill);
   });
   const [profileVersion, setProfileVersion] = useState(0);
+  const [directWorkoutLevel, setDirectWorkoutLevel] = useState<number | null>(null);
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -75,21 +76,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   const [selectedLanguage, setSelectedLanguage] = useState('English');
   const [history, setHistory] = useState<any[]>([]);
   const [isLevelUpExplainerOpen, setIsLevelUpExplainerOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(() =>
-    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  );
-
-  const toggleDarkMode = () => {
-    const next = !isDarkMode;
-    setIsDarkMode(next);
-    document.documentElement.classList.toggle('dark', next);
-    try {
-      localStorage.setItem('kai_theme', next ? 'dark' : 'light');
-    } catch {
-      // ignore
-    }
-    trackEvent('theme_toggled', { theme: next ? 'dark' : 'light' });
-  };
 
   const token = localStorage.getItem('kai_auth_token') || '';
   const hasValidJwt = token.split('.').length === 3;
@@ -160,16 +146,28 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-red-100 selection:text-red-900 overflow-x-hidden">
-      <button
-        type="button"
-        onClick={toggleDarkMode}
-        aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-        title={isDarkMode ? 'Light mode' : 'Dark mode'}
-        className="fixed bottom-24 right-4 z-40 w-10 h-10 rounded-full bg-white/95 border border-slate-200 shadow-md flex items-center justify-center text-slate-700 hover:scale-105 transition-transform cursor-pointer"
-      >
-        {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-      </button>
-      
+      {/* Direct Full-Screen Workout Simulation (Warm-Up -> Exercises) launched from Home */}
+      {directWorkoutLevel !== null && (
+        <Suspense fallback={<TabSkeleton />}>
+          <FactionWorkoutView
+            user={user}
+            selectedLevel={directWorkoutLevel}
+            profileVersion={profileVersion}
+            autoStartMode="warmup"
+            onSelectLevel={(lvl) => setSelectedLevel(lvl)}
+            onOpenOnboarding={() => {
+              setDirectWorkoutLevel(null);
+              setIsOnboardingOpen(true);
+            }}
+            onBack={() => setDirectWorkoutLevel(null)}
+            onWorkoutComplete={() => {
+              setDirectWorkoutLevel(null);
+              handleWorkoutComplete();
+            }}
+          />
+        </Suspense>
+      )}
+
       {/* ---------------------------------------------------- */}
       {/* MAIN TAB CONTENT VIEW WITH LAZY LOADING SUSPENSE */}
       {/* ---------------------------------------------------- */}
@@ -182,6 +180,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               onGoToWorkouts={(lvl?: number) => {
                 if (lvl) setSelectedLevel(lvl);
                 setActiveTab('workouts');
+              }}
+              onStartWorkout={(lvl?: number) => {
+                const targetLvl = lvl || selectedLevel;
+                setSelectedLevel(targetLvl);
+                setDirectWorkoutLevel(targetLvl);
               }}
               onGoToDiet={() => setActiveTab('diet')}
               onOpenUpgradeModal={() => setIsUpgradeOpen(true)}

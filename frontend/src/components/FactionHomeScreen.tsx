@@ -29,6 +29,7 @@ interface FactionHomeScreenProps {
   user: User;
   profileVersion?: number;
   onGoToWorkouts: (level?: number) => void;
+  onStartWorkout?: (level?: number) => void;
   onGoToDiet: () => void;
   onOpenUpgradeModal: () => void;
   onOpenOnboarding?: () => void;
@@ -38,6 +39,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   user,
   profileVersion = 0,
   onGoToWorkouts,
+  onStartWorkout,
   onGoToDiet,
   onOpenUpgradeModal,
   onOpenOnboarding,
@@ -58,7 +60,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   const [workoutMode, setWorkoutMode] = useState<'Home' | 'Park'>(
     athleteProfile.trainLocation.toLowerCase().includes('park') ? 'Park' : 'Home'
   );
-  const [selectedDayIdx, setSelectedDayIdx] = useState(3); // Thursday / Today
+  const [selectedDayIdx, setSelectedDayIdx] = useState(() => (new Date().getDay() + 6) % 7);
   const [waterLiters, setWaterLiters] = useState(1.25);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [todayActivityPage, setTodayActivityPage] = useState(0); // 0 to 8 (9 dots)
@@ -386,17 +388,11 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
         {/* 4. TODAY WORKOUT HERO CARD (#18)                     */}
         {/* Purple Start button, concentric rings bg, metrics    */}
         {/* ---------------------------------------------------- */}
-        <div
-          className={`p-5 rounded-[24px] border shadow-xs relative overflow-hidden ${
-            isDarkMode
-              ? 'bg-[#1E293B] border-slate-700/80'
-              : 'bg-white border-[#E5E5E5]'
-          }`}
-        >
+        <div className="p-5 rounded-[24px] border shadow-xs relative overflow-hidden bg-white border-[#E5E5E5]">
           {/* Top Label & Progress Pill */}
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] bg-purple-50 px-2.5 py-0.5 rounded-full">
-              TAILORED FOR {athleteProfile.name.toUpperCase()} • LEVEL {recommendedLevel}
+              TAILORED FOR YOU • LEVEL {recommendedLevel}
             </span>
             {onOpenOnboarding && (
               <button
@@ -456,11 +452,11 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           {/* Purple Start Workout Button (#18) */}
           <button
             type="button"
-            onClick={() => onGoToWorkouts(recommendedLevel)}
+            onClick={() => (onStartWorkout ? onStartWorkout(recommendedLevel) : onGoToWorkouts(recommendedLevel))}
             className="w-full h-[52px] rounded-[18px] bg-[#6C5CE7] hover:bg-[#5b4cc4] active:scale-[0.99] text-white font-semibold text-[16px] shadow-md shadow-purple-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <Play className="w-4 h-4 fill-white" />
-            <span>Start Stretch & Level {recommendedLevel}</span>
+            <span>Start Workout</span>
           </button>
 
           {/* Direct 1-17 Level Picker Pills */}

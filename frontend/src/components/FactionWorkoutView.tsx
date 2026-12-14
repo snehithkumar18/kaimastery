@@ -46,6 +46,7 @@ interface FactionWorkoutViewProps {
   user: User;
   selectedLevel?: number;
   profileVersion?: number;
+  autoStartMode?: 'warmup' | null;
   onSelectLevel?: (level: number) => void;
   onOpenOnboarding?: () => void;
   onBack: () => void;
@@ -1361,6 +1362,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   user,
   selectedLevel,
   profileVersion = 0,
+  autoStartMode = null,
   onSelectLevel,
   onOpenOnboarding,
   onBack,
@@ -1388,17 +1390,37 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     }
   }, [selectedLevel]);
 
-  // Week Strip State (#12)
-  const [selectedDayIdx, setSelectedDayIdx] = useState(3); // Thursday default
-  const weekDays = [
-    { day: 'Mon', date: 20, isCompleted: true, isLocked: false },
-    { day: 'Tue', date: 21, isCompleted: true, isLocked: false },
-    { day: 'Wed', date: 22, isCompleted: false, isLocked: false },
-    { day: 'Thu', date: 23, isToday: true, isCompleted: false, isLocked: false },
-    { day: 'Fri', date: 24, isFuture: true, isCompleted: false, isLocked: true },
-    { day: 'Sat', date: 25, isFuture: true, isCompleted: false, isLocked: true },
-    { day: 'Sun', date: 26, isFuture: true, isCompleted: false, isLocked: true },
-  ];
+  // Live Week Strip State anchored to real today's date
+  const today = useMemo(() => new Date(), []);
+  const currentMonthYear = useMemo(
+    () => today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    [today]
+  );
+  const currentWeekOfMonth = useMemo(
+    () => Math.ceil(today.getDate() / 7),
+    [today]
+  );
+  const todayMondayIdx = (today.getDay() + 6) % 7;
+  const [selectedDayIdx, setSelectedDayIdx] = useState(todayMondayIdx);
+  const weekDays = useMemo(() => {
+    const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const dayOfWeek = today.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(today);
+      d.setDate(today.getDate() + mondayOffset + i);
+      const isToday = d.toDateString() === today.toDateString();
+      const isFuture = d > today && !isToday;
+      return {
+        day: names[d.getDay()],
+        date: d.getDate(),
+        isToday,
+        isFuture,
+        isCompleted: false,
+        isLocked: isFuture,
+      };
+    });
+  }, [today]);
 
   // Kebab Menu & Modals State
   const [showKebabMenu, setShowKebabMenu] = useState(false);
@@ -1469,9 +1491,18 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
   // Targeted Muscle Stretch State (Phase 1 Warm-Up)
   const [completedStretchIds, setCompletedStretchIds] = useState<string[]>([]);
-  const [activeStretchIdx, setActiveStretchIdx] = useState<number | null>(null);
-  const [stretchTimerSec, setStretchTimerSec] = useState(30);
-  const [isStretchRunning, setIsStretchRunning] = useState(false);
+  const [activeStretchIdx, setActiveStretchIdx] = useState<number | null>(() =>
+    autoStartMode === 'warmup' ? 0 : null
+  );
+  const [stretchTimerSec, setStretchTimerSec] = useState(() =>
+    autoStartMode === 'warmup'
+      ? personalizedSession.stretches[0]?.personalizedSeconds || 30
+      : 30
+  );
+  const [isStretchRunning, setIsStretchRunning] = useState(() => autoStartMode === 'warmup');
+  const [flowToWorkoutAfterWarmup, setFlowToWorkoutAfterWarmup] = useState(
+    () => autoStartMode === 'warmup'
+  );
 
   useEffect(() => {
     let interval: any = null;
@@ -1500,10 +1531,19 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         setIsStretchRunning(true);
       } else {
         setActiveStretchIdx(null);
+        if (flowToWorkoutAfterWarmup) {
+          setFlowToWorkoutAfterWarmup(false);
+          setActiveExerciseIdx(0);
+          setActiveSetIdx(0);
+          setTimerSeconds(45);
+          setIsRestingInterval(false);
+          setIsTimerRunning(true);
+          setViewState('player');
+        }
       }
     }
     return () => clearInterval(interval);
-  }, [activeStretchIdx, isStretchRunning, stretchTimerSec, personalizedSession.stretches]);
+  }, [activeStretchIdx, isStretchRunning, stretchTimerSec, personalizedSession.stretches, flowToWorkoutAfterWarmup]);
 
   const handleStartStretchPlayer = (idx: number) => {
     const st = personalizedSession.stretches[idx];
@@ -1777,7 +1817,11 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 type="button"
                 onClick={() => {
                   setIsTimerRunning(false);
-                  setViewState('list');
+                  if (autoStartMode === 'warmup') {
+                    onBack();
+                  } else {
+                    setViewState('list');
+                  }
                 }}
                 aria-label="Exit workout"
                 className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0"
@@ -2550,8 +2594,8 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       {/* ---------------------------------------------------- */}
       <div className="px-4 pt-3 pb-2">
         <div className="flex items-center justify-between text-xs font-medium text-[#9A9A9A] mb-2 px-1">
-          <span>November 2026</span>
-          <span className="text-[#2563EB] font-bold">Week 4</span>
+          <span>{currentMonthYear}</span>
+          <span className="text-[#2563EB] font-bold">Week {currentWeekOfMonth}</span>
         </div>
 
         <div className="grid grid-cols-7 gap-1.5">
@@ -2684,19 +2728,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </button>
             ))}
           </div>
-
-          {personalizedSession.personalization.adaptationNotes.length > 0 && (
-            <div className="flex flex-wrap gap-1 pt-0.5">
-              {personalizedSession.personalization.adaptationNotes.slice(0, 2).map((note, idx) => (
-                <span
-                  key={idx}
-                  className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600"
-                >
-                  ✓ {note}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* ---------------------------------------------------- */}
@@ -3222,7 +3253,17 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
             <button
               type="button"
-              onClick={() => setShowEquipmentModal(false)}
+              onClick={() => {
+                try {
+                  const raw = localStorage.getItem('kai_user_profile');
+                  const parsed = raw ? JSON.parse(raw) : {};
+                  parsed.equipment = userEquipment;
+                  localStorage.setItem('kai_user_profile', JSON.stringify(parsed));
+                } catch {
+                  // ignore storage errors
+                }
+                setShowEquipmentModal(false);
+              }}
               className="w-full h-[52px] rounded-[18px] bg-[#111111] text-white text-[16px] font-semibold cursor-pointer"
             >
               Update Equipment
@@ -3314,79 +3355,125 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         onSelect={(sec) => setRestDuration(sec)}
       />
 
-      {/* Interactive Guided Muscle Stretch Player Modal */}
+      {/* Full-Screen Pure-White Guided Muscle Stretch Warm-Up Simulation */}
       {activeStretchIdx !== null && personalizedSession.stretches[activeStretchIdx] && (() => {
         const currentStretch = personalizedSession.stretches[activeStretchIdx];
+        const totalStretches = personalizedSession.stretches.length;
+        const stretchPct = Math.round(((activeStretchIdx + 1) / totalStretches) * 100);
+        const goToMainWorkout = () => {
+          setIsStretchRunning(false);
+          setActiveStretchIdx(null);
+          setFlowToWorkoutAfterWarmup(false);
+          handleLaunchPlayer(0);
+        };
         return (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="w-full max-w-[390px] bg-white rounded-[28px] p-5 shadow-2xl border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#ED1C24] block">
-                    STRETCH {activeStretchIdx + 1} OF {personalizedSession.stretches.length} • {currentStretch.musclePart}
-                  </span>
-                  <h3 className="text-base font-extrabold text-slate-900 leading-tight">
-                    {currentStretch.name}
-                  </h3>
+          <div className="fixed inset-0 z-[100] bg-white text-[#111111] font-sans select-none overflow-y-auto">
+            <div className="min-h-full w-full max-w-md mx-auto flex flex-col justify-between px-4 sm:px-6 pt-4 pb-8">
+              <div>
+                <div className="flex items-center justify-between gap-3 pb-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsStretchRunning(false);
+                      setActiveStretchIdx(null);
+                      if (autoStartMode === 'warmup') {
+                        onBack();
+                      }
+                    }}
+                    aria-label="Exit warm-up"
+                    className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 cursor-pointer shrink-0"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+
+                  <div className="flex-1 text-center min-w-0">
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#ED1C24]">
+                      WARM-UP {activeStretchIdx + 1}/{totalStretches} • {currentStretch.musclePart}
+                    </div>
+                    <div className="w-full h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+                      <div
+                        className="h-full bg-[#ED1C24] rounded-full transition-all duration-300"
+                        style={{ width: `${stretchPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={goToMainWorkout}
+                    className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer shrink-0"
+                  >
+                    Skip →
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsStretchRunning(false);
-                    setActiveStretchIdx(null);
-                  }}
-                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+
+                <div className="text-center mt-1 mb-3">
+                  <h2 className="text-xl font-black tracking-tight text-[#111111] leading-tight">
+                    {currentStretch.name}
+                  </h2>
+                  <p className="text-xs text-[#6C5CE7] font-bold mt-1">
+                    Breath: {currentStretch.breathCue}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-[24px] border border-slate-200 p-2 shadow-xs">
+                  <StretchAnimationVisual
+                    animationType={currentStretch.animationType}
+                    gender={athleteProfile.gender}
+                    musclePart={currentStretch.musclePart}
+                  />
+                </div>
+
+                <div className="mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                  {currentStretch.formCue}
+                </div>
               </div>
 
-              <StretchAnimationVisual
-                animationType={currentStretch.animationType}
-                gender={athleteProfile.gender}
-                musclePart={currentStretch.musclePart}
-              />
-
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
-                <p className="font-bold text-[#6C5CE7]">Breath: {currentStretch.breathCue}</p>
-                <p>{currentStretch.formCue}</p>
-              </div>
-
-              <div className="flex items-center justify-between bg-[#111111] text-white rounded-2xl p-3.5">
-                <div>
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-bold">
-                    Hold Remaining
+              <div className="pt-4 space-y-3">
+                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 text-center">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 block">
+                    Warm-Up Hold Remaining
                   </span>
-                  <span className="text-3xl font-black tabular-nums">
+                  <span className="text-4xl font-black font-mono tabular-nums text-[#111111]">
                     {stretchTimerSec}s
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+
+                <div className="flex gap-3">
                   <button
                     type="button"
                     onClick={() => setIsStretchRunning(!isStretchRunning)}
-                    className="px-4 py-2 rounded-xl bg-white text-[#111111] font-bold text-xs cursor-pointer flex items-center gap-1.5"
+                    aria-label={isStretchRunning ? 'Pause warm-up' : 'Resume warm-up'}
+                    className="w-16 h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#111111] flex items-center justify-center cursor-pointer shrink-0"
                   >
-                    {isStretchRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-[#111111]" />}
-                    <span>{isStretchRunning ? 'Pause' : 'Resume'}</span>
+                    {isStretchRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       handleToggleStretchDone(currentStretch.id);
-                      if (activeStretchIdx < personalizedSession.stretches.length - 1) {
+                      if (activeStretchIdx < totalStretches - 1) {
                         const nxt = activeStretchIdx + 1;
                         setActiveStretchIdx(nxt);
                         setStretchTimerSec(personalizedSession.stretches[nxt].personalizedSeconds);
                         setIsStretchRunning(true);
+                      } else if (flowToWorkoutAfterWarmup) {
+                        goToMainWorkout();
                       } else {
                         setIsStretchRunning(false);
                         setActiveStretchIdx(null);
                       }
                     }}
-                    className="px-3 py-2 rounded-xl bg-[#ED1C24] text-white font-bold text-xs cursor-pointer"
+                    className="flex-1 h-14 rounded-2xl bg-[#16A34A] hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
                   >
-                    {activeStretchIdx < personalizedSession.stretches.length - 1 ? 'Next →' : 'Done ✓'}
+                    <Check className="w-5 h-5 stroke-[3]" />
+                    <span>
+                      {activeStretchIdx < totalStretches - 1
+                        ? 'Next Stretch'
+                        : flowToWorkoutAfterWarmup
+                        ? 'Start Main Workout'
+                        : 'Finish Warm-Up'}
+                    </span>
                   </button>
                 </div>
               </div>
