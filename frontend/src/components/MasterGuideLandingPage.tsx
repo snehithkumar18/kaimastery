@@ -468,9 +468,11 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3.5 w-full">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#ED1C24] flex items-center justify-center font-black text-white text-xs tracking-wider shadow-sm">
-              KAI
-            </div>
+            <img
+              src="/icon-192.png"
+              alt="KAI Mastery"
+              className="w-9 h-9 rounded-xl object-cover shadow-sm"
+            />
             <div>
               <span className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight block">KAI MASTERY</span>
               <span className="text-[9px] text-[#ED1C24] font-bold uppercase tracking-wider block">Calisthenics System</span>

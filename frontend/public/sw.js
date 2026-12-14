@@ -1,9 +1,9 @@
-const CACHE_NAME = 'kai-mastery-v2';
+const CACHE_NAME = 'kai-mastery-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg',
+  '/favicon.png',
   '/icon-192.png',
   '/icon-512.png'
 ];

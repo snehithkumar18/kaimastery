@@ -60,30 +60,13 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({ onComplete }) => {
         key={`content-${animationKey}`}
         className="relative z-10 flex flex-col items-center text-center px-4"
       >
-        {/* Planche on Parallette Athlete Icon with Speed Streaks (Matching Image #2) */}
-        <div className="relative w-56 h-40 sm:w-64 sm:h-44 flex items-center justify-center animate-smooth-logo">
-          <svg viewBox="0 0 240 140" className="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
-            {/* Speed streak left */}
-            <line x1="25" y1="62" x2="60" y2="62" stroke="#FF6B00" strokeWidth="3" strokeLinecap="round" opacity="0.45" />
-            <line x1="38" y1="74" x2="58" y2="74" stroke="#FF6B00" strokeWidth="2.5" strokeLinecap="round" opacity="0.3" />
-
-            {/* Speed streak right */}
-            <line x1="180" y1="58" x2="215" y2="58" stroke="#FF6B00" strokeWidth="3" strokeLinecap="round" opacity="0.45" />
-
-            {/* Parallette Stand Base */}
-            <rect x="86" y="98" width="34" height="4" rx="2" fill="#475569" />
-            <path d="M93 98 L98 84 L108 84 L113 98" stroke="#475569" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            {/* Parallette Top Handle Bar */}
-            <line x1="94" y1="84" x2="112" y2="84" stroke="#1E293B" strokeWidth="4.5" strokeLinecap="round" />
-
-            {/* Athlete Holding Full Planche */}
-            {/* Head */}
-            <circle cx="78" cy="62" r="9" fill="#FF6B00" />
-            {/* Arms pressing down onto handle */}
-            <path d="M89 68 L103 84" stroke="#FF6B00" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-            {/* Torso & Straight Horizontal Legs in Full Planche */}
-            <path d="M84 65 L106 66 L195 62" stroke="#FF6B00" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+        {/* Official Concept 1 Full Planche Logo */}
+        <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl overflow-hidden shadow-2xl shadow-orange-500/20 border border-orange-500/20 animate-smooth-logo">
+          <img
+            src="/logo-1024.png"
+            alt="KAI Mastery Logo"
+            className="w-full h-full object-cover"
+          />
         </div>
 
         {/* Smooth In KAI [MASTERY] Pill Badge Lockup (Exact Image #2 Design) */}

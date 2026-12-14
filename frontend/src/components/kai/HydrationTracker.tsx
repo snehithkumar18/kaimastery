@@ -113,7 +113,7 @@ export const HydrationTracker: React.FC<HydrationTrackerProps> = ({
       if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
         new Notification('💧 Kai Tendon Hydration Alert', {
           body: 'Time to drink 250ml water! Maintain collagen elasticity.',
-          icon: '/favicon.svg'
+          icon: '/icon-192.png'
         });
       }
     }, 45 * 60 * 1000);
@@ -190,7 +190,7 @@ export const HydrationTracker: React.FC<HydrationTrackerProps> = ({
           audioEngine.speakKai('Water reminders active. I will remind you to hydrate your joints.');
           new Notification('Kai Mastery Hydration', {
             body: 'Hydration reminders enabled! Keep your joints fortified.',
-            icon: '/favicon.svg'
+            icon: '/icon-192.png'
           });
           return;
         }
