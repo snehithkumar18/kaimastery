@@ -229,8 +229,8 @@ export function App() {
     );
   }
 
-  // Production stays in maintenance/early-access mode; local dev lets you test every feature
-  const IS_MAINTENANCE_MODE = import.meta.env.PROD;
+  // Maintenance gate disabled by default so Play Store / production users access the full app
+  const IS_MAINTENANCE_MODE = import.meta.env.VITE_MAINTENANCE_MODE === 'true';
 
   // 3. MAINTENANCE / EARLY ACCESS GATE (do not grant dashboard/workout access yet)
   if (IS_MAINTENANCE_MODE) {

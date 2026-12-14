@@ -12,7 +12,6 @@ import {
   Lock,
   Play,
   Pause,
-  Square,
   Plus,
   ChevronRight,
   ChevronLeft,
@@ -1647,7 +1646,11 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   };
 
   // Launch Countdown Player (#39, #40)
-  const handleLaunchPlayer = () => {
+  const handleLaunchPlayer = (exerciseIdx?: number) => {
+    if (typeof exerciseIdx === 'number') {
+      setActiveExerciseIdx(exerciseIdx);
+      setActiveSetIdx(0);
+    }
     setTimerSeconds(45);
     setIsRestingInterval(false);
     setIsTimerRunning(true);
@@ -1712,48 +1715,110 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   const timerPercent = Math.min(100, Math.round(((timerMax - timerSeconds) / timerMax) * 100));
 
   // =========================================================================
-  // VIEW STATE: PLAYER (#39, #40) - FULL-SCREEN WORKOUT PLAYER COUNTDOWN
+  // VIEW STATE: PLAYER (#39, #40) - FULL-SCREEN DEDICATED WORKOUT PAGE
   // =========================================================================
   if (viewState === 'player') {
-    return (
-      <div className="min-h-screen w-full bg-white text-[#111111] max-w-[430px] mx-auto font-sans select-none flex flex-col justify-between pb-8 animate-in fade-in">
-        
-        {/* Top 40% Canvas (#39, #40): Clean White Background */}
-        <div className="bg-white p-4 sm:p-6 pb-6 rounded-b-[32px] shadow-sm border-b border-[#E5E5E5]">
-          {/* Header Bar */}
-          <div className="flex items-center justify-between pt-1 pb-2">
-            <button
-              type="button"
-              onClick={() => {
-                setIsTimerRunning(false);
-                setViewState('detail');
-              }}
-              className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 hover:text-black cursor-pointer shadow-xs"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+    const overallProgressPct = totalSetsCount > 0
+      ? Math.min(100, Math.round((completedSetsCount / totalSetsCount) * 100))
+      : 0;
+    const currentTargetReps = currentExercise.sets[activeSetIdx]?.reps || 12;
 
-            <div className="text-center">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
-                {isRestingInterval ? 'RECOVERY INTERVAL' : `SET ${activeSetIdx + 1} OF ${currentExercise.sets.length}`}
-              </span>
-              <h2 className="text-[17px] font-bold text-[#111111] truncate max-w-[220px]">
-                {currentExercise.name}
-              </h2>
+    const handleCompleteSetNow = () => {
+      setIsTimerRunning(false);
+      audioEngine.playChime(1046.5);
+      setExercises((prev) =>
+        prev.map((ex, i) => {
+          if (i !== activeExerciseIdx) return ex;
+          const updatedSets = ex.sets.map((s, sIdx) =>
+            sIdx === activeSetIdx ? { ...s, completed: true } : s
+          );
+          return { ...ex, sets: updatedSets };
+        })
+      );
+
+      // If more sets or exercises remain, enter Rest; otherwise finish workout!
+      const hasMoreSetsInExercise = activeSetIdx < currentExercise.sets.length - 1;
+      const hasMoreExercises = activeExerciseIdx < exercises.length - 1;
+      if (hasMoreSetsInExercise || hasMoreExercises) {
+        setIsRestingInterval(true);
+        setTimerSeconds(restDuration);
+        setIsTimerRunning(true);
+      } else {
+        setViewState('list');
+        if (onWorkoutComplete) onWorkoutComplete();
+      }
+    };
+
+    const handleSkipRestNow = () => {
+      setIsRestingInterval(false);
+      setIsTimerRunning(true);
+      if (activeSetIdx < currentExercise.sets.length - 1) {
+        setActiveSetIdx((prev) => prev + 1);
+        setTimerSeconds(45);
+      } else if (activeExerciseIdx < exercises.length - 1) {
+        setActiveExerciseIdx((prev) => prev + 1);
+        setActiveSetIdx(0);
+        setTimerSeconds(45);
+      } else {
+        setIsTimerRunning(false);
+        setViewState('list');
+        if (onWorkoutComplete) onWorkoutComplete();
+      }
+    };
+
+    return (
+      <div className="fixed inset-0 z-[100] bg-white dark:bg-[#090D16] text-[#111111] dark:text-white font-sans select-none overflow-y-auto">
+        <div className="min-h-full w-full max-w-md mx-auto flex flex-col justify-between px-4 sm:px-6 pt-4 pb-8">
+
+          {/* 1. CLEAN FULL-SCREEN TOP BAR WITH PROGRESS */}
+          <div>
+            <div className="flex items-center justify-between gap-3 pb-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsTimerRunning(false);
+                  setViewState('list');
+                }}
+                aria-label="Exit workout"
+                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="flex-1 text-center min-w-0">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+                  Exercise {activeExerciseIdx + 1}/{exercises.length} • Set {activeSetIdx + 1}/{currentExercise.sets.length}
+                </div>
+                <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+                  <div
+                    className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
+                    style={{ width: `${overallProgressPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowRestModal(true)}
+                aria-label="Rest timer settings"
+                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 cursor-pointer shrink-0"
+              >
+                <Clock className="w-5 h-5" />
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowRestModal(true)}
-              className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 hover:text-black cursor-pointer shadow-xs"
-            >
-              <Clock className="w-5 h-5" />
-            </button>
-          </div>
+            {/* Exercise Title */}
+            <div className="text-center mt-1 mb-3">
+              <h2 className="text-xl font-black tracking-tight text-[#111111] dark:text-white leading-tight">
+                {currentExercise.name}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                {currentExercise.instruction}
+              </p>
+            </div>
 
-          {/* Exercise Graphic / Keyframe Animation Container */}
-          <div className="w-full h-52 bg-slate-50 border border-slate-100 rounded-[24px] flex items-center justify-center p-2 my-2 shadow-xs relative overflow-hidden">
-            <div className="relative flex items-center justify-center w-full h-full">
+            {/* 2. EXERCISE VIDEO / VISUAL STAGE */}
+            <div className="w-full h-56 sm:h-64 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[24px] flex items-center justify-center p-2 relative overflow-hidden shadow-xs">
               {currentExercise.videoUrl ? (
                 <video
                   key={currentExercise.id}
@@ -1762,10 +1827,10 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   loop
                   muted
                   playsInline
-                  className="max-h-full max-w-full rounded-[18px] object-contain shadow-xs"
+                  className="max-h-full max-w-full rounded-[18px] object-contain"
                   ref={(el) => {
                     if (el) {
-                      if (isTimerRunning) {
+                      if (isTimerRunning && !isRestingInterval) {
                         el.play().catch(() => {});
                       } else {
                         el.pause();
@@ -1777,161 +1842,141 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 <img
                   src={currentExercise.loopGif || currentExercise.img}
                   alt={currentExercise.name}
-                  className={`max-h-full max-w-full object-contain filter drop-shadow-md transition-all ${
-                    isTimerRunning ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
+                  className={`max-h-full max-w-full object-contain transition-all ${
+                    isTimerRunning && !isRestingInterval ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
                   }`}
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src = currentExercise.img;
                   }}
                 />
               )}
-            </div>
-            {/* Live animated rep/tension aura indicator */}
-            <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/80 backdrop-blur-xs text-white text-[10px] font-bold shadow-xs">
-              <span className={`w-1.5 h-1.5 rounded-full ${isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
-              <span>{isTimerRunning ? 'ACTIVE FORM' : 'PAUSED'}</span>
-            </div>
-          </div>
 
-          {/* 3-Column Stats Card (#39, #40): Reps / Weight / Step */}
-          <div className="w-full bg-white border border-[#E5E5E5] rounded-[20px] p-3 grid grid-cols-3 text-center shadow-xs">
-            <div className="border-r border-slate-100">
-              <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider block">
-                Reps
-              </span>
-              <span className="text-[16px] font-bold text-[#111111]">
-                {currentExercise.sets[activeSetIdx] ? `${currentExercise.sets[activeSetIdx].reps}x` : '--'}
-              </span>
-            </div>
-            <div className="border-r border-slate-100">
-              <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider block">
-                Weight
-              </span>
-              <span className="text-[16px] font-bold text-[#111111]">
-                {currentExercise.sets[activeSetIdx] ? `${currentExercise.sets[activeSetIdx].weight} Kg` : '0 Kg'}
-              </span>
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-[#9A9A9A] uppercase tracking-wider block">
-                Step
-              </span>
-              <span className="text-[16px] font-bold text-[#111111]">
-                {`${activeSetIdx + 1}/${currentExercise.sets.length}`}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Gray Canvas (#39): Giant Circular Countdown Timer */}
-        <div className="px-4 sm:px-6 pt-4 flex flex-col items-center flex-1 justify-center">
-          {/* GIANT CIRCULAR COUNTDOWN TIMER (#39) */}
-          <div className="relative w-64 h-64 mx-auto my-2 flex items-center justify-center">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-              <circle
-                cx="50"
-                cy="50"
-                r="44"
-                className="stroke-[#E5E5E5]"
-                strokeWidth="6.5"
-                fill="none"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="44"
-                className={`${isRestingInterval ? 'stroke-[#2563EB]' : 'stroke-[#ED1C24]'} transition-all duration-1000`}
-                strokeWidth="6.5"
-                strokeDasharray="276.46"
-                strokeDashoffset={276.46 - (276.46 * timerPercent) / 100}
-                strokeLinecap="round"
-                fill="none"
-              />
-            </svg>
-
-            {/* Dark Inner Disc with 44px White Digits (#39) */}
-            <div className="absolute w-44 h-44 rounded-full bg-[#111111] text-white flex flex-col items-center justify-center shadow-2xl">
-              <span className="text-[44px] font-bold tracking-tight font-mono leading-none">
-                {formatTimer(timerSeconds)}
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-2">
-                {isRestingInterval ? 'RESTING' : isTimerRunning ? 'HOLDING / ACTIVE' : 'PAUSED'}
-              </span>
+              <div className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-bold">
+                <span className={`w-1.5 h-1.5 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
+                <span>{isRestingInterval ? 'RESTING' : isTimerRunning ? 'ACTIVE SET' : 'PAUSED'}</span>
+              </div>
             </div>
           </div>
 
-          {/* Adjusters: -10s / +10s */}
-          <div className="flex items-center justify-center gap-4 my-2">
-            <button
-              type="button"
-              onClick={() => setTimerSeconds((prev) => Math.max(5, prev - 10))}
-              className="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E5E5] text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer shadow-xs"
-            >
-              -10s
-            </button>
-            <span className="text-xs font-semibold text-slate-500">
-              Set {activeSetIdx + 1} • {currentExercise.sets[activeSetIdx]?.reps || 20} Reps
-            </span>
-            <button
-              type="button"
-              onClick={() => setTimerSeconds((prev) => prev + 10)}
-              className="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E5E5] text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer shadow-xs"
-            >
-              +10s
-            </button>
-          </div>
-        </div>
-
-        {/* Bottom Controls (#39, #40): Two Black Buttons Side-by-Side + Next Preview */}
-        <div className="px-4 sm:px-6 space-y-3 pt-2">
-          {/* Main Action Bar: Two Black Buttons (#39) */}
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setIsTimerRunning(!isTimerRunning)}
-              className="h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
-            >
-              {isTimerRunning ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 fill-white" />}
-              <span>{isTimerRunning ? 'Pause' : 'Resume'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTimerSeconds(0)}
-              className="h-14 rounded-[20px] bg-[#111111] hover:bg-black text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
-            >
-              <Square className="w-4 h-4 fill-white" />
-              <span>{isRestingInterval ? 'Skip Rest' : 'Stop / Done'}</span>
-            </button>
-          </div>
-
-          {/* Next Exercise Preview Pill (#40) */}
-          {nextExercise && (
-            <div
-              onClick={() => {
-                setActiveExerciseIdx(activeExerciseIdx + 1);
-                setActiveSetIdx(0);
-                setTimerSeconds(45);
-              }}
-              className="p-3 rounded-[20px] bg-white border border-[#E5E5E5] flex items-center justify-between cursor-pointer hover:border-slate-300 transition-all shadow-xs"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-sm shrink-0">
-                  ⚡
+          {/* 3. CENTER FOCUS: ACTIVE TARGET OR REST COUNTDOWN */}
+          <div className="py-5 flex flex-col items-center justify-center">
+            {isRestingInterval ? (
+              <>
+                <div className="relative w-44 h-44 flex items-center justify-center">
+                  <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="44" className="stroke-slate-200 dark:stroke-slate-800" strokeWidth="7" fill="none" />
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="44"
+                      className="stroke-[#2563EB] transition-all duration-1000"
+                      strokeWidth="7"
+                      strokeDasharray="276.46"
+                      strokeDashoffset={276.46 - (276.46 * timerPercent) / 100}
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-4xl font-black font-mono tracking-tight text-[#111111] dark:text-white">
+                      {formatTimer(timerSeconds)}
+                    </span>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2563EB] mt-1">
+                      REST TIME
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-[12px] font-bold text-[#111111] line-clamp-1">
-                    Next: {nextExercise.name}
-                  </div>
-                  <div className="text-[10px] text-slate-400">
-                    {nextExercise.sets.length} Sets • {nextExercise.muscles}
-                  </div>
+
+                <div className="flex items-center gap-3 mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setTimerSeconds((prev) => Math.max(5, prev - 10))}
+                    className="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                  >
+                    -10s
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTimerSeconds((prev) => prev + 10)}
+                    className="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                  >
+                    +10s
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[24px] p-5 text-center space-y-2">
+                <div className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
+                  Target For This Set
+                </div>
+                <div className="text-5xl font-black tracking-tight text-[#111111] dark:text-white">
+                  {currentTargetReps} <span className="text-xl font-bold text-slate-400">REPS</span>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
+                  <Timer className="w-3.5 h-3.5 text-[#ED1C24]" />
+                  <span>{formatTimer(timerSeconds)}</span>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
+          {/* 4. SIMPLE PRIMARY CONTROLS */}
+          <div className="space-y-3">
+            {isRestingInterval ? (
+              <button
+                type="button"
+                onClick={handleSkipRestNow}
+                className="w-full h-14 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+              >
+                <span>Skip Rest & Start Next Set</span>
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            ) : (
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsTimerRunning(!isTimerRunning)}
+                  aria-label={isTimerRunning ? 'Pause' : 'Resume'}
+                  className="w-16 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-[#111111] dark:text-white flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  {isTimerRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCompleteSetNow}
+                  className="flex-1 h-14 rounded-2xl bg-[#16A34A] hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+                >
+                  <Check className="w-5 h-5 stroke-[3]" />
+                  <span>Complete Set</span>
+                </button>
+              </div>
+            )}
+
+            {nextExercise && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRestingInterval(false);
+                  setActiveExerciseIdx(activeExerciseIdx + 1);
+                  setActiveSetIdx(0);
+                  setTimerSeconds(45);
+                }}
+                className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-left cursor-pointer hover:border-slate-300"
+              >
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Up Next
+                  </div>
+                  <div className="text-xs font-bold text-[#111111] dark:text-white truncate">
+                    {nextExercise.name} ({nextExercise.sets.length} × {nextExercise.sets[0]?.reps || 10})
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+              </button>
+            )}
+          </div>
+
+        </div>
       </div>
     );
   }
@@ -2354,7 +2399,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
             {/* Start Exercise -> Opens Countdown Player (#39) */}
             <button
               type="button"
-              onClick={handleLaunchPlayer}
+              onClick={() => handleLaunchPlayer()}
               className="h-14 rounded-[20px] bg-[#2563EB] hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-white" />
@@ -2789,6 +2834,16 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
           </button>
         </div>
 
+        {/* Primary Full-Screen Workout Launcher */}
+        <button
+          type="button"
+          onClick={() => handleLaunchPlayer(0)}
+          className="w-full py-3.5 px-5 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+        >
+          <Play className="w-4 h-4 fill-white" />
+          <span>Start Full Workout ({exercises.length} Exercises)</span>
+        </button>
+
         {/* ---------------------------------------------------- */}
         {/* 7. EXERCISE TIMELINE RAIL (#33, #34)                 */}
         {/* ---------------------------------------------------- */}
@@ -2847,7 +2902,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleOpenDetail(exIdx);
+                        handleLaunchPlayer(exIdx);
                       }}
                       className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
                     >
