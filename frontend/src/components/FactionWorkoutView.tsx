@@ -9,7 +9,6 @@ import {
   History,
   BookOpen,
   Globe,
-  Lock,
   Play,
   Pause,
   Plus,
@@ -20,7 +19,6 @@ import {
   Dumbbell,
   Timer,
   Flame,
-  Crown,
   RotateCcw,
   Clock,
   Video,
@@ -28,14 +26,12 @@ import {
   Info,
   ChevronDown,
   ChevronUp,
-  Minus,
-  SlidersHorizontal
+  Minus
 } from 'lucide-react';
 import { RestTimeModal, InjuryCheckModal } from './FactionModals';
 import { StretchAnimationVisual } from './StretchAnimationVisual';
 import { audioEngine } from '../lib/audioEngine';
 import {
-  ALL_17_LEVEL_WORKOUTS,
   buildPersonalizedLevelWorkout,
   loadAthleteProfile,
   mapSkillToRecommendedLevel
@@ -1363,8 +1359,8 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   selectedLevel,
   profileVersion = 0,
   autoStartMode = null,
-  onSelectLevel,
-  onOpenOnboarding,
+  onSelectLevel: _onSelectLevel,
+  onOpenOnboarding: _onOpenOnboarding,
   onBack,
   onWorkoutComplete,
 }) => {
@@ -1389,38 +1385,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       setActiveSetIdx(0);
     }
   }, [selectedLevel]);
-
-  // Live Week Strip State anchored to real today's date
-  const today = useMemo(() => new Date(), []);
-  const currentMonthYear = useMemo(
-    () => today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-    [today]
-  );
-  const currentWeekOfMonth = useMemo(
-    () => Math.ceil(today.getDate() / 7),
-    [today]
-  );
-  const todayMondayIdx = (today.getDay() + 6) % 7;
-  const [selectedDayIdx, setSelectedDayIdx] = useState(todayMondayIdx);
-  const weekDays = useMemo(() => {
-    const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const dayOfWeek = today.getDay();
-    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(today);
-      d.setDate(today.getDate() + mondayOffset + i);
-      const isToday = d.toDateString() === today.toDateString();
-      const isFuture = d > today && !isToday;
-      return {
-        day: names[d.getDay()],
-        date: d.getDate(),
-        isToday,
-        isFuture,
-        isCompleted: false,
-        isLocked: isFuture,
-      };
-    });
-  }, [today]);
 
   // Kebab Menu & Modals State
   const [showKebabMenu, setShowKebabMenu] = useState(false);
@@ -1588,7 +1552,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     0
   );
   const totalSetsCount = exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
-  const allCompleted = totalSetsCount > 0 && completedSetsCount === totalSetsCount;
 
   // Countdown Player Timer Logic (#39)
   useEffect(() => {
@@ -1696,18 +1659,6 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     setIsTimerRunning(false);
     setViewState('player');
     audioEngine.playTone(520, 0.12, 'sine');
-  };
-
-  // Mark all exercises completed ("Complete All" sticky button)
-  const handleCompleteAll = () => {
-    audioEngine.playSuccessFanfare();
-    setExercises((prev) =>
-      prev.map((ex) => ({
-        ...ex,
-        sets: ex.sets.map((s) => ({ ...s, completed: true })),
-      }))
-    );
-    if (onWorkoutComplete) onWorkoutComplete();
   };
 
   // Toggle single set completion
@@ -2612,453 +2563,127 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         </div>
       </header>
 
-      {/* ---------------------------------------------------- */}
-      {/* 2. MONTH LABEL & WEEK STRIP (#12)                    */}
-      {/* ---------------------------------------------------- */}
-      <div className="px-4 pt-3 pb-2">
-        <div className="flex items-center justify-between text-xs font-medium text-[#9A9A9A] mb-2 px-1">
-          <span>{currentMonthYear}</span>
-          <span className="text-[#2563EB] font-bold">Week {currentWeekOfMonth}</span>
-        </div>
-
-        <div className="grid grid-cols-7 gap-1.5">
-          {weekDays.map((d, idx) => {
-            const isSelected = selectedDayIdx === idx;
-            return (
-              <button
-                key={d.day}
-                type="button"
-                onClick={() => {
-                  if (d.isLocked) {
-                    alert('Future day workouts unlock automatically on that date or with KAI Mastery Pro.');
-                    return;
-                  }
-                  setSelectedDayIdx(idx);
-                  audioEngine.playTone(350, 0.08, 'sine');
-                }}
-                className={`py-2.5 rounded-[18px] flex flex-col items-center justify-center transition-all cursor-pointer relative ${
-                  isSelected
-                    ? 'bg-[#2563EB] text-white shadow-md scale-[1.02]'
-                    : 'bg-white text-slate-700 border border-[#E5E5E5] shadow-xs hover:border-slate-300'
-                }`}
-              >
-                <span className={`text-[11px] font-medium ${isSelected ? 'text-blue-100' : 'text-[#9A9A9A]'}`}>
-                  {d.day}
-                </span>
-
-                <div className="mt-1 flex items-center justify-center">
-                  {d.isLocked ? (
-                    <Lock className="w-3.5 h-3.5 text-slate-400" />
-                  ) : (
-                    <span className="text-[14px] font-bold">
-                      {d.date}
-                    </span>
-                  )}
-                </div>
-
-                {/* Tiny dot beneath selected day (#12) */}
-                {isSelected && (
-                  <div className="w-1.5 h-1.5 rounded-full bg-white mt-1" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="px-4 space-y-4 pt-2">
-        
-        {/* ---------------------------------------------------- */}
-        {/* 3. WORKOUT PROGRESS STAT ROW (#12)                   */}
-        {/* ---------------------------------------------------- */}
-        <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-            <span className="text-slate-800">Workout Progress</span>
-            <span className="text-[#2563EB] font-bold">
-              {completedSetsCount} / {totalSetsCount} Sets
-            </span>
-          </div>
-
-          <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mb-3">
-            <div
-              className="bg-[#2563EB] h-full transition-all duration-500 rounded-full"
-              style={{
-                width: `${totalSetsCount > 0 ? (completedSetsCount / totalSetsCount) * 100 : 0}%`,
-              }}
-            />
-          </div>
-
-          <div className="flex items-center justify-around text-[12px] font-medium text-slate-500 pt-1 border-t border-slate-100">
-            <span className="flex items-center gap-1.5">
-              <Timer className="w-3.5 h-3.5 text-blue-600" />
-              <span>{personalizedSession.personalization.estimatedMinutes} min</span>
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1.5">
-              <Dumbbell className="w-3.5 h-3.5 text-purple-600" />
-              <span>{personalizedSession.stretches.length} Stretches + {exercises.length} Drills</span>
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>{personalizedSession.personalization.estimatedCalories} kcal</span>
-            </span>
-          </div>
-        </div>
-
-        {/* ---------------------------------------------------- */}
-        {/* 3.5 LEVEL 1-17 SWITCHER & ATHLETE PERSONALIZATION    */}
-        {/* ---------------------------------------------------- */}
-        <div className="p-3.5 rounded-[22px] bg-slate-50 border border-slate-200/80 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#6C5CE7] block">
-                SELECT LEVEL WORKOUT (1–17)
-              </span>
-              <span className="text-[11px] font-semibold text-slate-600">
-                {athleteProfile.gender} • {athleteProfile.age} yrs • {athleteProfile.weight}kg → {athleteProfile.targetWeight}kg ({personalizedSession.personalization.goalMode})
-              </span>
-            </div>
-            {onOpenOnboarding && (
-              <button
-                type="button"
-                onClick={onOpenOnboarding}
-                className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-800 hover:border-purple-400 flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs"
-              >
-                <SlidersHorizontal className="w-3 h-3 text-[#6C5CE7]" />
-                <span>Adjust</span>
-              </button>
-            )}
-          </div>
-
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            {ALL_17_LEVEL_WORKOUTS.map((lvl) => (
-              <button
-                key={lvl.level}
-                type="button"
-                onClick={() => {
-                  setActiveLevel(lvl.level);
-                  if (onSelectLevel) onSelectLevel(lvl.level);
-                  audioEngine.playTone(420, 0.08, 'sine');
-                }}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition-all cursor-pointer ${
-                  activeLevel === lvl.level
-                    ? 'bg-[#111111] text-white border-[#111111] shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-purple-400'
-                }`}
-              >
-                L{lvl.level}: {lvl.shortTitle}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ---------------------------------------------------- */}
-        {/* 4. EQUIPMENT CARD (#16)                              */}
-        {/* ---------------------------------------------------- */}
-        <div
-          onClick={() => setShowEquipmentModal(true)}
-          className="p-4 rounded-[22px] bg-[#FAF5FF] border border-purple-200/80 flex items-center justify-between transition-all cursor-pointer shadow-xs hover:border-purple-300"
+      {/* 2. CLEAN UNIFIED WORKOUT PLAN (WARM-UP + STRENGTH + SKILL) */}
+      <div className="px-4 space-y-3 pt-4">
+        {/* Primary Full-Screen Workout Launcher (Warm-Up -> Strength & Skill) */}
+        <button
+          type="button"
+          onClick={() => {
+            setFlowToWorkoutAfterWarmup(true);
+            handleStartStretchPlayer(0);
+          }}
+          className="w-full py-4 px-5 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#6C5CE7] text-white flex items-center justify-center text-lg shadow-xs">
-              ⚡
-            </div>
-            <div>
-              <div className="text-[14px] font-bold text-[#111111]">
-                Calisthenics Equipment ({userEquipment.length})
-              </div>
-              <div className="text-[12px] text-slate-500">
-                We'll personalise your workouts around it
-              </div>
-            </div>
-          </div>
+          <Play className="w-4 h-4 fill-white" />
+          <span>Start Workout ({personalizedSession.stretches.length} Warm-Up + {exercises.length} Exercises)</span>
+        </button>
 
-          <div className="flex items-center gap-1.5">
-            <span className="px-3 py-1 rounded-full bg-[#6C5CE7] text-white text-[11px] font-bold shadow-xs">
-              Add
-            </span>
-            <ChevronRight className="w-4 h-4 text-purple-600" />
-          </div>
-        </div>
-
-        {/* ---------------------------------------------------- */}
-        {/* 5. STEP 1: TARGETED MUSCLE STRETCHING FIRST          */}
-        {/* ---------------------------------------------------- */}
-        <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-xl">
-                🔥
-              </div>
-              <div>
-                <div className="text-[14px] font-bold text-[#111111]">
-                  Step 1: Stretch Target Muscles ({completedStretchIds.length}/{personalizedSession.stretches.length})
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  Required before Level {activeLevel} • Tailored for your joints
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleStartStretchPlayer(0)}
-              className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#ED1C24] to-[#E11D48] text-white text-[11px] font-bold shadow-xs hover:opacity-95 cursor-pointer flex items-center gap-1 shrink-0"
-            >
-              <Play className="w-3 h-3 fill-white" />
-              <span>Stretch Flow</span>
-            </button>
-          </div>
-
-          <div className="space-y-2.5">
-            {personalizedSession.stretches.map((st, sIdx) => {
-              const isStDone = completedStretchIds.includes(st.id);
-              return (
-                <div
-                  key={st.id}
-                  onClick={() => handleStartStretchPlayer(sIdx)}
-                  className={`p-2.5 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer ${
-                    isStDone
-                      ? 'bg-emerald-50/50 border-emerald-200'
-                      : 'bg-slate-50/80 border-slate-200 hover:border-purple-300'
-                  }`}
-                >
-                  <div className="w-24 shrink-0">
-                    <StretchAnimationVisual
-                      animationType={st.animationType}
-                      gender={athleteProfile.gender}
-                      musclePart={st.musclePart}
-                      compact
-                    />
+        {/* Unified Plan List */}
+        <div className="space-y-2.5 pt-1">
+          {/* Warm-Up Mobility Items */}
+          {personalizedSession.stretches.map((st, sIdx) => {
+            const isStDone = completedStretchIds.includes(st.id);
+            return (
+              <div
+                key={st.id}
+                onClick={() => handleStartStretchPlayer(sIdx)}
+                className={`p-3.5 rounded-[20px] border shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                  isStDone
+                    ? 'bg-emerald-50/50 border-emerald-200'
+                    : 'bg-white border-[#E5E5E5] hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 font-black text-[10px] uppercase shrink-0">
+                    Warm
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-extrabold uppercase text-[#6C5CE7]">
-                        {st.musclePart}
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-500">
-                        {st.sets}×{st.personalizedSeconds}s
-                      </span>
-                    </div>
-                    <h4 className="text-[13px] font-bold text-slate-900 leading-tight mt-0.5">
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-[14px] text-[#111111] leading-snug truncate">
                       {st.name}
-                    </h4>
-                    <p className="text-[10px] text-slate-500 mt-0.5 line-clamp-2">
-                      {st.tailoredReason}
+                    </h3>
+                    <p className="text-xs font-semibold text-rose-600 mt-0.5">
+                      Warm-Up • {st.sets} × {st.personalizedSeconds}s
                     </p>
                   </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleStartStretchPlayer(sIdx);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#111111] text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <Play className="w-3 h-3 fill-[#111111]" />
+                  <span>Start</span>
+                </button>
+              </div>
+            );
+          })}
+
+          {/* Strength & Skill Exercises */}
+          {exercises.map((ex, exIdx) => {
+            const isExDone = ex.sets.every((s) => s.completed);
+            return (
+              <div
+                key={`${ex.id}-${exIdx}`}
+                onClick={() => handleOpenDetail(exIdx)}
+                className={`p-3.5 rounded-[20px] border shadow-xs transition-all cursor-pointer group flex items-center justify-between gap-3 ${
+                  isExDone
+                    ? 'bg-emerald-50/50 border-emerald-200'
+                    : 'bg-white border-[#E5E5E5] hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-14 h-14 rounded-2xl bg-white border border-slate-100 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                    <img
+                      src={ex.img}
+                      alt={ex.name}
+                      loading="lazy"
+                      className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-[14px] text-[#111111] leading-snug truncate">
+                      {exIdx + 1}. {ex.name}
+                    </h3>
+                    <p className="text-xs font-bold text-[#2563EB] mt-0.5">
+                      {ex.sets.length} sets × {ex.sets[0]?.reps || 10} reps
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleToggleStretchDone(st.id);
+                      handleLaunchPlayer(exIdx);
                     }}
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                      isStDone
-                        ? 'bg-emerald-500 text-white'
-                        : 'bg-white border border-slate-300 text-slate-400 hover:border-slate-500'
-                    }`}
-                    aria-label="Mark stretch complete"
+                    className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
                   >
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    <Play className="w-3 h-3 fill-white" />
+                    <span>Start</span>
                   </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
 
-        {/* ---------------------------------------------------- */}
-        {/* 6. SECTION ROW: STEP 2 LEVEL WORKOUT WITH "+ ADD"    */}
-        {/* ---------------------------------------------------- */}
-        <div className="flex items-center justify-between pt-1">
-          <h2 className="text-[17px] font-bold text-[#111111] tracking-tight">
-            Step 2: Level {activeLevel} ({personalizedSession.blueprint.shortTitle})
-          </h2>
-          <button
-            type="button"
-            onClick={() => {
-              alert('Add extra exercise: Choose from Pull-ups, Front Lever, or Muscle-Up drills.');
-            }}
-            className="px-2.5 py-1 rounded-full bg-blue-50 text-[#2563EB] text-[11px] font-bold hover:bg-blue-100 transition-colors cursor-pointer flex items-center gap-1"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add</span>
-          </button>
-        </div>
-
-        {/* Primary Full-Screen Workout Launcher */}
-        <button
-          type="button"
-          onClick={() => handleLaunchPlayer(0)}
-          className="w-full py-3.5 px-5 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
-        >
-          <Play className="w-4 h-4 fill-white" />
-          <span>Start Full Workout ({exercises.length} Exercises)</span>
-        </button>
-
-        {/* ---------------------------------------------------- */}
-        {/* 7. EXERCISE TIMELINE RAIL (#33, #34)                 */}
-        {/* ---------------------------------------------------- */}
-        <div className="relative pl-6 space-y-4">
-          
-          <div className="absolute left-2.5 top-3 bottom-3 w-0.5 bg-slate-200 pointer-events-none" />
-
-          {exercises.map((ex, exIdx) => {
-            const isExDone = ex.sets.every((s) => s.completed);
-
-            return (
-              <div key={`${ex.id}-${exIdx}`} className="relative">
-                
-                {/* Timeline Circular Node on Left (#33) */}
-                <div
-                  className={`absolute -left-6 top-6 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
-                    isExDone
-                      ? 'bg-emerald-500 border-emerald-500 text-white'
-                      : 'bg-white border-[#ED1C24] text-[#ED1C24]'
-                  }`}
-                >
-                  {isExDone ? (
-                    <Check className="w-3 h-3 stroke-[3]" />
-                  ) : (
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#ED1C24]" />
-                  )}
-                </div>
-
-                {/* Minimal Exercise Card */}
-                <div
-                  onClick={() => handleOpenDetail(exIdx)}
-                  className="p-3.5 rounded-[20px] bg-white border border-[#E5E5E5] shadow-xs hover:border-slate-300 transition-all cursor-pointer group flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-14 h-14 rounded-2xl bg-white border border-slate-100 flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                      <img
-                        src={ex.img}
-                        alt={ex.name}
-                        loading="lazy"
-                        className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] group-hover:scale-105 transition-transform"
-                      />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-[14px] text-[#111111] leading-snug truncate">
-                        {exIdx + 1}. {ex.name}
-                      </h3>
-                      <p className="text-xs font-bold text-[#2563EB] mt-0.5">
-                        {ex.sets.length} sets × {ex.sets[0]?.reps || 10} reps
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleLaunchPlayer(exIdx);
-                      }}
-                      className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
-                    >
-                      <Play className="w-3 h-3 fill-white" />
-                      <span>Start</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSwappingExercise(ex);
-                      }}
-                      className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-black cursor-pointer"
-                      aria-label="Exercise alternatives"
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSwappingExercise(ex);
+                    }}
+                    className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-black cursor-pointer"
+                    aria-label="Exercise alternatives"
+                  >
+                    <MoreVertical className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             );
           })}
         </div>
-
-        {/* ---------------------------------------------------- */}
-        {/* 8. COOL-DOWN ROUTINE CARD (#32)                      */}
-        {/* ---------------------------------------------------- */}
-        <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] flex items-center justify-between shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-2xl">
-              🧘
-            </div>
-            <div>
-              <div className="text-[14px] font-bold text-[#111111]">
-                Cool-Down & Decompression
-              </div>
-              <div className="text-[11px] text-slate-500">
-                3 min • Shoulder & wrist stretching recovery
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              audioEngine.playChime();
-              alert('Cool-down completed. Your tendons and muscles thank you!');
-            }}
-            className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white text-[12px] font-bold shadow-xs hover:opacity-95 cursor-pointer flex items-center gap-1"
-          >
-            <span>Start</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* ---------------------------------------------------- */}
-        {/* 9. DARK PREMIUM BANNER (#18, #46)                    */}
-        {/* ---------------------------------------------------- */}
-        <div className="p-4 rounded-[22px] bg-[#0B0B0B] text-white shadow-xl relative overflow-hidden border border-amber-500/20">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 text-[#FFD600] flex items-center justify-center shrink-0">
-              <Crown className="w-5 h-5 fill-[#FFD600]" />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#FFD600]">
-                TIER 1–17 FULL VAULT ACCESS
-              </span>
-              <p className="text-[13px] font-bold text-white mt-0.5">
-                Unlock all custom calisthenics levers & video cues for ₹599/yr
-              </p>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      {/* ---------------------------------------------------- */}
-      {/* 10. STICKY BLACK "COMPLETE ALL" BUTTON               */}
-      {/* ---------------------------------------------------- */}
-      <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,16px))] left-0 right-0 max-w-[430px] mx-auto px-4 z-30">
-        <button
-          type="button"
-          onClick={handleCompleteAll}
-          className={`w-full h-[56px] rounded-[20px] text-white text-[17px] font-semibold shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer ${
-            allCompleted
-              ? 'bg-emerald-600 hover:bg-emerald-700'
-              : 'bg-[#111111] hover:bg-black active:scale-[0.99]'
-          }`}
-        >
-          {allCompleted ? (
-            <>
-              <Check className="w-5 h-5 stroke-[2.5]" />
-              <span>All Workouts Completed!</span>
-            </>
-          ) : (
-            <>
-              <RotateCcw className="w-4 h-4" />
-              <span>Complete All</span>
-            </>
-          )}
-        </button>
       </div>
 
       {/* ---------------------------------------------------- */}
