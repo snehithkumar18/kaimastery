@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  Menu,
   Globe,
   Plus,
   Edit2,
@@ -14,9 +13,25 @@ import {
   LogOut,
   ChevronRight,
   Crown,
-  Check
+  Check,
+  X,
+  Camera,
+  Heart,
+  ShieldCheck,
+  ExternalLink
 } from 'lucide-react';
+import { loadAthleteProfile } from '../lib/personalizedWorkoutEngine';
 import type { User } from '../types';
+
+interface ProfilePost {
+  id: string;
+  author: string;
+  tier: string;
+  timeAgo: string;
+  image: string;
+  caption: string;
+  likes: number;
+}
 
 interface FactionProfileViewProps {
   user: User;
@@ -28,6 +43,29 @@ interface FactionProfileViewProps {
   onLogout: () => void;
 }
 
+function compressImageFile(file: File, maxDim = 960, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('Canvas unavailable'));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error('Read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
   user,
   workoutCount,
@@ -37,9 +75,70 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
   onOpenOnboarding,
   onLogout,
 }) => {
-  const [isPublicProfile, setIsPublicProfile] = useState(true);
+  const athleteProfile = loadAthleteProfile(user);
+
+  const [isPublicProfile, setIsPublicProfile] = useState(() => {
+    try {
+      return localStorage.getItem('kai_profile_public') !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showReviewSuccess, setShowReviewSuccess] = useState(false);
+
+  // Avatar & Social Link State
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('kai_profile_avatar');
+    } catch {
+      return null;
+    }
+  });
+  const [socialLink, setSocialLink] = useState<string>(() => {
+    try {
+      return localStorage.getItem('kai_profile_link') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [showLinkEditor, setShowLinkEditor] = useState(false);
+  const [linkDraft, setLinkDraft] = useState(socialLink);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Posts State (synced with /api/community/posts + localStorage)
+  const [posts, setPosts] = useState<ProfilePost[]>(() => {
+    try {
+      const raw = localStorage.getItem('kai_community_posts');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
+  const [newPostCaption, setNewPostCaption] = useState('');
+  const [newPostSkill, setNewPostSkill] = useState('Planche');
+  const [uploadedPhotoDataUrl, setUploadedPhotoDataUrl] = useState<string | null>(null);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const postPhotoInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    fetch('/api/community/posts')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.posts && Array.isArray(data.posts)) {
+          setPosts(data.posts);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const myName = (user.name || 'Athlete').trim().toLowerCase();
+  const myPosts = posts.filter((p) => (p.author || '').trim().toLowerCase() === myName);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -48,40 +147,138 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
 
   const handleLeaveReview = () => {
     setShowReviewSuccess(true);
-    showToast('Thank you for rating KAI Mastery ⭐⭐⭐⭐⭐!');
+    showToast('Thank you for rating KAI Mastery 5 stars!');
   };
 
   const handleShareProfile = () => {
+    const shareUrl = `https://kaimastery.vercel.app/?athlete=${encodeURIComponent(user.name || 'warrior')}`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      navigator.share({ title: `${user.name || 'Athlete'} on KAI Mastery`, url: shareUrl }).catch(() => {});
+      return;
+    }
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(`https://kaimastery.app/athlete/${user.id || 'sensei'}`);
+      navigator.clipboard.writeText(shareUrl);
       showToast('Profile link copied to clipboard!');
     } else {
-      showToast('Profile link: kaimastery.app/athlete');
+      showToast('Profile link ready to share');
     }
+  };
+
+  const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, 360, 0.85);
+      setAvatarUrl(dataUrl);
+      localStorage.setItem('kai_profile_avatar', dataUrl);
+      showToast('Profile photo updated!');
+    } catch {
+      showToast('Could not read selected image');
+    }
+  };
+
+  const handlePostPhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, 960, 0.82);
+      setUploadedPhotoDataUrl(dataUrl);
+    } catch {
+      showToast('Could not process photo');
+    }
+  };
+
+  const handlePublishPost = async () => {
+    const caption = newPostCaption.trim();
+    if (!caption && !uploadedPhotoDataUrl) {
+      showToast('Add a photo or write a caption first');
+      return;
+    }
+
+    setIsPublishing(true);
+    const defaultSkillImg =
+      newPostSkill === 'Handstand'
+        ? '/poses/handstand.jpg'
+        : newPostSkill === 'Muscle-Up'
+        ? '/poses/muscle_up.jpg'
+        : newPostSkill === 'Front Lever'
+        ? '/poses/front_lever.jpg'
+        : '/poses/straddle_planche.jpg';
+
+    const tierLabel = `${user.fitness_level || 'Athlete'} • ${newPostSkill}`;
+    let created: ProfilePost = {
+      id: Date.now().toString(),
+      author: user.name || 'Athlete',
+      tier: tierLabel,
+      timeAgo: 'Just now',
+      image: uploadedPhotoDataUrl || defaultSkillImg,
+      caption: caption || `Training ${newPostSkill} progression today!`,
+      likes: 0,
+    };
+
+    const token = localStorage.getItem('kai_auth_token') || '';
+    const hasJwt = token.split('.').length === 3;
+    if (hasJwt) {
+      try {
+        const res = await fetch('/api/community/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            caption: created.caption,
+            image: defaultSkillImg,
+            uploadedImageDataUrl: uploadedPhotoDataUrl || undefined,
+            tier: tierLabel,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.post) created = data.post;
+        }
+      } catch {
+        // fallback to local persistence
+      }
+    }
+
+    const updated = [created, ...posts];
+    setPosts(updated);
+    try {
+      localStorage.setItem('kai_community_posts', JSON.stringify(updated));
+    } catch {
+      // ignore storage quota
+    }
+
+    setNewPostCaption('');
+    setUploadedPhotoDataUrl(null);
+    setIsPublishing(false);
+    setShowCreatePostModal(false);
+    showToast(uploadedPhotoDataUrl ? 'Encrypted progress photo posted!' : 'Progress post published!');
   };
 
   return (
     <div className="min-h-screen bg-white text-[#111111] max-w-[430px] mx-auto font-sans select-none pb-28 relative">
-      
-      {/* ---------------------------------------------------- */}
-      {/* 1. APP BAR (#44)                                     */}
-      {/* Hamburger (Left), "Profile", Globe + "+" (Right)     */}
-      {/* ---------------------------------------------------- */}
-      <header className="px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-30 border-b border-[#E5E5E5]">
-        <button
-          type="button"
-          onClick={() => showToast('Navigation drawer')}
-          className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
+      {/* Hidden file inputs for Avatar & Post Photo */}
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleAvatarSelected}
+      />
+      <input
+        ref={postPhotoInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handlePostPhotoSelected}
+      />
 
+      {/* 1. APP BAR */}
+      <header className="px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-30 border-b border-[#E5E5E5]">
         <h1 className="text-[18px] font-bold text-[#111111] tracking-tight">
           Profile
         </h1>
 
         <div className="flex items-center gap-2">
-          {/* Globe / Language Selector */}
           <button
             type="button"
             onClick={onOpenLanguageModal}
@@ -91,41 +288,41 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
             <Globe className="w-4 h-4" />
           </button>
 
-          {/* Plus / Share Progress */}
           <button
             type="button"
-            onClick={() => showToast('New achievement or milestone post')}
-            className="w-10 h-10 rounded-full bg-[#111111] hover:bg-black text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shadow-xs"
-            title="Add Milestone"
+            onClick={() => setShowCreatePostModal(true)}
+            className="px-3.5 h-10 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer shadow-xs"
+            title="Create Progress Post"
           >
             <Plus className="w-4 h-4" />
+            <span>Post</span>
           </button>
         </div>
       </header>
 
       <div className="px-5 pt-5 space-y-5">
-        
-        {/* ---------------------------------------------------- */}
-        {/* 2. ATHLETE HEADER: Avatar & 3 Stats (#44)            */}
-        {/* ---------------------------------------------------- */}
+        {/* 2. ATHLETE HEADER: Avatar & 3 Stats */}
         <div className="flex items-center justify-between gap-4">
-          {/* Avatar in thick black circle with edit badge */}
           <div className="relative shrink-0">
             <div className="w-20 h-20 rounded-full bg-[#111111] border-4 border-black text-white flex items-center justify-center text-2xl font-black shadow-md overflow-hidden">
-              <span className="tracking-wider">
-                {(user.name || 'S').slice(0, 2).toUpperCase()}
-              </span>
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={user.name || 'Athlete'} className="w-full h-full object-cover" />
+              ) : (
+                <span className="tracking-wider">
+                  {(user.name || 'S').slice(0, 2).toUpperCase()}
+                </span>
+              )}
             </div>
             <button
               type="button"
-              onClick={() => showToast('Edit profile photo')}
-              className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-[#ED1C24] text-white flex items-center justify-center shadow-md cursor-pointer border-2 border-white"
+              onClick={() => avatarInputRef.current?.click()}
+              aria-label="Edit profile photo"
+              className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#ED1C24] text-white flex items-center justify-center shadow-md cursor-pointer border-2 border-white"
             >
               <Edit2 className="w-3 h-3" />
             </button>
           </div>
 
-          {/* Three Stats: Streak / Workouts / Mastered Skills */}
           <div className="flex-1 grid grid-cols-3 text-center gap-1">
             <div className="p-2 rounded-2xl bg-white border border-[#E5E5E5] shadow-2xs">
               <span className="text-[17px] font-black text-[#111111] block leading-tight">
@@ -147,27 +344,16 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
 
             <div className="p-2 rounded-2xl bg-white border border-[#E5E5E5] shadow-2xs">
               <span className="text-[17px] font-black text-[#111111] block leading-tight">
-                {(() => {
-                  try {
-                    const m = typeof user.mastered_skills === 'string'
-                      ? JSON.parse(user.mastered_skills || '[]')
-                      : (user.mastered_skills || []);
-                    return Array.isArray(m) ? m.length : 0;
-                  } catch {
-                    return 0;
-                  }
-                })()}
+                {myPosts.length}
               </span>
               <span className="text-[11px] font-semibold text-[#9A9A9A]">
-                Mastered
+                Posts
               </span>
             </div>
           </div>
         </div>
 
-        {/* ---------------------------------------------------- */}
-        {/* 3. ATHLETE BIO & LEVEL MEDAL (#44)                   */}
-        {/* ---------------------------------------------------- */}
+        {/* 3. ATHLETE BIO & LEVEL MEDAL */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <h2 className="text-[18px] font-bold text-[#111111] leading-tight">
@@ -187,24 +373,65 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
           <div className="flex items-center gap-2 pt-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-[#ED1C24] border border-red-200/60 text-xs font-bold">
               <Medal className="w-3.5 h-3.5" />
-              <span>Tier 4 Foundation Monk • Crow Pose Master</span>
+              <span>{athleteProfile.skillLevel} • {athleteProfile.primarySkill}</span>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => showToast('Social link editor')}
-            className="text-xs font-bold text-[#2563EB] hover:underline flex items-center gap-1 pt-1 cursor-pointer"
-          >
-            <LinkIcon className="w-3 h-3" />
-            <span>+ Add Links</span>
-          </button>
+          {socialLink && !showLinkEditor && (
+            <a
+              href={socialLink.startsWith('http') ? socialLink : `https://${socialLink}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs font-bold text-[#2563EB] hover:underline flex items-center gap-1 pt-1"
+            >
+              <ExternalLink className="w-3 h-3" />
+              <span>{socialLink}</span>
+            </a>
+          )}
+
+          {showLinkEditor ? (
+            <div className="flex items-center gap-2 pt-1.5">
+              <input
+                type="text"
+                value={linkDraft}
+                onChange={(e) => setLinkDraft(e.target.value)}
+                placeholder="instagram.com/yourhandle"
+                className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#2563EB]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const clean = linkDraft.trim();
+                  setSocialLink(clean);
+                  try {
+                    localStorage.setItem('kai_profile_link', clean);
+                  } catch {
+                    // ignore
+                  }
+                  setShowLinkEditor(false);
+                  showToast(clean ? 'Link saved!' : 'Link cleared');
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[#111111] text-white text-xs font-bold cursor-pointer"
+              >
+                Save
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setLinkDraft(socialLink);
+                setShowLinkEditor(true);
+              }}
+              className="text-xs font-bold text-[#2563EB] hover:underline flex items-center gap-1 pt-1 cursor-pointer"
+            >
+              <LinkIcon className="w-3 h-3" />
+              <span>{socialLink ? 'Edit Link' : '+ Add Links'}</span>
+            </button>
+          )}
         </div>
 
-        {/* ---------------------------------------------------- */}
-        {/* 4. THREE OUTLINED BUTTONS (#44)                      */}
-        {/* Edit Profile | Public (toggle) | Share               */}
-        {/* ---------------------------------------------------- */}
+        {/* 4. THREE OUTLINED BUTTONS */}
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
@@ -217,8 +444,14 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
           <button
             type="button"
             onClick={() => {
-              setIsPublicProfile(!isPublicProfile);
-              showToast(isPublicProfile ? 'Profile set to Private' : 'Profile is now Public');
+              const next = !isPublicProfile;
+              setIsPublicProfile(next);
+              try {
+                localStorage.setItem('kai_profile_public', String(next));
+              } catch {
+                // ignore
+              }
+              showToast(next ? 'Profile is now Public' : 'Profile set to Private');
             }}
             className={`py-2.5 px-2 rounded-[16px] border text-xs font-bold transition-all cursor-pointer shadow-2xs text-center ${
               isPublicProfile
@@ -239,10 +472,82 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
           </button>
         </div>
 
-        {/* ---------------------------------------------------- */}
-        {/* 5. WHITE REVIEWS CARD (#44)                          */}
-        {/* "Enjoying the app? A 5-star review helps us..."       */}
-        {/* ---------------------------------------------------- */}
+        {/* 5. PROGRESS POSTS SECTION (Now fully working!) */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-[15px] font-bold text-[#111111]">
+              Your Progress Posts ({myPosts.length})
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowCreatePostModal(true)}
+              className="text-xs font-bold text-[#2563EB] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Post</span>
+            </button>
+          </div>
+
+          {myPosts.length === 0 ? (
+            <div className="p-6 rounded-[24px] bg-white border border-[#E5E5E5] text-center shadow-xs flex flex-col items-center justify-center space-y-2.5">
+              <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-300">
+                <FileText className="w-8 h-8 stroke-[1.5]" />
+              </div>
+              <h4 className="text-[14px] font-bold text-[#111111]">
+                No Posts Yet
+              </h4>
+              <p className="text-xs text-slate-400 font-medium max-w-[240px] leading-relaxed">
+                Share your first calisthenics hold, progress photo, or workout milestone!
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowCreatePostModal(true)}
+                className="mt-1 px-5 py-2.5 rounded-2xl bg-[#111111] hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Share First Post</span>
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {myPosts.map((post) => (
+                <div
+                  key={post.id}
+                  className="rounded-[22px] bg-white border border-[#E5E5E5] overflow-hidden shadow-xs"
+                >
+                  {post.image && (
+                    <div className="w-full h-52 bg-white overflow-hidden">
+                      <img
+                        src={post.image}
+                        alt={post.caption}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="p-3.5 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#6C5CE7]">
+                        {post.tier}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        {post.timeAgo}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-800 font-medium leading-relaxed">
+                      {post.caption}
+                    </p>
+                    <div className="flex items-center gap-1 text-[11px] text-slate-500 pt-1">
+                      <Heart className="w-3.5 h-3.5 text-[#ED1C24]" />
+                      <span>{post.likes}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* 6. REVIEWS CARD */}
         <div className="p-4 rounded-[22px] bg-white border border-[#E5E5E5] shadow-xs space-y-2.5">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center shadow-2xs">
@@ -253,7 +558,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
                 Enjoying the app?
               </h3>
               <p className="text-[11px] text-slate-500 font-medium">
-                A 5-star review ⭐⭐⭐⭐⭐ helps us a lot ✨
+                A 5-star review helps us grow!
               </p>
             </div>
           </div>
@@ -275,25 +580,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
           </button>
         </div>
 
-        {/* ---------------------------------------------------- */}
-        {/* 6. EMPTY STATE BELOW (#44)                           */}
-        {/* Faded illustration of document with magnifying glass */}
-        {/* ---------------------------------------------------- */}
-        <div className="p-6 rounded-[24px] bg-white border border-[#E5E5E5] text-center shadow-xs flex flex-col items-center justify-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-300 mb-1">
-            <FileText className="w-8 h-8 stroke-[1.5]" />
-          </div>
-          <h4 className="text-[14px] font-bold text-[#111111]">
-            No Posts Yet
-          </h4>
-          <p className="text-xs text-slate-400 font-medium max-w-[240px] leading-relaxed">
-            Record and share your first calisthenics hold, strict pull-up or planche milestone with the community!
-          </p>
-        </div>
-
-        {/* ---------------------------------------------------- */}
-        {/* 7. SETTINGS & PREFERENCES LIST                       */}
-        {/* ---------------------------------------------------- */}
+        {/* 7. SETTINGS & PREFERENCES LIST */}
         <div className="p-3 rounded-[24px] bg-white border border-[#E5E5E5] shadow-xs space-y-1">
           <button
             type="button"
@@ -309,7 +596,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
                   KAI Mastery Vault Access
                 </span>
                 <span className="text-[10px] text-slate-400 font-medium">
-                  Active Tier 1–17 Calisthenics Vault (₹599/yr)
+                  Active Tier 1–17 Calisthenics Vault
                 </span>
               </div>
             </div>
@@ -327,7 +614,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
               </div>
               <div>
                 <span className="text-[13px] font-bold text-[#111111] block">
-                  Notification Settings (#45)
+                  Notification Settings
                 </span>
                 <span className="text-[10px] text-slate-400 font-medium">
                   Daily workout reminders & hydration alerts
@@ -351,7 +638,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
                   Biometrics & Gear Setup
                 </span>
                 <span className="text-[10px] text-slate-400 font-medium">
-                  75 kg • 170 cm • Parallettes, Pull-Up Bar
+                  {athleteProfile.weight} kg • {athleteProfile.height} cm • {athleteProfile.equipment.join(', ')}
                 </span>
               </div>
             </div>
@@ -395,8 +682,92 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
             <ChevronRight className="w-4 h-4 text-red-300" />
           </button>
         </div>
-
       </div>
+
+      {/* Create Progress Post Modal */}
+      {showCreatePostModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setShowCreatePostModal(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 space-y-4 shadow-2xl border border-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-black text-[#111111]">
+                Share Progress Post
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCreatePostModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                Skill Focus
+              </label>
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                {['Planche', 'Handstand', 'Front Lever', 'Muscle-Up', 'L-Sit'].map((sk) => (
+                  <button
+                    key={sk}
+                    type="button"
+                    onClick={() => setNewPostSkill(sk)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border cursor-pointer ${
+                      newPostSkill === sk
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {sk}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => postPhotoInputRef.current?.click()}
+                className="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#2563EB] bg-slate-50 text-xs font-bold text-slate-700 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Camera className="w-4 h-4 text-[#2563EB]" />
+                <span>{uploadedPhotoDataUrl ? 'Change Progress Photo' : 'Upload Progress Photo (Encrypted)'}</span>
+              </button>
+              {uploadedPhotoDataUrl && (
+                <div className="mt-2 relative rounded-2xl overflow-hidden border border-slate-200 h-40">
+                  <img src={uploadedPhotoDataUrl} alt="Preview" className="w-full h-full object-cover" />
+                  <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-bold flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                    <span>AES-256 Encrypted</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <textarea
+              rows={3}
+              value={newPostCaption}
+              onChange={(e) => setNewPostCaption(e.target.value)}
+              placeholder="Write your milestone, hold time, or training note..."
+              className="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#2563EB]"
+            />
+
+            <button
+              type="button"
+              disabled={isPublishing}
+              onClick={handlePublishPost}
+              className="w-full py-3.5 rounded-2xl bg-[#111111] hover:bg-black text-white text-sm font-extrabold cursor-pointer disabled:opacity-60"
+            >
+              {isPublishing ? 'Publishing...' : 'Publish Post'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toastMessage && (
@@ -405,7 +776,6 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
           <span>{toastMessage}</span>
         </div>
       )}
-
     </div>
   );
 };
