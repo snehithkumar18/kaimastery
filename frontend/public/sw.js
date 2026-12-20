@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kai-mastery-v4';
+const CACHE_NAME = 'kai-mastery-v5';
 const PRECACHE_ASSETS = [
   '/manifest.webmanifest',
   '/favicon.png',
@@ -32,22 +32,19 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
 
-  // Never cache API calls, range requests, or heavy MP4 videos
+  // Never intercept API, HTML documents, JS/CSS bundles, or MP4 videos
   if (
     event.request.method !== 'GET' ||
+    event.request.mode === 'navigate' ||
+    event.request.destination === 'document' ||
+    event.request.destination === 'script' ||
+    event.request.destination === 'style' ||
     url.includes('/api/') ||
+    url.includes('/assets/') ||
     url.includes('/videos/') ||
     url.endsWith('.mp4') ||
     event.request.headers.has('range')
   ) {
-    return;
-  }
-
-  // Network-first for HTML / navigation requests so users never get stale index.html -> ChunkLoadError
-  if (event.request.mode === 'navigate' || event.request.destination === 'document') {
-    event.respondWith(
-      fetch(event.request).catch(() => caches.match('/'))
-    );
     return;
   }
 
