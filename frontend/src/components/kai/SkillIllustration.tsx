@@ -110,7 +110,7 @@ export const SkillIllustration: React.FC<SkillIllustrationProps> = ({
             src={imageSrc}
             alt={`Kai performing ${poseName}`}
             onError={() => setImageError(true)}
-            className={`w-full h-full object-contain filter drop-shadow-[0_8px_16px_rgba(109,40,217,0.22)] transition-transform duration-300 hover:scale-105 ${
+            className={`w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] transition-transform duration-300 hover:scale-105 ${
               isLocked ? 'brightness-90 contrast-95' : ''
             }`}
           />

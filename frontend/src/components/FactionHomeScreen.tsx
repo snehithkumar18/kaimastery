@@ -422,11 +422,11 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </div>
 
             {/* Workout Illustration / Thumbnail */}
-            <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-white border border-slate-100 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
               <img
                 src={recommendedSession.blueprint.heroImg}
                 alt={recommendedSession.blueprint.title}
-                className="w-full h-full object-contain p-1"
+                className="w-full h-full object-contain p-1 mix-blend-multiply brightness-[1.06] contrast-[1.04]"
               />
             </div>
           </div>

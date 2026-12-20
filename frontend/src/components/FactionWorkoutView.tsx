@@ -2121,7 +2121,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
           {/* Visual Container: Video vs Muscle Engagement (#36) */}
           {detailTab === 'video' ? (
-            <div className="w-full h-56 bg-slate-50 border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-2 mb-3 shadow-xs relative overflow-hidden group">
+            <div className="w-full h-56 bg-white border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-2 mb-3 shadow-xs relative overflow-hidden group">
               <div className="relative flex items-center justify-center w-full h-44">
                 {currentExercise.videoUrl ? (
                   <video
@@ -2131,13 +2131,13 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     loop
                     muted
                     playsInline
-                    className="max-h-full max-w-full rounded-[16px] object-contain shadow-xs"
+                    className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04]"
                   />
                 ) : (
                   <img
                     src={currentExercise.loopGif || currentExercise.img}
                     alt={currentExercise.name}
-                    className={`max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-105 transition-all ${
+                    className={`w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] group-hover:scale-105 transition-all ${
                       currentExercise.animClass || 'animate-exercise-pushup'
                     }`}
                     onError={(e) => {
@@ -2932,12 +2932,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   className="p-3.5 rounded-[20px] bg-white border border-[#E5E5E5] shadow-xs hover:border-slate-300 transition-all cursor-pointer group flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                    <div className="w-14 h-14 rounded-2xl bg-white border border-slate-100 flex items-center justify-center p-1 shrink-0 overflow-hidden">
                       <img
                         src={ex.img}
                         alt={ex.name}
                         loading="lazy"
-                        className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
+                        className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] group-hover:scale-105 transition-transform"
                       />
                     </div>
 
