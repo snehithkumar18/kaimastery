@@ -6,6 +6,7 @@ interface StretchAnimationVisualProps {
   gender?: string;
   musclePart: string;
   compact?: boolean;
+  heroOnly?: boolean;
 }
 
 const STRETCH_COLOR_MAP: Record<StretchAnimationType, { accent: string; badge: string; jointAngle: string }> = {
@@ -36,7 +37,8 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
   animationType,
   gender = 'Male',
   musclePart,
-  compact = false
+  compact = false,
+  heroOnly = false
 }) => {
   const isFemale = gender.toLowerCase() === 'female';
   const shoulderW = isFemale ? 14 : 18;
@@ -243,8 +245,10 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl bg-gradient-to-br from-slate-50 via-white to-purple-50/40 border border-slate-200 overflow-hidden select-none flex flex-col justify-between ${
-        compact ? 'h-28 p-2' : 'h-44 p-3'
+      className={`relative overflow-hidden select-none flex flex-col justify-between ${
+        heroOnly
+          ? 'h-72 sm:h-80 w-full bg-white rounded-[24px]'
+          : `rounded-2xl bg-gradient-to-br from-slate-50 via-white to-purple-50/40 border border-slate-200 ${compact ? 'h-28 p-2' : 'h-56 p-3'}`
       }`}
     >
       {/* Inline Keyframes so SVG muscle stretches animate cleanly on all mobile/desktop browsers */}
@@ -260,16 +264,18 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
         @keyframes kaiFingerPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
       `}</style>
 
-      <div className="flex items-center justify-between z-10">
-        <span className="px-2 py-0.5 rounded-full bg-white/90 border border-slate-200 text-[9px] font-black uppercase tracking-wider text-slate-700 shadow-xs">
-          {musclePart}
-        </span>
-        {!compact && (
-          <span className="px-2 py-0.5 rounded-full bg-[#ED1C24]/10 text-[#ED1C24] text-[9px] font-bold">
-            {meta.badge}
+      {!heroOnly && (
+        <div className="flex items-center justify-between z-10">
+          <span className="px-2 py-0.5 rounded-full bg-white/90 border border-slate-200 text-[9px] font-black uppercase tracking-wider text-slate-700 shadow-xs">
+            {musclePart}
           </span>
-        )}
-      </div>
+          {!compact && (
+            <span className="px-2 py-0.5 rounded-full bg-[#ED1C24]/10 text-[#ED1C24] text-[9px] font-bold">
+              {meta.badge}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="flex-1 flex items-center justify-center min-h-0">
         {videoUrl ? (
@@ -286,7 +292,7 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
         )}
       </div>
 
-      {!compact && (
+      {!compact && !heroOnly && (
         <div className="text-[10px] font-bold text-slate-500 text-center">
           {meta.jointAngle} • {isFemale ? 'Female' : 'All Athletes'} Form Cue
         </div>

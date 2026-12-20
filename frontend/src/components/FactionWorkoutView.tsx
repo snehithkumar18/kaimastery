@@ -1861,8 +1861,8 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </p>
             </div>
 
-            {/* 2. EXERCISE VIDEO / VISUAL STAGE (Clean, gap-free white canvas) */}
-            <div className="w-full h-64 sm:h-72 bg-white rounded-[24px] flex items-center justify-center relative overflow-hidden">
+            {/* 2. EXERCISE VIDEO / VISUAL STAGE (Big, clean, gap-free white canvas) */}
+            <div className="w-full h-72 sm:h-80 bg-white rounded-[24px] flex items-center justify-center relative overflow-hidden">
               {currentExercise.videoUrl ? (
                 <video
                   key={currentExercise.id}
@@ -3430,36 +3430,40 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   </button>
                 </div>
 
-                <div className="text-center mt-1 mb-3">
+                <div className="text-center mt-1 mb-2">
                   <h2 className="text-xl font-black tracking-tight text-[#111111] leading-tight">
                     {currentStretch.name}
                   </h2>
-                  <p className="text-xs text-[#6C5CE7] font-bold mt-1">
-                    Breath: {currentStretch.breathCue}
-                  </p>
                 </div>
 
+                {/* Big, Clean Character Stage (Pure White, Zero Badge Clutter) */}
                 <div className="bg-white rounded-[24px] overflow-hidden">
                   <StretchAnimationVisual
                     animationType={currentStretch.animationType}
                     gender={athleteProfile.gender}
                     musclePart={currentStretch.musclePart}
+                    heroOnly={true}
                   />
-                </div>
-
-                <div className="mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
-                  {currentStretch.formCue}
                 </div>
               </div>
 
-              <div className="pt-4 space-y-3">
-                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 text-center">
-                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 block">
-                    Warm-Up Hold Remaining
-                  </span>
-                  <span className="text-4xl font-black font-mono tabular-nums text-[#111111]">
-                    {stretchTimerSec}s
-                  </span>
+              <div className="pt-3 space-y-3">
+                {/* Single Organized Card: Timer + Breath + Form Cue */}
+                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-2.5">
+                  <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
+                      Hold Remaining
+                    </span>
+                    <span className="text-3xl font-black font-mono tabular-nums text-[#111111]">
+                      {stretchTimerSec}s
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-[#6C5CE7]">
+                    Breath: {currentStretch.breathCue}
+                  </p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {currentStretch.formCue}
+                  </p>
                 </div>
 
                 <div className="flex gap-3">
