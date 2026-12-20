@@ -285,7 +285,7 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
             loop
             muted
             playsInline
-            className="w-full h-full object-contain"
+            className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04]"
           />
         ) : (
           renderAnimatedFigure()

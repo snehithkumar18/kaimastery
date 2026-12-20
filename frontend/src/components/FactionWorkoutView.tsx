@@ -1872,7 +1872,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   muted
                   playsInline
                   preload="auto"
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04]"
                   ref={(el) => {
                     if (el) {
                       if (isTimerRunning && !isRestingInterval) {
@@ -1887,7 +1887,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 <img
                   src={currentExercise.loopGif || currentExercise.img}
                   alt={currentExercise.name}
-                  className={`w-full h-full object-contain transition-all ${
+                  className={`w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] transition-all ${
                     isTimerRunning && !isRestingInterval ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
                   }`}
                   onError={(e) => {
