@@ -32,4 +32,19 @@ describe('personalizedWorkoutEngine', () => {
     expect(plan.stretches.length).toBeGreaterThan(0);
     expect(plan.personalization.adaptationNotes.some((n) => n.includes('Wrist Pain'))).toBe(true);
   });
+
+  it('adds dedicated exercises when user adds equipment like Rings, Parallettes, Dip Station, or Bands', () => {
+    const base = loadAthleteProfile({ name: 'GearTester', fitness_level: 'Beginner', fitness_goal: 'First Push-Up' });
+    const withGear = {
+      ...base,
+      equipment: ['Pull-Up Bar', 'Parallettes / Dip Handles', 'Gymnastic Rings', 'Dip Station', 'Resistance Bands']
+    };
+    const plan = buildPersonalizedLevelWorkout(1, withGear);
+    const ids = plan.exercises.map((e) => e.id);
+    expect(ids).toContain('scapular_pullup');
+    expect(ids).toContain('tuck_l_sit');
+    expect(ids).toContain('inverted_row');
+    expect(ids).toContain('dips');
+    expect(ids).toContain('negative_pullup');
+  });
 });

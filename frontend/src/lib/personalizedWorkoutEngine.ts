@@ -1792,6 +1792,140 @@ export function buildPersonalizedLevelWorkout(
     };
   });
 
+  // Add dedicated equipment exercises whenever user selects gear not yet utilized in this level
+  const addBonusGearExercise = (
+    id: string,
+    name: string,
+    muscles: string,
+    img: string,
+    videoUrl: string,
+    instruction: string,
+    isIsometric: boolean,
+    targetVal: number,
+    gearTag: string
+  ) => {
+    if (usedExerciseIds.has(id)) return;
+    usedExerciseIds.add(id);
+    const numSets = 3;
+    const restSec = Math.max(30, 45 + personalization.restDeltaSec);
+    exercises.push({
+      id,
+      name,
+      tag: `${gearTag} • Added for your gear`,
+      role: 'Tendon & Core Armor',
+      muscles,
+      img,
+      videoUrl,
+      isIsometric,
+      restSec,
+      sets: Array.from({ length: numSets }, (_, sIdx) => ({
+        set: sIdx + 1,
+        reps: targetVal,
+        weight: 0,
+        completed: false
+      })),
+      instruction,
+      whyTailored: `${isIsometric ? `${targetVal}s hold` : `${targetVal} reps`} × ${numSets} sets • ${gearTag}`
+    });
+  };
+
+  const hasExplicitPullBar = eqLower.some((eq) => eq.includes('pull-up') || eq.includes('bar'));
+  const hasExplicitDipStation = eqLower.some((eq) => eq.includes('dip'));
+
+  if (
+    hasExplicitPullBar &&
+    !exercises.some((e) =>
+      ['pull_up', 'dead_hang', 'scapular_pullup', 'negative_pullup', 'high_pullup', 'muscle_up', 'front_lever', 'tuck_front_lever'].includes(e.id)
+    )
+  ) {
+    addBonusGearExercise(
+      'scapular_pullup',
+      'Scapular Pull-Ups (Pull-Up Bar)',
+      'Lower Traps, Lats, Grip Strength',
+      '/poses/scapular_pullup.jpg',
+      '/videos/kai_scapular_pullup_loop.mp4',
+      'Hang with straight arms from your pull-up bar, pull shoulders down away from your ears, pause 1s, and lower smoothly.',
+      false,
+      10,
+      'Pull-Up Bar'
+    );
+  }
+
+  if (
+    hasParallettes &&
+    !exercises.some((e) =>
+      ['l_sit', 'tuck_l_sit', 'v_sit', 'crow_pose', 'planche_lean', 'tuck_planche', 'straddle_planche', 'planche'].includes(e.id)
+    )
+  ) {
+    addBonusGearExercise(
+      'tuck_l_sit',
+      'Parallette Tuck L-Sit Hold',
+      'Core, Hip Flexors, Triceps, Scapular Depression',
+      '/poses/tuck_l_sit.jpg',
+      '/videos/kai_tuck_l_sit_loop.mp4',
+      'Grip your parallettes with neutral wrists, lock elbows 100%, push shoulders down, and tuck knees tightly to chest.',
+      true,
+      20,
+      'Parallettes'
+    );
+  }
+
+  if (hasRings && !exercises.some((e) => e.id === 'inverted_row')) {
+    addBonusGearExercise(
+      'inverted_row',
+      'Gymnastic Ring Inverted Row',
+      'Mid Back, Lats, Rear Delts, Biceps',
+      '/poses/inverted_row.jpg',
+      '/videos/kai_inverted_row_loop.mp4',
+      'Lean back holding your gymnastic rings with a rigid hollow body, pull chest to hands, and control the descent.',
+      false,
+      10,
+      'Gymnastic Rings'
+    );
+  }
+
+  if (hasExplicitDipStation && !exercises.some((e) => e.id === 'dips')) {
+    addBonusGearExercise(
+      'dips',
+      'Parallel Bar Dips (Dip Station)',
+      'Lower Chest, Triceps, Anterior Delts',
+      '/poses/dips.jpg',
+      '/videos/kai_dips_loop.mp4',
+      'Support tall on your dip bars, lower smoothly until shoulders reach elbow height, and press to full lockout.',
+      false,
+      8,
+      'Dip Station'
+    );
+  }
+
+  if (hasBands) {
+    if (hasBar && !exercises.some((e) => e.id === 'negative_pullup')) {
+      addBonusGearExercise(
+        'negative_pullup',
+        'Band-Assisted Controlled Pull-Up',
+        'Lats, Biceps, Upper Back',
+        '/poses/negative_pullup.jpg',
+        '/videos/kai_negative_pullup_loop.mp4',
+        'Loop your resistance band under one knee or foot for clean full-range pull-up reps with a 3-second lowering phase.',
+        false,
+        8,
+        'Resistance Bands'
+      );
+    } else if (!exercises.some((e) => e.id === 'decline_pushup')) {
+      addBonusGearExercise(
+        'decline_pushup',
+        'Band-Resisted Explosive Push-Up',
+        'Pectorals, Triceps, Anterior Delts',
+        '/poses/decline_pushup.jpg',
+        '/videos/kai_decline_pushup_loop.mp4',
+        'Wrap your resistance band across your upper back under both palms and press explosively through full lockout.',
+        false,
+        10,
+        'Resistance Bands'
+      );
+    }
+  }
+
   return {
     level: clampedLevel,
     blueprint,
