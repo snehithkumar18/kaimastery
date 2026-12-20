@@ -121,7 +121,6 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
   });
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [newPostCaption, setNewPostCaption] = useState('');
-  const [newPostSkill, setNewPostSkill] = useState('Planche');
   const [uploadedPhotoDataUrl, setUploadedPhotoDataUrl] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const postPhotoInputRef = useRef<HTMLInputElement | null>(null);
@@ -196,23 +195,14 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
     }
 
     setIsPublishing(true);
-    const defaultSkillImg =
-      newPostSkill === 'Handstand'
-        ? '/poses/handstand.jpg'
-        : newPostSkill === 'Muscle-Up'
-        ? '/poses/muscle_up.jpg'
-        : newPostSkill === 'Front Lever'
-        ? '/poses/front_lever.jpg'
-        : '/poses/straddle_planche.jpg';
-
-    const tierLabel = `${user.fitness_level || 'Athlete'} • ${newPostSkill}`;
+    const tierLabel = user.fitness_level || 'Athlete';
     let created: ProfilePost = {
       id: Date.now().toString(),
       author: user.name || 'Athlete',
       tier: tierLabel,
       timeAgo: 'Just now',
-      image: uploadedPhotoDataUrl || defaultSkillImg,
-      caption: caption || `Training ${newPostSkill} progression today!`,
+      image: uploadedPhotoDataUrl || '',
+      caption: caption || '',
       likes: 0,
     };
 
@@ -225,7 +215,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({
             caption: created.caption,
-            image: defaultSkillImg,
+            image: uploadedPhotoDataUrl ? 'uploaded' : '',
             uploadedImageDataUrl: uploadedPhotoDataUrl || undefined,
             tier: tierLabel,
           }),
@@ -708,42 +698,20 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                Skill Focus
-              </label>
-              <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-                {['Planche', 'Handstand', 'Front Lever', 'Muscle-Up', 'L-Sit'].map((sk) => (
-                  <button
-                    key={sk}
-                    type="button"
-                    onClick={() => setNewPostSkill(sk)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border cursor-pointer ${
-                      newPostSkill === sk
-                        ? 'bg-[#111111] text-white border-[#111111]'
-                        : 'bg-slate-50 text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    {sk}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
               <button
                 type="button"
                 onClick={() => postPhotoInputRef.current?.click()}
                 className="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#2563EB] bg-slate-50 text-xs font-bold text-slate-700 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Camera className="w-4 h-4 text-[#2563EB]" />
-                <span>{uploadedPhotoDataUrl ? 'Change Progress Photo' : 'Upload Progress Photo (Encrypted)'}</span>
+                <span>{uploadedPhotoDataUrl ? 'Change Photo' : 'Upload Photo'}</span>
               </button>
               {uploadedPhotoDataUrl && (
-                <div className="mt-2 relative rounded-2xl overflow-hidden border border-slate-200 h-40">
+                <div className="mt-2 relative rounded-2xl overflow-hidden border border-slate-200 h-48">
                   <img src={uploadedPhotoDataUrl} alt="Preview" className="w-full h-full object-cover" />
                   <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-bold flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                    <span>AES-256 Encrypted</span>
+                    <span>Encrypted</span>
                   </div>
                 </div>
               )}
@@ -753,7 +721,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
               rows={3}
               value={newPostCaption}
               onChange={(e) => setNewPostCaption(e.target.value)}
-              placeholder="Write your milestone, hold time, or training note..."
+              placeholder="Write a caption..."
               className="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#2563EB]"
             />
 

@@ -71,8 +71,6 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
 
   // New Post Form State
   const [newPostCaption, setNewPostCaption] = useState('');
-  const [newPostSkill, setNewPostSkill] = useState('Planche');
-  const [newPostImage, setNewPostImage] = useState('/poses/straddle_planche.jpg');
   const [uploadedImageDataUrl, setUploadedImageDataUrl] = useState<string | null>(null);
   const [isUploadingPost, setIsUploadingPost] = useState(false);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -239,7 +237,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
     }
 
     setIsUploadingPost(true);
-    const caption = `${newPostCaption.trim()} #${newPostSkill.toLowerCase().replace(/\s+/g, '')} #kaimastery`;
+    const caption = newPostCaption.trim();
     const tier = user.fitness_level || 'KAI Athlete';
     let newPost: Post = {
       id: Date.now().toString(),
@@ -248,7 +246,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
       avatar: (user.name || 'A').slice(0, 2).toUpperCase(),
       timeAgo: 'Just now',
       isFollowing: true,
-      image: uploadedImageDataUrl || newPostImage,
+      image: uploadedImageDataUrl || '',
       caption,
       likes: 0,
       commentsCount: 0,
@@ -265,7 +263,7 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` },
           body: JSON.stringify({
             caption,
-            image: newPostImage,
+            image: uploadedImageDataUrl ? 'uploaded' : '',
             uploadedImageDataUrl: uploadedImageDataUrl || undefined,
             tier
           })
@@ -734,38 +732,6 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
                   </button>
                 </div>
               )}
-            </div>
-
-            {/* Skill Visual Selector */}
-            <div className="mb-4">
-              <label className="text-xs font-bold text-slate-700 block mb-2">
-                Select Skill Visual
-              </label>
-              <div className="grid grid-cols-4 gap-2">
-                {[
-                  { id: 'Planche', img: '/poses/straddle_planche.jpg' },
-                  { id: 'Handstand', img: '/poses/handstand.jpg' },
-                  { id: 'Muscle-Up', img: '/poses/muscle_up.jpg' },
-                  { id: 'Dips', img: '/poses/dips.jpg' }
-                ].map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => {
-                      setNewPostSkill(s.id);
-                      setNewPostImage(s.img);
-                    }}
-                    className={`p-2 rounded-2xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
-                      newPostSkill === s.id
-                        ? 'border-[#2563EB] bg-blue-50/50 shadow-xs'
-                        : 'border-[#E5E5E5] bg-slate-50'
-                    }`}
-                  >
-                    <img src={s.img} alt={s.id} className="w-10 h-10 object-contain" />
-                    <span className="text-[10px] font-bold text-slate-800">{s.id}</span>
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Caption Textarea */}
