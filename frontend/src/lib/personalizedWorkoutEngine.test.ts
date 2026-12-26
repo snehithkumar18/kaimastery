@@ -47,4 +47,19 @@ describe('personalizedWorkoutEngine', () => {
     expect(ids).toContain('dips');
     expect(ids).toContain('negative_pullup');
   });
+
+  it('applies progressive overload and Day A / Day B strength-and-skill balance', () => {
+    const profile = loadAthleteProfile({ name: 'CoachTest', fitness_level: 'Intermediate', fitness_goal: 'Handstand' });
+    const dayA = buildPersonalizedLevelWorkout(8, profile, { completedSessionsCount: 0, dayFocus: 'A' });
+    const dayBOverload = buildPersonalizedLevelWorkout(8, profile, { completedSessionsCount: 4, dayFocus: 'B' });
+
+    expect(dayA.personalization.dayFocus).toBe('A');
+    expect(dayBOverload.personalization.dayFocus).toBe('B');
+    expect(dayBOverload.personalization.overloadRepBonus).toBe(2);
+    expect(dayBOverload.personalization.overloadHoldBonusSec).toBe(10);
+    // Day B adds lower-body athleticism when none is present
+    expect(dayBOverload.exercises.some((e) => ['pistol_squat', 'squat'].includes(e.id))).toBe(true);
+    // Overload increases reps/holds on the same level
+    expect(dayBOverload.exercises[0].sets[0].reps).toBeGreaterThan(dayA.exercises[0].sets[0].reps);
+  });
 });

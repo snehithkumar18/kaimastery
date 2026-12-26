@@ -81,6 +81,10 @@ export interface PersonalizationSummary {
   estimatedCalories: number;
   estimatedMinutes: number;
   adaptationNotes: string[];
+  sessionNumber?: number;
+  dayFocus?: 'A' | 'B';
+  overloadRepBonus?: number;
+  overloadHoldBonusSec?: number;
 }
 
 export interface PersonalizedStretch extends MuscleStretchStep {
@@ -1426,14 +1430,36 @@ export function computePersonalizationSummary(profile: AthleteProfile): Personal
   };
 }
 
+export function getCompletedSessionsCount(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = localStorage.getItem('kai_mastery_workout_history');
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function buildPersonalizedLevelWorkout(
   level: number,
-  profile: AthleteProfile
+  profile: AthleteProfile,
+  options?: { completedSessionsCount?: number; dayFocus?: 'A' | 'B' }
 ): PersonalizedLevelSession {
   const clampedLevel = Math.max(1, Math.min(17, Math.round(level || 1)));
   const blueprint =
     ALL_17_LEVEL_WORKOUTS.find((l) => l.level === clampedLevel) || ALL_17_LEVEL_WORKOUTS[0];
+  const completedCount = options?.completedSessionsCount ?? getCompletedSessionsCount();
+  const dayFocus: 'A' | 'B' = options?.dayFocus ?? (completedCount % 2 === 0 ? 'A' : 'B');
+  const overloadRepBonus = Math.min(6, Math.floor(completedCount / 2));
+  const overloadHoldBonusSec = Math.min(20, Math.floor(completedCount / 2) * 5);
+
   const personalization = computePersonalizationSummary(profile);
+  personalization.sessionNumber = completedCount + 1;
+  personalization.dayFocus = dayFocus;
+  personalization.overloadRepBonus = overloadRepBonus;
+  personalization.overloadHoldBonusSec = overloadHoldBonusSec;
 
   const eqLower = profile.equipment.map((eq) => eq.toLowerCase());
   const isPark = profile.trainLocation.toLowerCase().includes('park');
@@ -1748,8 +1774,8 @@ export function buildPersonalizedLevelWorkout(
       : personalization.volumeMultiplier;
 
     const scaledTarget = tpl.isIsometric
-      ? Math.max(8, Math.round((tpl.defaultReps * mult) / 5) * 5)
-      : Math.max(2, Math.round(tpl.defaultReps * mult));
+      ? Math.max(8, Math.round((tpl.defaultReps * mult) / 5) * 5 + overloadHoldBonusSec)
+      : Math.max(2, Math.round(tpl.defaultReps * mult) + overloadRepBonus);
 
     const numSets =
       personalization.goalMode === 'Fat Loss & Conditioning'
@@ -1923,6 +1949,75 @@ export function buildPersonalizedLevelWorkout(
         10,
         'Resistance Bands'
       );
+    }
+  }
+
+  // Coach-Grade Structural Balance (Every Level 1-17 gets Antagonist + Day A Core / Day B Legs)
+  const hasPullingExercise = exercises.some((e) =>
+    ['pull_up', 'inverted_row', 'scapular_pullup', 'negative_pullup', 'high_pullup', 'chest_to_bar', 'archer_pullup', 'one_arm_pullup', 'muscle_up', 'front_lever', 'tuck_front_lever', 'back_lever', 'skin_the_cat', 'dead_hang'].includes(e.id)
+  );
+  if (!hasPullingExercise && hasBar && !usedExerciseIds.has('inverted_row')) {
+    addBonusGearExercise(
+      'inverted_row',
+      'Antagonist Inverted Row',
+      'Rhomboids, Rear Delts, Lats, Biceps',
+      '/poses/inverted_row.jpg',
+      '/videos/kai_inverted_row_loop.mp4',
+      'Balance pressing volume with strict chest-to-bar rows, pausing 1s at the top with shoulders depressed.',
+      false,
+      Math.max(6, 10 + overloadRepBonus),
+      'Coach Balance'
+    );
+  }
+
+  if (dayFocus === 'A') {
+    const hasCore = exercises.some((e) =>
+      ['hollow_body', 'l_sit', 'tuck_l_sit', 'v_sit'].includes(e.id)
+    );
+    if (!hasCore && !usedExerciseIds.has('hollow_body')) {
+      addBonusGearExercise(
+        'hollow_body',
+        'Hollow Body Line Compression',
+        'Transverse Abdominis, Hip Flexors, Lumbar Lock',
+        '/poses/hollow_body.jpg',
+        '/videos/kai_hollow_body_loop.mp4',
+        'Press lower back flat into the floor with zero gap, ribs tucked down, and toes pointed.',
+        true,
+        Math.max(20, 30 + overloadHoldBonusSec),
+        'Day A • Core'
+      );
+    }
+  } else {
+    const hasLegs = exercises.some((e) =>
+      ['squat', 'lunge', 'jump_squat', 'pistol_squat', 'glute_bridge'].includes(e.id)
+    );
+    if (!hasLegs) {
+      const isAdv = profile.skillLevel.toLowerCase().includes('adv') || clampedLevel >= 7;
+      if (isAdv && !usedExerciseIds.has('pistol_squat')) {
+        addBonusGearExercise(
+          'pistol_squat',
+          'Single-Leg Pistol Squat',
+          'Quadriceps, Glutes, Ankle Mobility',
+          '/poses/pistol_squat.jpg',
+          '/videos/kai_pistol_squat_loop.mp4',
+          'Control a full single-leg descent with heel planted and opposite leg locked straight forward.',
+          false,
+          Math.max(4, 6 + overloadRepBonus),
+          'Day B • Lower Power'
+        );
+      } else if (!usedExerciseIds.has('squat')) {
+        addBonusGearExercise(
+          'squat',
+          'Deep Tempo Bodyweight Squat',
+          'Quadriceps, Glutes, Hip & Ankle Mobility',
+          '/poses/squat.jpg',
+          '/videos/kai_squat_loop.mp4',
+          'Lower for 3 seconds below parallel with heels flat and chest upright, then drive smoothly up.',
+          false,
+          Math.max(10, 15 + overloadRepBonus),
+          'Day B • Lower Base'
+        );
+      }
     }
   }
 
