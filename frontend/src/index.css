@@ -396,3 +396,21 @@ html.dark .border-slate-200,
 html.dark .border-slate-100 {
   border-color: #1F2937 !important;
 }
+
+/* Mobile Performance & GPU Layer Optimization */
+video, img {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.overflow-y-auto, .overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

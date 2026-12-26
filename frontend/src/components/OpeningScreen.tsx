@@ -31,12 +31,12 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({ onComplete }) => {
     }
   };
 
-  // Optional: Auto-advance after 4.5 seconds if onComplete is passed
+  // Fast auto-advance after 1.2s for snappy mobile startup
   useEffect(() => {
     if (!onComplete) return;
     const timer = setTimeout(() => {
       onComplete();
-    }, 4500);
+    }, 1200);
     return () => clearTimeout(timer);
   }, [onComplete]);
 

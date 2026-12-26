@@ -1822,7 +1822,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   loop
                   muted
                   playsInline
-                  preload="auto"
+                  preload="metadata"
                   className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04]"
                   ref={(el) => {
                     if (el) {
