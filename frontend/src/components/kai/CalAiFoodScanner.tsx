@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { Camera, Upload, Sparkles, Plus, Search, Loader2, Check, X } from 'lucide-react';
+import { Camera, Upload, Sparkles, Plus, Search, Loader2, Check, X, Lock, Crown, Play } from 'lucide-react';
 import { FOOD_DATABASE } from './DailyNutritionScanner';
 import { audioEngine } from '../../lib/audioEngine';
+import { isUserPro, getRewardedPasses, consumeRewardedPass, watchRewardedAd } from '../../lib/paymentConfig';
 
 export interface LoggedFoodEntry {
   id: string;
@@ -86,9 +87,10 @@ async function compressImageToDataUrl(file: File): Promise<string> {
 
 interface CalAiFoodScannerProps {
   onAddFood: (entry: Omit<LoggedFoodEntry, 'id' | 'timestamp'>) => void;
+  onOpenUpgradeModal?: () => void;
 }
 
-export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood }) => {
+export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood, onOpenUpgradeModal }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
@@ -97,6 +99,36 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
   const [multiplier, setMultiplier] = useState<number>(1);
   const [customGrams, setCustomGrams] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showAdUnlock, setShowAdUnlock] = useState(false);
+  const [isWatchingAd, setIsWatchingAd] = useState(false);
+  const [freeScanPasses, setFreeScanPasses] = useState(() => getRewardedPasses('food_scan'));
+
+  const hasPro = isUserPro();
+
+  const handleScanButtonClick = () => {
+    if (hasPro || freeScanPasses > 0) {
+      setShowAdUnlock(false);
+      fileInputRef.current?.click();
+      return;
+    }
+    setShowAdUnlock((v) => !v);
+    audioEngine.playChime();
+  };
+
+  const handleWatchAdForScan = async () => {
+    setIsWatchingAd(true);
+    try {
+      const ok = await watchRewardedAd('food_scan');
+      if (ok) {
+        setFreeScanPasses(getRewardedPasses('food_scan'));
+        setShowAdUnlock(false);
+        audioEngine.playSuccessFanfare();
+        fileInputRef.current?.click();
+      }
+    } finally {
+      setIsWatchingAd(false);
+    }
+  };
 
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -133,6 +165,10 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
         throw new Error('Could not analyze food photo');
       }
       setEstimate(json.estimate);
+      if (!hasPro) {
+        consumeRewardedPass('food_scan');
+        setFreeScanPasses(getRewardedPasses('food_scan'));
+      }
       if (json.estimate.estimatedGrams) {
         setCustomGrams(String(Math.round(json.estimate.estimatedGrams)));
       }
@@ -207,12 +243,30 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
           </div>
           <button
             type="button"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={handleScanButtonClick}
             disabled={isScanning}
-            className="px-3.5 py-2.5 rounded-2xl bg-[#ED1C24] hover:bg-red-600 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer shadow-md"
+            className={`px-3.5 py-2.5 rounded-2xl text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer shadow-md ${
+              hasPro || freeScanPasses > 0
+                ? 'bg-[#ED1C24] hover:bg-red-600'
+                : 'bg-amber-500 hover:bg-amber-600 text-black'
+            }`}
           >
-            {isScanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
-            <span>{isScanning ? 'Scanning...' : 'Scan Food'}</span>
+            {isScanning ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : hasPro || freeScanPasses > 0 ? (
+              <Camera className="w-4 h-4" />
+            ) : (
+              <Lock className="w-4 h-4" />
+            )}
+            <span>
+              {isScanning
+                ? 'Scanning...'
+                : hasPro
+                ? 'Scan Food'
+                : freeScanPasses > 0
+                ? `Scan (${freeScanPasses} free)`
+                : 'Pro Scan'}
+            </span>
           </button>
           <input
             ref={fileInputRef}
@@ -223,6 +277,34 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood })
             className="hidden"
           />
         </div>
+
+        {/* Optional Rewarded Ad Try-Before-You-Buy Gate for Free Users */}
+        {!hasPro && showAdUnlock && (
+          <div className="p-3 rounded-2xl bg-slate-900 border border-amber-400/30 space-y-2.5">
+            <p className="text-[11px] text-slate-300 leading-snug">
+              AI Meal Scanning is a <span className="font-bold text-amber-300">KAI Pro</span> feature. Watch 1 short ad to unlock a free try, or upgrade for unlimited ad-free scans.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={isWatchingAd}
+                onClick={handleWatchAdForScan}
+                className="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                {isWatchingAd ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-black" />}
+                <span>{isWatchingAd ? 'Loading ad...' : 'Watch Ad (1 Try)'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenUpgradeModal?.()}
+                className="py-2.5 px-3 rounded-xl bg-[#ED1C24] hover:bg-red-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Crown className="w-3.5 h-3.5 fill-white" />
+                <span>Go Pro</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Preview + Estimated Nutrient Range Result */}
         {previewUrl && (

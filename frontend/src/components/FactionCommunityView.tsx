@@ -18,6 +18,8 @@ import {
   Users
 } from 'lucide-react';
 import type { User } from '../types';
+import { isUserPro } from '../lib/paymentConfig';
+import { AdBannerSlot } from './kai/AdBannerSlot';
 
 interface FactionCommunityViewProps {
   user: User;
@@ -888,8 +890,17 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
         </div>
       )}
 
+      {/* Subtle Free-Tier Ad Placement at end of Community feed */}
+      <div className="px-5 pt-2 pb-4">
+        <AdBannerSlot
+          placement="community_feed"
+          userIsPro={Boolean(user.is_pro)}
+          onUpgradeClick={onOpenUpgradeModal}
+        />
+      </div>
+
       {/* Floating "Unlock Full Access" Pill (#17-#20, #27-#29) */}
-      {onOpenUpgradeModal && (
+      {onOpenUpgradeModal && !(Boolean(user.is_pro) || isUserPro()) && (
         <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,16px))] right-4 z-40 animate-in fade-in slide-in-from-bottom-2">
           <button
             type="button"

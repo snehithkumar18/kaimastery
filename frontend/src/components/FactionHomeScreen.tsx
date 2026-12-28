@@ -14,10 +14,19 @@ import {
   Play,
   History,
   Shield,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Lock
 } from 'lucide-react';
 import type { User } from '../types';
 import { audioEngine } from '../lib/audioEngine';
+import {
+  FREE_MAX_LEVEL,
+  isLevelUnlocked,
+  isUserPro,
+  getRewardedPasses,
+  watchRewardedAd
+} from '../lib/paymentConfig';
+import { AdBannerSlot } from './kai/AdBannerSlot';
 import {
   ALL_17_LEVEL_WORKOUTS,
   buildPersonalizedLevelWorkout,
@@ -44,6 +53,22 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   onOpenUpgradeModal,
   onOpenOnboarding,
 }) => {
+  const [streakFreezes, setStreakFreezes] = useState(() => getRewardedPasses('streak_freeze'));
+  const [isEarningFreeze, setIsEarningFreeze] = useState(false);
+  const hasPro = Boolean(user.is_pro) || isUserPro();
+
+  const handleEarnStreakFreeze = async () => {
+    setIsEarningFreeze(true);
+    try {
+      const ok = await watchRewardedAd('streak_freeze');
+      if (ok) {
+        setStreakFreezes(getRewardedPasses('streak_freeze'));
+        audioEngine.playSuccessFanfare();
+      }
+    } finally {
+      setIsEarningFreeze(false);
+    }
+  };
   const athleteProfile = useMemo(
     () => loadAthleteProfile(user),
     [user, profileVersion]
@@ -459,27 +484,41 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             <span>Start Workout</span>
           </button>
 
-          {/* Direct 1-17 Level Picker Pills */}
+          {/* Direct 1-17 Level Picker Pills (Free: L1–L5 incl. Elbow Lever | Pro: L6–L17) */}
           <div className="mt-3 pt-3 border-t border-slate-100">
             <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              <span>Jump to Any Level Workout (1–17)</span>
-              <span className="text-[#6C5CE7]">Stretch Warm-Up Included</span>
+              <span>Free: L1–L{FREE_MAX_LEVEL} (Elbow Lever)</span>
+              <span className="text-[#6C5CE7]">Pro: L6–L17 🔒</span>
             </div>
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              {ALL_17_LEVEL_WORKOUTS.map((lvl) => (
-                <button
-                  key={lvl.level}
-                  type="button"
-                  onClick={() => onGoToWorkouts(lvl.level)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition-all cursor-pointer ${
-                    lvl.level === recommendedLevel
-                      ? 'bg-[#111111] text-white border-[#111111]'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-400'
-                  }`}
-                >
-                  L{lvl.level}: {lvl.shortTitle}
-                </button>
-              ))}
+              {ALL_17_LEVEL_WORKOUTS.map((lvl) => {
+                const unlocked = isLevelUnlocked(lvl.level, Boolean(user.is_pro));
+                const isFreeShowcase = lvl.level === FREE_MAX_LEVEL && !Boolean(user.is_pro);
+                return (
+                  <button
+                    key={lvl.level}
+                    type="button"
+                    onClick={() => (unlocked ? onGoToWorkouts(lvl.level) : onOpenUpgradeModal())}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition-all cursor-pointer inline-flex items-center gap-1 ${
+                      lvl.level === recommendedLevel && unlocked
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : isFreeShowcase
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:border-emerald-500'
+                        : unlocked
+                        ? 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-400'
+                        : 'bg-slate-100/80 text-slate-400 border-slate-200 hover:border-amber-400 hover:text-amber-700'
+                    }`}
+                  >
+                    {!unlocked && <Lock className="w-3 h-3 shrink-0" />}
+                    <span>L{lvl.level}: {lvl.shortTitle}</span>
+                    {isFreeShowcase && (
+                      <span className="text-[9px] font-black uppercase tracking-wide text-emerald-700 ml-0.5">
+                        Free
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -542,6 +581,44 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             <Shield className="w-3.5 h-3.5 text-[#FFD600]" />
             <span>Cancel anytime • No hidden charges</span>
           </div>
+        </div>
+
+        {/* Streak Freeze / Recovery Save (Rewarded Ad for Free tier, Auto-Protected for Pro) */}
+        <div className="p-3.5 rounded-[20px] bg-white border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <Shield className="w-4.5 h-4.5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold text-[#111111] flex items-center gap-1.5">
+                <Flame className="w-3.5 h-3.5 text-[#ED1C24] fill-[#ED1C24] shrink-0" />
+                <span className="truncate">
+                  {user.streak_days || 1}d Streak •{' '}
+                  {hasPro ? 'Auto-Protected' : `${streakFreezes} Freeze${streakFreezes === 1 ? '' : 's'}`}
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-500 font-medium truncate">
+                {hasPro
+                  ? 'KAI Pro keeps your streak safe automatically.'
+                  : 'Miss a day? A freeze saves your streak.'}
+              </p>
+            </div>
+          </div>
+          {hasPro ? (
+            <span className="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase">
+              Pro ✓
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={isEarningFreeze}
+              onClick={handleEarnStreakFreeze}
+              className="shrink-0 px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black text-[11px] font-extrabold flex items-center gap-1 cursor-pointer disabled:opacity-60"
+            >
+              <Play className="w-3 h-3 fill-black" />
+              <span>{isEarningFreeze ? 'Loading...' : '+1 Freeze (Ad)'}</span>
+            </button>
+          )}
         </div>
 
         {/* ---------------------------------------------------- */}
@@ -1008,6 +1085,13 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             <span>Goal: {athleteProfile.targetWeight} kg</span>
           </div>
         </div>
+
+        {/* Subtle Free-Tier Ad Placement (hidden for Pro & until VITE_AD_CLIENT_ID is set) */}
+        <AdBannerSlot
+          placement="home_footer"
+          userIsPro={Boolean(user.is_pro)}
+          onUpgradeClick={onOpenUpgradeModal}
+        />
 
       </div>
 

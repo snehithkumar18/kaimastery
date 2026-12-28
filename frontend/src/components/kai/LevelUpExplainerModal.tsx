@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, X, Flame } from 'lucide-react';
+import { AdBannerSlot } from './AdBannerSlot';
 
 interface LevelUpExplainerModalProps {
   isOpen: boolean;
@@ -7,6 +8,8 @@ interface LevelUpExplainerModalProps {
   skillName: string;
   historyCount: number;
   streakDays: number;
+  userIsPro?: boolean;
+  onOpenUpgradeModal?: () => void;
 }
 
 export const LevelUpExplainerModal: React.FC<LevelUpExplainerModalProps> = ({
@@ -15,6 +18,8 @@ export const LevelUpExplainerModal: React.FC<LevelUpExplainerModalProps> = ({
   skillName,
   historyCount,
   streakDays,
+  userIsPro,
+  onOpenUpgradeModal,
 }) => {
   const [hadPain, setHadPain] = useState(false);
   const [rpe, setRpe] = useState(7);
@@ -111,6 +116,16 @@ export const LevelUpExplainerModal: React.FC<LevelUpExplainerModalProps> = ({
             </p>
           )}
         </div>
+
+        {/* Subtle Post-Workout Ad (Free tier only, hidden for Pro & until ad client ID is set) */}
+        <AdBannerSlot
+          placement="post_workout"
+          userIsPro={userIsPro}
+          onUpgradeClick={() => {
+            onClose();
+            onOpenUpgradeModal?.();
+          }}
+        />
 
         <button
           type="button"

@@ -46,6 +46,7 @@ function TabSkeleton() {
 }
 
 import { loadAthleteProfile, mapSkillToRecommendedLevel } from '../lib/personalizedWorkoutEngine';
+import { isLevelUnlocked, isUserPro } from '../lib/paymentConfig';
 
 interface DashboardScreenProps {
   user: User;
@@ -79,6 +80,21 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   const token = localStorage.getItem('kai_auth_token') || '';
   const hasValidJwt = token.split('.').length === 3;
+  const hasProAccess = Boolean(user.is_pro) || isUserPro();
+
+  const openLevelOrUpgrade = (lvl: number, directLaunch = false) => {
+    if (!isLevelUnlocked(lvl, Boolean(user.is_pro))) {
+      audioEngine.playChime();
+      setIsUpgradeOpen(true);
+      return;
+    }
+    setSelectedLevel(lvl);
+    if (directLaunch) {
+      setDirectWorkoutLevel(lvl);
+    } else {
+      setActiveTab('workouts');
+    }
+  };
 
   // Load history from API
   useEffect(() => {
@@ -178,13 +194,15 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               user={user}
               profileVersion={profileVersion}
               onGoToWorkouts={(lvl?: number) => {
-                if (lvl) setSelectedLevel(lvl);
-                setActiveTab('workouts');
+                if (lvl) {
+                  openLevelOrUpgrade(lvl, false);
+                } else {
+                  setActiveTab('workouts');
+                }
               }}
               onStartWorkout={(lvl?: number) => {
                 const targetLvl = lvl || selectedLevel;
-                setSelectedLevel(targetLvl);
-                setDirectWorkoutLevel(targetLvl);
+                openLevelOrUpgrade(targetLvl, true);
               }}
               onGoToDiet={() => setActiveTab('diet')}
               onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
@@ -197,7 +215,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               user={user}
               selectedLevel={selectedLevel}
               profileVersion={profileVersion}
-              onSelectLevel={(lvl) => setSelectedLevel(lvl)}
+              onSelectLevel={(lvl) => openLevelOrUpgrade(lvl, false)}
+              onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
               onBack={() => setActiveTab('home')}
               onWorkoutComplete={handleWorkoutComplete}
@@ -236,7 +255,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       {/* FLOATING "UNLOCK FULL ACCESS" PILL (#17-#20, #27-#29) */}
       {/* Floats above tab bar, bottom-right, on Home & Community */}
       {/* ---------------------------------------------------- */}
-      {['home', 'community'].includes(activeTab) && (
+      {['home', 'community'].includes(activeTab) && !hasProAccess && (
         <aside
           role="complementary"
           aria-label="Unlock full access promotion"
@@ -446,6 +465,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         skillName={user.active_skill_id || 'Strict Push-Up'}
         historyCount={history.length + 1}
         streakDays={user.streak_days || 1}
+        userIsPro={hasProAccess}
+        onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
       />
 
     </div>

@@ -79,13 +79,13 @@ export const PRO_TIERS: PricingPlan[] = [
     },
     features: [
       'Full 1-Year Access (365 Days) — Zero auto-renewal traps',
-      'Unlock all 17 Calisthenics Progression Levels (Foundation to Elite)',
+      'Unlock Levels 6–17 (L-Sit, Back Lever, Handstand, Muscle-Up, Planche & Iron Cross)',
+      '100% Ad-Free Experience across all workouts & screens',
       '17-Track Official Brian Neural AI Voicepack Coach in real-time sets',
       'Interactive 3D Biomechanics & Muscle Activation Radar',
       'Unlimited Calorie & Nutrient Scanner with Clean Whole-Food Swaps',
       'Active 45-Min Tendon Hydration Audio Reminders',
       '28-Day Consistency Matrix Heatmap & Performance Analytics',
-      'Official Certificate of Calisthenics Mastery',
     ],
   },
   {
@@ -161,9 +161,64 @@ export function detectUserRegion(): PaymentRegion {
 const LOCAL_STORAGE_PRO_KEY = 'kai_hunter_pro_pass';
 const LOCAL_STORAGE_PRO_TIER_KEY = 'kai_hunter_pro_tier';
 
+/**
+ * Freemium Tier Gate:
+ * Foundation Levels 1–4 PLUS Level 5 (The Elbow Lever — a real calisthenics skill)
+ * are 100% free so athletes build real trust before upgrading.
+ * Levels 6–17 require KAI Pro.
+ */
+export const FREE_MAX_LEVEL = 5;
+
+export function isLevelUnlocked(level: number, userIsPro?: boolean): boolean {
+  if (level <= FREE_MAX_LEVEL) return true;
+  return Boolean(userIsPro) || isUserPro();
+}
+
 export function isUserPro(): boolean {
   if (typeof window === 'undefined') return false;
   return localStorage.getItem(LOCAL_STORAGE_PRO_KEY) === 'true';
+}
+
+export type RewardedFeature = 'food_scan' | 'macro_breakdown' | 'streak_freeze';
+
+const rewardedKey = (feature: RewardedFeature) => `kai_rewarded_pass_${feature}`;
+
+export function getRewardedPasses(feature: RewardedFeature): number {
+  if (typeof window === 'undefined') return 0;
+  const val = Number(localStorage.getItem(rewardedKey(feature)) || '0');
+  return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+}
+
+export function grantRewardedPass(feature: RewardedFeature, count = 1): void {
+  if (typeof window === 'undefined') return;
+  const next = getRewardedPasses(feature) + count;
+  localStorage.setItem(rewardedKey(feature), String(next));
+}
+
+export function consumeRewardedPass(feature: RewardedFeature): boolean {
+  if (typeof window === 'undefined') return false;
+  const current = getRewardedPasses(feature);
+  if (current <= 0) return false;
+  localStorage.setItem(rewardedKey(feature), String(current - 1));
+  return true;
+}
+
+/**
+ * Triggers an optional rewarded video ad so free users can try a Pro feature.
+ * In dev/preview (or before AdMob/AdSense Rewarded SDK is attached), grants the
+ * pass cleanly after a brief simulated watch delay so the UX is testable end-to-end.
+ */
+export async function watchRewardedAd(feature: RewardedFeature): Promise<boolean> {
+  // Hook for future native AdMob / TWA rewarded ad bridge:
+  const bridge = typeof window !== 'undefined' ? (window as any).kaiShowRewardedAd : null;
+  if (typeof bridge === 'function') {
+    const ok = await bridge(feature);
+    if (ok) grantRewardedPass(feature, 1);
+    return Boolean(ok);
+  }
+  await new Promise((r) => setTimeout(r, 1500));
+  grantRewardedPass(feature, 1);
+  return true;
 }
 
 export function getUserProTier(): ProTier | null {

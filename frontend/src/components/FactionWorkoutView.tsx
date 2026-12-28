@@ -26,11 +26,13 @@ import {
   Info,
   ChevronDown,
   ChevronUp,
-  Minus
+  Minus,
+  Lock
 } from 'lucide-react';
 import { RestTimeModal, InjuryCheckModal } from './FactionModals';
 import { StretchAnimationVisual } from './StretchAnimationVisual';
 import { audioEngine } from '../lib/audioEngine';
+import { isLevelUnlocked } from '../lib/paymentConfig';
 import {
   buildPersonalizedLevelWorkout,
   loadAthleteProfile,
@@ -44,6 +46,7 @@ interface FactionWorkoutViewProps {
   profileVersion?: number;
   autoStartMode?: 'warmup' | null;
   onSelectLevel?: (level: number) => void;
+  onOpenUpgradeModal?: () => void;
   onOpenOnboarding?: () => void;
   onBack: () => void;
   onWorkoutComplete?: () => void;
@@ -1360,6 +1363,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   profileVersion = 0,
   autoStartMode = null,
   onSelectLevel: _onSelectLevel,
+  onOpenUpgradeModal,
   onOpenOnboarding: _onOpenOnboarding,
   onBack,
   onWorkoutComplete,
@@ -1648,8 +1652,14 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     }
   };
 
+  const isLevelLocked = !isLevelUnlocked(activeLevel, Boolean(user.is_pro));
+
   // Launch Countdown Player (#39, #40) - waits for user to click Start
   const handleLaunchPlayer = (exerciseIdx?: number) => {
+    if (isLevelLocked) {
+      onOpenUpgradeModal?.();
+      return;
+    }
     if (typeof exerciseIdx === 'number') {
       setActiveExerciseIdx(exerciseIdx);
       setActiveSetIdx(0);
@@ -2566,17 +2576,28 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       {/* 2. CLEAN UNIFIED WORKOUT PLAN (WARM-UP + STRENGTH + SKILL) */}
       <div className="px-4 space-y-3 pt-4">
         {/* Primary Full-Screen Workout Launcher (Warm-Up -> Strength & Skill) */}
-        <button
-          type="button"
-          onClick={() => {
-            setFlowToWorkoutAfterWarmup(true);
-            handleStartStretchPlayer(0);
-          }}
-          className="w-full py-4 px-5 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
-        >
-          <Play className="w-4 h-4 fill-white" />
-          <span>Start Workout ({personalizedSession.stretches.length} Warm-Up + {exercises.length} Exercises)</span>
-        </button>
+        {isLevelLocked ? (
+          <button
+            type="button"
+            onClick={() => onOpenUpgradeModal?.()}
+            className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#111111] to-[#222222] hover:from-black hover:to-black text-amber-300 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all border border-amber-400/30"
+          >
+            <Lock className="w-4 h-4 shrink-0" />
+            <span>Unlock Level {activeLevel} with KAI Pro</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setFlowToWorkoutAfterWarmup(true);
+              handleStartStretchPlayer(0);
+            }}
+            className="w-full py-4 px-5 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+          >
+            <Play className="w-4 h-4 fill-white" />
+            <span>Start Workout ({personalizedSession.stretches.length} Warm-Up + {exercises.length} Exercises)</span>
+          </button>
+        )}
 
         {/* Unified Plan List */}
         <div className="space-y-2.5 pt-1">

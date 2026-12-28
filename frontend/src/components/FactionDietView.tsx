@@ -11,10 +11,14 @@ import {
   Sparkles,
   RotateCcw,
   Crown,
-  Trash2
+  Trash2,
+  Lock,
+  Play,
+  Loader2
 } from 'lucide-react';
 import { WheelPickerModal } from './FactionModals';
 import { CalAiFoodScanner, type LoggedFoodEntry } from './kai/CalAiFoodScanner';
+import { isUserPro, watchRewardedAd } from '../lib/paymentConfig';
 
 interface FactionDietViewProps {
   onBack?: () => void;
@@ -28,6 +32,33 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
   // If plan is already generated, default to 'meals' view; otherwise 'setup' (#30)
   const [hasPlanGenerated, setHasPlanGenerated] = useState(true);
   const [view, setView] = useState<'meals' | 'plan_setup'>('meals');
+  const todayMacroKey = `kai_macros_unlocked_${new Date().toISOString().slice(0, 10)}`;
+  const [macrosUnlockedToday, setMacrosUnlockedToday] = useState(() => {
+    try {
+      return localStorage.getItem(todayMacroKey) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isUnlockingMacros, setIsUnlockingMacros] = useState(false);
+  const canViewMacros = isUserPro() || macrosUnlockedToday;
+
+  const handleWatchAdForMacros = async () => {
+    setIsUnlockingMacros(true);
+    try {
+      const ok = await watchRewardedAd('macro_breakdown');
+      if (ok) {
+        try {
+          localStorage.setItem(todayMacroKey, 'true');
+        } catch {
+          // ignore storage quota
+        }
+        setMacrosUnlockedToday(true);
+      }
+    } finally {
+      setIsUnlockingMacros(false);
+    }
+  };
 
   // Diet Profile State seeded from onboarding profile if available
   const [weight, setWeight] = useState(() => {
@@ -645,31 +676,62 @@ export const FactionDietView: React.FC<FactionDietViewProps> = ({
               </span>
             </div>
 
-            {/* Macro Breakdown Row with Consumed / Target */}
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10">
-              <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">Protein</span>
-                <span className="text-[13px] font-bold text-[#3B82F6]">
-                  {consumed.protein}g / {targets.protein}g
-                </span>
+            {/* Macro Breakdown Row with Consumed / Target (Pro or Watch Ad to unlock today) */}
+            {canViewMacros ? (
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10">
+                <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Protein</span>
+                  <span className="text-[13px] font-bold text-[#3B82F6]">
+                    {consumed.protein}g / {targets.protein}g
+                  </span>
+                </div>
+                <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Carbs</span>
+                  <span className="text-[13px] font-bold text-[#22C55E]">
+                    {consumed.carbs}g / {targets.carbs}g
+                  </span>
+                </div>
+                <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Fats</span>
+                  <span className="text-[13px] font-bold text-[#F0A05A]">
+                    {consumed.fats}g / {targets.fats}g
+                  </span>
+                </div>
               </div>
-              <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">Carbs</span>
-                <span className="text-[13px] font-bold text-[#22C55E]">
-                  {consumed.carbs}g / {targets.carbs}g
-                </span>
+            ) : (
+              <div className="pt-3 border-t border-white/10 space-y-2.5">
+                <div className="flex items-center justify-between text-[11px] text-slate-300">
+                  <span className="flex items-center gap-1.5 font-bold">
+                    <Lock className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Custom Protein / Carb / Fat Breakdown</span>
+                  </span>
+                  <span className="text-[10px] text-amber-400 font-extrabold uppercase">Pro</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={isUnlockingMacros}
+                    onClick={handleWatchAdForMacros}
+                    className="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  >
+                    {isUnlockingMacros ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-black" />}
+                    <span>{isUnlockingMacros ? 'Loading...' : 'Watch Ad (Today)'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenUpgradeModal?.()}
+                    className="py-2.5 px-3 rounded-xl bg-[#ED1C24] hover:bg-red-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Crown className="w-3.5 h-3.5 fill-white" />
+                    <span>Go Pro</span>
+                  </button>
+                </div>
               </div>
-              <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-center">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">Fats</span>
-                <span className="text-[13px] font-bold text-[#F0A05A]">
-                  {consumed.fats}g / {targets.fats}g
-                </span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Cal AI Food Photo Scanner + 1-Tap Casual Foods */}
-          <CalAiFoodScanner onAddFood={handleAddFoodEntry} />
+          <CalAiFoodScanner onAddFood={handleAddFoodEntry} onOpenUpgradeModal={onOpenUpgradeModal} />
 
           {/* Logged Scanned / Quick-Add Foods Today */}
           {extraFoods.length > 0 && (
