@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { applyCors, executeSql, getJwtSecret, getSafeUserById, isValidEmail } from '../_lib/turso.js';
+import { applyCors, executeSql, getJwtSecret, getSafeUserById, isValidEmail } from '../../_lib/turso.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST,OPTIONS');

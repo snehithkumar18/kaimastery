@@ -1,4 +1,4 @@
-import { applyCors, getSafeUserById, verifyRequestUser } from '../_lib/turso.js';
+import { applyCors, getSafeUserById, verifyRequestUser } from '../../_lib/turso.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'GET,OPTIONS');

@@ -1,62 +1,59 @@
 export default async function handler(req, res) {
-  const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
-  const origin = req.headers.origin;
-  if (origin && allowed.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
-  }
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-key');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
   const adminKey = process.env.ADMIN_API_KEY;
-  const providedKey = req.headers['x-admin-key'] || (req.headers['authorization'] || '').replace(/^Bearer\s+/i, '');
-  if (!adminKey) {
-    return res.status(503).json({ error: 'Admin access is not configured' });
-  }
-  if (!providedKey || providedKey !== adminKey) {
+  const providedKey = req.headers['x-admin-key'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!adminKey || providedKey !== adminKey) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   try {
-    const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-    if (!ghToken) {
-      return res.status(503).json({ error: 'GitHub token is not configured' });
+    const tursoUrl = (process.env.TURSO_DATABASE_URL || '').trim().replace(/^["']|["']$/g, '');
+    const tursoToken = (process.env.TURSO_AUTH_TOKEN || '').trim().replace(/^["']|["']$/g, '');
+    if (!tursoUrl || !tursoToken) {
+      return res.status(500).json({ error: 'Turso database not configured' });
     }
-    const repoOwner = process.env.GITHUB_REPO_OWNER || 'snehithkumar18';
-    const repoName = process.env.GITHUB_REPO_NAME || 'kaimastery';
 
-    const fileUrl = `https://api.github.com/repos/${repoOwner}/${repoName}/contents/leads.csv`;
-    const getRes = await fetch(fileUrl, {
+    const httpUrl = tursoUrl.replace(/^libsql:\/\//i, 'https://').replace(/\/$/, '') + '/v2/pipeline';
+    const tursoRes = await fetch(httpUrl, {
+      method: 'POST',
       headers: {
-        'Authorization': `Bearer ${ghToken}`,
-        'Accept': 'application/vnd.github.v3+json',
-        'User-Agent': 'Kai-Mastery-App'
-      }
+        'Authorization': `Bearer ${tursoToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        requests: [
+          {
+            type: 'execute',
+            stmt: {
+              sql: 'SELECT id, name, email, country_code, contact_number, source, created_at FROM leads ORDER BY created_at DESC'
+            }
+          },
+          { type: 'close' }
+        ]
+      })
     });
 
-    if (!getRes.ok) {
-      return res.status(500).json({ error: 'Failed to read leads from GitHub' });
+    if (!tursoRes.ok) {
+      return res.status(500).json({ error: 'Failed to read leads from Turso' });
     }
 
-    const fileData = await getRes.json();
-    const csvContent = Buffer.from(fileData.content, 'base64').toString('utf-8');
-
-    // Parse CSV rows into objects
-    const lines = csvContent.trim().split('\n');
-    const leads = lines.slice(1).map((line) => {
-      const parts = line.split(',');
-      return {
-        timestamp: parts[0]?.replace(/"/g, '') || '',
-        name: parts[1]?.replace(/"/g, '') || '',
-        email: parts[2]?.replace(/"/g, '') || '',
-        countryCode: parts[3]?.replace(/"/g, '') || '',
-        contactNumber: parts[4]?.replace(/"/g, '') || '',
-        source: parts[5]?.replace(/"/g, '') || ''
-      };
-    }).filter(lead => lead.name);
+    const data = await tursoRes.json();
+    const result = data?.results?.[0]?.response?.result;
+    const cols = (result?.cols || []).map(c => c.name);
+    const leads = (result?.rows || []).map(row => {
+      const obj = {};
+      cols.forEach((col, i) => {
+        obj[col] = row[i]?.value ?? null;
+      });
+      return obj;
+    });
 
     return res.status(200).json({
       success: true,

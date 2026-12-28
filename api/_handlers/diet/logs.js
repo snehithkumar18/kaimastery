@@ -1,4 +1,4 @@
-import { applyCors, executeSql, verifyRequestUser } from '../_lib/turso.js';
+import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
 
 async function ensureDietTable() {
   await executeSql(`

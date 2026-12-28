@@ -1,5 +1,5 @@
-import { applyCors, executeSql } from '../_lib/turso.js';
-import { decryptImageBlob } from '../_lib/cryptoMedia.js';
+import { applyCors, executeSql } from '../../_lib/turso.js';
+import { decryptImageBlob } from '../../_lib/cryptoMedia.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'GET,OPTIONS');

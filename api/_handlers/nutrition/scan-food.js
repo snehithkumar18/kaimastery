@@ -1,4 +1,4 @@
-import { applyCors } from '../_lib/turso.js';
+import { applyCors } from '../../_lib/turso.js';
 
 export const config = {
   api: {

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import { applyCors, executeSql, getJwtSecret, getSafeUserById, SAFE_USER_COLS } from '../_lib/turso.js';
+import { applyCors, executeSql, getJwtSecret, getSafeUserById, SAFE_USER_COLS } from '../../_lib/turso.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST,OPTIONS');
