@@ -95,11 +95,12 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Failed to save lead to database' });
     }
 
-    // Send 7-Skill Master Guide via Resend (awaited so serverless runtime doesn't cut it off)
+    // Optional auto-email disabled by default — we collect leads now and send bulk updates later via Resend.
     let emailSent = false;
     const resendKey = (process.env.RESEND_API_KEY || '').trim();
     const resendFrom = (process.env.RESEND_FROM_EMAIL || 'KAI Mastery <onboarding@resend.dev>').trim();
-    if (resendKey) {
+    const autoSendOnCapture = process.env.RESEND_AUTO_SEND_ON_CAPTURE === 'true';
+    if (resendKey && autoSendOnCapture) {
       const safeName = lead.name.replace(/[<>]/g, '');
       try {
         const emailRes = await fetch('https://api.resend.com/emails', {
@@ -132,9 +133,7 @@ export default async function handler(req, res) {
 
     return res.status(201).json({
       success: true,
-      message: emailSent
-        ? 'Check your inbox — your Free 7-Skill Master Guide has been sent!'
-        : 'Full guide will be sent to you via email soon. Catch our upcoming updates below.',
+      message: 'Details received! Your free guide is ready to download below.',
       syncedToTurso: true,
       emailSent,
       lead

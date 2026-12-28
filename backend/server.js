@@ -618,12 +618,13 @@ app.post('/api/leads/capture', leadLimiter, async (req, res) => {
       })
     }).catch(() => {});
 
-    // Send 7-Skill Master Guide via Resend (non-blocking, zero extra dependency)
+    // Optional auto-email disabled by default — we collect leads now and send bulk updates later via Resend.
     const resendKey = (process.env.RESEND_API_KEY || '').trim();
     const resendFrom = (process.env.RESEND_FROM_EMAIL || 'KAI Mastery <onboarding@resend.dev>').trim();
+    const autoSendOnCapture = process.env.RESEND_AUTO_SEND_ON_CAPTURE === 'true';
     const safeLeadEmail = email.trim().toLowerCase();
     const safeLeadName = name.trim().replace(/[<>]/g, '');
-    if (resendKey) {
+    if (resendKey && autoSendOnCapture) {
       fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -647,7 +648,7 @@ app.post('/api/leads/capture', leadLimiter, async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'The Master Skill-Based Guide has been sent to your email!',
+      message: 'Details received! Your free guide is ready to download below.',
       leadId: result.id
     });
   } catch (error) {
