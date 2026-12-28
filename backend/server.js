@@ -618,9 +618,36 @@ app.post('/api/leads/capture', leadLimiter, async (req, res) => {
       })
     }).catch(() => {});
 
+    // Send 7-Skill Master Guide via Resend (non-blocking, zero extra dependency)
+    const resendKey = (process.env.RESEND_API_KEY || '').trim();
+    const resendFrom = (process.env.RESEND_FROM_EMAIL || 'KAI Mastery <onboarding@resend.dev>').trim();
+    const safeLeadEmail = email.trim().toLowerCase();
+    const safeLeadName = name.trim().replace(/[<>]/g, '');
+    if (resendKey) {
+      fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: resendFrom,
+          to: [safeLeadEmail],
+          subject: 'Your Free 7-Skill Calisthenics Master Guide — KAI Mastery',
+          html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:28px;color:#111;background:#fff;border:1px solid #e5e7eb;border-radius:16px;">
+            <p style="color:#ED1C24;font-weight:800;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;margin:0 0 8px;">KAI MASTERY</p>
+            <h1 style="font-size:24px;margin:0 0 12px;">Welcome, ${safeLeadName}!</h1>
+            <p style="font-size:15px;line-height:1.6;color:#334155;margin:0 0 20px;">Here is your free <strong>7-Skill Calisthenics Master Guide</strong>. Follow the step-by-step progressions from Push-Up Foundation through the Elbow Lever and beyond.</p>
+            <a href="https://kaimastery.vercel.app/guide/index.html" style="display:inline-block;background:#ED1C24;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 24px;border-radius:12px;">Open Your Free 7-Skill Guide →</a>
+            <p style="font-size:13px;line-height:1.6;color:#64748b;margin:22px 0 0;">Ready to train with guided timers &amp; smooth animations? Levels 1–5 (including the Elbow Lever) are free inside the app:<br><a href="https://kaimastery.vercel.app" style="color:#111;font-weight:700;">kaimastery.vercel.app</a></p>
+          </div>`,
+        }),
+      }).catch((err) => console.error('Resend guide email error:', err));
+    }
+
     res.status(201).json({
       success: true,
-      message: 'The Master Skill-Based Guide will be delivered to your email!',
+      message: 'The Master Skill-Based Guide has been sent to your email!',
       leadId: result.id
     });
   } catch (error) {
