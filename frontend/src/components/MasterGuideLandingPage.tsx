@@ -26,6 +26,7 @@ import { ALL_COUNTRIES, validatePhoneNumber } from '../content/countryData';
 import type { CountryInfo } from '../content/countryData';
 import { buildPersonalizedLevelWorkout, type AthleteProfile } from '../lib/personalizedWorkoutEngine';
 import { StretchAnimationVisual } from './StretchAnimationVisual';
+import { FREE_MAX_LEVEL } from '../lib/paymentConfig';
 
 interface MasterGuideLandingPageProps {}
 
@@ -920,6 +921,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                   <img
                     src={currentSpotlight.img}
                     alt={currentSpotlight.name}
+                    loading="lazy"
                     className={`max-h-full max-w-full object-contain filter drop-shadow-[0_12px_24px_rgba(124,58,237,0.55)] ${currentSpotlight.animClass}`}
                   />
                 </div>
@@ -998,7 +1000,7 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
           {/* 17-Level Master Showcase Grid (Professional White Card Showcase) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 w-full">
             {TEN_SKILLS.map((skill) => {
-              const isLocked = skill.level >= 5;
+              const isLocked = skill.level > FREE_MAX_LEVEL;
               return (
                 <button
                   key={skill.level}

@@ -31,6 +31,14 @@ import {
 } from 'lucide-react';
 import { RestTimeModal, InjuryCheckModal } from './FactionModals';
 import { StretchAnimationVisual } from './StretchAnimationVisual';
+import { TalkToFitPlayer3D } from './kai/TalkToFitPlayer3D';
+import {
+  hasTalkToFitModel,
+  getPreferred3DSex,
+  setPreferred3DSex,
+  subscribe3DSex
+} from '../lib/talktofitMap';
+import type { Sex } from '../lib/talktofit';
 import { audioEngine } from '../lib/audioEngine';
 import { isLevelUnlocked } from '../lib/paymentConfig';
 import {
@@ -1373,6 +1381,9 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
   const [activeExerciseIdx, setActiveExerciseIdx] = useState(0);
   const [activeSetIdx, setActiveSetIdx] = useState(0);
   const [detailTab, setDetailTab] = useState<'video' | 'muscle'>('video');
+  const [bodySex, setBodySex] = useState<Sex>(() => getPreferred3DSex());
+
+  useEffect(() => subscribe3DSex(setBodySex), []);
 
   // Selected Curriculum Level (1–17)
   const [activeLevel, setActiveLevel] = useState<number>(() => {
@@ -1822,46 +1833,56 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </p>
             </div>
 
-            {/* 2. EXERCISE VIDEO / VISUAL STAGE (Big, clean, gap-free white canvas) */}
-            <div className="w-full h-72 sm:h-80 bg-white rounded-[24px] flex items-center justify-center relative overflow-hidden">
-              {currentExercise.videoUrl ? (
-                <video
+            {/* 2. EXERCISE VIDEO / 3D VISUAL STAGE (Big, clean, gap-free white canvas) */}
+            {hasTalkToFitModel(currentExercise.id) ? (
+              <div className="w-full relative">
+                <TalkToFitPlayer3D
                   key={currentExercise.id}
-                  src={currentExercise.videoUrl}
-                  poster={currentExercise.img}
-                  loop
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04]"
-                  ref={(el) => {
-                    if (el) {
-                      if (isTimerRunning && !isRestingInterval) {
-                        el.play().catch(() => {});
-                      } else {
-                        el.pause();
-                      }
-                    }
-                  }}
+                  kaiId={currentExercise.id}
+                  heightClass="h-72 sm:h-80"
                 />
-              ) : (
-                <img
-                  src={currentExercise.loopGif || currentExercise.img}
-                  alt={currentExercise.name}
-                  className={`w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] transition-all ${
-                    isTimerRunning && !isRestingInterval ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
-                  }`}
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = currentExercise.img;
-                  }}
-                />
-              )}
-
-              <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-bold">
-                <span className={`w-1.5 h-1.5 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
-                <span>{isRestingInterval ? 'RESTING' : isTimerRunning ? 'ACTIVE SET' : 'READY'}</span>
               </div>
-            </div>
+            ) : (
+              <div className="w-full h-72 sm:h-80 bg-white rounded-[24px] flex items-center justify-center relative overflow-hidden">
+                {currentExercise.videoUrl ? (
+                  <video
+                    key={currentExercise.id}
+                    src={currentExercise.videoUrl}
+                    poster={currentExercise.img}
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04]"
+                    ref={(el) => {
+                      if (el) {
+                        if (isTimerRunning && !isRestingInterval) {
+                          el.play().catch(() => {});
+                        } else {
+                          el.pause();
+                        }
+                      }
+                    }}
+                  />
+                ) : (
+                  <img
+                    src={currentExercise.loopGif || currentExercise.img}
+                    alt={currentExercise.name}
+                    className={`w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] transition-all ${
+                      isTimerRunning && !isRestingInterval ? (currentExercise.animClass || 'animate-exercise-pushup') : ''
+                    }`}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = currentExercise.img;
+                    }}
+                  />
+                )}
+
+                <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-bold">
+                  <span className={`w-1.5 h-1.5 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
+                  <span>{isRestingInterval ? 'RESTING' : isTimerRunning ? 'ACTIVE SET' : 'READY'}</span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 3. CENTER FOCUS: ACTIVE TARGET OR REST COUNTDOWN */}
@@ -2080,43 +2101,53 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
             ))}
           </div>
 
-          {/* Visual Container: Video vs Muscle Engagement (#36) */}
+          {/* Visual Container: Interactive 360° 3D Model vs KAI Anime Loop (#36) */}
           {detailTab === 'video' ? (
-            <div className="w-full h-56 bg-white border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-2 mb-3 shadow-xs relative overflow-hidden group">
-              <div className="relative flex items-center justify-center w-full h-44">
-                {currentExercise.videoUrl ? (
-                  <video
-                    key={currentExercise.id}
-                    src={currentExercise.videoUrl}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04]"
-                  />
-                ) : (
-                  <img
-                    src={currentExercise.loopGif || currentExercise.img}
-                    alt={currentExercise.name}
-                    className={`w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] group-hover:scale-105 transition-all ${
-                      currentExercise.animClass || 'animate-exercise-pushup'
-                    }`}
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = currentExercise.img;
-                    }}
-                  />
-                )}
+            hasTalkToFitModel(currentExercise.id) ? (
+              <div className="w-full mb-3">
+                <TalkToFitPlayer3D
+                  key={currentExercise.id}
+                  kaiId={currentExercise.id}
+                  heightClass="h-72 sm:h-80"
+                />
               </div>
-              <div className="mt-1 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span className="text-[11px] font-semibold text-slate-600">
-                  Biomechanical Form Loop & Keyframe Simulation
-                </span>
+            ) : (
+              <div className="w-full h-56 bg-white border border-[#E5E5E5] rounded-[24px] flex flex-col items-center justify-center p-2 mb-3 shadow-xs relative overflow-hidden group">
+                <div className="relative flex items-center justify-center w-full h-44">
+                  {currentExercise.videoUrl ? (
+                    <video
+                      key={currentExercise.id}
+                      src={currentExercise.videoUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04]"
+                    />
+                  ) : (
+                    <img
+                      src={currentExercise.loopGif || currentExercise.img}
+                      alt={currentExercise.name}
+                      className={`w-full h-full object-contain mix-blend-multiply brightness-[1.06] contrast-[1.04] group-hover:scale-105 transition-all ${
+                        currentExercise.animClass || 'animate-exercise-pushup'
+                      }`}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = currentExercise.img;
+                      }}
+                    />
+                  )}
+                </div>
+                <div className="mt-1 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                  <span className="text-[11px] font-semibold text-slate-600">
+                    Biomechanical Form Loop & Keyframe Simulation
+                  </span>
+                </div>
+                <div className="absolute top-2.5 right-3 px-2 py-0.5 rounded-full bg-[#111111]/80 backdrop-blur-xs text-white text-[9px] font-bold tracking-wider">
+                  {currentExercise.videoUrl ? 'HD VIDEO LOOP' : 'LIVE ANIMATION'}
+                </div>
               </div>
-              <div className="absolute top-2.5 right-3 px-2 py-0.5 rounded-full bg-[#111111]/80 backdrop-blur-xs text-white text-[9px] font-bold tracking-wider">
-                {currentExercise.videoUrl ? 'HD VIDEO LOOP' : 'LIVE ANIMATION'}
-              </div>
-            </div>
+            )
           ) : (
             /* Muscle Breakdown View (#36) */
             <div className="w-full p-4 bg-white border border-[#E5E5E5] rounded-[24px] mb-3 shadow-xs space-y-2.5">
@@ -2470,6 +2501,34 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 relative">
+          <div className="flex items-center bg-slate-100 border border-slate-200 rounded-full p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setPreferred3DSex('male');
+                setBodySex('male');
+              }}
+              aria-label="Switch 3D model to male"
+              className={`px-2 py-1 rounded-full text-[10px] font-extrabold transition-all cursor-pointer ${
+                bodySex === 'male' ? 'bg-[#111111] text-white' : 'text-slate-500 hover:text-black'
+              }`}
+            >
+              ♂
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPreferred3DSex('female');
+                setBodySex('female');
+              }}
+              aria-label="Switch 3D model to female"
+              className={`px-2 py-1 rounded-full text-[10px] font-extrabold transition-all cursor-pointer ${
+                bodySex === 'female' ? 'bg-[#ED1C24] text-white' : 'text-slate-500 hover:text-black'
+              }`}
+            >
+              ♀
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => alert('Search exercises: Push-up, Dips, Muscle-Up, Planche...')}

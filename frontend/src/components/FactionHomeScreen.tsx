@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Bell,
   Moon,
@@ -27,6 +27,7 @@ import {
   watchRewardedAd
 } from '../lib/paymentConfig';
 import { AdBannerSlot } from './kai/AdBannerSlot';
+import { getHideNumbersPref, subscribeHideNumbersPref } from '../lib/prefs';
 import {
   ALL_17_LEVEL_WORKOUTS,
   buildPersonalizedLevelWorkout,
@@ -55,7 +56,9 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
 }) => {
   const [streakFreezes, setStreakFreezes] = useState(() => getRewardedPasses('streak_freeze'));
   const [isEarningFreeze, setIsEarningFreeze] = useState(false);
-  const hasPro = Boolean(user.is_pro) || isUserPro();
+  const [hideNumbers, setHideNumbers] = useState(() => getHideNumbersPref(user));
+  useEffect(() => subscribeHideNumbersPref(setHideNumbers), []);
+  const hasPro = isUserPro(user.is_pro);
 
   const handleEarnStreakFreeze = async () => {
     setIsEarningFreeze(true);
@@ -470,7 +473,9 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             <span>•</span>
             <span className="flex items-center gap-1">
               <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+              {!hideNumbers && (
               <span>{recommendedSession.personalization.estimatedCalories} kcal</span>
+            )}
             </span>
           </div>
 
@@ -584,6 +589,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
         </div>
 
         {/* Streak Freeze / Recovery Save (Rewarded Ad for Free tier, Auto-Protected for Pro) */}
+        {!hideNumbers && (
         <div className="p-3.5 rounded-[20px] bg-white border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -620,8 +626,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </button>
           )}
         </div>
-
-        {/* ---------------------------------------------------- */}
+        )}
         {/* 6. TODAY ACTIVITY CAROUSEL (9 DOTS) (#19)             */}
         {/* Paired cards: Workout & Water                        */}
         {/* ---------------------------------------------------- */}

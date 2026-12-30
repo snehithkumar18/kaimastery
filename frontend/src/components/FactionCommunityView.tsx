@@ -15,7 +15,9 @@ import {
   Share2,
   Camera,
   Lock,
-  Users
+  Users,
+  Flag,
+  Ban
 } from 'lucide-react';
 import type { User } from '../types';
 import { isUserPro } from '../lib/paymentConfig';
@@ -28,6 +30,7 @@ interface FactionCommunityViewProps {
 
 interface Comment {
   id: string;
+  authorId?: string;
   author: string;
   avatar: string;
   text: string;
@@ -36,6 +39,7 @@ interface Comment {
 
 interface Post {
   id: string;
+  authorId?: string;
   author: string;
   tier: string;
   avatar: string;
@@ -88,7 +92,10 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
   });
 
   useEffect(() => {
-    fetch('/api/community/posts')
+    const token = localStorage.getItem('kai_auth_token') || '';
+    fetch('/api/community/posts', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.posts && Array.isArray(data.posts)) {
@@ -97,6 +104,61 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
       })
       .catch(() => {});
   }, []);
+
+  const handleReportTarget = async (targetType: 'post' | 'comment', targetId: string) => {
+    const token = localStorage.getItem('kai_auth_token') || '';
+    if (!token) {
+      showToast('Please sign in to report content');
+      return;
+    }
+    try {
+      const res = await fetch('/api/community/report', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ targetType, targetId, reason: 'Inappropriate content' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || 'Could not submit report');
+        return;
+      }
+      if (data.hidden && targetType === 'post') {
+        setPosts((prev) => prev.filter((p) => p.id !== targetId));
+      }
+      showToast(data.duplicate ? 'Already reported' : 'Report submitted for review');
+    } catch {
+      showToast('Failed to submit report');
+    }
+  };
+
+  const blockUserById = async (blockedUserId?: string) => {
+    const token = localStorage.getItem('kai_auth_token') || '';
+    if (!token || !blockedUserId) {
+      showToast('Cannot block this user');
+      return;
+    }
+    try {
+      const res = await fetch('/api/community/block', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ blockedUserId }),
+      });
+      if (!res.ok) {
+        showToast('Could not block user');
+        return;
+      }
+      setPosts((prev) => prev.filter((p) => p.authorId !== blockedUserId));
+      showToast('User blocked. Their posts are hidden.');
+    } catch {
+      showToast('Failed to block user');
+    }
+  };
 
   useEffect(() => {
     try {
@@ -287,16 +349,20 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
     showToast(uploadedImageDataUrl ? 'Encrypted progress photo shared!' : 'Calisthenics progress post shared!');
   };
 
-  const handleReportPost = (_postId: string) => {
+  const handleReportPost = (postId: string) => {
     setModerationPostId(null);
-    showToast('Post reported. Our safety moderators will review within 24 hours.');
+    handleReportTarget('post', postId);
   };
 
   const handleBlockUser = (postId: string) => {
     const post = posts.find((p) => p.id === postId);
-    setPosts((prev) => prev.filter((p) => p.id !== postId));
     setModerationPostId(null);
-    showToast(`Blocked ${post?.author || 'user'}. Their posts won't appear again.`);
+    if (post?.authorId) {
+      blockUserById(post.authorId);
+    } else {
+      setPosts((prev) => prev.filter((p) => p.id !== postId));
+      showToast(`Blocked ${post?.author || 'user'}. Their posts won't appear again.`);
+    }
   };
 
   const filteredPosts = posts.filter((p) => {
@@ -598,6 +664,30 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
                       >
                         <Send className="w-5 h-5" />
                       </button>
+
+                      {/* Report Post */}
+                      <button
+                        type="button"
+                        title="Report post"
+                        aria-label="Report post"
+                        onClick={() => handleReportTarget('post', post.id)}
+                        className="cursor-pointer text-slate-500 hover:text-rose-600 transition-colors"
+                      >
+                        <Flag className="w-4 h-4" />
+                      </button>
+
+                      {/* Block Author */}
+                      {post.authorId && post.authorId !== String(user.id) && (
+                        <button
+                          type="button"
+                          title="Block user"
+                          aria-label="Block user"
+                          onClick={() => blockUserById(post.authorId)}
+                          className="cursor-pointer text-slate-500 hover:text-rose-600 transition-colors"
+                        >
+                          <Ban className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
 
                     {/* Bookmark */}
@@ -802,7 +892,29 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
                         <span className="text-[11px] font-bold text-[#111111]">
                           {c.author}
                         </span>
-                        <span className="text-[9px] text-slate-400">{c.timeAgo}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[9px] text-slate-400">{c.timeAgo}</span>
+                          <button
+                            type="button"
+                            title="Report comment"
+                            aria-label="Report comment"
+                            onClick={() => handleReportTarget('comment', c.id)}
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Flag className="w-3 h-3" />
+                          </button>
+                          {c.authorId && c.authorId !== String(user.id) && (
+                            <button
+                              type="button"
+                              title="Block user"
+                              aria-label="Block user"
+                              onClick={() => blockUserById(c.authorId)}
+                              className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                            >
+                              <Ban className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <p className="text-xs text-slate-600 font-medium leading-relaxed">
                         {c.text}
@@ -897,10 +1009,20 @@ export const FactionCommunityView: React.FC<FactionCommunityViewProps> = ({
           userIsPro={Boolean(user.is_pro)}
           onUpgradeClick={onOpenUpgradeModal}
         />
+        <div className="text-center pt-2">
+          <a
+            href="/community-guidelines.html"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline"
+          >
+            Community Guidelines & Content Policy
+          </a>
+        </div>
       </div>
 
       {/* Floating "Unlock Full Access" Pill (#17-#20, #27-#29) */}
-      {onOpenUpgradeModal && !(Boolean(user.is_pro) || isUserPro()) && (
+      {onOpenUpgradeModal && !isUserPro(user.is_pro) && (
         <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,16px))] right-4 z-40 animate-in fade-in slide-in-from-bottom-2">
           <button
             type="button"

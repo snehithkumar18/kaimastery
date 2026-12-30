@@ -1,4 +1,12 @@
-import { applyCors, executeSql, getSafeUserById, verifyRequestUser } from '../../_lib/turso.js';
+import {
+  applyCors,
+  executeBatch,
+  executeSql,
+  getSafeUserById,
+  isLevelAllowedForUser,
+  verifyRequestUser,
+} from '../../_lib/turso.js';
+import { getSkillLevel } from '../../_lib/skillLevels.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST,OPTIONS');
@@ -20,6 +28,13 @@ export default async function handler(req, res) {
       notes,
       sets,
     } = req.body || {};
+
+    const safeSkillId = typeof skillId === 'string' && skillId.trim() ? skillId.trim().slice(0, 64) : 'push_up';
+    const user = await getSafeUserById(authUser.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    if (!isLevelAllowedForUser(getSkillLevel(safeSkillId), user)) {
+      return res.status(403).json({ error: 'Pro pass required for this level' });
+    }
 
     const safeDuration = Math.max(0, Math.min(86400, Number(durationSeconds) || 0));
     const safeSetsCompleted = Math.max(0, Math.min(200, Number(setsCompleted) || 0));
@@ -44,12 +59,11 @@ export default async function handler(req, res) {
     );
 
     const sessionId = result.lastInsertRowid;
-    for (let i = 0; i < safeSets.length; i++) {
-      const s = safeSets[i] || {};
-      await executeSql(
-        `INSERT INTO set_logs (session_id, exercise_id, set_number, reps, seconds, effort, clean_form)
+    if (safeSets.length > 0) {
+      const statements = safeSets.map((s = {}, i) => ({
+        sql: `INSERT INTO set_logs (session_id, exercise_id, set_number, reps, seconds, effort, clean_form)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
+        args: [
           sessionId,
           typeof s.exerciseId === 'string' ? s.exerciseId.slice(0, 64) : 'exercise',
           Number(s.setNumber) || i + 1,
@@ -57,8 +71,9 @@ export default async function handler(req, res) {
           Number(s.seconds) || 0,
           typeof s.effort === 'string' ? s.effort.slice(0, 32) : 'Good',
           s.cleanForm !== false ? 1 : 0,
-        ]
-      );
+        ],
+      }));
+      await executeBatch(statements);
     }
 
     await executeSql('UPDATE users SET streak_days = streak_days + 1 WHERE id = ?', [authUser.id]);

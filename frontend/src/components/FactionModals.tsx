@@ -697,7 +697,7 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
                   Premium Annual Access
                 </h4>
                 <p className="text-xs text-slate-400 font-semibold mb-1.5">
-                  12 Months Unlimited Vault & Biomechanics Lab
+                  12 Months Full Vault & Biomechanics Lab
                 </p>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-black text-[#ED1C24]">₹599</span>

@@ -1,4 +1,14 @@
-import { applyCors } from '../../_lib/turso.js';
+import {
+  applyCors,
+  executeSql,
+  getSafeUserById,
+  isProActive,
+  verifyRequestUser,
+} from '../../_lib/turso.js';
+
+export const FREE_DAILY_FOOD_SCANS = 1;
+export const PRO_DAILY_FOOD_SCANS = 50;
+export const MAX_IMAGE_BASE64_BYTES = 4 * 1024 * 1024;
 
 export const config = {
   api: {
@@ -95,15 +105,55 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
+    const authUser = verifyRequestUser(req);
+    if (!authUser?.id) {
+      return res.status(401).json({ error: 'Access token required' });
+    }
+
     const { imageBase64 } = req.body || {};
     if (typeof imageBase64 !== 'string' || imageBase64.length < 50) {
       return res.status(400).json({ error: 'Valid food photo is required' });
+    }
+    if (Buffer.byteLength(imageBase64, 'utf8') > MAX_IMAGE_BASE64_BYTES) {
+      return res.status(413).json({ error: 'Image payload too large (max 4 MB)' });
+    }
+
+    const user = await getSafeUserById(authUser.id);
+    if (!user) {
+      return res.status(401).json({ error: 'User not found' });
+    }
+
+    const limit = isProActive(user) ? PRO_DAILY_FOOD_SCANS : FREE_DAILY_FOOD_SCANS;
+    const today = new Date().toISOString().slice(0, 10);
+
+    await executeSql(
+      `CREATE TABLE IF NOT EXISTS scan_usage (
+        user_id INTEGER,
+        day TEXT,
+        count INTEGER,
+        PRIMARY KEY (user_id, day)
+      )`
+    );
+
+    const usageRs = await executeSql(
+      `INSERT INTO scan_usage (user_id, day, count) VALUES (?, ?, 1)
+       ON CONFLICT(user_id, day) DO UPDATE SET count = count + 1
+       RETURNING count`,
+      [authUser.id, today]
+    );
+    const currentCount = Number(usageRs.rows?.[0]?.count ?? 1);
+    if (currentCount > limit) {
+      return res.status(429).json({
+        error: `Daily food scan limit (${limit}) reached. Upgrade to KAI Pro for more daily scans.`,
+      });
     }
 
     const groqKey = process.env.GROQ_API_KEY;
     if (!groqKey) {
       return res.status(503).json({
-        error: 'Food photo AI scanner is not configured (missing GROQ_API_KEY). Use Quick Add or Search below.',
+        error: 'not_configured',
+        feature: 'food_scan',
+        message: 'This feature is not available yet.',
       });
     }
 

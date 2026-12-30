@@ -2,7 +2,13 @@ import React, { useState, useRef } from 'react';
 import { Camera, Upload, Sparkles, Plus, Search, Loader2, Check, X, Lock, Crown, Play } from 'lucide-react';
 import { FOOD_DATABASE } from './DailyNutritionScanner';
 import { audioEngine } from '../../lib/audioEngine';
-import { isUserPro, getRewardedPasses, consumeRewardedPass, watchRewardedAd } from '../../lib/paymentConfig';
+import {
+  FREE_DAILY_FOOD_SCANS,
+  isUserPro,
+  getRewardedPasses,
+  consumeRewardedPass,
+  watchRewardedAd,
+} from '../../lib/paymentConfig';
 
 export interface LoggedFoodEntry {
   id: string;
@@ -86,11 +92,16 @@ async function compressImageToDataUrl(file: File): Promise<string> {
 }
 
 interface CalAiFoodScannerProps {
+  userIsPro?: boolean;
   onAddFood: (entry: Omit<LoggedFoodEntry, 'id' | 'timestamp'>) => void;
   onOpenUpgradeModal?: () => void;
 }
 
-export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood, onOpenUpgradeModal }) => {
+export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({
+  userIsPro = false,
+  onAddFood,
+  onOpenUpgradeModal,
+}) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
@@ -103,7 +114,7 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood, o
   const [isWatchingAd, setIsWatchingAd] = useState(false);
   const [freeScanPasses, setFreeScanPasses] = useState(() => getRewardedPasses('food_scan'));
 
-  const hasPro = isUserPro();
+  const hasPro = isUserPro(userIsPro);
 
   const handleScanButtonClick = () => {
     if (hasPro || freeScanPasses > 0) {
@@ -120,7 +131,7 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood, o
     try {
       const ok = await watchRewardedAd('food_scan');
       if (ok) {
-        setFreeScanPasses(getRewardedPasses('food_scan'));
+        setFreeScanPasses(Math.min(FREE_DAILY_FOOD_SCANS, getRewardedPasses('food_scan')));
         setShowAdUnlock(false);
         audioEngine.playSuccessFanfare();
         fileInputRef.current?.click();
@@ -143,13 +154,21 @@ export const CalAiFoodScanner: React.FC<CalAiFoodScannerProps> = ({ onAddFood, o
       setPreviewUrl(dataUrl);
       setIsScanning(true);
 
+      const token = localStorage.getItem('kai_auth_token') || '';
       const res = await fetch('/api/nutrition/scan-food', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ imageBase64: dataUrl }),
       });
       const json = await res.json();
       if (!res.ok) {
+        if (json.error === 'not_configured') {
+          setScanError(json.message || 'This feature is not available yet.');
+          return;
+        }
         throw new Error(json.error || 'Could not analyze food photo');
       }
       if (json.status === 'not_food' || json.status === 'unclear') {

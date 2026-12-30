@@ -11,6 +11,10 @@ export interface User {
   diagnostic_completed?: number;
   is_pro?: number | boolean;
   pro_tier?: string;
+  prefs?: {
+    hideNumbers?: boolean;
+    disclaimerAccepted?: boolean;
+  };
   created_at: string;
 }
 

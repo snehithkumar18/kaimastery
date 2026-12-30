@@ -40,6 +40,7 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
   const [selectedTier, setSelectedTier] = useState<ProTier>('hunter_pass');
   const [isProcessing, setIsProcessing] = useState(false);
   const [successCelebration, setSuccessCelebration] = useState(false);
+  const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -48,6 +49,7 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
 
   const handleCheckout = async () => {
     setIsProcessing(true);
+    setCheckoutNotice(null);
     audioEngine.playChime();
 
     try {
@@ -81,8 +83,13 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
           },
         });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Payment checkout failed:', err);
+      if (err?.error === 'not_configured' || String(err?.message || '').toLowerCase().includes('not configured')) {
+        setCheckoutNotice(err?.message && err?.error === 'not_configured' ? err.message : 'This feature is not available yet.');
+      } else {
+        setCheckoutNotice(err?.message || 'Unable to start checkout right now.');
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -132,7 +139,7 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
         {/* Scrollable Content Body */}
         <div className="relative p-5 overflow-y-auto space-y-4 bg-white">
           
-          {/* Awakening Launch Offer Urgency Banner */}
+          {/* Launch Offer Banner */}
           <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
@@ -141,32 +148,23 @@ export const HunterProPassModal: React.FC<HunterProPassModalProps> = ({
                   Launch Offer • {priceInfo.savingsPercent}% OFF
                 </span>
               </div>
-              <span className="text-[10px] font-semibold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
-                {LAUNCH_OFFER.remainingSlots} SLOTS LEFT
-              </span>
             </div>
 
             <p className="text-xs font-semibold text-slate-900 leading-snug">
               {region === 'IN' ? LAUNCH_OFFER.headline : LAUNCH_OFFER.headlineIntl}
             </p>
 
-            <div className="flex items-center justify-between text-[10px] text-slate-600 pt-1 border-t border-amber-200/60 font-medium">
+            <div className="text-[10px] text-slate-600 pt-1 border-t border-amber-200/60 font-medium">
               <span>{LAUNCH_OFFER.revertWarning}</span>
-              <span className="text-amber-800 font-bold">
-                {LAUNCH_OFFER.claimedSlots}/{LAUNCH_OFFER.totalSlots} Claimed
-              </span>
-            </div>
-
-            {/* Visual slots progress bar */}
-            <div className="w-full h-1.5 rounded-full bg-amber-200/80 overflow-hidden">
-              <div
-                className="h-full bg-amber-500 rounded-full"
-                style={{ width: `${(LAUNCH_OFFER.claimedSlots / LAUNCH_OFFER.totalSlots) * 100}%` }}
-              />
             </div>
           </div>
 
           {/* Region / Currency Switcher (Dual Engine) */}
+          {checkoutNotice && (
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+              {checkoutNotice}
+            </div>
+          )}
           <div className="p-1 rounded-xl bg-slate-100 border border-slate-200 flex items-center gap-1">
             <button
               onClick={() => {

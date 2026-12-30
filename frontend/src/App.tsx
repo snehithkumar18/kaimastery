@@ -3,6 +3,7 @@ import type { User } from './types';
 import { getMeApi, syncLocalLeadsApi } from './api';
 import { setUserProStatus } from './lib/paymentConfig';
 import { hasClerk, ClerkListener } from './components/ClerkAuthComponents';
+import { MedicalDisclaimer } from './components/kai/MedicalDisclaimer';
 
 // React Lazy Loading for rapid initial bundle download and optimized code splitting
 const AuthScreen = lazy(() =>
@@ -283,14 +284,17 @@ export function App() {
   }
 
   return (
-    <Suspense fallback={<ScreenFallback />}>
-      <DashboardScreen
-        user={currentUser}
-        onLogout={handleLogout}
-        initialSelectedLevel={requestedLevel}
-        initialTab={requestedLevel ? 'workouts' : undefined}
-      />
-    </Suspense>
+    <>
+      <MedicalDisclaimer user={currentUser} />
+      <Suspense fallback={<ScreenFallback />}>
+        <DashboardScreen
+          user={currentUser}
+          onLogout={handleLogout}
+          initialSelectedLevel={requestedLevel}
+          initialTab={requestedLevel ? 'workouts' : undefined}
+        />
+      </Suspense>
+    </>
   );
 }
 

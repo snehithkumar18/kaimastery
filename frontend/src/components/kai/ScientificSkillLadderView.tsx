@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import type { SkillLadderItem } from '../../types';
 import skillLadderData from '../../content/skill_ladder.json';
-import { SKILL_TOUGHEST_POSE_MAP, LEVEL_TOUGHEST_POSE_MAP } from './SkillIllustration';
 import { Lock, ChevronRight, RotateCcw } from 'lucide-react';
 import { getHunterRank } from '../../content/hunterRank';
 import { SkillBenchmarkModal } from './SkillBenchmarkModal';
-import { isUserPro } from '../../lib/paymentConfig';
+import { FREE_MAX_LEVEL, isUserPro } from '../../lib/paymentConfig';
 import { HunterProPassModal } from './HunterProPassModal';
 
 interface ScientificSkillLadderViewProps {
   activeSkillId: string;
   masteredSkillIds: string[];
+  userIsPro?: boolean;
   onStartSkillWorkout: (skill: SkillLadderItem) => void;
   onVerifyMastery: (currentSkillId: string, nextSkillId?: string) => void;
   onRetakeDiagnostic: () => void;
@@ -19,6 +19,7 @@ interface ScientificSkillLadderViewProps {
 export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps> = ({
   activeSkillId,
   masteredSkillIds,
+  userIsPro = false,
   onStartSkillWorkout,
   onVerifyMastery,
   onRetakeDiagnostic
@@ -32,7 +33,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
 
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
   const [isPaywallOpen, setIsPaywallOpen] = useState(false);
-  const [isPro, setIsPro] = useState(() => isUserPro());
+  const [isPro, setIsPro] = useState(() => isUserPro(userIsPro));
 
   return (
     <div className="space-y-5">
@@ -61,10 +62,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
           {ladder.map((skill) => {
             const isMastered = masteredSkillIds.includes(skill.id);
             const isActive = skill.id === activeSkill.id;
-            const isProLevel = skill.level >= 5;
-            const poseData = SKILL_TOUGHEST_POSE_MAP[skill.id] || LEVEL_TOUGHEST_POSE_MAP[skill.level];
-            const poseImg = poseData?.img || '/poses/push_up.jpg';
-            const poseName = poseData?.name || skill.name;
+            const isProLevel = skill.level > FREE_MAX_LEVEL;
 
             return (
               <div
@@ -85,14 +83,9 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
                 } ${isProLevel && !isPro ? 'cursor-pointer hover:border-amber-400' : ''}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  {/* Toughest Exercise Pose Thumbnail with Lock Overlay */}
+                  {/* Level Thumbnail with Lock Overlay */}
                   <div className="relative w-12 h-12 rounded-xl bg-purple-50 border border-purple-200/80 overflow-hidden shrink-0 flex items-center justify-center shadow-inner">
-                    <img
-                      src={poseImg}
-                      alt={poseName}
-                      className={`w-full h-full object-contain p-0.5 ${isProLevel && !isPro ? 'brightness-90 contrast-95' : ''}`}
-                      loading="lazy"
-                    />
+                    <span className="text-xs font-black text-[#7C3AED]">L{skill.level}</span>
                     {isProLevel && !isPro && (
                       <div className="absolute inset-0 bg-slate-950/35 backdrop-blur-[0.5px] flex items-center justify-center">
                         <Lock className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
@@ -140,7 +133,7 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
                       )}
                     </div>
                     <span className="text-[10px] text-slate-500 font-medium block truncate mt-0.5">
-                      Toughest Feat: <strong className="text-purple-700">{poseName}</strong>
+                      Toughest Feat: <strong className="text-purple-700">{skill.name}</strong>
                     </span>
                   </div>
                 </div>

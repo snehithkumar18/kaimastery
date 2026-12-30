@@ -73,7 +73,51 @@ export async function executeSql(sql, args = []) {
   return {
     rows,
     lastInsertRowid: result.last_insert_rowid != null ? Number(result.last_insert_rowid) : null,
+    affectedRowCount: result.affected_row_count != null ? Number(result.affected_row_count) : 0,
   };
+}
+
+export async function executeBatch(statements = []) {
+  if (!Array.isArray(statements) || statements.length === 0) {
+    return [];
+  }
+  const { httpUrl, tursoToken } = getTursoConfig();
+  const requests = statements.map((s) => ({
+    type: 'execute',
+    stmt: { sql: s.sql, args: (s.args || []).map(toArg) },
+  }));
+  requests.push({ type: 'close' });
+
+  const res = await fetch(httpUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${tursoToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ requests }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Turso HTTP error ${res.status}: ${text}`);
+  }
+
+  const data = await res.json();
+  return statements.map((_, idx) => {
+    const item = data?.results?.[idx];
+    if (item?.type === 'error') {
+      throw new Error(item.error?.message || 'Turso batch query error');
+    }
+    const result = item?.response?.result;
+    if (!result) return { rows: [], lastInsertRowid: null, affectedRowCount: 0 };
+    const cols = result.cols || [];
+    const rows = (result.rows || []).map((r) => decodeRow(cols, r));
+    return {
+      rows,
+      lastInsertRowid: result.last_insert_rowid != null ? Number(result.last_insert_rowid) : null,
+      affectedRowCount: result.affected_row_count != null ? Number(result.affected_row_count) : 0,
+    };
+  });
 }
 
 export function applyCors(req, res, methods = 'GET,POST,OPTIONS') {
@@ -111,11 +155,71 @@ export function verifyRequestUser(req) {
   }
 }
 
-export const SAFE_USER_COLS = `id, clerk_id, name, email, fitness_goal, fitness_level, streak_days, avatar_url, active_skill_id, mastered_skills, diagnostic_completed, is_pro, pro_tier, created_at`;
+export const FREE_MAX_LEVEL = 5;
+
+export function isProActive(user) {
+  if (!user || !user.is_pro) return false;
+  if (user.pro_tier === 'monarch_lifetime' || user.pro_tier === 'lifetime') return true;
+  if (!user.pro_expires_at) return false;
+  const expiresMs = Date.parse(user.pro_expires_at);
+  return Number.isFinite(expiresMs) && expiresMs > Date.now();
+}
+
+export function isLevelAllowedForUser(levelNumber, user) {
+  return Number(levelNumber) <= FREE_MAX_LEVEL || isProActive(user);
+}
+
+let proSchemaEnsured = false;
+export async function ensureProSchema() {
+  if (proSchemaEnsured) return;
+  try {
+    const info = await executeSql(`PRAGMA table_info(users)`);
+    const colNames = (info.rows || []).map((r) => r.name);
+    if (!colNames.includes('pro_expires_at')) {
+      await executeSql(`ALTER TABLE users ADD COLUMN pro_expires_at TEXT`);
+    }
+    if (!colNames.includes('prefs')) {
+      await executeSql(`ALTER TABLE users ADD COLUMN prefs TEXT`);
+    }
+    await executeSql(
+      `CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_events_event_id ON payment_events(event_id)`
+    );
+    proSchemaEnsured = true;
+  } catch (err) {
+    console.error('ensureProSchema error:', err);
+  }
+}
+
+export const SAFE_USER_COLS = `id, clerk_id, name, email, fitness_goal, fitness_level, streak_days, avatar_url, active_skill_id, mastered_skills, diagnostic_completed, is_pro, pro_tier, pro_expires_at, prefs, created_at`;
+
+export function parseUserPrefs(rawPrefs) {
+  if (rawPrefs && typeof rawPrefs === 'object') {
+    return { hideNumbers: Boolean(rawPrefs.hideNumbers), disclaimerAccepted: Boolean(rawPrefs.disclaimerAccepted) };
+  }
+  if (typeof rawPrefs === 'string' && rawPrefs.trim()) {
+    try {
+      const parsed = JSON.parse(rawPrefs);
+      return {
+        hideNumbers: Boolean(parsed?.hideNumbers),
+        disclaimerAccepted: Boolean(parsed?.disclaimerAccepted),
+      };
+    } catch {
+      // ignore invalid json
+    }
+  }
+  return { hideNumbers: false, disclaimerAccepted: false };
+}
 
 export async function getSafeUserById(id) {
+  await ensureProSchema();
   const rs = await executeSql(`SELECT ${SAFE_USER_COLS} FROM users WHERE id = ?`, [id]);
-  return rs.rows[0] || null;
+  const user = rs.rows[0] || null;
+  if (!user) return null;
+  return {
+    ...user,
+    is_pro: isProActive(user) ? 1 : 0,
+    prefs: parseUserPrefs(user.prefs),
+  };
 }
 
 export function isValidEmail(email) {
