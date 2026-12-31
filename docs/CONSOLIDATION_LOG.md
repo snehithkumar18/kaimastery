@@ -93,3 +93,28 @@
   - Removed leftover `frontend/src/lib/talktofitMap.ts.bak`.
   - Created `docs/LAUNCH_CHECKLIST.md`.
   - Committed all changes on branch `vercel-consolidation` (not merged or pushed to `main`).
+
+## Steps 3–6: Preview DB Isolation, Migrations & Full Verification (2026-12-31)
+- **Step 3 (Vercel Preview Env Vars):** Updated **Preview-only** `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` on `kaimastery` to `kaimastery-preview`. Confirmed Production and Development env vars were untouched.
+- **Step 4 (Isolation Test):**
+  - Initialized base schema (0 rows) on `kaimastery-preview` from `backups/turso-20261230-164237/schema.sql`.
+  - Deployed preview `https://kaimastery-6ww32397x-snehithbarkam-gmailcoms-projects.vercel.app` (`dpl_DMQzrkui2JYUAc3aHwSyZ6BqxK3E`, `READY`).
+  - Production `users` count BEFORE signup: `2` (`[1, 2]`).
+  - Signed up `preview_isolation_<ts>@example.com` on Preview → created `id: 1` on `kaimastery-preview`.
+  - Production `users` count AFTER signup: `2` (`[1, 2]`). `kaimastery-preview` `users` count: `1` (`[1]`). **Isolation confirmed.**
+- **Step 5 (Preview Migrations):** Ran `MIGRATION_TARGET=preview node scripts/run-migrations.mjs` against `kaimastery-preview`. Created `diet_logs`, `scan_usage`, `reports` (+ `idx_reports_unique_target`), and `blocked_users`.
+- **Step 6 (Full Preview Verification on `dpl_DMQzrkui2JYUAc3aHwSyZ6BqxK3E`):**
+  1. `GET /api/health` → **PASS** (`200`)
+  2. Signup & Login → **PASS** (`200`/`201`, JWT issued, `id=2`)
+  3. `calibrate-ladder` L5 → **PASS** (`200`); L6 → **PASS** (`403 Pro pass required for this level`)
+  4. `verify-mastery` (no `set_logs`) → **PASS** (`400`); after logging qualifying 20-rep `push_up` session → **PASS** (`200`)
+  5. `verify-mastery` (level skip `push_up` → `pull_up_and_dips`) → **PASS** (`400 Cannot skip skill levels`)
+  6. `scan-food` unauth → **PASS** (`401`)
+  7. `scan-food` auth (no `GROQ_API_KEY`) → **PASS** (`503 not_configured`)
+  8. Payment webhooks (no secrets) → **PASS** (`503 not_configured`)
+  9. Signed Cashfree/Dodo webhook idempotency → **PASS in Vitest** (`paymentWebhook.test.ts`); live preview **BLOCKED** until secrets are set
+  10. Pro expiry (`isProActive`) → **PASS in Vitest** (`paymentWebhook.test.ts`)
+  11. `delete-account` with test user → **PASS** (`200 deleted: true`)
+  12. Static pages & `/.well-known/assetlinks.json` → **PASS** (all `200`)
+  13. Level-5 UI unlocked / L6 locked → **PASS in Vitest** (`proAccess.test.ts`); live browser visual check **BLOCKED** by Vercel Deployment Protection login
+- Final Production `users` count confirmed unchanged: **`2`**.

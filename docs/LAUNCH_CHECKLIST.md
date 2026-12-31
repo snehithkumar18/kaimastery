@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | Turso Production Backup (`backups/turso-20261230-164237`) | **done** | 8 tables exported & row-count verified (`users: 3 -> 2` after removing `id=3`, `leads: 9`) |
 | Test User `id=3` Cleanup on Production | **done** | `preview_test_*@example.com` deleted; `users` count confirmed `2` (`id`s `[1, 2]`) |
-| Preview Database (`kaimastery-preview`) Creation & Vercel Preview Env | **blocked on owner** | Turso CLI not installed in environment; owner to create `kaimastery-preview` and set Preview-only `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` |
-| Preview Migration (`MIGRATION_TARGET=preview`) & Preview Write Tests (Steps 4–6) | **blocked on owner** | Waiting on separate `kaimastery-preview` database |
+| Preview Database (`kaimastery-preview`) Creation & Vercel Preview Env | **done** | Created `kaimastery-preview` and updated Preview-only `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` on `kaimastery`; isolation confirmed |
+| Preview Migration (`MIGRATION_TARGET=preview`) & Preview Write Tests (Steps 4–6) | **done** | `diet_logs`, `scan_usage`, `reports`, `blocked_users` created on `kaimastery-preview`; all preview write & auth tests passed on `dpl_DMQzrkui2JYUAc3aHwSyZ6BqxK3E` |
 | Production Env Vars (`CASHFREE_CLIENT_SECRET`, `DODO_PAYMENTS_WEBHOOK_KEY`, `GROQ_API_KEY`, `ADMIN_API_KEY`, `IMAGE_ENCRYPTION_KEY`, `RESEND_AUTO_SEND_ON_CAPTURE`) | **blocked on owner** | Set in Vercel (`kaimastery` → Settings → Environment Variables) |
 | Provider Webhook URL Setup (Cashfree & Dodo Dashboards) | **blocked on owner** | Point Cashfree to `/api/payments/webhook/cashfree` and Dodo to `/api/payments/webhook/dodo` |
 | Production Migration Approval (`scripts/run-migrations.mjs`) | **blocked on owner** | Run with `MIGRATION_TARGET=production` and `CONFIRM_BACKUP_PATH=backups/turso-20261230-164237` after owner approval |
