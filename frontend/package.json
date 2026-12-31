@@ -14,13 +14,15 @@
     "@clerk/react": "^6.19.6",
     "@sentry/react": "^11.23.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/three": "^0.188.0",
     "bcryptjs": "^3.0.3",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.71.0",
     "posthog-js": "^1.457.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

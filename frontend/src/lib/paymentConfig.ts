@@ -38,22 +38,20 @@ export interface PricingPlan {
   features: string[];
 }
 
+export const FREE_DAILY_FOOD_SCANS = 1;
+export const PRO_DAILY_FOOD_SCANS = 50;
+
 export const LAUNCH_OFFER = {
-  totalSlots: 500,
-  claimedSlots: 0,
-  get remainingSlots() {
-    return this.totalSlots - this.claimedSlots;
-  },
-  headline: 'Launch Offer: First 500 Athletes get 1 Full Year for ₹499 (75% OFF)',
-  headlineIntl: 'Launch Offer: First 500 Athletes get 1 Full Year for $19.99 (67% OFF)',
-  revertWarning: 'Price returns to ₹1,999 ($59.99) once 500 slots are filled.',
+  headline: 'Launch Offer: 1 Full Year for ₹499 (75% OFF)',
+  headlineIntl: 'Launch Offer: 1 Full Year for $19.99 (67% OFF)',
+  revertWarning: 'Standard annual price is ₹1,999 ($59.99).',
 };
 
 export const PRO_TIERS: PricingPlan[] = [
   {
     id: 'hunter_pass',
     title: 'KAI Pro (1-Year Pass)',
-    tagline: 'Full 365-Day Access to all 10 Calisthenics Mastery Tiers & Brian Voice',
+    tagline: 'Full 365-Day Access to all 17 Calisthenics Mastery Levels & AI Voice Coaching',
     durationLabel: '1 Year (365 Days)',
     dailyCostLabel: {
       IN: 'Just ₹1.36 / day',
@@ -80,10 +78,10 @@ export const PRO_TIERS: PricingPlan[] = [
     features: [
       'Full 1-Year Access (365 Days) — Zero auto-renewal traps',
       'Unlock Levels 6–17 (L-Sit, Back Lever, Handstand, Muscle-Up, Planche & Iron Cross)',
-      '100% Ad-Free Experience across all workouts & screens',
-      '17-Track Official Brian Neural AI Voicepack Coach in real-time sets',
+      'Ad-Free Experience across all workouts & screens (free tier includes banner & rewarded ads)',
+      '17-Track Neural AI Voice Coach in real-time sets',
       'Interactive 3D Biomechanics & Muscle Activation Radar',
-      'Unlimited Calorie & Nutrient Scanner with Clean Whole-Food Swaps',
+      `Up to ${PRO_DAILY_FOOD_SCANS} daily AI food scans (vs ${FREE_DAILY_FOOD_SCANS} ad-supported scan on free tier)`,
       'Active 45-Min Tendon Hydration Audio Reminders',
       '28-Day Consistency Matrix Heatmap & Performance Analytics',
     ],
@@ -91,7 +89,7 @@ export const PRO_TIERS: PricingPlan[] = [
   {
     id: 'monarch_lifetime',
     title: 'Lifetime All-Access',
-    tagline: 'Permanent lifetime access to all future skills, AI updates & VIP status',
+    tagline: 'Permanent lifetime access to all 17 skill levels and future curriculum updates (planned)',
     durationLabel: 'Lifetime Access',
     dailyCostLabel: {
       IN: 'Permanent Access',
@@ -118,9 +116,8 @@ export const PRO_TIERS: PricingPlan[] = [
     features: [
       'Permanent Lifetime Access (Never pay again)',
       'Everything in KAI Pro Pass included forever',
-      'Permanent S-Rank VIP Badge on Hunter Status Sheet',
-      'Direct priority calibration queue with Kai Sensei Engine',
-      'Early access to all upcoming Calisthenics Combo Tracks',
+      'Lifetime Pro status on your Athlete Profile (VIP badge planned)',
+      'Priority access to new Calisthenics Combo Tracks (planned)',
     ],
   },
 ];
@@ -169,14 +166,16 @@ const LOCAL_STORAGE_PRO_TIER_KEY = 'kai_hunter_pro_tier';
  */
 export const FREE_MAX_LEVEL = 5;
 
-export function isLevelUnlocked(level: number, userIsPro?: boolean): boolean {
+export function isLevelUnlocked(level: number, userIsPro?: boolean | number): boolean {
   if (level <= FREE_MAX_LEVEL) return true;
-  return Boolean(userIsPro) || isUserPro();
+  return Boolean(userIsPro);
 }
 
-export function isUserPro(): boolean {
-  if (typeof window === 'undefined') return false;
-  return localStorage.getItem(LOCAL_STORAGE_PRO_KEY) === 'true';
+export function isUserPro(userIsPro?: boolean | number | { is_pro?: boolean | number | null } | null): boolean {
+  if (typeof userIsPro === 'object' && userIsPro !== null) {
+    return Boolean(userIsPro.is_pro);
+  }
+  return Boolean(userIsPro);
 }
 
 export type RewardedFeature = 'food_scan' | 'macro_breakdown' | 'streak_freeze';

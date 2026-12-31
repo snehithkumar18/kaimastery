@@ -80,7 +80,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   const token = localStorage.getItem('kai_auth_token') || '';
   const hasValidJwt = token.split('.').length === 3;
-  const hasProAccess = Boolean(user.is_pro) || isUserPro();
+  const hasProAccess = isUserPro(user.is_pro);
 
   const openLevelOrUpgrade = (lvl: number, directLaunch = false) => {
     if (!isLevelUnlocked(lvl, Boolean(user.is_pro))) {
@@ -225,6 +225,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
           {activeTab === 'diet' && (
             <FactionDietView
+              user={user}
               onBack={() => setActiveTab('home')}
               onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
             />

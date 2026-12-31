@@ -414,3 +414,30 @@ video, img {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-exercise-pushup,
+  .animate-exercise-squat,
+  .animate-exercise-pullup,
+  .animate-exercise-dips,
+  .animate-exercise-elbowlever,
+  .animate-exercise-lsit,
+  .animate-exercise-handstand,
+  .animate-exercise-muscleup,
+  .animate-exercise-frontlever,
+  .animate-exercise-planche,
+  .animate-laser-scan,
+  .animate-aura-pulse,
+  .animate-pulse,
+  .animate-bounce,
+  .animate-ping,
+  .animate-in {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  *:not([role="progressbar"]):not(progress):not([data-essential-progress]) {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

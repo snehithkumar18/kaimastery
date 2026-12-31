@@ -18,7 +18,8 @@ import {
   Camera,
   Heart,
   ShieldCheck,
-  ExternalLink
+  ExternalLink,
+  Trash2
 } from 'lucide-react';
 import { loadAthleteProfile } from '../lib/personalizedWorkoutEngine';
 import type { User } from '../types';
@@ -104,7 +105,42 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
   });
   const [showLinkEditor, setShowLinkEditor] = useState(false);
   const [linkDraft, setLinkDraft] = useState(socialLink);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteInput, setDeleteInput] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isClerkUser = Boolean((user as any)?.clerk_id);
+
+  const handleDeleteAccount = async () => {
+    setDeleteError(null);
+    setIsDeletingAccount(true);
+    try {
+      const token = localStorage.getItem('kai_auth_token') || '';
+      const res = await fetch('/api/auth/delete-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(
+          isClerkUser ? { confirmPhrase: deleteInput } : { password: deleteInput }
+        ),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDeleteError(json.error || 'Could not delete account');
+        return;
+      }
+      setShowDeleteModal(false);
+      onLogout();
+    } catch {
+      setDeleteError('Network error while deleting account');
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  };
 
   // Posts State (synced with /api/community/posts + localStorage)
   const [posts, setPosts] = useState<ProfilePost[]>(() => {
@@ -671,8 +707,92 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
             </div>
             <ChevronRight className="w-4 h-4 text-red-300" />
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteInput('');
+              setDeleteError(null);
+              setShowDeleteModal(true);
+            }}
+            className="w-full p-3 rounded-2xl hover:bg-rose-50 text-left transition-colors cursor-pointer flex items-center justify-between"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                <Trash2 className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[13px] font-bold text-rose-700 block">
+                  Delete Account
+                </span>
+                <span className="text-[10px] text-slate-400 font-medium">
+                  Permanently remove your account and data
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-rose-300" />
+          </button>
         </div>
       </div>
+
+      {/* Delete Account Confirmation Modal */}
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setShowDeleteModal(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 space-y-4 shadow-2xl border border-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-black text-rose-700">
+                Delete Account
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              This permanently deletes your profile, workout history, diet logs, and community posts.
+              {isClerkUser
+                ? ' Type DELETE MY ACCOUNT to confirm.'
+                : ' Enter your password to confirm.'}
+            </p>
+            <input
+              type={isClerkUser ? 'text' : 'password'}
+              value={deleteInput}
+              onChange={(e) => setDeleteInput(e.target.value)}
+              placeholder={isClerkUser ? 'DELETE MY ACCOUNT' : 'Your password'}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-rose-500"
+            />
+            {deleteError && (
+              <p className="text-xs font-semibold text-rose-600">{deleteError}</p>
+            )}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingAccount || !deleteInput.trim()}
+                onClick={handleDeleteAccount}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                {isDeletingAccount ? 'Deleting...' : 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Create Progress Post Modal */}
       {showCreatePostModal && (

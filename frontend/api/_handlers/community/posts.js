@@ -1,5 +1,7 @@
+import crypto from 'node:crypto';
 import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
 import { encryptImageDataUrl } from '../../_lib/cryptoMedia.js';
+import { ensureModerationTables } from './report.js';
 
 export const config = {
   api: {
@@ -13,12 +15,34 @@ async function ensureCommunityTables() {
   await executeSql(`
     CREATE TABLE IF NOT EXISTS encrypted_media (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      public_id TEXT,
       user_id INTEGER NOT NULL,
       mime_type TEXT NOT NULL,
       encrypted_blob TEXT NOT NULL,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  const mediaCols = await executeSql(`PRAGMA table_info(encrypted_media)`);
+  if (!(mediaCols.rows || []).some((r) => r.name === 'public_id')) {
+    await executeSql(`ALTER TABLE encrypted_media ADD COLUMN public_id TEXT`);
+  }
+  await executeSql(
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_encrypted_media_public_id ON encrypted_media(public_id)`
+  );
+  const missingPublicIds = await executeSql(
+    `SELECT id FROM encrypted_media WHERE public_id IS NULL OR public_id = ''`
+  );
+  for (const row of missingPublicIds.rows || []) {
+    const newId = crypto.randomUUID();
+    await executeSql(
+      `UPDATE encrypted_media SET public_id = ? WHERE id = ?`,
+      [newId, row.id]
+    );
+    await executeSql(
+      `UPDATE community_posts SET image_url = ? WHERE image_url = ?`,
+      [`/api/community/media?id=${newId}`, `/api/community/media?id=${row.id}`]
+    );
+  }
   await executeSql(`
     CREATE TABLE IF NOT EXISTS community_posts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -29,9 +53,14 @@ async function ensureCommunityTables() {
       image_url TEXT DEFAULT '/poses/straddle_planche.jpg',
       caption TEXT NOT NULL,
       likes_count INTEGER DEFAULT 0,
+      hidden INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  const postCols = await executeSql(`PRAGMA table_info(community_posts)`);
+  if (!(postCols.rows || []).some((r) => r.name === 'hidden')) {
+    await executeSql(`ALTER TABLE community_posts ADD COLUMN hidden INTEGER DEFAULT 0`);
+  }
   await executeSql(`
     CREATE TABLE IF NOT EXISTS community_comments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,13 +80,27 @@ export default async function handler(req, res) {
 
   try {
     await ensureCommunityTables();
+    await ensureModerationTables();
 
     if (req.method === 'GET') {
-      const postsRs = await executeSql(
-        'SELECT id, user_id, author_name, author_avatar, tier, image_url, caption, likes_count, created_at FROM community_posts ORDER BY id DESC LIMIT 30'
-      );
+      const viewer = verifyRequestUser(req);
+      const postsRs = viewer?.id
+        ? await executeSql(
+            `SELECT id, user_id, author_name, author_avatar, tier, image_url, caption, likes_count, created_at
+             FROM community_posts
+             WHERE COALESCE(hidden, 0) = 0
+               AND user_id NOT IN (SELECT blocked_user_id FROM blocked_users WHERE blocker_user_id = ?)
+             ORDER BY id DESC LIMIT 30`,
+            [viewer.id]
+          )
+        : await executeSql(
+            `SELECT id, user_id, author_name, author_avatar, tier, image_url, caption, likes_count, created_at
+             FROM community_posts
+             WHERE COALESCE(hidden, 0) = 0
+             ORDER BY id DESC LIMIT 30`
+          );
       const commentsRs = await executeSql(
-        'SELECT id, post_id, author_name, author_avatar, text, created_at FROM community_comments ORDER BY id ASC LIMIT 200'
+        'SELECT id, post_id, user_id, author_name, author_avatar, text, created_at FROM community_comments ORDER BY id ASC LIMIT 200'
       );
 
       const commentsByPost = new Map();
@@ -65,6 +108,7 @@ export default async function handler(req, res) {
         const list = commentsByPost.get(c.post_id) || [];
         list.push({
           id: String(c.id),
+          authorId: String(c.user_id),
           author: c.author_name,
           avatar: c.author_avatar,
           text: c.text,
@@ -77,6 +121,7 @@ export default async function handler(req, res) {
         const comments = commentsByPost.get(p.id) || [];
         return {
           id: String(p.id),
+          authorId: String(p.user_id),
           author: p.author_name,
           avatar: p.author_avatar,
           tier: p.tier || 'KAI Athlete',
@@ -111,11 +156,12 @@ export default async function handler(req, res) {
 
       if (typeof uploadedImageDataUrl === 'string' && uploadedImageDataUrl.startsWith('data:image/')) {
         const { mimeType, encryptedBlob } = encryptImageDataUrl(uploadedImageDataUrl);
-        const mediaIns = await executeSql(
-          'INSERT INTO encrypted_media (user_id, mime_type, encrypted_blob) VALUES (?, ?, ?)',
-          [authUser.id, mimeType, encryptedBlob]
+        const publicId = crypto.randomUUID();
+        await executeSql(
+          'INSERT INTO encrypted_media (public_id, user_id, mime_type, encrypted_blob) VALUES (?, ?, ?, ?)',
+          [publicId, authUser.id, mimeType, encryptedBlob]
         );
-        safeImage = `/api/community/media?id=${mediaIns.lastInsertRowid}`;
+        safeImage = `/api/community/media?id=${publicId}`;
       }
 
       const ins = await executeSql(
@@ -127,6 +173,7 @@ export default async function handler(req, res) {
       return res.status(201).json({
         post: {
           id: String(ins.lastInsertRowid),
+          authorId: String(authUser.id),
           author: authorName,
           avatar: authorAvatar,
           tier: safeTier,

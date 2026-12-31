@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Clock, Calendar, Dumbbell, Download, Volume2, VolumeX, Check, Trash2, ExternalLink } from 'lucide-react';
 import { audioEngine } from '../../lib/audioEngine';
+import { getHideNumbersPref, setHideNumbersPref } from '../../lib/prefs';
 
 interface TrainingSettingsModalProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export const TrainingSettingsModal: React.FC<TrainingSettingsModalProps> = ({
   const [duration, setDuration] = useState<number>(25);
   const [equipment, setEquipment] = useState<string[]>(['floor', 'pullUpBar', 'lowBar']);
   const [isAudioMuted, setIsAudioMuted] = useState(audioEngine.getMuted());
+  const [hideNumbers, setHideNumbers] = useState(() => getHideNumbersPref());
   const [isExporting, setIsExporting] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
@@ -206,6 +208,32 @@ export const TrainingSettingsModal: React.FC<TrainingSettingsModalProps> = ({
               className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 cursor-pointer"
             >
               {isAudioMuted ? <VolumeX className="w-4 h-4 text-rose-500" /> : <Volume2 className="w-4 h-4 text-emerald-600" />}
+            </button>
+          </div>
+
+          {/* Hide Numbers (Wellbeing Mode) */}
+          <div className="p-3.5 rounded-2xl bg-[#F8F7FD] border border-purple-100 flex items-center justify-between">
+            <div>
+              <span className="text-xs font-bold text-slate-900 block">Hide numbers</span>
+              <span className="text-[10px] text-slate-400">Hide calorie, macro, and streak counts</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hideNumbers}
+              aria-label="Hide numbers"
+              onClick={() => {
+                const next = !hideNumbers;
+                setHideNumbers(next);
+                setHideNumbersPref(next, token);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors ${
+                hideNumbers
+                  ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                  : 'bg-white text-slate-600 border-slate-200'
+              }`}
+            >
+              {hideNumbers ? 'On' : 'Off'}
             </button>
           </div>
 

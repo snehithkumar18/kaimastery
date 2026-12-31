@@ -192,6 +192,7 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
   const phaseLabel = workoutPlan?.phaseName || 'Phase 1: Foundation Conditioning';
 
   // Current session tracking state
+  const [isWarmup, setIsWarmup] = useState(true);
   const [currentBlockIndex, setCurrentBlockIndex] = useState(0);
   const [currentSetNumber, setCurrentSetNumber] = useState(1);
   const [isResting, setIsResting] = useState(false);
@@ -522,8 +523,41 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
           </div>
         </div>
 
-        {/* REST INTERVAL OR ACTIVE METRONOME HUB */}
-        {isResting ? (
+        {/* WARM-UP, REST INTERVAL, OR ACTIVE METRONOME HUB */}
+        {isWarmup ? (
+          <div className="bg-white rounded-xl p-5 border border-purple-200 shadow-sm space-y-3 mb-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7C3AED]">
+                Pre-Session Warm-Up (2 Min)
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  audioEngine.playKaiVoice(
+                    'workout_start',
+                    'Warm up wrists, shoulders, and scapulae before your first set.'
+                  )
+                }
+                className="px-2.5 py-1 rounded-md bg-purple-50 text-[#7C3AED] border border-purple-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+              >
+                <Volume2 className="w-3 h-3" />
+                <span>Audio Cue</span>
+              </button>
+            </div>
+            <ul className="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+              <li>Wrist circles &amp; gentle palm leans (30s)</li>
+              <li>Arm circles &amp; scapular shrugs (30s)</li>
+              <li>10 slow bodyweight squats or torso twists (30s)</li>
+            </ul>
+            <button
+              type="button"
+              onClick={() => setIsWarmup(false)}
+              className="w-full py-3 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-sm shadow-sm cursor-pointer"
+            >
+              Warm-Up Complete — Start Set 1 →
+            </button>
+          </div>
+        ) : isResting ? (
           /* REST PERIOD DISPLAY WITH 1-TAP WATER SIP */
           <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm text-center mb-4 relative overflow-hidden">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">

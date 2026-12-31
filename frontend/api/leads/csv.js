@@ -1,6 +1,15 @@
+import crypto from 'node:crypto';
+import { applyCors } from '../_lib/turso.js';
+
+function isValidAdminKey(provided, expected) {
+  if (!expected || typeof provided !== 'string') return false;
+  const bufA = Buffer.from(provided, 'utf8');
+  const bufB = Buffer.from(expected, 'utf8');
+  return bufA.length > 0 && bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
+  applyCors(req, res, 'GET,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-key');
 
   if (req.method === 'OPTIONS') {
@@ -8,8 +17,8 @@ export default async function handler(req, res) {
   }
 
   const adminKey = process.env.ADMIN_API_KEY;
-  const providedKey = req.headers['x-admin-key'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!adminKey || providedKey !== adminKey) {
+  const providedKey = String(req.headers['x-admin-key'] || (req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  if (!isValidAdminKey(providedKey, adminKey)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

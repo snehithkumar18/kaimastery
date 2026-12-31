@@ -1,0 +1,1669 @@
+{
+  "push_up": {
+    "ttfId": "push-up",
+    "name": "Push Up",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 1.0
+      },
+      {
+        "name": "Triceps",
+        "share": 0.8
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "sag",
+        "label": "Hips sag",
+        "region": "hips"
+      },
+      {
+        "id": "pike",
+        "label": "Hips are too high",
+        "region": "hips"
+      },
+      {
+        "id": "half",
+        "label": "Only half of the way down",
+        "region": "elbows"
+      }
+    ],
+    "frames": 90,
+    "fps": 30
+  },
+  "incline_pushup": {
+    "ttfId": "incline-push-up",
+    "name": "Incline Push Up",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 1.0
+      },
+      {
+        "name": "Triceps",
+        "share": 0.8
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "sag",
+        "label": "Hips sag",
+        "region": "hips"
+      },
+      {
+        "id": "pike",
+        "label": "Hips are too high",
+        "region": "hips"
+      },
+      {
+        "id": "half",
+        "label": "Only half of the way down",
+        "region": "elbows"
+      }
+    ],
+    "frames": 90,
+    "fps": 30
+  },
+  "knee_pushup": {
+    "ttfId": "bodyweight-knee-push-ups",
+    "name": "Bodyweight Knee Push Ups",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 1.0
+      },
+      {
+        "name": "Triceps",
+        "share": 0.8
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "sag",
+        "label": "Hips sag",
+        "region": "hips"
+      },
+      {
+        "id": "pike",
+        "label": "Hips are too high",
+        "region": "hips"
+      },
+      {
+        "id": "half",
+        "label": "Only half of the way down",
+        "region": "elbows"
+      }
+    ],
+    "frames": 90,
+    "fps": 30
+  },
+  "decline_pushup": {
+    "ttfId": "decline-push-up",
+    "name": "Decline Push Up",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 0.9
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.9
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "sag",
+        "label": "Hips sag",
+        "region": "hips"
+      },
+      {
+        "id": "pike",
+        "label": "Hips are too high",
+        "region": "hips"
+      },
+      {
+        "id": "half",
+        "label": "Only half of the way down",
+        "region": "elbows"
+      }
+    ],
+    "frames": 90,
+    "fps": 30
+  },
+  "bench_dips": {
+    "ttfId": "bench-dips",
+    "name": "Bench Dips",
+    "muscles": [
+      {
+        "name": "Triceps",
+        "share": 1.0
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.6
+      },
+      {
+        "name": "Chest",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "half",
+        "label": "Only half of the way down",
+        "region": "elbows"
+      },
+      {
+        "id": "shrug",
+        "label": "Shoulders creep up to the ears",
+        "region": "shoulders"
+      },
+      {
+        "id": "flare",
+        "label": "Elbows flare out",
+        "region": "elbows"
+      }
+    ],
+    "frames": 96,
+    "fps": 30
+  },
+  "dips": {
+    "ttfId": "parallel-bar-dips",
+    "name": "Parallel Bar Dips",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 1.0
+      },
+      {
+        "name": "Triceps",
+        "share": 0.9
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "half",
+        "label": "Only half of the way down",
+        "region": "elbows"
+      },
+      {
+        "id": "shrug",
+        "label": "Shoulders creep up to the ears",
+        "region": "shoulders"
+      },
+      {
+        "id": "flare",
+        "label": "Elbows flare out",
+        "region": "elbows"
+      }
+    ],
+    "frames": 96,
+    "fps": 30
+  },
+  "inverted_row": {
+    "ttfId": "inverted-row",
+    "name": "Inverted Row",
+    "muscles": [
+      {
+        "name": "Upper Back",
+        "share": 1.0
+      },
+      {
+        "name": "Lats",
+        "share": 0.8
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Biceps",
+        "share": 0.6
+      },
+      {
+        "name": "Core",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "sag",
+        "label": "Hips sag",
+        "region": "hips"
+      },
+      {
+        "id": "half",
+        "label": "Chest stays far from the bar",
+        "region": "chest"
+      },
+      {
+        "id": "neck",
+        "label": "Head drops forward",
+        "region": "neck"
+      }
+    ],
+    "frames": 96,
+    "fps": 30
+  },
+  "dead_hang": {
+    "ttfId": "dead-hang",
+    "name": "Dead Hang",
+    "muscles": [
+      {
+        "name": "Forearms",
+        "share": 1.0
+      },
+      {
+        "name": "Lats",
+        "share": 0.4
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.3
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "neck",
+        "label": "Head pokes forward",
+        "region": "neck"
+      },
+      {
+        "id": "knees",
+        "label": "Knees pull up",
+        "region": "hips"
+      }
+    ],
+    "frames": 120,
+    "fps": 30
+  },
+  "scapular_pullup": {
+    "ttfId": "scapular-pull-up",
+    "name": "Scapular Pull-Up",
+    "muscles": [
+      {
+        "name": "Traps",
+        "share": 0.8
+      },
+      {
+        "name": "Upper Back",
+        "share": 1.0
+      },
+      {
+        "name": "Lats",
+        "share": 0.7
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "neck",
+        "label": "Head pokes forward",
+        "region": "neck"
+      },
+      {
+        "id": "knees",
+        "label": "Knees pull up",
+        "region": "hips"
+      }
+    ],
+    "frames": 84,
+    "fps": 30
+  },
+  "pull_up": {
+    "ttfId": "pull-ups",
+    "name": "Pull Ups",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 1.0
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.8
+      },
+      {
+        "name": "Biceps",
+        "share": 0.7
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.4
+      },
+      {
+        "name": "Forearms",
+        "share": 0.5
+      },
+      {
+        "name": "Traps",
+        "share": 0.3
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "half",
+        "label": "Chin stays below the bar",
+        "region": "elbows"
+      },
+      {
+        "id": "kick",
+        "label": "Legs kick to help",
+        "region": "hips"
+      },
+      {
+        "id": "neck",
+        "label": "Chin reaches for the bar",
+        "region": "neck"
+      }
+    ],
+    "frames": 102,
+    "fps": 30
+  },
+  "muscle_up": {
+    "ttfId": "muscle-up",
+    "name": "Muscle Up",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 1.0
+      },
+      {
+        "name": "Triceps",
+        "share": 0.8
+      },
+      {
+        "name": "Chest",
+        "share": 0.7
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.7
+      },
+      {
+        "name": "Biceps",
+        "share": 0.5
+      },
+      {
+        "name": "Core",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "kick",
+        "label": "Legs kick to help",
+        "region": "hips"
+      },
+      {
+        "id": "neck",
+        "label": "Chin reaches for the bar",
+        "region": "neck"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 144,
+    "fps": 30
+  },
+  "hollow_body": {
+    "ttfId": "hollow-body-hold",
+    "name": "Hollow Body Hold",
+    "muscles": [
+      {
+        "name": "Core",
+        "share": 1.0
+      },
+      {
+        "name": "Hip Flexors",
+        "share": 0.4
+      },
+      {
+        "name": "Obliques",
+        "share": 0.4
+      },
+      {
+        "name": "Hip Flexors",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "arch",
+        "label": "Lower back lifts off the floor",
+        "region": "back"
+      },
+      {
+        "id": "neck",
+        "label": "Chin is pulled to the chest",
+        "region": "neck"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 120,
+    "fps": 30
+  },
+  "l_sit": {
+    "ttfId": "l-sit-hold-parallel-bars",
+    "name": "L-Sit Hold Parallel Bars",
+    "muscles": [
+      {
+        "name": "Core",
+        "share": 1.0
+      },
+      {
+        "name": "Hip Flexors",
+        "share": 0.9
+      },
+      {
+        "name": "Quads",
+        "share": 0.5
+      },
+      {
+        "name": "Triceps",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "shrug",
+        "label": "Shoulders creep up to the ears",
+        "region": "shoulders"
+      },
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      }
+    ],
+    "frames": 120,
+    "fps": 30
+  },
+  "squat": {
+    "ttfId": "bodyweight-squat",
+    "name": "Bodyweight Squat",
+    "muscles": [
+      {
+        "name": "Quads",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.85
+      },
+      {
+        "name": "Adductors",
+        "share": 0.5
+      },
+      {
+        "name": "Hamstrings",
+        "share": 0.35
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "knees",
+        "label": "Knees cave in",
+        "region": "knees"
+      },
+      {
+        "id": "heels",
+        "label": "Heels come off the floor",
+        "region": "feet"
+      },
+      {
+        "id": "back",
+        "label": "Back rounds",
+        "region": "back"
+      }
+    ],
+    "frames": 120,
+    "fps": 30
+  },
+  "lunge": {
+    "ttfId": "forward-lunge",
+    "name": "Forward Lunge",
+    "muscles": [
+      {
+        "name": "Quads",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.9
+      },
+      {
+        "name": "Hamstrings",
+        "share": 0.45
+      },
+      {
+        "name": "Adductors",
+        "share": 0.4
+      },
+      {
+        "name": "Calves",
+        "share": 0.3
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "knees",
+        "label": "Knees cave in",
+        "region": "knees"
+      },
+      {
+        "id": "lean",
+        "label": "Torso tips over the front leg",
+        "region": "torso"
+      },
+      {
+        "id": "half",
+        "label": "Back knee stays too high",
+        "region": "knees"
+      }
+    ],
+    "frames": 168,
+    "fps": 30
+  },
+  "glute_bridge": {
+    "ttfId": "single-leg-glute-bridge",
+    "name": "Single Leg Glute Bridge",
+    "muscles": [
+      {
+        "name": "Glutes",
+        "share": 1.0
+      },
+      {
+        "name": "Hamstrings",
+        "share": 0.8
+      },
+      {
+        "name": "Core",
+        "share": 0.4
+      },
+      {
+        "name": "Abductors",
+        "share": 0.3
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "half",
+        "label": "Hips stop too low",
+        "region": "hips"
+      },
+      {
+        "id": "arch",
+        "label": "Lower back arches",
+        "region": "back"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 96,
+    "fps": 30
+  },
+  "jump_squat": {
+    "ttfId": "jump-squats",
+    "name": "Jump Squats",
+    "muscles": [
+      {
+        "name": "Quads",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.9
+      },
+      {
+        "name": "Calves",
+        "share": 0.8
+      },
+      {
+        "name": "Hamstrings",
+        "share": 0.5
+      },
+      {
+        "name": "Core",
+        "share": 0.3
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "knees",
+        "label": "Knees cave in",
+        "region": "knees"
+      },
+      {
+        "id": "stiff",
+        "label": "Landing on stiff legs",
+        "region": "knees"
+      },
+      {
+        "id": "lean",
+        "label": "Chest falls forward",
+        "region": "torso"
+      }
+    ],
+    "frames": 57,
+    "fps": 30
+  },
+  "pistol_squat": {
+    "ttfId": "pistol-squat",
+    "name": "Pistol Squat",
+    "muscles": [
+      {
+        "name": "Quads",
+        "share": 1.0
+      },
+      {
+        "name": "Glutes",
+        "share": 0.9
+      },
+      {
+        "name": "Adductors",
+        "share": 0.4
+      },
+      {
+        "name": "Hip Flexors",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "knees",
+        "label": "Knee caves in",
+        "region": "knees"
+      },
+      {
+        "id": "back",
+        "label": "Back rounds",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Not deep enough",
+        "region": "hips"
+      }
+    ],
+    "frames": 132,
+    "fps": 30
+  },
+  "pike_pushup": {
+    "ttfId": "pike-push-up",
+    "name": "Pike Push-Up",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 1.0
+      },
+      {
+        "name": "Side Delts",
+        "share": 0.6
+      },
+      {
+        "name": "Triceps",
+        "share": 0.8
+      },
+      {
+        "name": "Traps",
+        "share": 0.3
+      },
+      {
+        "name": "Core",
+        "share": 0.3
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "half",
+        "label": "Only half of the way down",
+        "region": "elbows"
+      },
+      {
+        "id": "flare",
+        "label": "Elbows flare out",
+        "region": "elbows"
+      }
+    ],
+    "frames": 102,
+    "fps": 30
+  },
+  "stretch_wrist_decompression": {
+    "ttfId": "seated-wrist-flexor-stretch",
+    "name": "Seated Wrist Flexor Stretch",
+    "muscles": [
+      {
+        "name": "Forearms",
+        "share": 1.0
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "wrists"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 162,
+    "fps": 30
+  },
+  "stretch_chest_pectoral_opener": {
+    "ttfId": "seated-thoracic-extension-chest-opener",
+    "name": "Seated Thoracic Extension Chest Opener",
+    "muscles": [
+      {
+        "name": "Upper Back",
+        "share": 1.0
+      },
+      {
+        "name": "Chest",
+        "share": 0.7
+      },
+      {
+        "name": "Lower Back",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "torso"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 150,
+    "fps": 30
+  },
+  "stretch_scapular_cars": {
+    "ttfId": "seated-shoulder-rolls-scapular-retraction",
+    "name": "Seated Shoulder Rolls Scapular Retraction",
+    "muscles": [
+      {
+        "name": "Traps",
+        "share": 1.0
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.9
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "slouch",
+        "label": "Upper back slouches",
+        "region": "back"
+      },
+      {
+        "id": "half",
+        "label": "Movement is too small",
+        "region": "shoulders"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 84,
+    "fps": 30
+  },
+  "stretch_lat_thoracic_release": {
+    "ttfId": "standing-wall-shoulder-opening-stretch",
+    "name": "Standing Wall Shoulder Opening Stretch",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 1.0
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.8
+      },
+      {
+        "name": "Biceps",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "shrug",
+        "label": "Shoulders creep up to the ears",
+        "region": "shoulders"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "torso"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 180,
+    "fps": 30
+  },
+  "stretch_pike_hip_compression": {
+    "ttfId": "suspension-hamstring-stretch",
+    "name": "Suspension Hamstring Stretch",
+    "muscles": [
+      {
+        "name": "Hamstrings",
+        "share": 1.0
+      },
+      {
+        "name": "Calves",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "neck",
+        "label": "Head lifts off the mat",
+        "region": "neck"
+      },
+      {
+        "id": "half",
+        "label": "Not far enough",
+        "region": "hips"
+      }
+    ],
+    "frames": 150,
+    "fps": 30
+  },
+  "stretch_shoulder_dislocate_glide": {
+    "ttfId": "band-shoulder-dislocates",
+    "name": "Band Shoulder Dislocates",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.8
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Chest",
+        "share": 0.4
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.4
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "arch",
+        "label": "Lower back arches",
+        "region": "back"
+      },
+      {
+        "id": "neck",
+        "label": "Head drops forward",
+        "region": "neck"
+      },
+      {
+        "id": "tempo",
+        "label": "Rushing the reps",
+        "region": "torso"
+      }
+    ],
+    "frames": 150,
+    "fps": 30
+  },
+  "planche": {
+    "ttfId": "full-planche",
+    "name": "Full Planche",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.95
+      },
+      {
+        "name": "Chest",
+        "share": 0.8
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.8
+      },
+      {
+        "name": "Lower Back",
+        "share": 0.5
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "straddle_planche": {
+    "ttfId": "straddle-planche",
+    "name": "Straddle Planche",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.95
+      },
+      {
+        "name": "Chest",
+        "share": 0.8
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      },
+      {
+        "name": "Lower Back",
+        "share": 0.5
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "tuck_planche": {
+    "ttfId": "tuck-planche",
+    "name": "Tuck Planche",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.9
+      },
+      {
+        "name": "Chest",
+        "share": 0.7
+      },
+      {
+        "name": "Triceps",
+        "share": 0.6
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      },
+      {
+        "name": "Forearms",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "tuck_planche_jump": {
+    "ttfId": "tuck-planche-entry",
+    "name": "Tuck Planche Entry",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.9
+      },
+      {
+        "name": "Chest",
+        "share": 0.7
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      },
+      {
+        "name": "Forearms",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [],
+    "frames": 102,
+    "fps": 30
+  },
+  "planche_lean": {
+    "ttfId": "planche-lean",
+    "name": "Planche Lean",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.9
+      },
+      {
+        "name": "Chest",
+        "share": 0.6
+      },
+      {
+        "name": "Triceps",
+        "share": 0.5
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "front_lever": {
+    "ttfId": "front-lever",
+    "name": "Front Lever",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 0.95
+      },
+      {
+        "name": "Core",
+        "share": 0.9
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.8
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      },
+      {
+        "name": "Triceps",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "tuck_front_lever": {
+    "ttfId": "tuck-front-lever",
+    "name": "Tuck Front Lever",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 0.9
+      },
+      {
+        "name": "Core",
+        "share": 0.8
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.8
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.6
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "back_lever": {
+    "ttfId": "back-lever",
+    "name": "Back Lever",
+    "muscles": [
+      {
+        "name": "Lower Back",
+        "share": 0.9
+      },
+      {
+        "name": "Biceps",
+        "share": 0.8
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Chest",
+        "share": 0.6
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "handstand": {
+    "ttfId": "handstand",
+    "name": "Handstand",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.8
+      },
+      {
+        "name": "Traps",
+        "share": 0.8
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "wall_handstand": {
+    "ttfId": "wall-handstand",
+    "name": "Wall Handstand",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.8
+      },
+      {
+        "name": "Traps",
+        "share": 0.8
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.6
+      },
+      {
+        "name": "Forearms",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "hspu": {
+    "ttfId": "handstand-push-up",
+    "name": "Handstand Push-Up",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.95
+      },
+      {
+        "name": "Triceps",
+        "share": 0.9
+      },
+      {
+        "name": "Traps",
+        "share": 0.7
+      },
+      {
+        "name": "Chest",
+        "share": 0.5
+      },
+      {
+        "name": "Core",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 108,
+    "fps": 30
+  },
+  "wall_hspu": {
+    "ttfId": "wall-hspu",
+    "name": "Wall HSPU",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.95
+      },
+      {
+        "name": "Triceps",
+        "share": 0.9
+      },
+      {
+        "name": "Traps",
+        "share": 0.7
+      },
+      {
+        "name": "Chest",
+        "share": 0.5
+      },
+      {
+        "name": "Core",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 108,
+    "fps": 30
+  },
+  "human_flag": {
+    "ttfId": "human-flag",
+    "name": "Human Flag",
+    "muscles": [
+      {
+        "name": "Obliques",
+        "share": 0.95
+      },
+      {
+        "name": "Lats",
+        "share": 0.85
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.8
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.8
+      },
+      {
+        "name": "Glutes",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "iron_cross": {
+    "ttfId": "iron-cross",
+    "name": "Iron Cross",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 0.95
+      },
+      {
+        "name": "Lats",
+        "share": 0.9
+      },
+      {
+        "name": "Biceps",
+        "share": 0.8
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.8
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.7
+      },
+      {
+        "name": "Forearms",
+        "share": 0.7
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "elbow_lever": {
+    "ttfId": "elbow-lever",
+    "name": "Elbow Lever",
+    "muscles": [
+      {
+        "name": "Core",
+        "share": 0.9
+      },
+      {
+        "name": "Lower Back",
+        "share": 0.8
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Triceps",
+        "share": 0.6
+      },
+      {
+        "name": "Forearms",
+        "share": 0.7
+      },
+      {
+        "name": "Glutes",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "crow_pose": {
+    "ttfId": "crow-pose",
+    "name": "Crow Pose",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.85
+      },
+      {
+        "name": "Forearms",
+        "share": 0.85
+      },
+      {
+        "name": "Core",
+        "share": 0.8
+      },
+      {
+        "name": "Triceps",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "v_sit": {
+    "ttfId": "v-sit",
+    "name": "V-Sit",
+    "muscles": [
+      {
+        "name": "Core",
+        "share": 0.95
+      },
+      {
+        "name": "Hip Flexors",
+        "share": 0.95
+      },
+      {
+        "name": "Triceps",
+        "share": 0.7
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.5
+      },
+      {
+        "name": "Quads",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "tuck_l_sit": {
+    "ttfId": "tuck-l-sit",
+    "name": "Tuck L-Sit",
+    "muscles": [
+      {
+        "name": "Core",
+        "share": 0.9
+      },
+      {
+        "name": "Hip Flexors",
+        "share": 0.85
+      },
+      {
+        "name": "Triceps",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 120,
+    "fps": 30
+  },
+  "archer_pullup": {
+    "ttfId": "archer-pull-up",
+    "name": "Archer Pull-Up",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 0.9
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.9
+      },
+      {
+        "name": "Biceps",
+        "share": 0.8
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.6
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      },
+      {
+        "name": "Core",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [],
+    "frames": 168,
+    "fps": 30
+  },
+  "chest_to_bar": {
+    "ttfId": "chest-to-bar-pull-up",
+    "name": "Chest-to-Bar Pull-Up",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 0.95
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.9
+      },
+      {
+        "name": "Biceps",
+        "share": 0.7
+      },
+      {
+        "name": "Rear Delts",
+        "share": 0.6
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 96,
+    "fps": 30
+  },
+  "high_pullup": {
+    "ttfId": "high-pull-up",
+    "name": "High Pull-Up",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 0.95
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.9
+      },
+      {
+        "name": "Biceps",
+        "share": 0.7
+      },
+      {
+        "name": "Triceps",
+        "share": 0.4
+      },
+      {
+        "name": "Forearms",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [],
+    "frames": 90,
+    "fps": 30
+  },
+  "negative_pullup": {
+    "ttfId": "negative-pull-up",
+    "name": "Negative Pull-Up",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 0.9
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.8
+      },
+      {
+        "name": "Biceps",
+        "share": 0.8
+      },
+      {
+        "name": "Forearms",
+        "share": 0.6
+      }
+    ],
+    "mistakes": [],
+    "frames": 132,
+    "fps": 30
+  },
+  "straight_bar_dip": {
+    "ttfId": "straight-bar-dip",
+    "name": "Straight Bar Dip",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 0.9
+      },
+      {
+        "name": "Triceps",
+        "share": 0.9
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.7
+      },
+      {
+        "name": "Core",
+        "share": 0.5
+      }
+    ],
+    "mistakes": [],
+    "frames": 96,
+    "fps": 30
+  }
+}

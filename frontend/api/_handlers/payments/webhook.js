@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { ensureProSchema, executeBatch, executeSql } from '../../_lib/turso.js';
 
 export const config = {
   api: {
@@ -11,7 +12,27 @@ const EXPECTED_PLAN_PRICES = {
   monarch_lifetime: { INR: 1499, USD: 49.99 },
 };
 
+const CASHFREE_SUCCESS_EVENTS = new Set(['PAYMENT_SUCCESS_WEBHOOK']);
+const CASHFREE_REVOKE_EVENTS = new Set([
+  'REFUND_STATUS_WEBHOOK',
+  'DISPUTE_CREATED',
+  'DISPUTE_CLOSED',
+]);
+
+const DODO_SUCCESS_EVENTS = new Set(['payment.succeeded']);
+const DODO_REVOKE_EVENTS = new Set([
+  'refund.succeeded',
+  'dispute.opened',
+  'dispute.accepted',
+  'dispute.lost',
+]);
+
 async function readRawBody(req) {
+  if (Buffer.isBuffer(req.body)) return req.body;
+  if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
+  if (req.body && typeof req.body === 'object' && typeof req[Symbol.asyncIterator] !== 'function') {
+    return Buffer.from(JSON.stringify(req.body), 'utf8');
+  }
   const chunks = [];
   for await (const chunk of req) {
     chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
@@ -19,46 +40,207 @@ async function readRawBody(req) {
   return Buffer.concat(chunks);
 }
 
+function timingSafeEqualStr(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  return bufA.length > 0 && bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
+function verifyCashfreeSignature(rawBody, headers) {
+  const secret = process.env.CASHFREE_CLIENT_SECRET;
+  if (!secret) {
+    return {
+      ok: false,
+      status: 503,
+      error: 'not_configured',
+      feature: 'payments_webhook',
+      message: 'This feature is not available yet.',
+    };
+  }
+  const sig = headers['x-webhook-signature'];
+  const ts = headers['x-webhook-timestamp'];
+  if (!sig || !ts) return { ok: false, status: 401, error: 'Missing Cashfree webhook headers' };
+  const signedPayload = `${ts}${rawBody.toString('utf8')}`;
+  const expected = crypto.createHmac('sha256', secret).update(signedPayload).digest('base64');
+  if (!timingSafeEqualStr(String(sig).trim(), expected)) {
+    return { ok: false, status: 401, error: 'Invalid Cashfree webhook signature' };
+  }
+  return { ok: true };
+}
+
+function verifyDodoSignature(rawBody, headers) {
+  const secret = process.env.DODO_PAYMENTS_WEBHOOK_KEY;
+  if (!secret) {
+    return {
+      ok: false,
+      status: 503,
+      error: 'not_configured',
+      feature: 'payments_webhook',
+      message: 'This feature is not available yet.',
+    };
+  }
+  const webhookId = headers['webhook-id'];
+  const webhookTs = headers['webhook-timestamp'];
+  const webhookSig = headers['webhook-signature'];
+  if (!webhookId || !webhookTs || !webhookSig) {
+    return { ok: false, status: 401, error: 'Missing Standard Webhooks headers' };
+  }
+  const keyBytes = secret.startsWith('whsec_')
+    ? Buffer.from(secret.slice(6), 'base64')
+    : Buffer.from(secret, 'utf8');
+  const signedContent = `${webhookId}.${webhookTs}.${rawBody.toString('utf8')}`;
+  const expectedSig = crypto.createHmac('sha256', keyBytes).update(signedContent).digest('base64');
+
+  const candidates = String(webhookSig)
+    .split(/\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  const matched = candidates.some((part) => {
+    const [version, sig] = part.split(',', 2);
+    return version === 'v1' && timingSafeEqualStr(sig, expectedSig);
+  });
+
+  if (!matched) {
+    return { ok: false, status: 401, error: 'Invalid Dodo webhook signature' };
+  }
+  return { ok: true };
+}
+
+function verifyLegacyHmac(rawBody, headers) {
+  if (process.env.ALLOW_LEGACY_HMAC_WEBHOOK !== 'true') {
+    return { ok: false, status: 401, error: 'Legacy HMAC webhook is disabled' };
+  }
+  const secret = process.env.PAYMENT_WEBHOOK_SECRET;
+  if (!secret) {
+    return {
+      ok: false,
+      status: 503,
+      error: 'not_configured',
+      feature: 'payments_webhook',
+      message: 'This feature is not available yet.',
+    };
+  }
+  const sigHeader = headers['x-webhook-signature'] || headers['webhook-signature'] || '';
+  if (!sigHeader) return { ok: false, status: 401, error: 'Missing webhook signature' };
+  const expectedHex = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+  if (!timingSafeEqualStr(String(sigHeader).trim(), expectedHex)) {
+    return { ok: false, status: 401, error: 'Invalid webhook signature' };
+  }
+  return { ok: true };
+}
+
+function detectProvider(req, payload) {
+  const urlPath = (req.url || '').split('?')[0].toLowerCase();
+  const route = String(req.query?.route || '').toLowerCase();
+  if (urlPath.endsWith('/cashfree') || route.endsWith('/cashfree')) return 'cashfree';
+  if (urlPath.endsWith('/dodo') || route.endsWith('/dodo')) return 'dodo';
+  const p = String(payload?.provider || '').toLowerCase();
+  if (p === 'cashfree' || p === 'dodo') return p;
+  if (req.headers['webhook-id'] && req.headers['webhook-signature']) return 'dodo';
+  if (req.headers['x-webhook-timestamp'] && req.headers['x-webhook-signature']) return 'cashfree';
+  return 'legacy';
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const secret = process.env.PAYMENT_WEBHOOK_SECRET;
-  const tursoUrl = process.env.TURSO_DATABASE_URL;
-  const tursoToken = process.env.TURSO_AUTH_TOKEN;
-
-  if (!secret || !tursoUrl || !tursoToken) {
-    return res.status(503).json({ error: 'Payment webhook or database is not configured' });
-  }
-
   try {
     const rawBody = await readRawBody(req);
-    const sigHeader =
-      req.headers['x-webhook-signature'] ||
-      req.headers['webhook-signature'] ||
-      '';
-
-    if (!sigHeader) {
-      return res.status(401).json({ error: 'Missing webhook signature' });
+    let payload;
+    try {
+      payload = JSON.parse(rawBody.toString('utf8'));
+    } catch {
+      return res.status(400).json({ error: 'Invalid JSON body' });
     }
 
-    const expectedHex = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
-    const providedBuf = Buffer.from(String(sigHeader).trim(), 'utf8');
-    const expectedBuf = Buffer.from(expectedHex, 'utf8');
+    const provider = detectProvider(req, payload);
+    const sigCheck =
+      provider === 'cashfree'
+        ? verifyCashfreeSignature(rawBody, req.headers || {})
+        : provider === 'dodo'
+          ? verifyDodoSignature(rawBody, req.headers || {})
+          : verifyLegacyHmac(rawBody, req.headers || {});
 
-    if (providedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(providedBuf, expectedBuf)) {
-      return res.status(401).json({ error: 'Invalid webhook signature' });
+    if (!sigCheck.ok) {
+      if (sigCheck.error === 'not_configured') {
+        return res.status(sigCheck.status).json({
+          error: sigCheck.error,
+          feature: sigCheck.feature,
+          message: sigCheck.message,
+        });
+      }
+      return res.status(sigCheck.status).json({ error: sigCheck.error });
     }
 
-    const payload = JSON.parse(rawBody.toString('utf8'));
-    const eventId = String(payload.eventId || payload.id || '');
-    const provider = String(payload.provider || 'gateway');
-    const orderId = String(payload.orderId || payload.data?.order?.order_id || '');
-    const email = String(payload.email || payload.data?.customer_details?.customer_email || payload.data?.customer?.email || '').trim().toLowerCase();
-    const tier = String(payload.tier || 'hunter_pass');
-    const currency = String(payload.currency || 'INR').toUpperCase();
-    const amount = Number(payload.amount || 0);
+    await ensureProSchema();
+
+    const eventType = String(payload.type || payload.event || '').trim();
+    const eventId = String(
+      req.headers?.['webhook-id'] || payload.eventId || payload.id || payload.data?.payment?.cf_payment_id || ''
+    ).trim();
+    const orderId = String(
+      payload.orderId || payload.data?.order?.order_id || payload.data?.payment_id || ''
+    ).trim();
+    const email = String(
+      payload.email ||
+        payload.data?.customer_details?.customer_email ||
+        payload.data?.customer?.email ||
+        ''
+    )
+      .trim()
+      .toLowerCase();
+    const tier = String(payload.tier || payload.data?.metadata?.tier || 'hunter_pass');
+    const currency = String(
+      payload.currency || payload.data?.order?.order_currency || payload.data?.currency || 'INR'
+    ).toUpperCase();
+    const amount = Number(
+      payload.amount ?? payload.data?.order?.order_amount ?? payload.data?.total_amount ?? 0
+    );
+
+    const isRevokeEvent =
+      (provider === 'cashfree' && CASHFREE_REVOKE_EVENTS.has(eventType)) ||
+      (provider === 'dodo' && DODO_REVOKE_EVENTS.has(eventType)) ||
+      (provider === 'legacy' && (eventType === 'refund' || eventType === 'chargeback'));
+
+    if (isRevokeEvent) {
+      if (!eventId) {
+        return res.status(400).json({ error: 'Missing eventId for refund/dispute webhook' });
+      }
+      const insertRes = await executeSql(
+        `INSERT OR IGNORE INTO payment_events (event_id, provider, order_id, email, tier, amount, currency)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [eventId, provider, orderId, email, tier, amount, currency]
+      );
+      if (insertRes.affectedRowCount === 0) {
+        return res.status(200).json({ received: true, alreadyProcessed: true });
+      }
+
+      if (email) {
+        await executeSql(
+          `UPDATE users SET is_pro = 0, pro_expires_at = NULL WHERE LOWER(email) = LOWER(?)`,
+          [email]
+        );
+      } else if (orderId) {
+        await executeSql(
+          `UPDATE users SET is_pro = 0, pro_expires_at = NULL
+           WHERE LOWER(email) IN (SELECT LOWER(email) FROM payment_events WHERE order_id = ? AND email != '')`,
+          [orderId]
+        );
+      }
+      return res.status(200).json({ received: true, revoked: true });
+    }
+
+    const isSuccessEvent =
+      (provider === 'cashfree' && (!eventType || CASHFREE_SUCCESS_EVENTS.has(eventType))) ||
+      (provider === 'dodo' && (!eventType || DODO_SUCCESS_EVENTS.has(eventType))) ||
+      (provider === 'legacy' && (!eventType || eventType === 'payment.succeeded'));
+
+    if (!isSuccessEvent) {
+      return res.status(200).json({ received: true, ignored: true });
+    }
 
     if (!eventId || !email || !EXPECTED_PLAN_PRICES[tier]) {
       return res.status(400).json({ error: 'Invalid payment webhook payload' });
@@ -69,82 +251,29 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Amount or currency mismatch' });
     }
 
-    const httpUrl = tursoUrl.replace(/^libsql:\/\//i, 'https://').replace(/\/$/, '') + '/v2/pipeline';
+    const insertRes = await executeSql(
+      `INSERT OR IGNORE INTO payment_events (event_id, provider, order_id, email, tier, amount, currency)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [eventId, provider, orderId, email, tier, amount, currency]
+    );
 
-    // 1. Check idempotency
-    const checkRes = await fetch(httpUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${tursoToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        requests: [
-          {
-            type: 'execute',
-            stmt: {
-              sql: 'SELECT id FROM payment_events WHERE event_id = ?',
-              args: [{ type: 'text', value: eventId }],
-            },
-          },
-          { type: 'close' },
-        ],
-      }),
-    });
-
-    if (checkRes.ok) {
-      const checkJson = await checkRes.json();
-      const rows = checkJson?.results?.[0]?.response?.result?.rows || [];
-      if (rows.length > 0) {
-        return res.status(200).json({ received: true, alreadyProcessed: true });
-      }
+    if (insertRes.affectedRowCount === 0) {
+      return res.status(200).json({ received: true, alreadyProcessed: true });
     }
 
-    // 2. Record payment event and grant Pro access
-    const writeRes = await fetch(httpUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${tursoToken}`,
-        'Content-Type': 'application/json',
+    const proExpiresAt =
+      tier === 'monarch_lifetime'
+        ? null
+        : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+
+    await executeBatch([
+      {
+        sql: 'UPDATE users SET is_pro = 1, pro_tier = ?, pro_expires_at = ? WHERE LOWER(email) = LOWER(?)',
+        args: [tier, proExpiresAt, email],
       },
-      body: JSON.stringify({
-        requests: [
-          {
-            type: 'execute',
-            stmt: {
-              sql: `INSERT INTO payment_events (event_id, provider, order_id, email, tier, amount, currency)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)`,
-              args: [
-                { type: 'text', value: eventId },
-                { type: 'text', value: provider },
-                { type: 'text', value: orderId },
-                { type: 'text', value: email },
-                { type: 'text', value: tier },
-                { type: 'float', value: amount },
-                { type: 'text', value: currency },
-              ],
-            },
-          },
-          {
-            type: 'execute',
-            stmt: {
-              sql: 'UPDATE users SET is_pro = 1, pro_tier = ? WHERE LOWER(email) = LOWER(?)',
-              args: [
-                { type: 'text', value: tier },
-                { type: 'text', value: email },
-              ],
-            },
-          },
-          { type: 'close' },
-        ],
-      }),
-    });
+    ]);
 
-    if (!writeRes.ok) {
-      return res.status(502).json({ error: 'Failed to persist payment in database' });
-    }
-
-    return res.status(200).json({ received: true, granted: true });
+    return res.status(200).json({ received: true, granted: true, proExpiresAt });
   } catch (err) {
     console.error('Vercel payment webhook error:', err);
     return res.status(500).json({ error: 'Webhook processing failed' });

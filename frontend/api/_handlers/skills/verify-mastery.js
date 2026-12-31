@@ -1,4 +1,12 @@
-import { applyCors, executeSql, getSafeUserById, verifyRequestUser } from '../../_lib/turso.js';
+import {
+  applyCors,
+  executeSql,
+  getSafeUserById,
+  isLevelAllowedForUser,
+  verifyRequestUser,
+} from '../../_lib/turso.js';
+import { getSkillLevel } from '../../_lib/skillLevels.js';
+import { getSkillThreshold } from '../../_lib/skillThresholds.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST,OPTIONS');
@@ -10,8 +18,51 @@ export default async function handler(req, res) {
     if (!authUser?.id) return res.status(401).json({ error: 'Access token required' });
 
     const { currentSkillId, nextSkillId } = req.body || {};
+    if (typeof currentSkillId !== 'string' || !currentSkillId.trim() || currentSkillId.length > 64) {
+      return res.status(400).json({ error: 'Valid currentSkillId is required' });
+    }
+    const trimmedCurrent = currentSkillId.trim();
+    const trimmedNext =
+      typeof nextSkillId === 'string' && nextSkillId.trim()
+        ? nextSkillId.trim().slice(0, 64)
+        : null;
+
     const user = await getSafeUserById(authUser.id);
     if (!user) return res.status(404).json({ error: 'User not found' });
+
+    if (!isLevelAllowedForUser(getSkillLevel(trimmedCurrent), user)) {
+      return res.status(403).json({ error: 'Pro pass required for this level' });
+    }
+
+    const threshold = getSkillThreshold(trimmedCurrent);
+    const evidenceRs = await executeSql(
+      `SELECT ws.id, COUNT(sl.id) AS qualifying_sets
+       FROM workout_sessions ws
+       JOIN set_logs sl ON sl.session_id = ws.id
+       WHERE ws.user_id = ?
+         AND (ws.skill_id = ? OR sl.exercise_id = ?)
+         AND (COALESCE(sl.reps, 0) >= ? OR COALESCE(sl.seconds, 0) >= ?)
+         AND (? = 0 OR sl.clean_form = 1)
+       GROUP BY ws.id
+       HAVING COUNT(sl.id) >= ?
+       LIMIT 1`,
+      [
+        authUser.id,
+        trimmedCurrent,
+        trimmedCurrent,
+        threshold.minRepsOrSeconds,
+        threshold.minRepsOrSeconds,
+        threshold.requireCleanForm ? 1 : 0,
+        threshold.minSets,
+      ]
+    );
+
+    if (!evidenceRs.rows || evidenceRs.rows.length === 0) {
+      return res.status(400).json({
+        error: 'Mastery not yet verified',
+        required: threshold,
+      });
+    }
 
     let mastered = [];
     try {
@@ -20,13 +71,28 @@ export default async function handler(req, res) {
       mastered = [];
     }
 
-    if (typeof currentSkillId === 'string' && currentSkillId.trim() && !mastered.includes(currentSkillId.trim())) {
-      mastered.push(currentSkillId.trim().slice(0, 64));
+    if (!mastered.includes(trimmedCurrent)) {
+      mastered.push(trimmedCurrent);
     }
 
-    const active = typeof nextSkillId === 'string' && nextSkillId.trim()
-      ? nextSkillId.trim().slice(0, 64)
-      : (typeof currentSkillId === 'string' ? currentSkillId.trim().slice(0, 64) : user.active_skill_id);
+    const highestMasteredLevel = Math.max(
+      0,
+      ...mastered.map((id) => getSkillLevel(id))
+    );
+
+    let active = user.active_skill_id;
+    if (trimmedNext) {
+      const nextLevel = getSkillLevel(trimmedNext);
+      if (nextLevel > highestMasteredLevel + 1) {
+        return res.status(400).json({ error: 'Cannot skip skill levels' });
+      }
+      if (!isLevelAllowedForUser(nextLevel, user)) {
+        return res.status(403).json({ error: 'Pro pass required for this level' });
+      }
+      active = trimmedNext;
+    } else {
+      active = trimmedCurrent;
+    }
 
     await executeSql(
       `UPDATE users SET active_skill_id = ?, mastered_skills = ?, diagnostic_completed = 1 WHERE id = ?`,

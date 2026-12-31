@@ -1,5 +1,15 @@
 import React from 'react';
 import type { StretchAnimationType } from '../lib/personalizedWorkoutEngine';
+import { TalkToFitPlayer3D } from './kai/TalkToFitPlayer3D';
+
+const STRETCH_TO_TALKTOFIT_ID: Partial<Record<StretchAnimationType, string>> = {
+  wrist_circles: 'stretch_wrist_decompression',
+  chest_opener: 'stretch_chest_pectoral_opener',
+  scapular_cars: 'stretch_scapular_cars',
+  lat_hang_stretch: 'stretch_lat_thoracic_release',
+  pike_hamstring: 'stretch_pike_hip_compression',
+  shoulder_dislocate: 'stretch_shoulder_dislocate_glide',
+};
 
 interface StretchAnimationVisualProps {
   animationType: StretchAnimationType;
@@ -22,13 +32,7 @@ const STRETCH_COLOR_MAP: Record<StretchAnimationType, { accent: string; badge: s
 };
 
 const STRETCH_VIDEO_MAP: Partial<Record<StretchAnimationType, string>> = {
-  wrist_circles: '/videos/kai_stretch_wrist_loop.mp4',
-  chest_opener: '/videos/kai_stretch_chest_loop.mp4',
-  scapular_cars: '/videos/kai_stretch_scapular_loop.mp4',
-  lat_hang_stretch: '/videos/kai_stretch_lat_loop.mp4',
-  pike_hamstring: '/videos/kai_stretch_pike_loop.mp4',
   bicep_wall_stretch: '/videos/kai_stretch_bicep_loop.mp4',
-  shoulder_dislocate: '/videos/kai_stretch_shoulder_arc_loop.mp4',
   side_bend_reach: '/videos/kai_stretch_oblique_loop.mp4',
   finger_tendon_prep: '/videos/kai_stretch_finger_loop.mp4'
 };
@@ -45,6 +49,17 @@ export const StretchAnimationVisual: React.FC<StretchAnimationVisualProps> = ({
   const hipW = isFemale ? 14 : 12;
   const meta = STRETCH_COLOR_MAP[animationType];
   const videoUrl = STRETCH_VIDEO_MAP[animationType];
+  const ttfStretchId = STRETCH_TO_TALKTOFIT_ID[animationType];
+
+  if (ttfStretchId && !compact) {
+    return (
+      <TalkToFitPlayer3D
+        kaiId={ttfStretchId}
+        compact={false}
+        heightClass={heroOnly ? 'h-72 sm:h-80' : 'h-56'}
+      />
+    );
+  }
 
   const renderAnimatedFigure = () => {
     switch (animationType) {
