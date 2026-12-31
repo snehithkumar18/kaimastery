@@ -1,4 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import crypto from 'node:crypto';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 const mockExecuteSql = vi.fn();
 const mockExecuteBatch = vi.fn();
@@ -69,55 +70,271 @@ function makeThrowingBodyReq(method = 'POST') {
   return req;
 }
 
+function signClerkJwt(kid: string, sub: string, privateKey: crypto.KeyObject): string {
+  const b64url = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const header = b64url({ alg: 'RS256', typ: 'JWT', kid });
+  const payload = b64url({ sub, exp: Math.floor(Date.now() / 1000) + 300 });
+  const sig = crypto.sign('RSA-SHA256', Buffer.from(`${header}.${payload}`), privateKey).toString('base64url');
+  return `${header}.${payload}.${sig}`;
+}
+
 describe('Malformed JSON returns 400 invalid_json across all handlers', () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = publicKey.export({ format: 'jwk' });
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockVerifyRequestUser.mockReturnValue({ id: 1, name: 'Test User' });
-    mockGetSafeUserById.mockResolvedValue({ id: 1, is_pro: 0, mastered_skills: '[]', active_skill_id: 'push_up', prefs: {} });
+    mockGetSafeUserById.mockResolvedValue({
+      id: 1,
+      is_pro: 0,
+      mastered_skills: '[]',
+      active_skill_id: 'push_up',
+      prefs: {},
+    });
     mockEnsureProSchema.mockResolvedValue(undefined);
     mockExecuteSql.mockResolvedValue({ rows: [], lastInsertRowid: 1, affectedRowCount: 1 });
     mockExecuteBatch.mockResolvedValue([]);
     process.env.CLERK_SECRET_KEY = 'test-clerk';
+    process.env.JWT_SECRET = 'test-jwt-secret';
+    process.env.TURSO_DATABASE_URL = 'libsql://test-db.turso.io';
+    process.env.TURSO_AUTH_TOKEN = 'test-token';
+    process.env.CASHFREE_CLIENT_SECRET = 'cf_secret_123';
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GROQ_API_KEY;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.CASHFREE_CLIENT_SECRET;
   });
 
   const cases: Array<{
     name: string;
     handler: (req: any, res: any) => Promise<any>;
     method?: string;
-    validBody: Record<string, unknown>;
-    expectedValidStatus: number;
+    buildValidReq: () => { req: any; assertDbCalled: () => void };
   }> = [
-    { name: 'leads/capture', handler: captureHandler, validBody: { name: 'A' }, expectedValidStatus: 400 },
-    { name: 'auth/clerk-sync', handler: clerkSyncHandler, validBody: {}, expectedValidStatus: 401 },
-    { name: 'auth/delete-account', handler: deleteAccountHandler, validBody: {}, expectedValidStatus: 404 },
-    { name: 'auth/login', handler: loginHandler, validBody: {}, expectedValidStatus: 400 },
-    { name: 'auth/prefs', handler: prefsHandler, validBody: { hideNumbers: true }, expectedValidStatus: 200 },
-    { name: 'auth/signup', handler: signupHandler, validBody: {}, expectedValidStatus: 400 },
-    { name: 'community/block', handler: blockHandler, validBody: {}, expectedValidStatus: 400 },
-    { name: 'community/comments', handler: commentsHandler, validBody: {}, expectedValidStatus: 400 },
-    { name: 'community/posts (POST)', handler: postsHandler, validBody: {}, expectedValidStatus: 400 },
-    { name: 'community/posts (PATCH)', handler: postsHandler, method: 'PATCH', validBody: {}, expectedValidStatus: 400 },
-    { name: 'community/report', handler: reportHandler, validBody: {}, expectedValidStatus: 400 },
-    { name: 'diet/logs (POST)', handler: dietLogsHandler, validBody: {}, expectedValidStatus: 400 },
-    { name: 'diet/logs (DELETE)', handler: dietLogsHandler, method: 'DELETE', validBody: {}, expectedValidStatus: 400 },
-    { name: 'nutrition/scan-food', handler: scanFoodHandler, validBody: {}, expectedValidStatus: 400 },
-    { name: 'payments/webhook', handler: webhookHandler, validBody: { provider: 'cashfree', type: 'PAYMENT_SUCCESS_WEBHOOK' }, expectedValidStatus: 503 },
-    { name: 'skills/calibrate-ladder', handler: calibrateHandler, validBody: { activeSkillId: 'push_up' }, expectedValidStatus: 200 },
-    { name: 'skills/verify-mastery', handler: verifyMasteryHandler, validBody: { currentSkillId: 'push_up' }, expectedValidStatus: 400 },
-    { name: 'workouts/log', handler: workoutLogHandler, validBody: { skillId: 'push_up', sets: [] }, expectedValidStatus: 201 },
+    {
+      name: 'leads/capture',
+      handler: captureHandler,
+      buildValidReq: () => {
+        const fetchSpy = vi.fn().mockResolvedValue({
+          ok: true,
+          json: async () => ({ results: [{ type: 'ok' }, { type: 'ok' }] }),
+        });
+        vi.stubGlobal('fetch', fetchSpy);
+        return {
+          req: {
+            method: 'POST',
+            headers: {},
+            body: { name: 'Athlete', email: 'a@example.com', contactNumber: '9999999999' },
+          },
+          assertDbCalled: () => expect(fetchSpy).toHaveBeenCalled(),
+        };
+      },
+    },
+    {
+      name: 'auth/clerk-sync',
+      handler: clerkSyncHandler,
+      buildValidReq: () => {
+        const token = signClerkJwt('kid-1', 'clerk_user_1', privateKey);
+        const fetchSpy = vi.fn()
+          .mockResolvedValueOnce({ ok: true, json: async () => ({ keys: [{ ...jwk, kid: 'kid-1' }] }) })
+          .mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+              primary_email_address_id: 'em1',
+              email_addresses: [{ id: 'em1', email_address: 'clerk@example.com' }],
+              first_name: 'Kai',
+            }),
+          });
+        vi.stubGlobal('fetch', fetchSpy);
+        return {
+          req: { method: 'POST', headers: {}, body: { clerkToken: token, name: 'Kai' } },
+          assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+        };
+      },
+    },
+    {
+      name: 'auth/delete-account',
+      handler: deleteAccountHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { password: 'secret' } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'auth/login',
+      handler: loginHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { email: 'a@example.com', password: 'secret' } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'auth/prefs',
+      handler: prefsHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { hideNumbers: true } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'auth/signup',
+      handler: signupHandler,
+      buildValidReq: () => ({
+        req: {
+          method: 'POST',
+          headers: {},
+          body: { name: 'Kai', email: 'a@example.com', password: 'password123' },
+        },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'community/block',
+      handler: blockHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { blockedUserId: 2 } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'community/comments',
+      handler: commentsHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { postId: 1, text: 'Nice rep!' } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'community/posts (POST)',
+      handler: postsHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { caption: 'First push-up milestone!' } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'community/posts (PATCH)',
+      handler: postsHandler,
+      method: 'PATCH',
+      buildValidReq: () => ({
+        req: { method: 'PATCH', headers: {}, body: { postId: 1, delta: 1 } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'community/report',
+      handler: reportHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { targetType: 'post', targetId: '1', reason: 'spam' } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'diet/logs (POST)',
+      handler: dietLogsHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { name: 'Oats', calories: 250 } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'diet/logs (DELETE)',
+      handler: dietLogsHandler,
+      method: 'DELETE',
+      buildValidReq: () => ({
+        req: { method: 'DELETE', headers: {}, query: {}, body: { id: 1 } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'nutrition/scan-food',
+      handler: scanFoodHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { imageBase64: 'a'.repeat(100) } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'payments/webhook',
+      handler: webhookHandler,
+      buildValidReq: () => {
+        const body = {
+          provider: 'cashfree',
+          type: 'PAYMENT_SUCCESS_WEBHOOK',
+          eventId: 'cf_evt_valid_1',
+          email: 'a@example.com',
+          tier: 'hunter_pass',
+          amount: 499,
+          currency: 'INR',
+        };
+        const raw = JSON.stringify(body);
+        const ts = '1700000000000';
+        const sig = crypto.createHmac('sha256', process.env.CASHFREE_CLIENT_SECRET!).update(`${ts}${raw}`).digest('base64');
+        return {
+          req: {
+            method: 'POST',
+            headers: { 'x-webhook-timestamp': ts, 'x-webhook-signature': sig },
+            body: raw,
+          },
+          assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+        };
+      },
+    },
+    {
+      name: 'skills/calibrate-ladder',
+      handler: calibrateHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { activeSkillId: 'push_up' } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'skills/verify-mastery',
+      handler: verifyMasteryHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { currentSkillId: 'push_up' } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
+    {
+      name: 'workouts/log',
+      handler: workoutLogHandler,
+      buildValidReq: () => ({
+        req: { method: 'POST', headers: {}, body: { skillId: 'push_up', sets: [] } },
+        assertDbCalled: () => expect(mockExecuteSql).toHaveBeenCalled(),
+      }),
+    },
   ];
 
   for (const c of cases) {
-    it(`${c.name}: returns 400 { error: 'invalid_json' } on malformed JSON and normal path on valid JSON`, async () => {
+    it(`${c.name}: returns 400 { error: 'invalid_json' } on malformed JSON and reaches DB path on valid JSON`, async () => {
       const badRes = createRes();
       await c.handler(makeThrowingBodyReq(c.method || 'POST'), badRes);
       expect(badRes.statusCode).toBe(400);
       expect(badRes.body).toEqual({ error: 'invalid_json' });
 
+      vi.clearAllMocks();
+      mockVerifyRequestUser.mockReturnValue({ id: 1, name: 'Test User' });
+      mockGetSafeUserById.mockResolvedValue({
+        id: 1,
+        is_pro: 0,
+        mastered_skills: '[]',
+        active_skill_id: 'push_up',
+        prefs: {},
+      });
+      mockEnsureProSchema.mockResolvedValue(undefined);
+      mockExecuteSql.mockResolvedValue({ rows: [], lastInsertRowid: 1, affectedRowCount: 1 });
+      mockExecuteBatch.mockResolvedValue([]);
+
+      const { req, assertDbCalled } = c.buildValidReq();
       const goodRes = createRes();
-      await c.handler({ method: c.method || 'POST', headers: {}, query: {}, body: c.validBody }, goodRes);
-      expect(goodRes.statusCode).toBe(c.expectedValidStatus);
+      await c.handler(req, goodRes);
       expect(goodRes.body?.error).not.toBe('invalid_json');
+      assertDbCalled();
     });
   }
 });
