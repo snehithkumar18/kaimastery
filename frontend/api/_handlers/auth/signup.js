@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { applyCors, executeSql, getJwtSecret, getSafeUserById, isValidEmail } from '../../_lib/turso.js';
+import { applyCors, executeSql, getJwtSecret, getSafeUserById, isValidEmail, readJsonBody } from '../../_lib/turso.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST,OPTIONS');
@@ -8,7 +8,9 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { name, email, password, fitnessGoal, fitnessLevel } = req.body || {};
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const { name, email, password, fitnessGoal, fitnessLevel } = parsedBody.body;
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Name, email, and password are required' });
     }

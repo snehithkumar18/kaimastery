@@ -1,4 +1,4 @@
-import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
+import { applyCors, executeSql, readJsonBody, verifyRequestUser } from '../../_lib/turso.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST,OPTIONS');
@@ -9,7 +9,9 @@ export default async function handler(req, res) {
     const authUser = verifyRequestUser(req);
     if (!authUser?.id) return res.status(401).json({ error: 'Access token required' });
 
-    const { postId, text } = req.body || {};
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const { postId, text } = parsedBody.body;
     const id = Number(postId);
     if (!id || typeof text !== 'string' || !text.trim() || text.trim().length > 500) {
       return res.status(400).json({ error: 'Valid postId and comment text (1-500 chars) required' });

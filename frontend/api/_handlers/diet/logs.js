@@ -1,4 +1,4 @@
-import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
+import { applyCors, executeSql, readJsonBody, verifyRequestUser } from '../../_lib/turso.js';
 
 async function ensureDietTable() {
   await executeSql(`
@@ -38,7 +38,9 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const { date, name, serving, calories, protein, carbs, fats, source } = req.body || {};
+      const parsedBody = readJsonBody(req);
+      if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+      const { date, name, serving, calories, protein, carbs, fats, source } = parsedBody.body;
       if (typeof name !== 'string' || !name.trim()) {
         return res.status(400).json({ error: 'Food name is required' });
       }
@@ -75,7 +77,9 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
-      const id = Number(req.query?.id || req.body?.id);
+      const parsedBody = readJsonBody(req);
+      if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+      const id = Number(req.query?.id || parsedBody.body?.id);
       if (!id) return res.status(400).json({ error: 'Valid log id is required' });
 
       await executeSql('DELETE FROM diet_logs WHERE id = ? AND user_id = ?', [id, authUser.id]);

@@ -1,4 +1,4 @@
-import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
+import { applyCors, executeSql, readJsonBody, verifyRequestUser } from '../../_lib/turso.js';
 import { ensureModerationTables } from './report.js';
 
 export default async function handler(req, res) {
@@ -10,7 +10,9 @@ export default async function handler(req, res) {
     const authUser = verifyRequestUser(req);
     if (!authUser?.id) return res.status(401).json({ error: 'Access token required' });
 
-    const { blockedUserId } = req.body || {};
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const { blockedUserId } = parsedBody.body;
     const targetUserId = Number(blockedUserId);
     if (!targetUserId || targetUserId === Number(authUser.id)) {
       return res.status(400).json({ error: 'Valid blockedUserId is required' });

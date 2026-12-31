@@ -3,6 +3,7 @@ import {
   executeSql,
   getSafeUserById,
   isLevelAllowedForUser,
+  readJsonBody,
   verifyRequestUser,
 } from '../../_lib/turso.js';
 import { getSkillLevel } from '../../_lib/skillLevels.js';
@@ -16,7 +17,9 @@ export default async function handler(req, res) {
     const authUser = verifyRequestUser(req);
     if (!authUser?.id) return res.status(401).json({ error: 'Access token required' });
 
-    const { activeSkillId, masteredSkills } = req.body || {};
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const { activeSkillId, masteredSkills } = parsedBody.body;
     if (typeof activeSkillId !== 'string' || !activeSkillId.trim() || activeSkillId.length > 64) {
       return res.status(400).json({ error: 'Valid activeSkillId is required' });
     }

@@ -129,3 +129,28 @@
   - `SELECT COUNT(*) FROM scan_usage` (`0`) and `SELECT COUNT(*) FROM reports` (`0`) succeeded with no missing-table errors.
   - Read-only HTTP checks on `https://kaimastery.vercel.app`: `GET /api/community/posts` → `200`, `POST /api/nutrition/scan-food` (`{}`) → `400` (new `community/report` & `scan-food` auth/rate-limit code is on `vercel-consolidation`, awaiting merge).
 - **Stopped:** Not merged to `main` and not deployed.
+
+## Production Merge & Read-Only Verification (2026-12-31)
+- **Pre-Merge Checks:**
+  - `vercel-consolidation` clean; `main` merged via `--no-ff` merge commit **`82d002a`** (`82d002a1ec9b5628b66e74278855eef37dd98e14`) and pushed to `origin/main`.
+  - Production env vars confirmed present: `GEMINI_API_KEY`, `GROQ_API_KEY`, `ADMIN_API_KEY`, `IMAGE_ENCRYPTION_KEY`, `RESEND_AUTO_SEND_ON_CAPTURE` (plus existing `RESEND_FROM_EMAIL`, `RESEND_API_KEY`, `CLERK_SECRET_KEY`, `JWT_SECRET`, `ALLOWED_ORIGINS`, `VITE_CLERK_PUBLISHABLE_KEY`, `TURSO_AUTH_TOKEN`, `TURSO_DATABASE_URL`).
+  - Payment secrets confirmed absent on Production: `PAYMENT_WEBHOOK_SECRET`, `CASHFREE_CLIENT_SECRET`, `DODO_PAYMENTS_WEBHOOK_KEY`.
+  - Preview `IMAGE_ENCRYPTION_KEY` rotated to a distinct 64-char SHA-256 key (Production unchanged).
+  - Production `users` count: `2` (`id=1`, `id=2`, both `is_pro=0`, `pro_tier=""`, `pro_expires_at=null`); `encrypted_media` count: `0`.
+- **Production Deployment:**
+  - **ID:** `dpl_4dQu7WrWZef62EM3dBq7m8ac3cs9`
+  - **Commit SHA:** `82d002a1ec9b5628b66e74278855eef37dd98e14`
+  - **Status:** `READY` (`https://kaimastery.vercel.app`)
+- **Read-Only Production Checks (`https://kaimastery.vercel.app`):**
+  - `GET /api/health` → **PASS** (`HTTP 200`, `{"status":"online","platform":"Vercel Serverless"}`)
+  - `POST /api/nutrition/scan-food` (no auth) → **PASS** (`HTTP 401`, `{"error":"Access token required"}`)
+  - `POST /api/payments/webhook/cashfree` (valid JSON) → **PASS** (`HTTP 503`, `{"error":"not_configured","feature":"payments_webhook","message":"This feature is not available yet."}`) *(Note: initial PowerShell inline-quote curl sent unquoted invalid JSON and hit `500` via Vercel's `req.body` getter inside `readRawBody`, logged for a future follow-up fix.)*
+  - `GET /api/community/posts` → **PASS** (`HTTP 200`, `{"posts":[]}`)
+  - Static pages (`/`, `/privacy.html`, `/terms.html`, `/refund.html`, `/community-guidelines.html`, `/guide/index.html`, `/.well-known/assetlinks.json`) → **PASS** (all `HTTP 200`)
+
+## Malformed JSON 400 Fix (`fix/invalid-json-400`)
+- Added `readJsonBody(req)` in `frontend/api/_lib/turso.js` to catch Vercel's `req.body` getter throws and malformed JSON strings without logging request bodies.
+- Updated all 16 handlers reading `req.body` or `readRawBody` to return `400 { error: 'invalid_json' }` on parse failure:
+  `leads/capture.js`, `auth/clerk-sync.js`, `auth/delete-account.js`, `auth/login.js`, `auth/prefs.js`, `auth/signup.js`, `community/block.js`, `community/comments.js`, `community/posts.js`, `community/report.js`, `diet/logs.js`, `nutrition/scan-food.js`, `payments/webhook.js`, `skills/calibrate-ladder.js`, `skills/verify-mastery.js`, `workouts/log.js`.
+- Added `frontend/src/lib/invalidJson400.test.ts` (18 cases covering every affected handler/method).
+- Verified in `frontend/`: `npm test` (13 files, 55 tests passed), `npm run lint` (0 new errors; 1 pre-existing in `ClerkAuthComponents.tsx:61`), `npm run build` passed.

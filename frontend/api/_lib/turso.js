@@ -225,3 +225,20 @@ export async function getSafeUserById(id) {
 export function isValidEmail(email) {
   return typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
+
+export function readJsonBody(req) {
+  try {
+    const raw = req?.body;
+    if (raw === undefined || raw === null) return { ok: true, body: {} };
+    if (typeof raw === 'string') {
+      const trimmed = raw.trim();
+      if (!trimmed) return { ok: true, body: {} };
+      const parsed = JSON.parse(trimmed);
+      return parsed && typeof parsed === 'object' ? { ok: true, body: parsed } : { ok: false, body: null };
+    }
+    if (typeof raw === 'object') return { ok: true, body: raw };
+    return { ok: false, body: null };
+  } catch {
+    return { ok: false, body: null };
+  }
+}

@@ -4,6 +4,7 @@ import {
   executeSql,
   getSafeUserById,
   parseUserPrefs,
+  readJsonBody,
   verifyRequestUser,
 } from '../../_lib/turso.js';
 
@@ -23,7 +24,9 @@ export default async function handler(req, res) {
     if (!user) return res.status(404).json({ error: 'User not found' });
 
     const current = parseUserPrefs(user.prefs);
-    const body = req.body || {};
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const body = parsedBody.body;
     const nextPrefs = {
       hideNumbers: typeof body.hideNumbers === 'boolean' ? body.hideNumbers : current.hideNumbers,
       disclaimerAccepted:
