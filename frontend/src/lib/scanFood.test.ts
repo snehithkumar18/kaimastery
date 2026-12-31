@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 const mockExecuteSql = vi.fn();
 const mockGetSafeUserById = vi.fn();
@@ -41,6 +41,14 @@ function createRes() {
 describe('nutrition/scan-food auth and rate limit (Item 8)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GROQ_API_KEY;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GROQ_API_KEY;
   });
 
   it('returns 401 when unauthenticated', async () => {
@@ -69,5 +77,33 @@ describe('nutrition/scan-food auth and rate limit (Item 8)', () => {
     await handler({ method: 'POST', headers: {}, body: { imageBase64: 'a'.repeat(100) } }, res);
     expect(res.statusCode).toBe(429);
     expect(res.body.error).toContain('limit');
+  });
+
+  it('uses Gemini as primary and falls back to Groq when Gemini fails', async () => {
+    process.env.GEMINI_API_KEY = 'gem-key';
+    process.env.GROQ_API_KEY = 'groq-key';
+    mockVerifyRequestUser.mockReturnValue({ id: 1 });
+    mockGetSafeUserById.mockResolvedValue({ id: 1, is_pro: 0 });
+    mockExecuteSql
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ count: 1 }] });
+
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 503, text: async () => 'gemini down' })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          choices: [{ message: { content: JSON.stringify({ status: 'ok', name: 'Oats', calories: 250 }) } }],
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = createRes();
+    await handler({ method: 'POST', headers: {}, body: { imageBase64: 'a'.repeat(100) } }, res);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.estimate.name).toBe('Oats');
+    expect(String(fetchMock.mock.calls[0][0])).toContain('generativelanguage.googleapis.com');
+    expect(String(fetchMock.mock.calls[1][0])).toContain('api.groq.com');
   });
 });

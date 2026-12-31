@@ -18,8 +18,7 @@ export const config = {
   },
 };
 
-export async function analyzeFoodImageWithGroq(imageBase64, apiKey) {
-  const prompt = `You are a strict, honest sports nutritionist AI (like Cal AI).
+const FOOD_SCAN_PROMPT = `You are a strict, honest sports nutritionist AI (like Cal AI).
 First inspect whether the image actually shows real food or a beverage and whether it is clear enough to analyze.
 Return ONLY valid JSON (no markdown, no backticks) matching ONE of these 3 cases:
 
@@ -59,6 +58,50 @@ Rules:
 - Set "unitLabel" to "ml" for liquids like milk, shakes, smoothies, juices, or soups, and "g" for solid/bulk foods like rice, oats, curry, paneer, chicken, pasta, salad.
 - Set "isMeasurableByWeight" to true for bulk/uncountable foods (rice, milk, curry, oats, chicken, paneer, etc.) and false for countable whole items (eggs, bananas, rotis), while still providing a sensible "estimatedGrams" in both cases.`;
 
+export async function analyzeFoodImageWithGemini(imageBase64, apiKey) {
+  let mimeType = 'image/jpeg';
+  let base64Data = imageBase64;
+  const dataUrlMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (dataUrlMatch) {
+    mimeType = dataUrlMatch[1];
+    base64Data = dataUrlMatch[2];
+  }
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: FOOD_SCAN_PROMPT },
+              { inlineData: { mimeType, data: base64Data } },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          maxOutputTokens: 450,
+          responseMimeType: 'application/json',
+        },
+      }),
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gemini Vision API error ${res.status}: ${errText}`);
+  }
+
+  const data = await res.json();
+  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const cleaned = raw.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+  return JSON.parse(cleaned);
+}
+
+export async function analyzeFoodImageWithGroq(imageBase64, apiKey) {
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -73,7 +116,7 @@ Rules:
         {
           role: 'user',
           content: [
-            { type: 'text', text: prompt },
+            { type: 'text', text: FOOD_SCAN_PROMPT },
             {
               type: 'image_url',
               image_url: {
@@ -148,8 +191,9 @@ export default async function handler(req, res) {
       });
     }
 
+    const geminiKey = process.env.GEMINI_API_KEY;
     const groqKey = process.env.GROQ_API_KEY;
-    if (!groqKey) {
+    if (!geminiKey && !groqKey) {
       return res.status(503).json({
         error: 'not_configured',
         feature: 'food_scan',
@@ -157,7 +201,18 @@ export default async function handler(req, res) {
       });
     }
 
-    const result = await analyzeFoodImageWithGroq(imageBase64, groqKey);
+    let result;
+    if (geminiKey) {
+      try {
+        result = await analyzeFoodImageWithGemini(imageBase64, geminiKey);
+      } catch (geminiErr) {
+        if (!groqKey) throw geminiErr;
+        console.warn('Gemini food scan failed, falling back to Groq');
+        result = await analyzeFoodImageWithGroq(imageBase64, groqKey);
+      }
+    } else {
+      result = await analyzeFoodImageWithGroq(imageBase64, groqKey);
+    }
     if (result?.status === 'not_food' || result?.status === 'unclear') {
       return res.status(200).json({
         success: false,
