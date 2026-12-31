@@ -118,3 +118,14 @@
   12. Static pages & `/.well-known/assetlinks.json` → **PASS** (all `200`)
   13. Level-5 UI unlocked / L6 locked → **PASS in Vitest** (`proAccess.test.ts`); live browser visual check **BLOCKED** by Vercel Deployment Protection login
 - Final Production `users` count confirmed unchanged: **`2`**.
+
+## Production Migration Execution (2026-12-31)
+- **Fresh Production Backup:** `backups/turso-20261231-032044` (`allMatched: true`, `7,073 bytes`; `users: 2`, `leads: 9`, all other tables `0`).
+- **Pre-Migration User Check:** Confirmed `users` count = `2` (`id`s `[1, 2]`).
+- **Migration Command:** `MIGRATION_TARGET=production CONFIRM_BACKUP_PATH=backups/turso-20261231-032044 node scripts/run-migrations.mjs`
+- **Created Objects (only):** `diet_logs`, `scan_usage`, `reports`, `idx_reports_unique_target`, `blocked_users`. No existing tables (`users`, `leads`, etc.) were altered.
+- **Post-Migration Verification:**
+  - `users` count: **`2`**, `leads` count: **`9`**
+  - `SELECT COUNT(*) FROM scan_usage` (`0`) and `SELECT COUNT(*) FROM reports` (`0`) succeeded with no missing-table errors.
+  - Read-only HTTP checks on `https://kaimastery.vercel.app`: `GET /api/community/posts` → `200`, `POST /api/nutrition/scan-food` (`{}`) → `400` (new `community/report` & `scan-food` auth/rate-limit code is on `vercel-consolidation`, awaiting merge).
+- **Stopped:** Not merged to `main` and not deployed.
