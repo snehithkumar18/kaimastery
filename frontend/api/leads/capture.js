@@ -1,3 +1,5 @@
+import { readJsonBody } from '../_lib/turso.js';
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -16,7 +18,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { name, email, countryCode, contactNumber, source } = req.body || {};
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const { name, email, countryCode, contactNumber, source } = parsedBody.body;
 
     if (!name || !email || !contactNumber) {
       return res.status(400).json({ error: 'Name, email, and contact number are required' });

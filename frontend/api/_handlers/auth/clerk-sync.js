@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import { applyCors, executeSql, getJwtSecret, getSafeUserById, SAFE_USER_COLS } from '../../_lib/turso.js';
+import { applyCors, executeSql, getJwtSecret, getSafeUserById, readJsonBody, SAFE_USER_COLS } from '../../_lib/turso.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST,OPTIONS');
@@ -13,8 +13,12 @@ export default async function handler(req, res) {
       return res.status(503).json({ error: 'Clerk verification is not configured on server' });
     }
 
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const reqBody = parsedBody.body;
+
     const authHeader = req.headers.authorization || '';
-    const clerkToken = (authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '') || req.body?.clerkToken;
+    const clerkToken = (authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '') || reqBody?.clerkToken;
     if (!clerkToken) {
       return res.status(401).json({ error: 'Clerk session token required' });
     }
@@ -61,7 +65,7 @@ export default async function handler(req, res) {
 
     const cleanEmail = verifiedEmail.toLowerCase().trim();
     const verifiedName =
-      [clerkUser.first_name, clerkUser.last_name].filter(Boolean).join(' ') || req.body?.name || 'Athlete';
+      [clerkUser.first_name, clerkUser.last_name].filter(Boolean).join(' ') || reqBody?.name || 'Athlete';
     const avatarUrl = clerkUser.image_url || '';
 
     let user = (await executeSql(`SELECT ${SAFE_USER_COLS} FROM users WHERE clerk_id = ?`, [verifiedClerkId])).rows[0];

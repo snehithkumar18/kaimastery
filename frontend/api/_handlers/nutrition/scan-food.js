@@ -3,6 +3,7 @@ import {
   executeSql,
   getSafeUserById,
   isProActive,
+  readJsonBody,
   verifyRequestUser,
 } from '../../_lib/turso.js';
 
@@ -153,7 +154,9 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Access token required' });
     }
 
-    const { imageBase64 } = req.body || {};
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const { imageBase64 } = parsedBody.body;
     if (typeof imageBase64 !== 'string' || imageBase64.length < 50) {
       return res.status(400).json({ error: 'Valid food photo is required' });
     }

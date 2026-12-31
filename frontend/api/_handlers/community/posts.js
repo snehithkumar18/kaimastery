@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
+import { applyCors, executeSql, readJsonBody, verifyRequestUser } from '../../_lib/turso.js';
 import { encryptImageDataUrl } from '../../_lib/cryptoMedia.js';
 import { ensureModerationTables } from './report.js';
 
@@ -144,7 +144,9 @@ export default async function handler(req, res) {
     if (!authUser?.id) return res.status(401).json({ error: 'Access token required' });
 
     if (req.method === 'POST') {
-      const { caption, image, uploadedImageDataUrl, tier } = req.body || {};
+      const parsedBody = readJsonBody(req);
+      if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+      const { caption, image, uploadedImageDataUrl, tier } = parsedBody.body;
       if (typeof caption !== 'string' || !caption.trim() || caption.trim().length > 1000) {
         return res.status(400).json({ error: 'Valid post caption (1-1000 chars) is required' });
       }
@@ -191,7 +193,9 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'PATCH') {
-      const { postId, delta } = req.body || {};
+      const parsedBody = readJsonBody(req);
+      if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+      const { postId, delta } = parsedBody.body;
       const id = Number(postId);
       if (!id) return res.status(400).json({ error: 'Valid postId is required' });
       const step = Number(delta) < 0 ? -1 : 1;

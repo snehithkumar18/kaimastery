@@ -1,4 +1,4 @@
-import { applyCors, executeSql, verifyRequestUser } from '../../_lib/turso.js';
+import { applyCors, executeSql, readJsonBody, verifyRequestUser } from '../../_lib/turso.js';
 
 // Automatically hide a post pending review once it receives 3 distinct user reports.
 export const AUTO_HIDE_REPORT_THRESHOLD = 3;
@@ -37,7 +37,9 @@ export default async function handler(req, res) {
     const authUser = verifyRequestUser(req);
     if (!authUser?.id) return res.status(401).json({ error: 'Access token required' });
 
-    const { targetType, targetId, reason } = req.body || {};
+    const parsedBody = readJsonBody(req);
+    if (!parsedBody.ok) return res.status(400).json({ error: 'invalid_json' });
+    const { targetType, targetId, reason } = parsedBody.body;
     if (targetType !== 'post' && targetType !== 'comment') {
       return res.status(400).json({ error: 'targetType must be post or comment' });
     }

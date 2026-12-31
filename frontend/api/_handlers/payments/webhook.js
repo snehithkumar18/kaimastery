@@ -28,10 +28,15 @@ const DODO_REVOKE_EVENTS = new Set([
 ]);
 
 async function readRawBody(req) {
-  if (Buffer.isBuffer(req.body)) return req.body;
-  if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
-  if (req.body && typeof req.body === 'object' && typeof req[Symbol.asyncIterator] !== 'function') {
-    return Buffer.from(JSON.stringify(req.body), 'utf8');
+  try {
+    const body = req?.body;
+    if (Buffer.isBuffer(body)) return body;
+    if (typeof body === 'string') return Buffer.from(body, 'utf8');
+    if (body && typeof body === 'object' && typeof req[Symbol.asyncIterator] !== 'function') {
+      return Buffer.from(JSON.stringify(body), 'utf8');
+    }
+  } catch {
+    throw Object.assign(new Error('invalid_json'), { isInvalidJson: true });
   }
   const chunks = [];
   for await (const chunk of req) {
@@ -148,12 +153,13 @@ export default async function handler(req, res) {
   }
 
   try {
-    const rawBody = await readRawBody(req);
+    let rawBody;
     let payload;
     try {
+      rawBody = await readRawBody(req);
       payload = JSON.parse(rawBody.toString('utf8'));
     } catch {
-      return res.status(400).json({ error: 'Invalid JSON body' });
+      return res.status(400).json({ error: 'invalid_json' });
     }
 
     const provider = detectProvider(req, payload);
