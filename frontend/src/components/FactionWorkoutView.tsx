@@ -1442,7 +1442,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
     const base = loadAthleteProfile(user, activeInjuriesFilter);
     return {
       ...base,
-      equipment: userEquipment.length > 0 ? userEquipment : base.equipment,
+      equipment: userEquipment.length > 0 ? userEquipment : ['Floor / Zero Equipment'],
       injuries: activeInjuriesFilter.length > 0 ? activeInjuriesFilter : base.injuries,
     };
   }, [user, profileVersion, userEquipment, activeInjuriesFilter]);
@@ -2537,6 +2537,15 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
           </div>
           <button
             type="button"
+            onClick={() => setShowEquipmentModal(true)}
+            className="px-2.5 h-9 rounded-full bg-white border border-[#E5E5E5] flex items-center gap-1 text-slate-700 hover:text-black shadow-xs cursor-pointer text-[11px] font-bold"
+            aria-label="Edit equipment"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            <span>Gear ({userEquipment.length})</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setShowSearchBar((prev) => !prev)}
             className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-xs cursor-pointer ${
               showSearchBar
@@ -2983,11 +2992,15 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   <div
                     key={item}
                     onClick={() => {
-                      setUserEquipment((prev) =>
-                        prev.includes(item)
-                          ? prev.filter((i) => i !== item)
-                          : [...prev, item]
-                      );
+                      setUserEquipment((prev) => {
+                        if (item === 'Floor / Zero Equipment') {
+                          return prev.includes(item) ? [] : [item];
+                        }
+                        const withoutZero = prev.filter((i) => i !== 'Floor / Zero Equipment');
+                        return withoutZero.includes(item)
+                          ? withoutZero.filter((i) => i !== item)
+                          : [...withoutZero, item];
+                      });
                     }}
                     className={`p-3.5 rounded-2xl border flex items-center justify-between transition-all cursor-pointer ${
                       isSelected

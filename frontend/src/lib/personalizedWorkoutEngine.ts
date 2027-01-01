@@ -1529,14 +1529,18 @@ export function buildPersonalizedLevelWorkout(
   personalization.overloadHoldBonusSec = overloadHoldBonusSec;
 
   const eqLower = profile.equipment.map((eq) => eq.toLowerCase());
-  const isPark = profile.trainLocation.toLowerCase().includes('park');
+  const isZeroEquipment = eqLower.some((eq) => eq.includes('zero equipment') || eq === 'none');
+  const isPark = !isZeroEquipment && profile.trainLocation.toLowerCase().includes('park');
   const hasBar =
-    isPark ||
-    eqLower.some((eq) => eq.includes('pull-up') || eq.includes('bar') || eq.includes('ring'));
-  const hasRings = eqLower.some((eq) => eq.includes('ring'));
-  const hasParallettes = eqLower.some((eq) => eq.includes('parallette'));
-  const hasDipStation = isPark || eqLower.some((eq) => eq.includes('dip')) || hasRings || hasParallettes;
-  const hasBands = eqLower.some((eq) => eq.includes('band'));
+    !isZeroEquipment &&
+    (isPark ||
+      eqLower.some((eq) => eq.includes('pull-up') || eq.includes('bar') || eq.includes('ring')));
+  const hasRings = !isZeroEquipment && eqLower.some((eq) => eq.includes('ring'));
+  const hasParallettes = !isZeroEquipment && eqLower.some((eq) => eq.includes('parallette'));
+  const hasDipStation =
+    !isZeroEquipment &&
+    (isPark || eqLower.some((eq) => eq.includes('dip')) || hasRings || hasParallettes);
+  const hasBands = !isZeroEquipment && eqLower.some((eq) => eq.includes('band'));
 
   const hasWristInjury = profile.injuries.some((i) => i.toLowerCase().includes('wrist'));
   const hasShoulderInjury = profile.injuries.some((i) => i.toLowerCase().includes('shoulder'));
@@ -1645,18 +1649,38 @@ export function buildPersonalizedLevelWorkout(
       } else if (finalId === 'inverted_row') {
         finalName = 'Gymnastic Ring Row';
         finalInstruction = 'Pull rings to lower chest with palms rotating to neutral at the top.';
+      } else if (finalId === 'muscle_up') {
+        finalName = 'Gymnastic Ring Muscle-Up (False Grip)';
+        finalInstruction = 'Use a deep false grip, pull rings to sternum, and rotate cleanly into ring support.';
+      } else if (finalId === 'front_lever' || finalId === 'tuck_front_lever' || finalId === 'back_lever') {
+        finalName = `Gymnastic Ring ${finalName}`;
+        finalInstruction = 'Lock straight arms on the rings, depress shoulders, and hold the lever parallel to the floor.';
       }
     } else if (hasParallettes) {
-      if (finalId === 'l_sit' || finalId === 'tuck_l_sit') {
+      if (finalId === 'l_sit' || finalId === 'tuck_l_sit' || finalId === 'v_sit') {
         finalName = `${finalName} (Parallettes)`;
         finalInstruction = 'Grip parallettes with neutral wrists, lock elbows 100%, and depress shoulders away from ears.';
       } else if (finalId === 'push_up' || finalId === 'decline_pushup') {
         finalName = `${finalName} (Deep Parallette ROM)`;
         finalInstruction = 'Use parallettes for extra chest depth while keeping neutral wrists and 45° elbow tuck.';
+      } else if (finalId === 'hspu' || finalId === 'wall_hspu') {
+        finalName = `Deep Parallette ${finalName}`;
+        finalInstruction = 'Descend below hand level between the parallettes for full shoulder-press ROM.';
+      } else if (finalId.includes('planche') || finalId === 'elbow_lever') {
+        finalName = `${finalName} (Parallettes)`;
+        finalInstruction = 'Grip parallettes neutrally to protect wrists while leaning forward over the handles.';
       }
     }
 
-    if (hasBands && (finalId === 'pull_up' || finalId === 'dips' || finalId === 'muscle_up' || finalId.includes('lever'))) {
+    if (
+      hasBands &&
+      (finalId === 'pull_up' ||
+        finalId === 'dips' ||
+        finalId === 'muscle_up' ||
+        finalId.includes('lever') ||
+        finalId.includes('planche') ||
+        finalId === 'human_flag')
+    ) {
       finalName = `Band-Assisted ${finalName}`;
       finalInstruction = `Loop a resistance band for clean full-range tension. ${finalInstruction}`;
     }

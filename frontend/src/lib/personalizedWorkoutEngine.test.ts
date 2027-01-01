@@ -62,4 +62,25 @@ describe('personalizedWorkoutEngine', () => {
     // Overload increases reps/holds on the same level
     expect(dayBOverload.exercises[0].sets[0].reps).toBeGreaterThan(dayA.exercises[0].sets[0].reps);
   });
+
+  it('adapts Pro-level workouts dynamically when equipment is added or removed', () => {
+    const baseProfile = loadAthleteProfile();
+
+    const zeroGear = buildPersonalizedLevelWorkout(9, {
+      ...baseProfile,
+      equipment: ['Floor / Zero Equipment'],
+    });
+    const withRingsAndBands = buildPersonalizedLevelWorkout(9, {
+      ...baseProfile,
+      equipment: ['Pull-Up Bar', 'Gymnastic Rings', 'Resistance Bands'],
+    });
+    const withParallettes = buildPersonalizedLevelWorkout(12, {
+      ...baseProfile,
+      equipment: ['Parallettes / Dip Handles'],
+    });
+
+    expect(zeroGear.exercises.some((e) => e.name.includes('Ring'))).toBe(false);
+    expect(withRingsAndBands.exercises.some((e) => e.name.includes('Gymnastic Ring Muscle-Up'))).toBe(true);
+    expect(withParallettes.exercises.some((e) => e.name.includes('Parallette'))).toBe(true);
+  });
 });
