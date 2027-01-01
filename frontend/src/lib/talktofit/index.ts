@@ -226,8 +226,9 @@ export class ExercisePlayer {
   }
 
   /** Synchronously render the current frame at the canvas's pixel dimensions. */
-  renderNow() {
+  renderNow(fovScale = 1.18) {
     this.renderer.setSize(this.canvas.width, this.canvas.height, false)
+    this.camera.fov = FOV * fovScale
     this.camera.aspect = this.canvas.width / Math.max(1, this.canvas.height)
     this.camera.updateProjectionMatrix()
     this.controls.update()

@@ -392,7 +392,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                   key={lvl.level}
                   type="button"
                   onClick={() => (unlocked ? onGoToWorkouts(lvl.level) : onOpenUpgradeModal())}
-                  className={`min-w-[172px] max-w-[172px] p-3.5 rounded-[22px] border text-left flex flex-col justify-between shrink-0 snap-start transition-all cursor-pointer relative overflow-hidden ${
+                  className={`min-w-[190px] max-w-[190px] p-3.5 rounded-[22px] border text-left flex flex-col justify-between shrink-0 snap-start transition-all cursor-pointer relative overflow-hidden ${
                     isDarkMode
                       ? 'bg-[#1E293B] border-slate-700/80 hover:border-purple-400'
                       : 'bg-white border-[#E5E5E5] hover:border-purple-400 shadow-xs'
@@ -412,7 +412,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
 
                   {/* 3D Workout Character Pose Thumbnail */}
                   <div
-                    className={`w-full h-28 rounded-2xl border flex items-center justify-center p-1 mb-2.5 relative overflow-hidden ${
+                    className={`w-full h-36 rounded-2xl border flex items-center justify-center p-1.5 mb-2.5 relative overflow-hidden ${
                       isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-slate-50/70 border-slate-100'
                     }`}
                   >

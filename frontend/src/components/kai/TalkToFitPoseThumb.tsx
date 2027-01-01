@@ -81,8 +81,8 @@ function getSharedPlayer(): { player: ExercisePlayer; canvas: HTMLCanvasElement 
   if (!sharedPlayer || !sharedCanvas) {
     try {
       sharedCanvas = document.createElement('canvas');
-      sharedCanvas.width = 160;
-      sharedCanvas.height = 160;
+      sharedCanvas.width = 200;
+      sharedCanvas.height = 200;
       sharedPlayer = new ExercisePlayer(sharedCanvas, {
         data: '/talktofit',
         accent: 0xed1c24,
