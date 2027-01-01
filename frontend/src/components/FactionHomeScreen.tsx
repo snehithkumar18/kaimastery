@@ -111,6 +111,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
     return 0;
   });
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [isAllSkillsOpen, setIsAllSkillsOpen] = useState(false);
   const [isWaterHistoryOpen, setIsWaterHistoryOpen] = useState(false);
   const [isActivityHistoryOpen, setIsActivityHistoryOpen] = useState(false);
   const [isWeightPickerOpen, setIsWeightPickerOpen] = useState(false);
@@ -353,7 +354,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => onGoToWorkouts()}
+              onClick={() => setIsAllSkillsOpen(true)}
               className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
@@ -448,7 +449,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </h2>
             <button
               type="button"
-              onClick={() => onGoToWorkouts()}
+              onClick={() => setIsAllSkillsOpen(true)}
               className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
@@ -727,7 +728,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </h2>
             <button
               type="button"
-              onClick={() => onGoToWorkouts()}
+              onClick={() => setIsAllSkillsOpen(true)}
               className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
             >
               See All
@@ -1417,6 +1418,142 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* All Skill Levels (Stage-Wise Glance View) Modal */}
+      {isAllSkillsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+          onClick={() => setIsAllSkillsOpen(false)}
+        >
+          <div
+            className={`w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border flex flex-col max-h-[86vh] overflow-hidden ${
+              isDarkMode ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-100 text-slate-900'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className={`flex items-center justify-between px-5 py-4 border-b shrink-0 ${
+                isDarkMode ? 'border-slate-700/80 bg-[#1E293B]' : 'border-slate-100 bg-white'
+              }`}
+            >
+              <div>
+                <h2 className="font-extrabold text-base tracking-tight">All Skill Levels</h2>
+                <p className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Stage-wise overview • {ALL_24_LEVEL_WORKOUTS.length} levels
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAllSkillsOpen(false)}
+                aria-label="Close all skill levels"
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                  isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto px-4 py-4 space-y-6">
+              {STAGES.map((stage) => {
+                const stageLevels = ALL_24_LEVEL_WORKOUTS.filter(
+                  (lvl) => (lvl.stage ?? 1) === stage.id
+                );
+                return (
+                  <section key={stage.id} className="space-y-2.5">
+                    <div className="flex items-center justify-between px-1">
+                      <div>
+                        <h3 className={`text-sm font-extrabold tracking-tight ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+                          Stage {stage.id}: {stage.title}
+                        </h3>
+                        <p className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {stage.subtitle}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                          isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {stageLevels.length} Levels
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {stageLevels.map((lvl) => {
+                        const unlocked = isLevelUnlocked(lvl.level, Boolean(user.is_pro));
+                        const primaryExId = lvl.primaryPoseId || lvl.exercises[0]?.id;
+                        return (
+                          <button
+                            key={lvl.level}
+                            type="button"
+                            onClick={() => {
+                              setIsAllSkillsOpen(false);
+                              if (unlocked) {
+                                onGoToWorkouts(lvl.level);
+                              } else {
+                                onOpenUpgradeModal();
+                              }
+                            }}
+                            className={`w-full flex items-center gap-3.5 p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                              isDarkMode
+                                ? 'bg-slate-900/70 border-slate-700/80 hover:border-purple-400'
+                                : 'bg-slate-50/70 border-slate-200/80 hover:border-purple-400 hover:bg-white'
+                            }`}
+                          >
+                            {/* Pose image on the left */}
+                            <div
+                              className={`w-20 h-20 rounded-xl border shrink-0 flex items-center justify-center p-1 overflow-hidden ${
+                                isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200/70'
+                              }`}
+                            >
+                              <TalkToFitPoseThumb
+                                kaiId={primaryExId}
+                                alt={lvl.shortTitle}
+                                className="w-full h-full object-contain"
+                              />
+                            </div>
+
+                            {/* Skill name & details in the middle */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 mb-1">
+                                <span
+                                  className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                    isDarkMode ? 'bg-slate-800 text-slate-200' : 'bg-slate-200/70 text-slate-800'
+                                  }`}
+                                >
+                                  Level {lvl.level}
+                                </span>
+                                {!unlocked && (
+                                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-0.5">
+                                    <Lock className="w-2.5 h-2.5" />
+                                    <span>PRO</span>
+                                  </span>
+                                )}
+                              </div>
+                              <div className={`text-[14px] font-bold leading-snug truncate ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+                                {lvl.shortTitle}
+                              </div>
+                              <div className={`text-[11px] font-medium truncate mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                                {lvl.lowerBodyFocus || lvl.tier}
+                              </div>
+                            </div>
+
+                            {/* Action chevron */}
+                            <div className={`shrink-0 pr-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-400'}`}>
+                              {unlocked ? <ChevronRight className="w-4 h-4" /> : <Lock className="w-4 h-4 text-amber-500" />}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
