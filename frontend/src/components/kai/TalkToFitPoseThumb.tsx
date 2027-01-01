@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Dumbbell } from 'lucide-react';
 import { ExercisePlayer, type Sex } from '../../lib/talktofit';
 import {
@@ -81,8 +81,8 @@ function getSharedPlayer(): { player: ExercisePlayer; canvas: HTMLCanvasElement 
   if (!sharedPlayer || !sharedCanvas) {
     try {
       sharedCanvas = document.createElement('canvas');
-      sharedCanvas.width = 200;
-      sharedCanvas.height = 200;
+      sharedCanvas.width = 150;
+      sharedCanvas.height = 150;
       sharedPlayer = new ExercisePlayer(sharedCanvas, {
         data: '/talktofit',
         accent: 0xed1c24,
@@ -95,6 +95,13 @@ function getSharedPlayer(): { player: ExercisePlayer; canvas: HTMLCanvasElement 
     }
   }
   return { player: sharedPlayer, canvas: sharedCanvas };
+}
+
+function encodeCanvas(canvas: HTMLCanvasElement): string | null {
+  const webp = canvas.toDataURL('image/webp', 0.78);
+  if (webp && webp.startsWith('data:image/')) return webp;
+  const png = canvas.toDataURL('image/png');
+  return png && png.startsWith('data:image/') ? png : null;
 }
 
 function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string[] | null> {
@@ -118,17 +125,17 @@ function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string[] | null>
 
       const total = Math.max(1, shared.player.frames);
       const isMovement = MOVEMENT_TTF_IDS.has(ttfId) && total > 8;
-      const ratios = isMovement ? [0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.94] : [0.45];
+      const ratios = isMovement ? [0.1, 0.5, 0.9] : [0.45];
       const framesOut: string[] = [];
 
       for (const r of ratios) {
         const targetFrame = Math.min(total - 1, Math.max(0, Math.floor(total * r)));
         shared.player.seek(targetFrame);
         shared.player.renderNow();
-        const url = shared.canvas.toDataURL('image/png');
-        if (url && url.startsWith('data:image/png')) {
-          framesOut.push(url);
-        }
+        const url = encodeCanvas(shared.canvas);
+        if (url) framesOut.push(url);
+        // Yield briefly between frames so UI scrolling & taps stay responsive
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
 
       if (framesOut.length > 0) {
@@ -157,7 +164,7 @@ interface TalkToFitPoseThumbProps {
 
 /**
  * Renders the TalkToFit 3D workout character on cards using a single shared offscreen WebGL context.
- * Static holds render a single crisp pose; movement skills animate smoothly through key frames.
+ * Lazy-loads only when visible, yields between GPU readbacks, and animates movement skills smoothly.
  */
 export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   kaiId,
@@ -170,6 +177,8 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   const [frames, setFrames] = useState<string[] | null>(() => thumbCache.get(cacheKey) ?? null);
   const [frameIdx, setFrameIdx] = useState(0);
   const [prevKey, setPrevKey] = useState(cacheKey);
+  const [isVisible, setIsVisible] = useState(() => typeof IntersectionObserver === 'undefined');
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   if (cacheKey !== prevKey) {
     setPrevKey(cacheKey);
@@ -180,7 +189,24 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   useEffect(() => subscribe3DSex(setSex), []);
 
   useEffect(() => {
-    if (thumbCache.has(cacheKey)) return;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setIsVisible(true);
+        } else {
+          setIsVisible(false);
+        }
+      },
+      { rootMargin: '120px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible || thumbCache.has(cacheKey)) return;
     let cancelled = false;
     renderTalkToFitThumb(ttfId, sex).then((urls) => {
       if (!cancelled && urls) {
@@ -191,27 +217,35 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [ttfId, sex, cacheKey]);
+  }, [isVisible, ttfId, sex, cacheKey]);
 
   useEffect(() => {
-    if (!frames || frames.length <= 1) return;
+    if (!isVisible || !frames || frames.length <= 1) return;
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
     const id = window.setInterval(() => {
       setFrameIdx((prev) => (prev + 1) % frames.length);
-    }, 180);
+    }, 360);
     return () => window.clearInterval(id);
-  }, [frames]);
+  }, [isVisible, frames]);
 
   if (!frames || frames.length === 0) {
     return (
-      <div className="w-full h-full flex items-center justify-center text-slate-300" aria-label={alt}>
+      <div
+        ref={containerRef}
+        className="w-full h-full flex items-center justify-center text-slate-300"
+        aria-label={alt}
+      >
         <Dumbbell className="w-5 h-5" />
       </div>
     );
   }
 
   const activeSrc = frames[frameIdx % frames.length] || frames[0];
-  return <img src={activeSrc} alt={alt} loading="lazy" className={className} />;
+  return (
+    <div ref={containerRef} className="w-full h-full flex items-center justify-center">
+      <img src={activeSrc} alt={alt} loading="lazy" className={className} />
+    </div>
+  );
 };
