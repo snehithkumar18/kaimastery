@@ -181,7 +181,6 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   };
 
   const [todayActivityPage, setTodayActivityPage] = useState(0); // 0 to 8 (9 dots)
-  const [skillsPage, setSkillsPage] = useState(0); // 0 to 3 (4 dots)
 
   // Real 7-Day Date Strip anchored to today
   const weekDays = (() => {
@@ -226,34 +225,6 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   };
 
   const waterPercent = Math.min(100, Math.round((waterLiters / 3.0) * 100));
-
-  // Body Parts & Calisthenics Skills Carousel Pages (#20–#24) — linked directly to exact Level Workouts
-  const skillPages = [
-    // Page 1: Push / Pull Foundation
-    [
-      { name: 'PUSH BASE', sub: 'Chest & Core Stretch', icon: '🛡️', level: 'Level 1', targetLevel: 1 },
-      { name: 'PULL LAT', sub: 'Pull & Dips Pillars', icon: '🦅', level: 'Level 3', targetLevel: 3 },
-      { name: 'CROW POSE', sub: 'Wrist & Delts Flow', icon: '⚡', level: 'Level 4', targetLevel: 4 },
-    ],
-    // Page 2: Aerial & Balance Levers
-    [
-      { name: 'HANDSTAND', sub: 'Vertical Alignment', icon: '🖐️', level: 'Level 8', targetLevel: 8 },
-      { name: 'MUSCLE-UP', sub: 'Bar Surge Transition', icon: '⚡', level: 'Level 9', targetLevel: 9 },
-      { name: 'HUMAN FLAG', sub: 'Lateral Core Tension', icon: '🚩', level: 'Level 11', targetLevel: 11 },
-    ],
-    // Page 3: Apex Straight-Arm Levers
-    [
-      { name: 'FULL PLANCHE', sub: 'Anti-Gravity Push', icon: '🤸', level: 'Level 14', targetLevel: 14 },
-      { name: 'OAP PULL', sub: 'Unilateral Pull', icon: '🧗', level: 'Level 13', targetLevel: 13 },
-      { name: 'BACK LEVER', sub: 'Shoulder Tendon Armor', icon: '🦅', level: 'Level 7', targetLevel: 7 },
-    ],
-    // Page 4: Gymnastic Apex & Mobility
-    [
-      { name: 'IRON CROSS', sub: 'Ring Apex Hold', icon: '⭕', level: 'Level 15', targetLevel: 15 },
-      { name: 'V-SIT / HSPU', sub: 'Active Compression', icon: '📐', level: 'Level 10', targetLevel: 10 },
-      { name: 'TWO-FINGER', sub: 'God-Tier Stand', icon: '🔥', level: 'Level 17', targetLevel: 17 },
-    ],
-  ];
 
   return (
     <div
@@ -896,65 +867,6 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                   </span>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ---------------------------------------------------- */}
-        {/* 8. BODY PARTS / CALISTHENICS SKILLS CAROUSEL (#20–#24)*/}
-        {/* 4 pages swipeable with 4 dots indicator              */}
-        {/* ---------------------------------------------------- */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
-              Calisthenics Target Skills
-            </h2>
-            <button
-              type="button"
-              onClick={() => onGoToWorkouts()}
-              className="text-[15px] font-medium text-[#2F9BE8] hover:underline cursor-pointer"
-            >
-              See All
-            </button>
-          </div>
-
-          {/* Current Page 3 Tiles */}
-          <div className="grid grid-cols-3 gap-2.5 mb-2.5">
-            {skillPages[skillsPage].map((skill) => (
-              <div
-                key={skill.name}
-                onClick={() => onGoToWorkouts(skill.targetLevel)}
-                className={`p-3.5 rounded-[22px] border flex flex-col items-center justify-between text-center transition-all cursor-pointer shadow-xs group hover:scale-[1.02] ${
-                  isDarkMode
-                    ? 'bg-[#1E293B] border-slate-700/80 hover:border-slate-600'
-                    : 'bg-white border-[#E5E5E5] hover:border-purple-300'
-                }`}
-              >
-                <div className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl mb-1.5 group-hover:scale-110 transition-transform">
-                  {skill.icon}
-                </div>
-                <span className={`text-[12px] font-bold tracking-wide uppercase ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
-                  {skill.name}
-                </span>
-                <span className="text-[10px] font-bold text-[#ED1C24] mt-0.5 line-clamp-1">
-                  {skill.level} • {skill.sub}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* 4 Dots Pagination Indicator (#20) */}
-          <div className="flex items-center justify-center gap-1.5 py-1">
-            {skillPages.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setSkillsPage(i)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  skillsPage === i ? 'w-5 bg-[#111111]' : 'w-1.5 bg-slate-300'
-                }`}
-                aria-label={`Skill page ${i + 1}`}
-              />
             ))}
           </div>
         </div>
