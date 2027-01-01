@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kai-mastery-v5';
+const CACHE_NAME = 'kai-mastery-v6';
 const PRECACHE_ASSETS = [
   '/manifest.webmanifest',
   '/favicon.png',
@@ -42,6 +42,7 @@ self.addEventListener('fetch', (event) => {
     url.includes('/api/') ||
     url.includes('/assets/') ||
     url.includes('/videos/') ||
+    url.includes('/talktofit/') ||
     url.endsWith('.mp4') ||
     event.request.headers.has('range')
   ) {
