@@ -533,4 +533,25 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     await clickEl(findButton(container, 'History'));
     expect(container.textContent).toContain('No workouts logged yet.');
   });
+
+  it('11. Home Skill Levels replaces Challenges with 3D pose cards and gates L1-L5 free vs L6+ Pro', async () => {
+    const onGoToWorkouts = vi.fn();
+    const onOpenUpgradeModal = vi.fn();
+    await renderComponent(
+      <FactionHomeScreen
+        user={mockUser}
+        onGoToWorkouts={onGoToWorkouts}
+        onGoToDiet={vi.fn()}
+        onOpenUpgradeModal={onOpenUpgradeModal}
+      />
+    );
+    expect(container.textContent).not.toContain('30-DAY FIRST PULL-UP');
+    expect(container.textContent).toContain('Skill Levels');
+
+    await clickEl(findButton(container, 'Level 5'));
+    expect(onGoToWorkouts).toHaveBeenCalledWith(5);
+
+    await clickEl(findButton(container, 'Level 6'));
+    expect(onOpenUpgradeModal).toHaveBeenCalled();
+  });
 });

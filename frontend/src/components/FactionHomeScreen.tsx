@@ -366,14 +366,18 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
       <div className="px-4 space-y-6 pt-4">
 
         {/* ---------------------------------------------------- */}
-        {/* 2. CHALLENGES CAROUSEL (#17)                         */}
-        {/* Full-bleed gradient cards with '30Days' + 'PRO' pill */}
+        {/* 2. LEVELS 1–17 CAROUSEL (3D Pose Thumbnails & Gating) */}
         {/* ---------------------------------------------------- */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
-              Challenges
-            </h2>
+            <div>
+              <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+                Skill Levels
+              </h2>
+              <p className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                Free: Levels 1–{FREE_MAX_LEVEL} • Pro: Levels {FREE_MAX_LEVEL + 1}–17
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => onGoToWorkouts()}
@@ -383,105 +387,61 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </button>
           </div>
 
-          <div className="flex gap-3.5 overflow-x-auto no-scrollbar pb-1 snap-x">
-            {/* Challenge Card 1: 30-Day First Pull-Up */}
-            <div className="min-w-[290px] sm:min-w-[310px] p-5 rounded-[24px] bg-gradient-to-br from-[#111111] via-[#1E1E1E] to-[#0A0A0A] text-white shadow-lg relative overflow-hidden flex flex-col justify-between shrink-0 snap-start border border-white/10">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-xs">
-                  30Days
-                </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#ED1C24] text-white shadow-xs">
-                  PRO
-                </span>
-              </div>
+          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x">
+            {ALL_17_LEVEL_WORKOUTS.map((lvl) => {
+              const unlocked = isLevelUnlocked(lvl.level, Boolean(user.is_pro));
+              const primaryExId = lvl.exercises[0]?.id;
+              return (
+                <button
+                  key={lvl.level}
+                  type="button"
+                  onClick={() => (unlocked ? onGoToWorkouts(lvl.level) : onOpenUpgradeModal())}
+                  className={`min-w-[168px] max-w-[168px] p-3.5 rounded-[22px] border text-left flex flex-col justify-between shrink-0 snap-start transition-all cursor-pointer relative overflow-hidden ${
+                    isDarkMode
+                      ? 'bg-[#1E293B] border-slate-700/80 hover:border-purple-400'
+                      : 'bg-white border-[#E5E5E5] hover:border-purple-400 shadow-xs'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 mb-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">
+                      Level {lvl.level}
+                    </span>
+                    {unlocked ? (
+                      <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        FREE
+                      </span>
+                    ) : (
+                      <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-0.5">
+                        <Lock className="w-2.5 h-2.5" />
+                        <span>PRO</span>
+                      </span>
+                    )}
+                  </div>
 
-              <div className="my-5">
-                <h3 className="text-[18px] font-bold uppercase leading-tight tracking-tight">
-                  30-DAY FIRST PULL-UP<br />ACCELERATOR
-                </h3>
-                <div className="flex items-center justify-between text-[12px] text-gray-400 mt-3 mb-1">
-                  <span>30 Days Left</span>
-                  <span className="font-bold text-white">0.00%</span>
-                </div>
-                <div className="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#2563EB] h-full w-[4%]" />
-                </div>
-              </div>
+                  {/* 3D Workout Character Pose Thumbnail */}
+                  <div
+                    className={`w-full h-28 rounded-2xl border flex items-center justify-center p-1 mb-2.5 relative overflow-hidden ${
+                      isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-slate-50/70 border-slate-100'
+                    }`}
+                  >
+                    <TalkToFitPoseThumb
+                      kaiId={primaryExId}
+                      alt={lvl.shortTitle}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => onGoToWorkouts(3)}
-                className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
-              >
-                START
-              </button>
-            </div>
-
-            {/* Challenge Card 2: 45-Day Freestanding Handstand */}
-            <div className="min-w-[290px] sm:min-w-[310px] p-5 rounded-[24px] bg-gradient-to-br from-[#1E1B4B] via-[#0F172A] to-[#020617] text-white shadow-lg relative overflow-hidden flex flex-col justify-between shrink-0 snap-start border border-indigo-500/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-xs">
-                  45Days
-                </span>
-                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#ED1C24] text-white shadow-xs">
-                  PRO
-                </span>
-              </div>
-
-              <div className="my-5">
-                <h3 className="text-[18px] font-bold uppercase leading-tight tracking-tight">
-                  45-DAY FREESTANDING<br />HANDSTAND MASTERY
-                </h3>
-                <div className="flex items-center justify-between text-[12px] text-gray-400 mt-3 mb-1">
-                  <span>45 Days Left</span>
-                  <span className="font-bold text-white">0.00%</span>
-                </div>
-                <div className="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#6C5CE7] h-full w-[0%]" />
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onGoToWorkouts(8)}
-                className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
-              >
-                START
-              </button>
-            </div>
-
-            {/* Challenge Card 3: 60-Day Full Planche Power */}
-            <div className="min-w-[290px] sm:min-w-[310px] p-5 rounded-[24px] bg-gradient-to-br from-[#450A0A] via-[#1C1917] to-[#0A0A0A] text-white shadow-lg relative overflow-hidden flex flex-col justify-between shrink-0 snap-start border border-red-500/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white backdrop-blur-xs">
-                  60Days
-                </span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#ED1C24] text-white shadow-xs">
-                  PRO
-                </span>
-              </div>
-
-              <div className="my-5">
-                <h3 className="text-[18px] font-bold uppercase leading-tight tracking-tight">
-                  60-DAY PLANCHE &<br />GRAVITY BREAKER
-                </h3>
-                <div className="flex items-center justify-between text-[12px] text-gray-400 mt-3 mb-1">
-                  <span>60 Days Left</span>
-                  <span className="font-bold text-white">0.00%</span>
-                </div>
-                <div className="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#ED1C24] h-full w-[0%]" />
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onGoToWorkouts(14)}
-                className="w-24 py-1.5 rounded-full bg-white text-[#111111] font-bold text-[13px] tracking-wide shadow-md transition-all cursor-pointer hover:bg-slate-100 active:scale-95 text-center"
-              >
-                START
-              </button>
-            </div>
+                  <div>
+                    <h3 className={`text-[13px] font-bold leading-snug line-clamp-1 ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+                      {lvl.shortTitle}
+                    </h3>
+                    <span className={`text-[10px] font-semibold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {lvl.tier} • {unlocked ? 'Start' : 'Pro Required'}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
