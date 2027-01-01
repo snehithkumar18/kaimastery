@@ -555,4 +555,57 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     await clickEl(findButton(container, 'Level 7'));
     expect(onOpenUpgradeModal).toHaveBeenCalled();
   });
+
+  it('12. See All in Skill Levels opens stage-wise modal instead of switching to Workouts tab', async () => {
+    const onGoToWorkouts = vi.fn();
+    await renderComponent(
+      <FactionHomeScreen
+        user={mockUser}
+        onGoToWorkouts={onGoToWorkouts}
+        onGoToDiet={vi.fn()}
+        onOpenUpgradeModal={vi.fn()}
+      />
+    );
+    await clickEl(findButton(container, 'See All'));
+    expect(onGoToWorkouts).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('All Skill Levels');
+    expect(container.textContent).toContain('Stage 1: The Foundation');
+    expect(container.textContent).toContain('Stage 4: Olympic & Apex');
+  });
+
+  it('13. Header shows streak count; lost streak shows video-restore popup for free users only (not Pro)', async () => {
+    const threeDaysAgo = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+    localStorageMock.setItem(
+      `kai_streak_state_${mockUser.id}`,
+      JSON.stringify({ lastActiveDate: threeDaysAgo, streakDays: 9 })
+    );
+
+    // Free user: sees restore streak popup
+    await renderComponent(
+      <FactionHomeScreen
+        user={{ ...mockUser, is_pro: 0, streak_days: 1 }}
+        onGoToWorkouts={vi.fn()}
+        onGoToDiet={vi.fn()}
+        onOpenUpgradeModal={vi.fn()}
+      />
+    );
+    expect(container.textContent).toContain('Your 9-Day Streak Was Paused');
+    expect(container.textContent).toContain('Watch Video to Restore Streak');
+
+    // Pro user: no ad restore popup, streak auto-protected at 9d
+    localStorageMock.setItem(
+      `kai_streak_state_${mockUser.id}`,
+      JSON.stringify({ lastActiveDate: threeDaysAgo, streakDays: 9 })
+    );
+    await renderComponent(
+      <FactionHomeScreen
+        user={{ ...mockUser, is_pro: 1, streak_days: 1 }}
+        onGoToWorkouts={vi.fn()}
+        onGoToDiet={vi.fn()}
+        onOpenUpgradeModal={vi.fn()}
+      />
+    );
+    expect(container.textContent).not.toContain('Watch Video to Restore Streak');
+    expect(container.textContent).toContain('9d');
+  });
 });

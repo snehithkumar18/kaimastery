@@ -66,6 +66,117 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   useEffect(() => subscribeHideNumbersPref(setHideNumbers), []);
   const hasPro = isUserPro(user.is_pro);
 
+  const streakStorageKey = `kai_streak_state_${user.id || 'guest'}`;
+  const [streakCount, setStreakCount] = useState<number>(() => {
+    const base = user.streak_days || 1;
+    if (typeof window === 'undefined') return base;
+    try {
+      const raw = localStorage.getItem(streakStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.streakDays === 'number' && parsed.streakDays > base) {
+          return parsed.streakDays;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return base;
+  });
+  const [lostStreakCount, setLostStreakCount] = useState<number>(0);
+  const [isStreakLostModalOpen, setIsStreakLostModalOpen] = useState(false);
+  const [isRestoringStreak, setIsRestoringStreak] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const serverStreak = user.streak_days || 1;
+    try {
+      const raw = localStorage.getItem(streakStorageKey);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const prevDateStr: string | undefined = parsed?.lastActiveDate;
+      const prevStreak: number = typeof parsed?.streakDays === 'number' ? parsed.streakDays : serverStreak;
+
+      let dayDiff = 0;
+      if (prevDateStr) {
+        const prevMs = Date.parse(`${prevDateStr}T00:00:00Z`);
+        const todayMs = Date.parse(`${todayStr}T00:00:00Z`);
+        if (Number.isFinite(prevMs) && Number.isFinite(todayMs)) {
+          dayDiff = Math.round((todayMs - prevMs) / 86_400_000);
+        }
+      }
+
+      const lostByGap = dayDiff >= 2 && prevStreak > 1;
+      const lostByReset = serverStreak <= 1 && prevStreak > 1 && dayDiff >= 1;
+
+      if (lostByGap || lostByReset) {
+        if (hasPro) {
+          // Pro version auto-protects streaks without ad-based restore
+          setStreakCount(prevStreak);
+          setIsStreakLostModalOpen(false);
+          localStorage.setItem(
+            streakStorageKey,
+            JSON.stringify({ lastActiveDate: todayStr, streakDays: prevStreak })
+          );
+        } else {
+          setLostStreakCount(prevStreak);
+          setStreakCount(serverStreak);
+          setIsStreakLostModalOpen(true);
+        }
+        return;
+      }
+
+      const activeStreak = Math.max(serverStreak, prevStreak);
+      setStreakCount(activeStreak);
+      localStorage.setItem(
+        streakStorageKey,
+        JSON.stringify({ lastActiveDate: todayStr, streakDays: activeStreak })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [streakStorageKey, user.streak_days, hasPro]);
+
+  const handleRestoreStreakWithAd = async () => {
+    if (hasPro) return;
+    setIsRestoringStreak(true);
+    try {
+      const ok = await watchRewardedAd('streak_freeze');
+      if (ok) {
+        const restored = Math.max(lostStreakCount, 1);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        setStreakCount(restored);
+        setIsStreakLostModalOpen(false);
+        try {
+          localStorage.setItem(
+            streakStorageKey,
+            JSON.stringify({ lastActiveDate: todayStr, streakDays: restored })
+          );
+        } catch {
+          // ignore storage errors
+        }
+        audioEngine.playSuccessFanfare();
+      }
+    } finally {
+      setIsRestoringStreak(false);
+    }
+  };
+
+  const handleDismissLostStreak = () => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const resetVal = user.streak_days || 1;
+    setStreakCount(resetVal);
+    setIsStreakLostModalOpen(false);
+    try {
+      localStorage.setItem(
+        streakStorageKey,
+        JSON.stringify({ lastActiveDate: todayStr, streakDays: resetVal })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const handleEarnStreakFreeze = async () => {
     setIsEarningFreeze(true);
     try {
@@ -267,8 +378,24 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           </button>
         </div>
 
-        {/* Top Right: Bell, Dark Pill Toggle, Help Circle */}
-        <div className="flex items-center gap-2">
+        {/* Top Right: Streak Count, Bell, Dark Pill Toggle, Help Circle */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Top Header Streak Count Pill */}
+          {!hideNumbers && (
+            <div
+              data-testid="header-streak-pill"
+              title={`${streakCount}-day streak`}
+              className={`h-8 px-2.5 rounded-full border flex items-center gap-1 text-[12px] font-extrabold shadow-xs ${
+                isDarkMode
+                  ? 'bg-red-500/15 border-red-400/40 text-red-300'
+                  : 'bg-red-50 border-red-200 text-[#ED1C24]'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5 text-[#ED1C24] fill-[#ED1C24] shrink-0" />
+              <span>{streakCount}d</span>
+            </div>
+          )}
+
           {/* Bell Icon */}
           <button
             type="button"
@@ -690,7 +817,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               <div className="text-xs font-extrabold text-[#111111] flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5 text-[#ED1C24] fill-[#ED1C24] shrink-0" />
                 <span className="truncate">
-                  {user.streak_days || 1}d Streak •{' '}
+                  {streakCount}d Streak •{' '}
                   {hasPro ? 'Auto-Protected' : `${streakFreezes} Freeze${streakFreezes === 1 ? '' : 's'}`}
                 </span>
               </div>
@@ -1553,6 +1680,54 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                   </section>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Restore Lost Streak Modal (Free Tier Only; Pro auto-protects without ads) */}
+      {!hasPro && isStreakLostModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="restore-streak-title"
+        >
+          <div
+            className={`w-full max-w-sm rounded-3xl p-6 shadow-2xl border text-center ${
+              isDarkMode ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-100 text-slate-900'
+            }`}
+          >
+            <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+              <Flame className="w-7 h-7 text-[#ED1C24] fill-[#ED1C24]" />
+            </div>
+            <h2 id="restore-streak-title" className="text-lg font-extrabold tracking-tight">
+              Your {lostStreakCount}-Day Streak Was Paused
+            </h2>
+            <p className={`text-xs mt-1.5 leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+              You missed a day of training. Watch a short video ad to restore your{' '}
+              <span className="font-bold">{lostStreakCount}d</span> streak right now.
+            </p>
+            <div className="mt-5 space-y-2.5">
+              <button
+                type="button"
+                disabled={isRestoringStreak}
+                onClick={handleRestoreStreakWithAd}
+                className="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
+              >
+                <Play className="w-3.5 h-3.5 fill-black" />
+                <span>{isRestoringStreak ? 'Playing Video...' : 'Watch Video to Restore Streak'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={isRestoringStreak}
+                onClick={handleDismissLostStreak}
+                className={`w-full py-2.5 rounded-2xl text-xs font-bold cursor-pointer transition-colors ${
+                  isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                Start Fresh ({user.streak_days || 1}d)
+              </button>
             </div>
           </div>
         </div>
