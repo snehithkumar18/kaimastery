@@ -679,10 +679,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthSuccess, onBackToI
                       </label>
                       <button
                         type="button"
-                        onClick={() => alert('Password reset link sent to your registered email.')}
-                        className="text-xs font-semibold text-[#ED1C24] hover:underline cursor-pointer"
+                        disabled
+                        aria-label="Password reset coming soon"
+                        className="text-xs font-semibold text-slate-400 cursor-not-allowed"
                       >
-                        Forgot?
+                        Forgot? (Coming soon)
                       </button>
                     </div>
                     <div className="relative">

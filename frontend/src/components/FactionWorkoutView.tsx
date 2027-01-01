@@ -1404,6 +1404,21 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
   // Kebab Menu & Modals State
   const [showKebabMenu, setShowKebabMenu] = useState(false);
+  const [showSearchBar, setShowSearchBar] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showDaysModal, setShowDaysModal] = useState(false);
+  const [workoutDays, setWorkoutDays] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return ['Mon', 'Wed', 'Fri', 'Sat'];
+    try {
+      const raw = localStorage.getItem('kai_workout_days_v1');
+      const parsed = raw ? JSON.parse(raw) : null;
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : ['Mon', 'Wed', 'Fri', 'Sat'];
+    } catch {
+      return ['Mon', 'Wed', 'Fri', 'Sat'];
+    }
+  });
+  const [showGoalModal, setShowGoalModal] = useState(false);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('English');
   const [showEquipmentModal, setShowEquipmentModal] = useState(false);
@@ -2522,9 +2537,13 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => alert('Search exercises: Push-up, Dips, Muscle-Up, Planche...')}
-            className="w-9 h-9 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center text-slate-700 hover:text-black shadow-xs cursor-pointer"
-            aria-label="Search"
+            onClick={() => setShowSearchBar((prev) => !prev)}
+            className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-xs cursor-pointer ${
+              showSearchBar
+                ? 'bg-[#111111] border-[#111111] text-white'
+                : 'bg-white border-[#E5E5E5] text-slate-700 hover:text-black'
+            }`}
+            aria-label="Search exercises"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -2549,7 +2568,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 type="button"
                 onClick={() => {
                   setShowKebabMenu(false);
-                  alert('Edit Workout Days: Monday, Wednesday, Friday, Saturday selected.');
+                  setShowDaysModal(true);
                 }}
                 className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer text-left"
               >
@@ -2573,7 +2592,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 type="button"
                 onClick={() => {
                   setShowKebabMenu(false);
-                  alert('Workout Goal: Full Planche & Muscle-Up.');
+                  setShowGoalModal(true);
                 }}
                 className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer text-left"
               >
@@ -2585,7 +2604,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 type="button"
                 onClick={() => {
                   setShowKebabMenu(false);
-                  alert('History: 14 workouts completed in SQLite.');
+                  setShowHistoryModal(true);
                 }}
                 className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer text-left"
               >
@@ -2693,8 +2712,24 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
             );
           })}
 
+          {/* Inline Search Bar */}
+          {showSearchBar && (
+            <div className="mb-2">
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter exercises in this level..."
+                aria-label="Filter exercises"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400"
+              />
+            </div>
+          )}
+
           {/* Strength & Skill Exercises */}
-          {exercises.map((ex, exIdx) => {
+          {exercises
+            .filter((ex) => !searchQuery.trim() || ex.name.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+            .map((ex, exIdx) => {
             const isExDone = ex.sets.every((s) => s.completed);
             return (
               <div
@@ -3213,6 +3248,150 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Edit Workout Days Modal */}
+      {showDaysModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+          onClick={() => setShowDaysModal(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 shadow-2xl border border-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-extrabold text-base text-slate-900">Workout Days</h2>
+              <button
+                type="button"
+                onClick={() => setShowDaysModal(false)}
+                aria-label="Close workout days"
+                className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-7 gap-1.5 mb-4">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => {
+                const active = workoutDays.includes(d);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => {
+                      const next = active ? workoutDays.filter((x) => x !== d) : [...workoutDays, d];
+                      setWorkoutDays(next);
+                      try {
+                        localStorage.setItem('kai_workout_days_v1', JSON.stringify(next));
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                    className={`py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                      active ? 'bg-[#111111] text-white border-[#111111]' : 'bg-slate-50 text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    {d}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowDaysModal(false)}
+              className="w-full py-3 rounded-2xl bg-[#111111] text-white font-bold text-xs cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Workout Goal Modal */}
+      {showGoalModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+          onClick={() => setShowGoalModal(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 shadow-2xl border border-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-extrabold text-base text-slate-900">Workout Goal</h2>
+              <button
+                type="button"
+                onClick={() => setShowGoalModal(false)}
+                aria-label="Close workout goal"
+                className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1 mb-4">
+              <div className="font-bold text-slate-900">
+                Primary Skill: {loadAthleteProfile(user).primarySkill || personalizedSession.blueprint.title}
+              </div>
+              <div className="text-slate-500">
+                Mode: {personalizedSession.personalization.goalMode} • Level {activeLevel}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowGoalModal(false)}
+              className="w-full py-3 rounded-2xl bg-[#111111] text-white font-bold text-xs cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Workout History Modal */}
+      {showHistoryModal && (() => {
+        let savedSessions: Array<{ title?: string; date?: string }> = [];
+        try {
+          const raw = localStorage.getItem('kai_mastery_workout_history');
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) savedSessions = parsed;
+        } catch {
+          savedSessions = [];
+        }
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+            onClick={() => setShowHistoryModal(false)}
+          >
+            <div
+              className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 shadow-2xl border border-slate-100"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-extrabold text-base text-slate-900">Workout History</h2>
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryModal(false)}
+                  aria-label="Close workout history"
+                  className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {savedSessions.length === 0 ? (
+                <p className="py-6 text-center text-xs text-slate-500 font-medium">No workouts logged yet.</p>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {savedSessions.slice(0, 10).map((s, idx) => (
+                    <div key={idx} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs flex justify-between">
+                      <span className="font-bold text-slate-900">{s.title || 'Workout Session'}</span>
+                      <span className="text-slate-500">{s.date ? new Date(s.date).toLocaleDateString() : 'Completed'}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         );

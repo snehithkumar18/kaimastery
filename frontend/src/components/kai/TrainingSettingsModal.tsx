@@ -70,7 +70,7 @@ export const TrainingSettingsModal: React.FC<TrainingSettingsModalProps> = ({
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      alert('Failed to export data');
+      // Export failed silently
     } finally {
       setIsExporting(false);
     }
@@ -83,7 +83,6 @@ export const TrainingSettingsModal: React.FC<TrainingSettingsModalProps> = ({
     if (confirmed) {
       localStorage.clear();
       sessionStorage.clear();
-      alert('Account and all local profile data have been permanently purged.');
       window.location.href = '/';
     }
   };

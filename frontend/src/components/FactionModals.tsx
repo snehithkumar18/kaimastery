@@ -16,7 +16,6 @@ import {
   Smartphone,
   CreditCard
 } from 'lucide-react';
-import { audioEngine } from '../lib/audioEngine';
 import { TalkToFitPoseThumb } from './kai/TalkToFitPoseThumb';
 
 // ==========================================
@@ -531,13 +530,14 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
   isOpen,
   onClose,
   userName = 'Athlete',
-  onSuccess,
+  onSuccess: _onSuccess,
 }) => {
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
   const [selectedUpiApp, setSelectedUpiApp] = useState<'PhonePe' | 'Google Pay' | 'Paytm' | 'BHIM UPI'>('PhonePe');
   const [showCheckoutDrawer, setShowCheckoutDrawer] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'qr'>('upi');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
   const [activeStoryIdx, setActiveStoryIdx] = useState(0);
 
   if (!isOpen) return null;
@@ -577,15 +577,8 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
   };
 
   const handleConfirmPayment = () => {
-    setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      audioEngine.playSuccessFanfare();
-      if (onSuccess) onSuccess();
-      alert(`🎉 Payment of ₹${currentPrice} Successful! KAI MASTERY PRO Activated.`);
-      setShowCheckoutDrawer(false);
-      onClose();
-    }, 1200);
+    setIsProcessing(false);
+    setCheckoutNotice('Online payments are not configured yet. Pro checkout is coming soon.');
   };
 
   return (
@@ -968,6 +961,12 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
               </div>
             )}
 
+            {checkoutNotice && (
+              <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold text-center">
+                {checkoutNotice}
+              </div>
+            )}
+
             {/* Pay Button */}
             <button
               type="button"
@@ -1015,12 +1014,31 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
   const [recoveryTips, setRecoveryTips] = useState(true);
   const [communityPings, setCommunityPings] = useState(false);
   const [quietHours, setQuietHours] = useState(true);
+  const [savedNotice, setSavedNotice] = useState(false);
 
   if (!isOpen) return null;
 
   const handleSave = () => {
-    alert('Notification preferences saved successfully!');
-    onClose();
+    try {
+      localStorage.setItem(
+        'kai_notification_prefs_v1',
+        JSON.stringify({
+          workoutReminderTime,
+          workoutReminderFreq,
+          hydrationAlerts,
+          recoveryTips,
+          communityPings,
+          quietHours,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+    setSavedNotice(true);
+    setTimeout(() => {
+      setSavedNotice(false);
+      onClose();
+    }, 700);
   };
 
   return (
@@ -1194,6 +1212,12 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
             />
           </div>
         </div>
+
+        {savedNotice && (
+          <div className="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold text-center">
+            Notification preferences saved!
+          </div>
+        )}
 
         {/* Save Button */}
         <button

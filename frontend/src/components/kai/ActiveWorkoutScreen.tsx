@@ -362,7 +362,6 @@ export const ActiveWorkoutScreen: React.FC<ActiveWorkoutScreenProps> = ({
   const handlePainStop = () => {
     setDiscomfortReported(true);
     audioEngine.playKaiVoice('form_discomfort_warning', 'Joint protection triggered. Ending session safely.');
-    alert('Discomfort flagged. Kai safety engine activated: session will now close cleanly to protect your joints.');
     onFinishWorkout({
       durationSeconds: elapsedTotalSeconds,
       setsCompleted: completedSets.length,

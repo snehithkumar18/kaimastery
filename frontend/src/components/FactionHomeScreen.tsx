@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { User } from '../types';
 import { TalkToFitPoseThumb } from './kai/TalkToFitPoseThumb';
+import { WheelPickerModal } from './FactionModals';
 import { audioEngine } from '../lib/audioEngine';
 import {
   FREE_MAX_LEVEL,
@@ -93,7 +94,37 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
     athleteProfile.trainLocation.toLowerCase().includes('park') ? 'Park' : 'Home'
   );
   const [selectedDayIdx, setSelectedDayIdx] = useState(() => (new Date().getDay() + 6) % 7);
-  const [waterLiters, setWaterLiters] = useState(1.25);
+  const [waterLiters, setWaterLiters] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0;
+    try {
+      const raw = localStorage.getItem('kai_mastery_hydration_data');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.currentMl === 'number') {
+          return Number((parsed.currentMl / 1000).toFixed(2));
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return 0;
+  });
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [isWaterHistoryOpen, setIsWaterHistoryOpen] = useState(false);
+  const [isActivityHistoryOpen, setIsActivityHistoryOpen] = useState(false);
+  const [isWeightPickerOpen, setIsWeightPickerOpen] = useState(false);
+  const [isWeightHistoryOpen, setIsWeightHistoryOpen] = useState(false);
+  const [weightHistory, setWeightHistory] = useState<Array<{ date: string; weight: number }>>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem('kai_mastery_weight_history');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const currentWeight = weightHistory.length > 0 ? weightHistory[weightHistory.length - 1].weight : athleteProfile.weight;
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -175,7 +206,23 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
 
   const handleAddWater = (amount = 0.25) => {
     audioEngine.playTone(480, 0.1, 'sine');
-    setWaterLiters((prev) => Math.min(4.0, Number((prev + amount).toFixed(2))));
+    setWaterLiters((prev) => {
+      const next = Math.min(4.0, Number((prev + amount).toFixed(2)));
+      try {
+        const existing = JSON.parse(localStorage.getItem('kai_mastery_hydration_data') || '{}');
+        localStorage.setItem(
+          'kai_mastery_hydration_data',
+          JSON.stringify({
+            ...existing,
+            currentMl: Math.round(next * 1000),
+            lastUpdated: new Date().toISOString(),
+          })
+        );
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
   };
 
   const waterPercent = Math.min(100, Math.round((waterLiters / 3.0) * 100));
@@ -299,9 +346,12 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           {/* Help Circle */}
           <button
             type="button"
-            onClick={() => alert('KAI MASTERY: Train 1 skill progression daily to unlock the next calisthenics tier.')}
+            onClick={() => {
+              audioEngine.playTone(400, 0.08, 'sine');
+              setIsHelpOpen(true);
+            }}
             className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shadow-xs transition-colors ${
-              isDarkMode ? 'bg-slate-800 text-slate-200' : 'bg-white text-slate-700 border border-[#E5E5E5]'
+              isDarkMode ? 'bg-slate-800 text-slate-200 border border-slate-700' : 'bg-white text-slate-700 border border-[#E5E5E5]'
             }`}
             aria-label="Help"
           >
@@ -663,6 +713,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           {/* Full-Width Yellow Button (#18) */}
           <button
             type="button"
+            onClick={onOpenUpgradeModal}
             className="w-full h-[48px] rounded-[18px] bg-[#FFD600] hover:bg-yellow-400 text-black font-bold text-[15px] shadow-md flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           >
             <span>Upgrade Now</span>
@@ -972,7 +1023,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => alert('Water intake history: 1.25L logged today')}
+                onClick={() => setIsWaterHistoryOpen(true)}
                 className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:text-black cursor-pointer"
                 aria-label="Water history"
               >
@@ -1057,7 +1108,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
 
             <button
               type="button"
-              onClick={() => alert('Workout history logged in SQLite.')}
+              onClick={() => setIsActivityHistoryOpen(true)}
               className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:text-black cursor-pointer"
               aria-label="History"
             >
@@ -1125,23 +1176,23 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                 Daily Weight Report
               </h3>
               <span className="text-[12px] text-slate-400">
-                Target: {athleteProfile.targetWeight} kg • Current: {athleteProfile.weight} kg
+                Target: {athleteProfile.targetWeight} kg • Current: {currentWeight} kg
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => alert('Log weight: Current 72.0 kg logged.')}
+                onClick={() => setIsWeightPickerOpen(true)}
                 className="px-3 py-1.5 rounded-full bg-[#111111] text-white text-[12px] font-bold hover:bg-black transition-all cursor-pointer"
               >
                 Enter Your Weight
               </button>
               <button
                 type="button"
-                onClick={() => alert('Weight log history: 72kg on 23-Nov')}
+                onClick={() => setIsWeightHistoryOpen(true)}
                 className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:text-black cursor-pointer"
-                aria-label="History"
+                aria-label="Weight history"
               >
                 <History className="w-4 h-4" />
               </button>
@@ -1268,6 +1319,226 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           </div>
         </div>
       )}
+
+      {/* Help Modal */}
+      {isHelpOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+          onClick={() => setIsHelpOpen(false)}
+        >
+          <div
+            className={`w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-7 shadow-2xl border ${
+              isDarkMode ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-100 text-slate-900'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-extrabold text-base tracking-tight">KAI Mastery Help</h2>
+              <button
+                type="button"
+                onClick={() => setIsHelpOpen(false)}
+                aria-label="Close help"
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                  isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className={`text-xs leading-relaxed mb-4 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+              Train one skill progression daily and verify clean reps to unlock the next calisthenics tier (Levels 1–5 are free; Levels 6–17 require Pro).
+            </p>
+            <div className="space-y-2 text-xs">
+              <a
+                href="mailto:support@kaimastery.com"
+                className="block w-full text-center py-2.5 rounded-xl bg-[#111111] text-white font-bold"
+              >
+                Email support@kaimastery.com
+              </a>
+              <a
+                href="/contact.html"
+                className={`block w-full text-center py-2.5 rounded-xl border font-bold ${
+                  isDarkMode ? 'border-slate-700 text-slate-200' : 'border-slate-200 text-slate-700'
+                }`}
+              >
+                Contact support
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Water History Modal */}
+      {isWaterHistoryOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+          onClick={() => setIsWaterHistoryOpen(false)}
+        >
+          <div
+            className={`w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-7 shadow-2xl border ${
+              isDarkMode ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-100 text-slate-900'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-extrabold text-base tracking-tight">Water Intake History</h2>
+              <button
+                type="button"
+                onClick={() => setIsWaterHistoryOpen(false)}
+                aria-label="Close water history"
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                  isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {waterLiters > 0 ? (
+              <div className={`p-3.5 rounded-2xl border text-xs ${isDarkMode ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="font-bold">Today&apos;s Logged Water: {waterLiters} L</div>
+                <div className={`mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Daily Goal: 3.0 L ({waterPercent}%)</div>
+              </div>
+            ) : (
+              <p className={`py-6 text-center text-xs font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                No water logged yet.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Workout History Modal */}
+      {isActivityHistoryOpen && (() => {
+        let savedSessions: Array<{ title?: string; date?: string; durationMinutes?: number }> = [];
+        try {
+          const raw = localStorage.getItem('kai_mastery_workout_history');
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) savedSessions = parsed;
+        } catch {
+          savedSessions = [];
+        }
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+            onClick={() => setIsActivityHistoryOpen(false)}
+          >
+            <div
+              className={`w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-7 shadow-2xl border ${
+                isDarkMode ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-100 text-slate-900'
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-extrabold text-base tracking-tight">Workout History</h2>
+                <button
+                  type="button"
+                  onClick={() => setIsActivityHistoryOpen(false)}
+                  aria-label="Close workout history"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                    isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {savedSessions.length === 0 ? (
+                <p className={`py-6 text-center text-xs font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  No workouts logged yet.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {savedSessions.slice(0, 10).map((s, idx) => (
+                    <div
+                      key={idx}
+                      className={`p-3 rounded-2xl border text-xs flex items-center justify-between ${
+                        isDarkMode ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <span className="font-bold">{s.title || 'Workout Session'}</span>
+                      <span className={isDarkMode ? 'text-slate-400' : 'text-slate-500'}>
+                        {s.date ? new Date(s.date).toLocaleDateString() : 'Completed'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Weight History Modal */}
+      {isWeightHistoryOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+          onClick={() => setIsWeightHistoryOpen(false)}
+        >
+          <div
+            className={`w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-7 shadow-2xl border ${
+              isDarkMode ? 'bg-[#1E293B] border-slate-700 text-slate-100' : 'bg-white border-slate-100 text-slate-900'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-extrabold text-base tracking-tight">Weight History</h2>
+              <button
+                type="button"
+                onClick={() => setIsWeightHistoryOpen(false)}
+                aria-label="Close weight history"
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                  isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {weightHistory.length === 0 ? (
+              <p className={`py-6 text-center text-xs font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                No weight entries logged yet.
+              </p>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {[...weightHistory].reverse().map((entry, idx) => (
+                  <div
+                    key={idx}
+                    className={`p-3 rounded-2xl border text-xs flex items-center justify-between ${
+                      isDarkMode ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <span className="font-bold">{entry.weight} kg</span>
+                    <span className={isDarkMode ? 'text-slate-400' : 'text-slate-500'}>{entry.date}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Weight Logger WheelPickerModal */}
+      <WheelPickerModal
+        isOpen={isWeightPickerOpen}
+        onClose={() => setIsWeightPickerOpen(false)}
+        title="Log your weight"
+        unitType="weight"
+        currentValue={currentWeight}
+        onSelect={(val, unit) => {
+          const kgVal = unit === 'lbs' ? Number((val / 2.20462).toFixed(1)) : val;
+          const nextEntry = { date: new Date().toISOString().slice(0, 10), weight: kgVal };
+          setWeightHistory((prev) => {
+            const updated = [...prev, nextEntry];
+            try {
+              localStorage.setItem('kai_mastery_weight_history', JSON.stringify(updated));
+              const rawProfile = localStorage.getItem('kai_user_profile');
+              const profile = rawProfile ? JSON.parse(rawProfile) : {};
+              localStorage.setItem('kai_user_profile', JSON.stringify({ ...profile, weight: kgVal }));
+            } catch {
+              // ignore storage errors
+            }
+            return updated;
+          });
+        }}
+      />
 
     </div>
   );

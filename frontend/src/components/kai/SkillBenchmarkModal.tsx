@@ -76,11 +76,9 @@ export const SkillBenchmarkModal: React.FC<SkillBenchmarkModalProps> = ({
         setIsCameraActive(true);
         audioEngine.playTone(660, 0.12, 'sine');
       } else {
-        alert('Camera device not available. Switching to manual form check mode.');
         setTestMode('stopwatch');
       }
     } catch (_) {
-      alert('Camera permission denied or camera unavailable. You can use manual verification or video submission.');
       setTestMode('stopwatch');
     }
   };
