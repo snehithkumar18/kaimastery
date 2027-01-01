@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { getSkillCombos } from '../../content';
+import { TalkToFitPoseThumb } from './TalkToFitPoseThumb';
 import type { SkillComboTrack, SkillComboExercise } from '../../types';
 import {
   Zap,
   ShieldCheck,
   Activity,
-  Dumbbell,
   Play,
   Flame,
   Sparkles
@@ -80,27 +80,13 @@ export const HunterComboTrackView: React.FC<HunterComboTrackViewProps> = ({
           </div>
         </div>
 
-        {/* Animation Visual Box or Slot Placeholder */}
+        {/* Animation Visual Box */}
         <div className="relative rounded-2xl bg-black/60 border border-purple-500/20 p-2 overflow-hidden flex flex-col items-center justify-center min-h-[120px]">
-          {ex.animation?.loopGif ? (
-            <img
-              src={ex.animation.loopGif}
-              alt={ex.name}
-              className="max-h-32 w-auto object-contain filter drop-shadow-[0_8px_16px_rgba(124,58,237,0.3)]"
-            />
-          ) : (
-            <div className="text-center py-4 space-y-1.5">
-              <div className="w-10 h-10 rounded-xl bg-purple-900/30 border border-purple-700/40 text-purple-400 flex items-center justify-center mx-auto">
-                <Dumbbell className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300 block">
-                Kai Reference 2 Animation Slot
-              </span>
-              <span className="text-[10px] text-slate-500">
-                3-1-1 Cadence Loop
-              </span>
-            </div>
-          )}
+          <TalkToFitPoseThumb
+            kaiId={ex.animation?.id || ex.name}
+            alt={ex.name}
+            className="max-h-32 w-auto object-contain filter drop-shadow-[0_8px_16px_rgba(124,58,237,0.3)]"
+          />
 
           {/* YouTube Video Link Button */}
           {ex.animation?.youtubeUrl && (

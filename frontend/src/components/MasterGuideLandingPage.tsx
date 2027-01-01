@@ -23,6 +23,7 @@ import {
 import { captureLeadApi } from '../api';
 import { audioEngine } from '../lib/audioEngine';
 import { ALL_COUNTRIES, validatePhoneNumber } from '../content/countryData';
+import { TalkToFitPoseThumb } from './kai/TalkToFitPoseThumb';
 import type { CountryInfo } from '../content/countryData';
 import { buildPersonalizedLevelWorkout, type AthleteProfile } from '../lib/personalizedWorkoutEngine';
 import { StretchAnimationVisual } from './StretchAnimationVisual';
@@ -1028,13 +1029,12 @@ export const MasterGuideLandingPage: React.FC<MasterGuideLandingPageProps> = () 
                     )}
                   </div>
 
-                  {/* Kai Toughest Exercise Pose Image - Lightweight for Grid */}
+                  {/* 3D Character Pose Thumbnail */}
                   <div className="w-full h-24 sm:h-28 md:h-32 flex items-center justify-center my-2 p-1 relative z-10 overflow-hidden">
-                    <img
-                      src={skill.img}
-                      alt={`Kai performing ${skill.name}`}
+                    <TalkToFitPoseThumb
+                      kaiId={skill.img || skill.name}
+                      alt={skill.name}
                       className="max-h-full max-w-full object-contain relative z-10"
-                      loading="lazy"
                     />
 
                     {/* Subtle Lock Indicator Overlay for Level 5+ */}

@@ -22,6 +22,7 @@ export interface PlayerOptions {
   /** Colour of the working muscles. */
   accent?: THREE.ColorRepresentation
   background?: THREE.ColorRepresentation | null
+  preserveDrawingBuffer?: boolean
   onFrame?: (frame: number) => void
   /** A click on the body: 1 is the first muscle, 0 is none. */
   onMuscle?: (muscle: number) => void
@@ -89,7 +90,12 @@ export class ExercisePlayer {
     this.canvas = canvas
     this.options = options
     this.library = new Library(options.data.replace(/\/$/, ''))
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: options.preserveDrawingBuffer ?? false,
+    })
     this.renderer.setPixelRatio(Math.min(2, devicePixelRatio))
     this.setColors(options.accent ?? 0xff5a4e, options.background ?? null)
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c3cf, 1.5))
@@ -217,6 +223,14 @@ export class ExercisePlayer {
     this.clock = ((Math.round(frame) % this.frames) + this.frames) % this.frames
     this.draw()
     this.wake()
+  }
+
+  /** Synchronously render the current frame at the canvas's pixel dimensions. */
+  renderNow() {
+    this.renderer.setSize(this.canvas.width, this.canvas.height, false)
+    this.camera.aspect = this.canvas.width / Math.max(1, this.canvas.height)
+    this.camera.updateProjectionMatrix()
+    this.renderer.render(this.scene, this.camera)
   }
 
   /** Show one muscle, or all of them with 0. */

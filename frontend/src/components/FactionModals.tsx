@@ -17,6 +17,7 @@ import {
   CreditCard
 } from 'lucide-react';
 import { audioEngine } from '../lib/audioEngine';
+import { TalkToFitPoseThumb } from './kai/TalkToFitPoseThumb';
 
 // ==========================================
 // 1. GENERIC WHEEL PICKER MODAL
@@ -634,13 +635,10 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
                 DAY 1
               </span>
               <div className="w-16 h-16 mx-auto mb-1 flex items-center justify-center">
-                <img
-                  src="/poses/crow_pose.jpg"
+                <TalkToFitPoseThumb
+                  kaiId="crow_pose"
                   alt="Day 1 Baseline"
                   className="max-h-full max-w-full object-contain"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
                 />
               </div>
               <div className="text-[12px] font-bold text-[#111111]">Tuck Hold</div>
@@ -658,13 +656,10 @@ export const UpgradeProModal: React.FC<UpgradeProModalProps> = ({
                 DAY 90
               </span>
               <div className="w-16 h-16 mx-auto mb-1 flex items-center justify-center">
-                <img
-                  src="/poses/planche.jpg"
+                <TalkToFitPoseThumb
+                  kaiId="planche"
                   alt="Day 90 Mastery"
                   className="max-h-full max-w-full object-contain"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
                 />
               </div>
               <div className="text-[12px] font-bold text-[#111111]">Full Planche</div>

@@ -1,7 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Bell,
+  BellOff,
   Moon,
+  Sun,
   HelpCircle,
   Edit2,
   ChevronRight,
@@ -15,9 +17,11 @@ import {
   History,
   Shield,
   SlidersHorizontal,
-  Lock
+  Lock,
+  X
 } from 'lucide-react';
 import type { User } from '../types';
+import { TalkToFitPoseThumb } from './kai/TalkToFitPoseThumb';
 import { audioEngine } from '../lib/audioEngine';
 import {
   FREE_MAX_LEVEL,
@@ -90,7 +94,61 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   );
   const [selectedDayIdx, setSelectedDayIdx] = useState(() => (new Date().getDay() + 6) % 7);
   const [waterLiters, setWaterLiters] = useState(1.25);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem('kai_theme') === 'dark' || document.documentElement.classList.contains('dark');
+    } catch {
+      return false;
+    }
+  });
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<Array<{ id: string; title: string; body: string; time: string; read?: boolean }>>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem('kai_notifications_v1');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    try {
+      localStorage.setItem('kai_theme', isDarkMode ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [isDarkMode]);
+
+  const hasUnreadNotifications = notifications.some((n) => !n.read);
+
+  const handleOpenNotifications = () => {
+    audioEngine.playTone(400, 0.1, 'sine');
+    setIsNotificationsOpen(true);
+    if (hasUnreadNotifications) {
+      const marked = notifications.map((n) => ({ ...n, read: true }));
+      setNotifications(marked);
+      try {
+        localStorage.setItem('kai_notifications_v1', JSON.stringify(marked));
+      } catch {
+        // ignore storage errors
+      }
+    }
+  };
+
+  const handleClearNotifications = () => {
+    setNotifications([]);
+    try {
+      localStorage.setItem('kai_notifications_v1', '[]');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const [todayActivityPage, setTodayActivityPage] = useState(0); // 0 to 8 (9 dots)
   const [skillsPage, setSkillsPage] = useState(0); // 0 to 3 (4 dots)
 
@@ -153,7 +211,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   return (
     <div
       className={`w-full max-w-[430px] mx-auto min-h-screen pb-32 font-sans select-none transition-colors duration-200 ${
-        isDarkMode ? 'bg-white text-[#111111]' : 'bg-white text-[#111111]'
+        isDarkMode ? 'bg-[#0B0F19] text-slate-100' : 'bg-white text-[#111111]'
       }`}
     >
       
@@ -163,7 +221,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
       <header
         className={`px-4 pt-3 pb-3 flex items-center justify-between sticky top-0 z-30 border-b backdrop-blur-md transition-colors ${
           isDarkMode
-            ? 'bg-white/95 border-slate-200'
+            ? 'bg-[#0B0F19]/95 border-slate-800'
             : 'bg-white/95 border-slate-200/80'
         }`}
       >
@@ -193,28 +251,49 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           {/* Bell Icon */}
           <button
             type="button"
-            onClick={() => audioEngine.playTone(400, 0.1, 'sine')}
+            onClick={handleOpenNotifications}
             className={`w-9 h-9 rounded-full flex items-center justify-center relative cursor-pointer shadow-xs transition-colors ${
-              isDarkMode ? 'bg-slate-800 text-slate-200' : 'bg-white text-slate-700 border border-[#E5E5E5]'
+              isDarkMode ? 'bg-slate-800 text-slate-200 border border-slate-700' : 'bg-white text-slate-700 border border-[#E5E5E5]'
             }`}
-            aria-label="Notifications"
+            aria-label={hasUnreadNotifications ? 'Notifications (unread)' : 'Notifications'}
           >
             <Bell className="w-4 h-4" />
-            <span className="w-2 h-2 rounded-full bg-[#ED1C24] absolute top-2 right-2 ring-2 ring-white" />
+            {hasUnreadNotifications && (
+              <span
+                className={`w-2 h-2 rounded-full bg-[#ED1C24] absolute top-2 right-2 ring-2 ${
+                  isDarkMode ? 'ring-slate-800' : 'ring-white'
+                }`}
+              />
+            )}
           </button>
 
-          {/* Dark Pill Toggle (Navy with moon & stars) (#17, #46) */}
+          {/* Responsive Light / Dark Pill Toggle */}
           <button
             type="button"
             onClick={() => {
-              setIsDarkMode(!isDarkMode);
+              setIsDarkMode((prev) => !prev);
               audioEngine.playTone(isDarkMode ? 350 : 500, 0.1, 'sine');
             }}
-            className="h-8 px-2.5 rounded-full bg-[#1E293B] border border-slate-700 flex items-center gap-1.5 cursor-pointer shadow-xs transition-all hover:scale-105"
-            title="Toggle Light / Dark Mode"
+            aria-pressed={isDarkMode}
+            aria-label={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className={`h-8 px-2.5 rounded-full border flex items-center gap-1.5 cursor-pointer shadow-xs transition-all active:scale-95 ${
+              isDarkMode
+                ? 'bg-amber-500/15 border-amber-400/50 text-amber-300 hover:bg-amber-500/25'
+                : 'bg-[#1E293B] border-slate-700 text-amber-200 hover:bg-slate-800'
+            }`}
+            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            <Moon className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-            <span className="text-[11px] font-bold text-amber-200">✨</span>
+            {isDarkMode ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-300" />
+                <span className="text-[11px] font-bold">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+                <span className="text-[11px] font-bold text-amber-200">✨</span>
+              </>
+            )}
           </button>
 
           {/* Help Circle */}
@@ -416,7 +495,11 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
         {/* 4. TODAY WORKOUT HERO CARD (#18)                     */}
         {/* Purple Start button, concentric rings bg, metrics    */}
         {/* ---------------------------------------------------- */}
-        <div className="p-5 rounded-[24px] border shadow-xs relative overflow-hidden bg-white border-[#E5E5E5]">
+        <div
+          className={`p-5 rounded-[24px] border shadow-xs relative overflow-hidden transition-colors ${
+            isDarkMode ? 'bg-[#1E293B] border-slate-700/80' : 'bg-white border-[#E5E5E5]'
+          }`}
+        >
           {/* Top Label & Progress Pill */}
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] bg-purple-50 px-2.5 py-0.5 rounded-full">
@@ -449,12 +532,16 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               </div>
             </div>
 
-            {/* Workout Illustration / Thumbnail */}
-            <div className="w-16 h-16 rounded-2xl bg-white border border-slate-100 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
-              <img
-                src={recommendedSession.blueprint.heroImg}
+            {/* Workout Illustration / Thumbnail (3D Character) */}
+            <div
+              className={`w-16 h-16 rounded-2xl border overflow-hidden flex items-center justify-center shadow-xs shrink-0 ${
+                isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
+              }`}
+            >
+              <TalkToFitPoseThumb
+                kaiId={recommendedSession.exercises[0]?.id}
                 alt={recommendedSession.blueprint.title}
-                className="w-full h-full object-contain p-1 mix-blend-multiply brightness-[1.06] contrast-[1.04]"
+                className="w-full h-full object-contain p-0.5"
               />
             </div>
           </div>
@@ -1099,6 +1186,88 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
         />
 
       </div>
+
+      {/* Notifications Modal */}
+      {isNotificationsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+          onClick={() => setIsNotificationsOpen(false)}
+        >
+          <div
+            className={`w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-7 shadow-2xl border ${
+              isDarkMode
+                ? 'bg-[#1E293B] border-slate-700 text-slate-100'
+                : 'bg-white border-slate-100 text-slate-900'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-[#ED1C24]" />
+                <h2 className="font-extrabold text-base tracking-tight">Notifications</h2>
+              </div>
+              <div className="flex items-center gap-2">
+                {notifications.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearNotifications}
+                    className="text-xs font-bold text-[#ED1C24] hover:underline cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsNotificationsOpen(false)}
+                  aria-label="Close notifications"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                    isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                  }`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {notifications.length === 0 ? (
+              <div className="py-10 flex flex-col items-center justify-center text-center">
+                <div
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3 ${
+                    isDarkMode ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-400'
+                  }`}
+                >
+                  <BellOff className="w-5 h-5" />
+                </div>
+                <p className="font-bold text-sm">No notifications</p>
+                <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  You&apos;re all caught up.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5 max-h-72 overflow-y-auto">
+                {notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    className={`p-3 rounded-2xl border ${
+                      isDarkMode ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50 border-slate-200/70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-xs">{n.title}</span>
+                      <span className={`text-[10px] ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                        {n.time}
+                      </span>
+                    </div>
+                    <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                      {n.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
     </div>
   );
