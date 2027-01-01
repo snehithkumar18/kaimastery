@@ -68,13 +68,16 @@ export const TALKTOFIT_IDS: Record<string, string> = {
   high_pullup: 'high-pull-up',
   negative_pullup: 'negative-pull-up',
   straight_bar_dip: 'straight-bar-dip',
-  // Stretches (6)
+  // Stretches (9)
   stretch_wrist_decompression: 'seated-wrist-flexor-stretch',
   stretch_chest_pectoral_opener: 'seated-thoracic-extension-chest-opener',
   stretch_scapular_cars: 'seated-shoulder-rolls-scapular-retraction',
   stretch_lat_thoracic_release: 'standing-wall-shoulder-opening-stretch',
   stretch_pike_hip_compression: 'suspension-hamstring-stretch',
   stretch_shoulder_dislocate_glide: 'band-shoulder-dislocates',
+  stretch_bicep_tendon_prep: 'standing-wall-shoulder-opening-stretch',
+  stretch_oblique_lateral_stretch: 'seated-thoracic-extension-chest-opener',
+  stretch_finger_tendon_armor: 'seated-wrist-flexor-stretch',
 };
 
 export function hasTalkToFitModel(kaiId?: string | null): boolean {

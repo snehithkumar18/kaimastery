@@ -9,6 +9,9 @@ const STRETCH_TO_TALKTOFIT_ID: Partial<Record<StretchAnimationType, string>> = {
   lat_hang_stretch: 'stretch_lat_thoracic_release',
   pike_hamstring: 'stretch_pike_hip_compression',
   shoulder_dislocate: 'stretch_shoulder_dislocate_glide',
+  bicep_wall_stretch: 'stretch_lat_thoracic_release',
+  side_bend_reach: 'stretch_chest_pectoral_opener',
+  finger_tendon_prep: 'stretch_wrist_decompression',
 };
 
 interface StretchAnimationVisualProps {

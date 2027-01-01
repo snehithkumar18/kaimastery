@@ -4,6 +4,7 @@ import { ExercisePlayer, type Sex } from '../../lib/talktofit';
 import {
   getPreferred3DSex,
   getTalkToFitId,
+  loadTalkToFitSubset,
   subscribe3DSex,
 } from '../../lib/talktofitMap';
 
@@ -73,7 +74,10 @@ function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string | null> {
     if (!shared) return null;
 
     try {
-      await shared.player.load(ttfId, sex);
+      const subset = await loadTalkToFitSubset();
+      const matched = Object.values(subset).find((e) => e.ttfId === ttfId);
+      const opacity = matched ? matched.muscles.map((m) => m.share) : [0.9];
+      await shared.player.load(ttfId, sex, opacity);
       shared.player.pause();
       const targetFrame = Math.max(0, Math.floor(shared.player.frames * 0.25));
       shared.player.seek(targetFrame);

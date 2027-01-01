@@ -2684,8 +2684,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 font-black text-[10px] uppercase shrink-0">
-                    Warm
+                  <div className="w-14 h-14 rounded-2xl bg-rose-50/60 border border-rose-100 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                    <TalkToFitPoseThumb
+                      kaiId={st.id}
+                      alt={st.name}
+                      className="w-full h-full object-contain"
+                    />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-bold text-[14px] text-[#111111] leading-snug truncate">
