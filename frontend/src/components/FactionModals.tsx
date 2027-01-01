@@ -1215,7 +1215,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
         {savedNotice && (
           <div className="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold text-center">
-            Notification preferences saved!
+            Notification preferences saved on this device.
           </div>
         )}
 

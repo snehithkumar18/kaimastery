@@ -5,28 +5,29 @@
 - **Zero `alert()` rule:** Confirmed `0` remaining `alert(` calls in `frontend/src` (outside tests).
 
 ## Stage 2 Resolution Log
-| Item | File | Resolution |
-|---|---|---|
-| Upgrade Now | `FactionHomeScreen.tsx` | Wired `onClick={onOpenUpgradeModal}` |
-| Forgot? | `AuthScreen.tsx` | Set to disabled `COMING-SOON` (`aria-label="Password reset coming soon"`, visible `"Forgot? (Coming soon)"`) |
-| Help (?) | `FactionHomeScreen.tsx` | Opens in-app Help modal with `support@kaimastery.com` and `/contact.html` link |
-| Water history | `FactionHomeScreen.tsx` | Reads real `kai_mastery_hydration_data` (persisted on add); shows `"No water logged yet."` when empty |
-| Today Activity History | `FactionHomeScreen.tsx` | Opens in-app Workout History modal reading `kai_mastery_workout_history`; shows `"No workouts logged yet."` when empty |
-| Log weight + | `FactionHomeScreen.tsx` | Opens `WheelPickerModal` and saves weight to `kai_mastery_weight_history` & `kai_user_profile` |
-| Weight History | `FactionHomeScreen.tsx` | Opens in-app Weight History modal reading `kai_mastery_weight_history`; shows `"No weight entries logged yet."` when empty |
-| Pay (`UpgradeProModal`) | `FactionModals.tsx` | Removed fake `onSuccess()`/`alert()`; displays honest `"Online payments are not configured yet. Pro checkout is coming soon."` notice |
-| Save Reminders | `FactionModals.tsx` | Persists to `kai_notification_prefs_v1` and shows inline saved confirmation |
-| Search (Workouts) | `FactionWorkoutView.tsx` | Toggles inline exercise filter input |
-| Edit Workout Days | `FactionWorkoutView.tsx` | Opens 7-day selector modal persisted to `kai_workout_days_v1` |
-| Workout Goal | `FactionWorkoutView.tsx` | Opens in-app modal showing real `primarySkill` & `goalMode` |
-| History (Workouts) | `FactionWorkoutView.tsx` | Opens in-app modal reading `kai_mastery_workout_history`; shows `"No workouts logged yet."` when empty |
-| Remaining `alert()`s | `ActiveWorkoutScreen.tsx`, `SkillBenchmarkModal.tsx`, `TrainingSettingsModal.tsx` | Removed all 5 remaining browser `alert()` calls |
+| Item | File | Resolution | Click-Verify Test (`buttonAudit.test.tsx`) |
+|---|---|---|---|
+| Upgrade Now | `FactionHomeScreen.tsx` | Wired `onClick={onOpenUpgradeModal}` | `1. Upgrade Now calls onOpenUpgradeModal` |
+| Forgot? | `AuthScreen.tsx` | Set to disabled `COMING-SOON` (`aria-label="Password reset coming soon"`, visible `"Forgot? (Coming soon)"`) | `7. Forgot? in AuthScreen is disabled with COMING-SOON label` |
+| Help (?) | `FactionHomeScreen.tsx` | Opens in-app Help modal with `support@kaimastery.com` and `/contact.html` link | `2. Help (?) opens in-app Help modal with support email and /contact.html link` |
+| Water history | `FactionHomeScreen.tsx` | Reads `kai_mastery_hydration_data` (persisted on add); shows `"No water logged yet."` when empty & `"Saved on this device"` when logged | `3. Water history shows empty state, then persists +250 ml and shows Saved on this device` |
+| Today Activity History | `FactionHomeScreen.tsx` | Opens Workout History modal reading `kai_mastery_workout_history`; shows `"No workouts logged yet."` when empty | `4. Workout History shows empty state when no workouts are logged` |
+| Log weight + | `FactionHomeScreen.tsx` | Opens `WheelPickerModal`, saves to `kai_mastery_weight_history` & `kai_user_profile`, shows `"Weight log saved on this device"` | `5. Enter Your Weight saves to localStorage and persists across reload into Weight History` |
+| Weight History | `FactionHomeScreen.tsx` | Opens Weight History modal reading `kai_mastery_weight_history`, shows `"Saved on this device"` & `"No weight entries logged yet."` when empty | `5. Enter Your Weight saves to localStorage and persists across reload into Weight History` |
+| Pay (`UpgradeProModal`) | `FactionModals.tsx` | Removed fake `onSuccess()`/`alert()`; displays `"Online payments are not configured yet. Pro checkout is coming soon."` | `8. Pay in UpgradeProModal shows not-configured notice and does not grant Pro` |
+| Save Reminders | `FactionModals.tsx` | Persists to `kai_notification_prefs_v1` and shows `"Notification preferences saved on this device."` | `9. Save Reminders in NotificationSettingsModal persists to localStorage and shows saved on this device` |
+| Search (Workouts) | `FactionWorkoutView.tsx` | Toggles inline exercise filter input | `10. FactionWorkoutView Search, Edit Workout Days, Workout Goal, and History all work` |
+| Edit Workout Days | `FactionWorkoutView.tsx` | Opens 7-day selector modal persisted to `kai_workout_days_v1` with `"Workout days saved on this device."` | `10. FactionWorkoutView Search, Edit Workout Days, Workout Goal, and History all work` |
+| Workout Goal | `FactionWorkoutView.tsx` | Opens in-app modal showing real `primarySkill` & `goalMode` with `"Goal preferences saved on this device."` | `10. FactionWorkoutView Search, Edit Workout Days, Workout Goal, and History all work` |
+| History (Workouts) | `FactionWorkoutView.tsx` | Opens in-app modal reading `kai_mastery_workout_history`; shows `"No workouts logged yet."` when empty | `10. FactionWorkoutView Search, Edit Workout Days, Workout Goal, and History all work` |
+| Notifications & Dark Mode | `FactionHomeScreen.tsx` | Bell opens empty `"No notifications"` modal; Dark Mode persists `kai_theme` and toggles `html.dark` | `6. Notification Bell opens empty state and Dark Mode toggle switches theme` |
+| Remaining `alert()`s | `ActiveWorkoutScreen.tsx`, `SkillBenchmarkModal.tsx`, `TrainingSettingsModal.tsx` | Removed all 5 remaining browser `alert()` calls | Verified via 0-match `alert(` grep |
 
 ## Verification (`frontend/` on `audit/all-buttons`)
 - `alert(` grep in `frontend/src`: **0 matches**
-- `npm test`: **13 passed (13)** test files, **55 passed (55)** tests
-- `oxlint` on modified files: **0 errors** (18 pre-existing warnings)
-- `npm run build`: **passed** (`8.90s`)
+- `npm test`: **14 passed (14)** test files, **65 passed (65)** tests (`55` existing + `10` new click-verify tests in `src/lib/buttonAudit.test.tsx`)
+- `oxlint` on modified files: **0 errors** (13 warnings)
+- `npm run build`: **passed** (`5.32s`)
 - **Total interactive elements scanned:** 423 across 38 `.tsx` files
 - **API routes verified:** All `/api/*` calls in `src/api.ts` and components match registered handlers in `frontend/api/router.js` or top-level functions (`health.js`, `leads/capture.js`). **0 `BROKEN-API`** items.
 - **Public `href` targets verified:** All local `/privacy.html`, `/terms.html`, `/refund.html`, `/community-guidelines.html`, `/contact.html`, `/guide/index.html`, and `/guide/kai_calisthenics_foundation_guide.pdf` files exist in `frontend/public/`.

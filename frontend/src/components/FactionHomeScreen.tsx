@@ -1059,6 +1059,11 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                   +500 ml
                 </button>
               </div>
+              {waterLiters > 0 && (
+                <div className="text-[10px] text-slate-400 font-medium mt-1.5">
+                  Saved on this device
+                </div>
+              )}
             </div>
 
             {/* Circular Donut Gauge (#25) */}
@@ -1223,10 +1228,15 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium pt-2 border-t border-slate-100">
             <span>Age: {athleteProfile.age} yrs • {athleteProfile.height}cm</span>
             <span className="font-bold text-[#ED1C24]">
-              Current: {athleteProfile.weight} kg (BMI {recommendedSession.personalization.bmi})
+              Current: {currentWeight} kg (BMI {recommendedSession.personalization.bmi})
             </span>
             <span>Goal: {athleteProfile.targetWeight} kg</span>
           </div>
+          {weightHistory.length > 0 && (
+            <div className="text-[10px] text-slate-400 font-medium mt-1.5 text-right">
+              Weight log saved on this device
+            </div>
+          )}
         </div>
 
         {/* Subtle Free-Tier Ad Placement (hidden for Pro & until VITE_AD_CLIENT_ID is set) */}
@@ -1396,7 +1406,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             {waterLiters > 0 ? (
               <div className={`p-3.5 rounded-2xl border text-xs ${isDarkMode ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="font-bold">Today&apos;s Logged Water: {waterLiters} L</div>
-                <div className={`mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Daily Goal: 3.0 L ({waterPercent}%)</div>
+                <div className={`mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Daily Goal: 3.0 L ({waterPercent}%) • Saved on this device</div>
               </div>
             ) : (
               <p className={`py-6 text-center text-xs font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -1498,6 +1508,9 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               </p>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto">
+                <p className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Saved on this device
+                </p>
                 {[...weightHistory].reverse().map((entry, idx) => (
                   <div
                     key={idx}

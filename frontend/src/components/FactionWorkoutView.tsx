@@ -3299,6 +3299,9 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 );
               })}
             </div>
+            <p className="text-[11px] text-slate-500 font-medium mb-3">
+              Workout days saved on this device.
+            </p>
             <button
               type="button"
               onClick={() => setShowDaysModal(false)}
@@ -3337,6 +3340,9 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </div>
               <div className="text-slate-500">
                 Mode: {personalizedSession.personalization.goalMode} • Level {activeLevel}
+              </div>
+              <div className="text-[11px] text-slate-400 pt-1">
+                Goal preferences saved on this device.
               </div>
             </div>
             <button
