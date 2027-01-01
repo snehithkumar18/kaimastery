@@ -15,43 +15,36 @@ const EXTRA_THUMB_MAP: Record<string, string> = {
   two_finger_handstand: 'handstand',
 };
 
-/** Dynamic movement skills animate smoothly on cards; static holds stay as a single crisp pose. */
-const MOVEMENT_TTF_IDS = new Set([
-  'push-up',
-  'incline-push-up',
-  'bodyweight-knee-push-ups',
-  'decline-push-up',
-  'one-arm-push-up',
-  'inverted-row',
-  'scapular-pull-up',
-  'pull-ups',
-  'archer-pull-up',
-  'chest-to-bar-pull-up',
-  'high-pull-up',
-  'negative-pull-up',
-  'one-arm-pull-up',
-  'muscle-up',
-  'one-arm-muscle-up',
-  'parallel-bar-dips',
-  'straight-bar-dip',
-  'bench-dips',
-  'pike-push-up',
-  'handstand-push-up',
-  'wall-hspu',
-  'planche-press',
-  'tuck-planche-entry',
-  'bodyweight-squat',
-  'forward-lunge',
-  'jump-squats',
-  'pistol-squat',
-  'single-leg-glute-bridge',
-  'seated-wrist-flexor-stretch',
-  'seated-thoracic-extension-chest-opener',
-  'seated-shoulder-rolls-scapular-retraction',
-  'standing-wall-shoulder-opening-stretch',
-  'suspension-hamstring-stretch',
-  'band-shoulder-dislocates',
-]);
+/** Exact apex/action frame ratio per clip so each card shows the clearest pose. */
+const BEST_FRAME_RATIO: Record<string, number> = {
+  'push-up': 0.5,
+  'incline-push-up': 0.5,
+  'bodyweight-knee-push-ups': 0.5,
+  'decline-push-up': 0.5,
+  'one-arm-push-up': 0.45,
+  'inverted-row': 0.5,
+  'scapular-pull-up': 0.5,
+  'pull-ups': 0.5,
+  'archer-pull-up': 0.5,
+  'chest-to-bar-pull-up': 0.5,
+  'high-pull-up': 0.5,
+  'negative-pull-up': 0.35,
+  'one-arm-pull-up': 0.5,
+  'muscle-up': 0.55,
+  'one-arm-muscle-up': 0.55,
+  'parallel-bar-dips': 0.5,
+  'straight-bar-dip': 0.5,
+  'bench-dips': 0.5,
+  'pike-push-up': 0.5,
+  'handstand-push-up': 0.5,
+  'wall-hspu': 0.5,
+  'planche-press': 0.5,
+  'tuck-planche-entry': 0.65,
+  'bodyweight-squat': 0.5,
+  'forward-lunge': 0.5,
+  'jump-squats': 0.5,
+  'pistol-squat': 0.5,
+};
 
 function resolveThumbTtfId(kaiId?: string | null): string {
   if (!kaiId) return 'push-up';
@@ -69,7 +62,7 @@ function resolveThumbTtfId(kaiId?: string | null): string {
   );
 }
 
-const thumbCache = new Map<string, string[]>();
+const thumbCache = new Map<string, string>();
 let sharedPlayer: ExercisePlayer | null = null;
 let sharedCanvas: HTMLCanvasElement | null = null;
 let renderQueue: Promise<void> = Promise.resolve();
@@ -81,8 +74,8 @@ function getSharedPlayer(): { player: ExercisePlayer; canvas: HTMLCanvasElement 
   if (!sharedPlayer || !sharedCanvas) {
     try {
       sharedCanvas = document.createElement('canvas');
-      sharedCanvas.width = 150;
-      sharedCanvas.height = 150;
+      sharedCanvas.width = 160;
+      sharedCanvas.height = 160;
       sharedPlayer = new ExercisePlayer(sharedCanvas, {
         data: '/talktofit',
         accent: 0xed1c24,
@@ -98,13 +91,13 @@ function getSharedPlayer(): { player: ExercisePlayer; canvas: HTMLCanvasElement 
 }
 
 function encodeCanvas(canvas: HTMLCanvasElement): string | null {
-  const webp = canvas.toDataURL('image/webp', 0.78);
+  const webp = canvas.toDataURL('image/webp', 0.82);
   if (webp && webp.startsWith('data:image/')) return webp;
   const png = canvas.toDataURL('image/png');
   return png && png.startsWith('data:image/') ? png : null;
 }
 
-function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string[] | null> {
+function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string | null> {
   const key = `${ttfId}:${sex}`;
   const cached = thumbCache.get(key);
   if (cached) return Promise.resolve(cached);
@@ -124,23 +117,16 @@ function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string[] | null>
       shared.player.pause();
 
       const total = Math.max(1, shared.player.frames);
-      const isMovement = MOVEMENT_TTF_IDS.has(ttfId) && total > 8;
-      const ratios = isMovement ? [0.1, 0.5, 0.9] : [0.45];
-      const framesOut: string[] = [];
+      const ratio = BEST_FRAME_RATIO[ttfId] ?? 0.45;
+      const targetFrame = Math.min(total - 1, Math.max(0, Math.floor(total * ratio)));
+      shared.player.seek(targetFrame);
+      shared.player.renderNow();
+      const url = encodeCanvas(shared.canvas);
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
-      for (const r of ratios) {
-        const targetFrame = Math.min(total - 1, Math.max(0, Math.floor(total * r)));
-        shared.player.seek(targetFrame);
-        shared.player.renderNow();
-        const url = encodeCanvas(shared.canvas);
-        if (url) framesOut.push(url);
-        // Yield briefly between frames so UI scrolling & taps stay responsive
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
-
-      if (framesOut.length > 0) {
-        thumbCache.set(key, framesOut);
-        return framesOut;
+      if (url) {
+        thumbCache.set(key, url);
+        return url;
       }
       return null;
     } catch {
@@ -163,8 +149,8 @@ interface TalkToFitPoseThumbProps {
 }
 
 /**
- * Renders the TalkToFit 3D workout character on cards using a single shared offscreen WebGL context.
- * Lazy-loads only when visible, yields between GPU readbacks, and animates movement skills smoothly.
+ * Renders a crisp static apex pose of the TalkToFit 3D workout character on cards
+ * using a single shared offscreen WebGL context and lazy IntersectionObserver loading.
  */
 export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   kaiId,
@@ -174,16 +160,14 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   const ttfId = resolveThumbTtfId(kaiId);
   const [sex, setSex] = useState<Sex>(() => getPreferred3DSex());
   const cacheKey = `${ttfId}:${sex}`;
-  const [frames, setFrames] = useState<string[] | null>(() => thumbCache.get(cacheKey) ?? null);
-  const [frameIdx, setFrameIdx] = useState(0);
+  const [src, setSrc] = useState<string | null>(() => thumbCache.get(cacheKey) ?? null);
   const [prevKey, setPrevKey] = useState(cacheKey);
   const [isVisible, setIsVisible] = useState(() => typeof IntersectionObserver === 'undefined');
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   if (cacheKey !== prevKey) {
     setPrevKey(cacheKey);
-    setFrames(thumbCache.get(cacheKey) ?? null);
-    setFrameIdx(0);
+    setSrc(thumbCache.get(cacheKey) ?? null);
   }
 
   useEffect(() => subscribe3DSex(setSex), []);
@@ -195,8 +179,7 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           setIsVisible(true);
-        } else {
-          setIsVisible(false);
+          obs.disconnect();
         }
       },
       { rootMargin: '120px' }
@@ -208,29 +191,15 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   useEffect(() => {
     if (!isVisible || thumbCache.has(cacheKey)) return;
     let cancelled = false;
-    renderTalkToFitThumb(ttfId, sex).then((urls) => {
-      if (!cancelled && urls) {
-        setFrames(urls);
-        setFrameIdx(0);
-      }
+    renderTalkToFitThumb(ttfId, sex).then((url) => {
+      if (!cancelled && url) setSrc(url);
     });
     return () => {
       cancelled = true;
     };
   }, [isVisible, ttfId, sex, cacheKey]);
 
-  useEffect(() => {
-    if (!isVisible || !frames || frames.length <= 1) return;
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    const id = window.setInterval(() => {
-      setFrameIdx((prev) => (prev + 1) % frames.length);
-    }, 360);
-    return () => window.clearInterval(id);
-  }, [isVisible, frames]);
-
-  if (!frames || frames.length === 0) {
+  if (!src) {
     return (
       <div
         ref={containerRef}
@@ -242,10 +211,9 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
     );
   }
 
-  const activeSrc = frames[frameIdx % frames.length] || frames[0];
   return (
     <div ref={containerRef} className="w-full h-full flex items-center justify-center">
-      <img src={activeSrc} alt={alt} loading="lazy" className={className} />
+      <img src={src} alt={alt} loading="lazy" className={className} />
     </div>
   );
 };
