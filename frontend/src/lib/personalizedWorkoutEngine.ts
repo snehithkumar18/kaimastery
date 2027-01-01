@@ -1946,99 +1946,270 @@ export function buildPersonalizedLevelWorkout(
     });
   };
 
-  const hasExplicitPullBar = eqLower.some((eq) => eq.includes('pull-up') || eq.includes('bar'));
-  const hasExplicitDipStation = eqLower.some((eq) => eq.includes('dip'));
+  const stage = blueprint.stage ?? (clampedLevel <= 6 ? 1 : clampedLevel <= 12 ? 2 : clampedLevel <= 18 ? 3 : 4);
+  const hasExplicitPullBar = !isZeroEquipment && eqLower.some((eq) => eq.includes('pull-up') || eq.includes('bar'));
+  const hasExplicitDipStation = !isZeroEquipment && eqLower.some((eq) => eq === 'dip station' || (eq.includes('dip') && !eq.includes('parallette')));
 
-  if (
-    hasExplicitPullBar &&
-    !exercises.some((e) =>
-      ['pull_up', 'dead_hang', 'scapular_pullup', 'negative_pullup', 'high_pullup', 'muscle_up', 'front_lever', 'tuck_front_lever'].includes(e.id)
-    )
-  ) {
-    addBonusGearExercise(
-      'scapular_pullup',
-      'Scapular Pull-Ups (Pull-Up Bar)',
-      'Lower Traps, Lats, Grip Strength',
-      '/poses/scapular_pullup.jpg',
-      '/videos/kai_scapular_pullup_loop.mp4',
-      'Hang with straight arms from your pull-up bar, pull shoulders down away from your ears, pause 1s, and lower smoothly.',
-      false,
-      10,
-      'Pull-Up Bar'
-    );
-  }
+  type GearRule = {
+    enabled: boolean;
+    id: string;
+    name: string;
+    muscles: string;
+    instruction: string;
+    isIsometric: boolean;
+    baseTarget: number;
+    gearTag: string;
+  };
 
-  if (
-    hasParallettes &&
-    !exercises.some((e) =>
-      ['l_sit', 'tuck_l_sit', 'v_sit', 'crow_pose', 'planche_lean', 'tuck_planche', 'straddle_planche', 'planche'].includes(e.id)
-    )
-  ) {
-    addBonusGearExercise(
-      'tuck_l_sit',
-      'Parallette Tuck L-Sit Hold',
-      'Core, Hip Flexors, Triceps, Scapular Depression',
-      '/poses/tuck_l_sit.jpg',
-      '/videos/kai_tuck_l_sit_loop.mp4',
-      'Grip your parallettes with neutral wrists, lock elbows 100%, push shoulders down, and tuck knees tightly to chest.',
-      true,
-      20,
-      'Parallettes'
-    );
-  }
+  const stageRules: GearRule[] = [
+    // Pull-Up Bar rules by Stage (1-4)
+    ...(hasExplicitPullBar
+      ? [
+          stage === 1
+            ? {
+                enabled: true,
+                id: 'scapular_pullup',
+                name: 'Scapular Pull-Ups (Pull-Up Bar)',
+                muscles: 'Lower Traps, Lats, Grip Strength',
+                instruction: 'Hang with straight arms from your pull-up bar, pull shoulders down away from ears, pause 1s, and lower smoothly.',
+                isIsometric: false,
+                baseTarget: 10,
+                gearTag: 'Pull-Up Bar',
+              }
+            : stage === 2
+            ? {
+                enabled: true,
+                id: 'high_pullup',
+                name: 'Explosive High Bar Pull-Ups (Pull-Up Bar)',
+                muscles: 'Lats, Upper Back, Explosive Pull Power',
+                instruction: 'Pull explosively from dead hang so lower chest clears the bar for Muscle-Up & Lever carryover.',
+                isIsometric: false,
+                baseTarget: 6,
+                gearTag: 'Pull-Up Bar',
+              }
+            : stage === 3
+            ? {
+                enabled: true,
+                id: 'tuck_front_lever',
+                name: 'Front Lever Bar Raises & Holds (Pull-Up Bar)',
+                muscles: 'Lats, Rear Delts, Core Anti-Extension',
+                instruction: 'Keep elbows locked straight on the bar and pull hips up to horizontal.',
+                isIsometric: true,
+                baseTarget: 12,
+                gearTag: 'Pull-Up Bar',
+              }
+            : {
+                enabled: true,
+                id: 'archer_pullup',
+                name: 'Unilateral Archer / OAPU Bar Negatives (Pull-Up Bar)',
+                muscles: 'Unilateral Lats, Biceps, Forearms',
+                instruction: 'Pull to one hand on the bar and lower slowly for 4 seconds on the working arm.',
+                isIsometric: false,
+                baseTarget: 4,
+                gearTag: 'Pull-Up Bar',
+              },
+        ]
+      : []),
 
-  if (hasRings && !exercises.some((e) => e.id === 'inverted_row')) {
-    addBonusGearExercise(
-      'inverted_row',
-      'Gymnastic Ring Inverted Row',
-      'Mid Back, Lats, Rear Delts, Biceps',
-      '/poses/inverted_row.jpg',
-      '/videos/kai_inverted_row_loop.mp4',
-      'Lean back holding your gymnastic rings with a rigid hollow body, pull chest to hands, and control the descent.',
-      false,
-      10,
-      'Gymnastic Rings'
-    );
-  }
+    // Gymnastic Rings rules by Stage (1-4)
+    ...(hasRings
+      ? [
+          stage === 1
+            ? {
+                enabled: true,
+                id: 'inverted_row',
+                name: 'Gymnastic Ring Inverted Row',
+                muscles: 'Mid Back, Lats, Rear Delts, Biceps',
+                instruction: 'Lean back holding your gymnastic rings with a rigid hollow body, pull chest to hands, and control the descent.',
+                isIsometric: false,
+                baseTarget: 10,
+                gearTag: 'Gymnastic Rings',
+              }
+            : stage === 2
+            ? {
+                enabled: true,
+                id: 'muscle_up',
+                name: 'False-Grip Ring Muscle-Up Transition',
+                muscles: 'Lats, Forearms, Triceps, Ring Transition',
+                instruction: 'Pull rings with a deep false grip to sternum and roll smoothly into ring support.',
+                isIsometric: false,
+                baseTarget: 4,
+                gearTag: 'Gymnastic Rings',
+              }
+            : stage === 3
+            ? {
+                enabled: true,
+                id: 'back_lever',
+                name: 'Gymnastic Ring Lever Control',
+                muscles: 'Lats, Anterior Delts, Bicep Tendons',
+                instruction: 'Hold straight-arm ring levers with rings turned neutral and body horizontal.',
+                isIsometric: true,
+                baseTarget: 10,
+                gearTag: 'Gymnastic Rings',
+              }
+            : {
+                enabled: true,
+                id: 'iron_cross',
+                name: 'Gymnastic Ring Iron Cross / Maltese Prep',
+                muscles: 'Chest, Biceps Tendon, Shoulder Depressors',
+                instruction: 'Press down hard into the rings with locked elbows and steady shoulder depression.',
+                isIsometric: true,
+                baseTarget: 6,
+                gearTag: 'Gymnastic Rings',
+              },
+        ]
+      : []),
 
-  if (hasExplicitDipStation && !exercises.some((e) => e.id === 'dips')) {
-    addBonusGearExercise(
-      'dips',
-      'Parallel Bar Dips (Dip Station)',
-      'Lower Chest, Triceps, Anterior Delts',
-      '/poses/dips.jpg',
-      '/videos/kai_dips_loop.mp4',
-      'Support tall on your dip bars, lower smoothly until shoulders reach elbow height, and press to full lockout.',
-      false,
-      8,
-      'Dip Station'
-    );
-  }
+    // Parallettes / Dip Handles rules by Stage (1-4)
+    ...(hasParallettes
+      ? [
+          stage === 1
+            ? {
+                enabled: true,
+                id: 'tuck_l_sit',
+                name: 'Parallette Tuck L-Sit Hold',
+                muscles: 'Core, Hip Flexors, Triceps, Scapular Depression',
+                instruction: 'Grip your parallettes with neutral wrists, lock elbows 100%, and tuck knees tightly to chest.',
+                isIsometric: true,
+                baseTarget: 20,
+                gearTag: 'Parallettes',
+              }
+            : stage === 2
+            ? {
+                enabled: true,
+                id: 'planche_lean',
+                name: 'Parallette Deep Planche Lean',
+                muscles: 'Anterior Delts, Serratus, Wrist-Safe Support',
+                instruction: 'Grip parallettes neutrally, lock elbows, and lean shoulders past hands.',
+                isIsometric: true,
+                baseTarget: 20,
+                gearTag: 'Parallettes',
+              }
+            : stage === 3
+            ? {
+                enabled: true,
+                id: 'tuck_planche',
+                name: 'Parallette Planche Tuck-to-Straddle Hold',
+                muscles: 'Anterior Delts, Core, Straight-Arm Push',
+                instruction: 'Protract scapulae hard on parallettes and hold hips level with shoulders.',
+                isIsometric: true,
+                baseTarget: 12,
+                gearTag: 'Parallettes',
+              }
+            : {
+                enabled: true,
+                id: 'planche_press',
+                name: 'Parallette Planche Press Prep',
+                muscles: 'Anterior Delts, Traps, Handbalance Control',
+                instruction: 'Press from parallette planche lean upward into vertical handstand alignment.',
+                isIsometric: false,
+                baseTarget: 3,
+                gearTag: 'Parallettes',
+              },
+        ]
+      : []),
 
-  if (hasBands) {
-    if (hasBar && !exercises.some((e) => e.id === 'negative_pullup')) {
+    // Dip Station rules by Stage (1-4)
+    ...(hasExplicitDipStation
+      ? [
+          stage === 1
+            ? {
+                enabled: true,
+                id: 'dips',
+                name: 'Parallel Bar Dips (Dip Station)',
+                muscles: 'Lower Chest, Triceps, Anterior Delts',
+                instruction: 'Support tall on your dip bars, lower smoothly until shoulders reach elbow height, and press to full lockout.',
+                isIsometric: false,
+                baseTarget: 8,
+                gearTag: 'Dip Station',
+              }
+            : stage === 2
+            ? {
+                enabled: true,
+                id: 'straight_bar_dip',
+                name: 'Deep Straight-Bar / Korean Dip (Dip Station)',
+                muscles: 'Chest, Triceps, Posterior Shoulder Extension',
+                instruction: 'Control the deep dip range on your dip station for Muscle-Up lockout power.',
+                isIsometric: false,
+                baseTarget: 8,
+                gearTag: 'Dip Station',
+              }
+            : {
+                enabled: true,
+                id: 'v_sit',
+                name: 'Dip-Bar V-Sit / Manna Compression',
+                muscles: 'Hip Flexors, Core Compression, Triceps',
+                instruction: 'Press hips forward on the dip bars and lift straight legs toward vertical.',
+                isIsometric: true,
+                baseTarget: 12,
+                gearTag: 'Dip Station',
+              },
+        ]
+      : []),
+
+    // Resistance Bands rules by Stage (1-4)
+    ...(hasBands
+      ? [
+          hasBar
+            ? stage === 1
+              ? {
+                  enabled: true,
+                  id: 'negative_pullup',
+                  name: 'Band-Assisted Controlled Pull-Up',
+                  muscles: 'Lats, Biceps, Upper Back',
+                  instruction: 'Loop your resistance band under one knee or foot for clean full-range pull-up reps.',
+                  isIsometric: false,
+                  baseTarget: 8,
+                  gearTag: 'Resistance Bands',
+                }
+              : stage === 2
+              ? {
+                  enabled: true,
+                  id: 'tuck_front_lever',
+                  name: 'Band-Assisted Front / Back Lever Hold',
+                  muscles: 'Lats, Scapular Depressors, Core',
+                  instruction: 'Loop band around waist from bar for clean horizontal lever alignment.',
+                  isIsometric: true,
+                  baseTarget: 15,
+                  gearTag: 'Resistance Bands',
+                }
+              : {
+                  enabled: true,
+                  id: 'straddle_planche',
+                  name: 'Band-Assisted Straddle Planche / Cross Hold',
+                  muscles: 'Anterior Delts, Chest, Straight-Arm Torque',
+                  instruction: 'Use light band assistance at the hips to build clean full-body horizontal tension.',
+                  isIsometric: true,
+                  baseTarget: 10,
+                  gearTag: 'Resistance Bands',
+                }
+            : {
+                enabled: true,
+                id: 'decline_pushup',
+                name: 'Band-Resisted Explosive Push-Up',
+                muscles: 'Pectorals, Triceps, Anterior Delts',
+                instruction: 'Wrap your resistance band across your upper back under both palms and press explosively.',
+                isIsometric: false,
+                baseTarget: 10,
+                gearTag: 'Resistance Bands',
+              },
+        ]
+      : []),
+  ];
+
+  for (const rule of stageRules) {
+    if (!rule.enabled) continue;
+    if (!exercises.some((e) => e.id === rule.id)) {
       addBonusGearExercise(
-        'negative_pullup',
-        'Band-Assisted Controlled Pull-Up',
-        'Lats, Biceps, Upper Back',
-        '/poses/negative_pullup.jpg',
-        '/videos/kai_negative_pullup_loop.mp4',
-        'Loop your resistance band under one knee or foot for clean full-range pull-up reps with a 3-second lowering phase.',
-        false,
-        8,
-        'Resistance Bands'
-      );
-    } else if (!exercises.some((e) => e.id === 'decline_pushup')) {
-      addBonusGearExercise(
-        'decline_pushup',
-        'Band-Resisted Explosive Push-Up',
-        'Pectorals, Triceps, Anterior Delts',
-        '/poses/decline_pushup.jpg',
-        '/videos/kai_decline_pushup_loop.mp4',
-        'Wrap your resistance band across your upper back under both palms and press explosively through full lockout.',
-        false,
-        10,
-        'Resistance Bands'
+        rule.id,
+        rule.name,
+        rule.muscles,
+        `/poses/${rule.id}.jpg`,
+        `/videos/kai_${rule.id}_loop.mp4`,
+        rule.instruction,
+        rule.isIsometric,
+        rule.baseTarget,
+        rule.gearTag
       );
     }
   }

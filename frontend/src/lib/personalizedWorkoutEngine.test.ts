@@ -82,5 +82,17 @@ describe('personalizedWorkoutEngine', () => {
     expect(zeroGear.exercises.some((e) => e.name.includes('Ring'))).toBe(false);
     expect(withRingsAndBands.exercises.some((e) => e.name.includes('Gymnastic Ring Muscle-Up'))).toBe(true);
     expect(withParallettes.exercises.some((e) => e.name.includes('Parallette'))).toBe(true);
+
+    // Stage 4 Rings adds Iron Cross / Maltese Prep; Stage 4 Parallettes adds Planche Press Prep
+    const stage4Rings = buildPersonalizedLevelWorkout(20, {
+      ...baseProfile,
+      equipment: ['Gymnastic Rings'],
+    });
+    const stage4Parallettes = buildPersonalizedLevelWorkout(20, {
+      ...baseProfile,
+      equipment: ['Parallettes / Dip Handles'],
+    });
+    expect(stage4Rings.exercises.some((e) => e.id === 'iron_cross')).toBe(true);
+    expect(stage4Parallettes.exercises.some((e) => e.id === 'planche_press')).toBe(true);
   });
 });
