@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   X,
   Timer,
@@ -41,13 +41,54 @@ export const WheelPickerModal: React.FC<WheelPickerModalProps> = ({
   const [selectedUnit, setSelectedUnit] = useState<'kg' | 'lbs' | 'cm' | 'ft'>(
     unitType === 'weight' ? 'kg' : unitType === 'height' ? 'cm' : 'kg'
   );
-  const [activeVal, setActiveVal] = useState<number>(currentValue || (unitType === 'weight' ? 75 : unitType === 'height' ? 170 : 23));
+  const minVal = unitType === 'age' ? 14 : unitType === 'weight' ? 40 : 130;
+  const maxVal = unitType === 'age' ? 80 : unitType === 'weight' ? 150 : 220;
+  const defaultVal = unitType === 'weight' ? 75 : unitType === 'height' ? 170 : 23;
+  const initialClamped = Math.min(maxVal, Math.max(minVal, Math.round(currentValue || defaultVal)));
+  const [activeVal, setActiveVal] = useState<number>(initialClamped);
+  const [wasOpen, setWasOpen] = useState<boolean>(isOpen);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const ITEM_HEIGHT = 44;
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setActiveVal(initialClamped);
+    }
+  }
+
+  useEffect(() => {
+    if (!isOpen) return;
+    requestAnimationFrame(() => {
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop = (initialClamped - minVal) * ITEM_HEIGHT;
+      }
+    });
+  }, [isOpen, initialClamped, minVal]);
 
   if (!isOpen) return null;
 
-  // Generate range of 5 visible values around activeVal
-  const minVal = unitType === 'age' ? 14 : unitType === 'weight' ? 40 : 130;
-  const maxVal = unitType === 'age' ? 80 : unitType === 'weight' ? 150 : 220;
+  const values = Array.from({ length: maxVal - minVal + 1 }, (_, i) => minVal + i);
+  const itemUnit = unitType === 'age' ? 'yrs' : selectedUnit;
+
+  const handleWheelScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const idx = Math.min(values.length - 1, Math.max(0, Math.round(el.scrollTop / ITEM_HEIGHT)));
+    const nextVal = minVal + idx;
+    if (nextVal !== activeVal) {
+      setActiveVal(nextVal);
+    }
+  };
+
+  const scrollToValue = (val: number) => {
+    const clamped = Math.min(maxVal, Math.max(minVal, Math.round(val)));
+    setActiveVal(clamped);
+    scrollRef.current?.scrollTo({
+      top: (clamped - minVal) * ITEM_HEIGHT,
+      behavior: 'smooth',
+    });
+  };
 
   const getSubtext = () => {
     if (unitType === 'weight') {
@@ -136,6 +177,7 @@ export const WheelPickerModal: React.FC<WheelPickerModalProps> = ({
             <button
               type="button"
               onClick={onClose}
+              aria-label="Close"
               className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition-colors"
             >
               <X className="w-4 h-4" />
@@ -159,46 +201,44 @@ export const WheelPickerModal: React.FC<WheelPickerModalProps> = ({
           <div className="w-1.5 h-10 bg-[#DC2626] rounded-full mr-2" />
         </div>
 
-        {/* Wheel Roller Simulator */}
-        <div className="w-full my-4 py-2 flex flex-col items-center gap-1 select-none">
-          {[-2, -1, 0, 1, 2].map((offset) => {
-            const val = activeVal + offset;
-            if (val < minVal || val > maxVal) return null;
-            const isCenter = offset === 0;
+        {/* Scrollable Wheel Picker */}
+        <div className="relative w-full h-[220px] my-4 select-none overflow-hidden">
+          {/* Center Selection Highlight */}
+          <div className="pointer-events-none absolute inset-x-0 top-[88px] h-[44px] rounded-2xl bg-slate-100 border border-slate-200/80 shadow-xs" />
 
-            return (
-              <button
-                key={val}
-                type="button"
-                onClick={() => setActiveVal(val)}
-                className={`w-full py-2.5 rounded-2xl text-center font-extrabold transition-all ${
-                  isCenter
-                    ? 'bg-slate-100 text-slate-900 text-xl shadow-xs border border-slate-200/80 scale-102'
-                    : 'text-slate-400 text-sm hover:text-slate-600'
-                }`}
-              >
-                {val} {unitType === 'age' ? 'yrs' : unitType === 'height' ? 'cm' : 'kg'}
-              </button>
-            );
-          })}
-        </div>
+          {/* Top & Bottom Fade Overlays */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white to-transparent z-10" />
 
-        {/* Quick Stepper Controls */}
-        <div className="w-full flex justify-between gap-3 mb-5 px-2">
-          <button
-            type="button"
-            onClick={() => setActiveVal((prev) => Math.max(minVal, prev - 1))}
-            className="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition-all"
+          <div
+            ref={scrollRef}
+            onScroll={handleWheelScroll}
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            className="relative z-0 h-full w-full overflow-y-auto snap-y snap-mandatory [&::-webkit-scrollbar]:hidden"
           >
-            - 1
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveVal((prev) => Math.min(maxVal, prev + 1))}
-            className="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition-all"
-          >
-            + 1
-          </button>
+            <div className="h-[88px]" />
+            {values.map((val) => {
+              const dist = Math.abs(val - activeVal);
+              const isCenter = dist === 0;
+              return (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => scrollToValue(val)}
+                  className={`w-full h-[44px] snap-center flex items-center justify-center font-extrabold transition-colors cursor-pointer ${
+                    isCenter
+                      ? 'text-slate-900 text-xl'
+                      : dist === 1
+                      ? 'text-slate-500 text-base'
+                      : 'text-slate-300 text-sm'
+                  }`}
+                >
+                  {val} {itemUnit}
+                </button>
+              );
+            })}
+            <div className="h-[88px]" />
+          </div>
         </div>
 
         {/* Done Button */}

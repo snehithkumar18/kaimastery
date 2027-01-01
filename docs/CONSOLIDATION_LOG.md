@@ -154,3 +154,29 @@
   `leads/capture.js`, `auth/clerk-sync.js`, `auth/delete-account.js`, `auth/login.js`, `auth/prefs.js`, `auth/signup.js`, `community/block.js`, `community/comments.js`, `community/posts.js`, `community/report.js`, `diet/logs.js`, `nutrition/scan-food.js`, `payments/webhook.js`, `skills/calibrate-ladder.js`, `skills/verify-mastery.js`, `workouts/log.js`.
 - Added `frontend/src/lib/invalidJson400.test.ts` (18 cases covering every affected handler/method).
 - Verified in `frontend/`: `npm test` (13 files, 55 tests passed), `npm run lint` (0 new errors; 1 pre-existing in `ClerkAuthComponents.tsx:61`), `npm run build` passed.
+
+## Post-Merge Read-Only Production Verification (`81462e8`)
+- **Deployment:** `dpl_4YWpKdtpVAqkvjm9aD37adRCT7VD` (`https://kaimastery-gg19rawie-snehithbarkam-gmailcoms-projects.vercel.app`, alias `kaimastery.vercel.app`) — `READY` (created `2026-12-31T18:09:37+05:30` immediately after pushing `origin/main` `81462e8631b2d917c43d8c3365e318d19bbc3671`; `vercel inspect --json` does not expose `meta.githubCommitSha`, and live responses confirm the `81462e8` code is active).
+- **Read-Only Endpoint Checks (`https://kaimastery.vercel.app`):**
+  - `POST /api/payments/webhook/cashfree` with malformed JSON (`{bad json`) → `400` `{"error":"invalid_json"}`
+  - `POST /api/payments/webhook/dodo` with malformed JSON (`{bad json`) → `400` `{"error":"invalid_json"}`
+  - `POST /api/payments/webhook/cashfree` with valid unsigned JSON (`{}`) → `503` `{"error":"not_configured","feature":"payments_webhook","message":"This feature is not available yet."}`
+  - `POST /api/nutrition/scan-food` with malformed JSON (`{bad json`), no auth → `401` `{"error":"Access token required"}`
+  - `POST /api/community/report` with malformed JSON (`{bad json`), no auth → `401` `{"error":"Access token required"}`
+  - `GET /api/health`, `/`, `/privacy.html`, `/terms.html`, `/refund.html`, `/community-guidelines.html`, `/guide/index.html`, `/.well-known/assetlinks.json` → all `200`
+
+## TWA Accessibility & Performance Preview (`fix/twa-a11y-perf`, `bd744c2`)
+- **Branch:** `fix/twa-a11y-perf` pushed to `origin` (`bd744c2`), **not merged** to `main`.
+- **Preview Deployment (kaimastery):** `dpl_G1C6eAM1ipu3XfnGA2WZgmLjd45Y` (`https://kaimastery-g4xtj2n2g-snehithbarkam-gmailcoms-projects.vercel.app`) — `READY` (cloning `fix/twa-a11y-perf` commit `bd744c2`). *(Note: an initial manual `vercel deploy` from `frontend/` also created `dpl_HuUsN8AsNsuv5yMgHVGNRQXaiEbV` on the legacy `frontend` project because `frontend/.vercel` is still linked there.)*
+- **Preview Read-Only Checks (`https://kaimastery-g4xtj2n2g-snehithbarkam-gmailcoms-projects.vercel.app` via `vercel curl`):**
+  - Static pages (`/`, `/privacy.html`, `/terms.html`, `/refund.html`, `/community-guidelines.html`, `/guide/index.html`, `/.well-known/assetlinks.json`) → all `200`
+  - `/manifest.webmanifest` → valid JSON with `"id": "/"`, `"theme_color": "#FFFFFF"`, `/icon-192.png` with `"purpose": "any"`
+  - `index.html` viewport meta → `width=device-width, initial-scale=1.0, viewport-fit=cover` (no `user-scalable=no`, no `maximum-scale`)
+  - Google Fonts `<link>` → `media="print" onload="this.media='all'"` with `<noscript>` fallback
+  - Built JS chunks: `dist/assets/vendor-three-DVi2UTF8.js` (`570.80 kB` / `141.33 kB` gzip) and `dist/assets/StretchAnimationVisual-BGHBti_g.js` (`43.29 kB` / `13.98 kB` gzip)
+- **i18n Check (`"Change Language"`):** No i18n/translation files exist in `frontend/src/`; `LanguageSelectModal` (`"Select Language"`) and `FactionOnboardingFlow.tsx` (`"Choose Language"`) also use hardcoded English strings, so `"Change Language"` matches the rest of the codebase and does not need an i18n lookup yet.
+- **Pre-Merge Cleanup & Hygiene:**
+  - Deleted legacy preview deployment `dpl_HuUsN8AsNsuv5yMgHVGNRQXaiEbV` (`frontend-17j8anach-snehithbarkam-gmailcoms-projects.vercel.app`) via `vercel rm --confirm-name` and confirmed `vercel inspect` returns `Can't find the deployment`. `kaimastery` preview `dpl_G1C6eAM1ipu3XfnGA2WZgmLjd45Y` remains untouched.
+  - Removed `frontend/.vercel/` (`Test-Path frontend/.vercel` → `False`).
+  - Confirmed `.gitignore:30:.vercel` and `frontend/.gitignore:26:.vercel` both match via `git check-ignore -v .vercel/ frontend/.vercel/`.
+  - Confirmed repo root `.vercel/project.json` and `vercel project inspect` target `kaimastery` (`prj_GlxIZqUtAy4uTyWUQ6Vhl1HqtNge`, Root Directory `frontend`).

@@ -1,18 +1,19 @@
 {
+  "id": "/",
   "name": "KAI Calisthenics Mastery",
   "short_name": "KAI",
   "description": "Scientific Calisthenics Progression System & Anime Coach with Zero Cloud Dependencies",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F7F7F7",
-  "theme_color": "#ED1C24",
+  "theme_color": "#FFFFFF",
   "orientation": "portrait",
   "icons": [
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
