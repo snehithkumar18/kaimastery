@@ -15,6 +15,44 @@ const EXTRA_THUMB_MAP: Record<string, string> = {
   two_finger_handstand: 'handstand',
 };
 
+/** Dynamic movement skills animate smoothly on cards; static holds stay as a single crisp pose. */
+const MOVEMENT_TTF_IDS = new Set([
+  'push-up',
+  'incline-push-up',
+  'bodyweight-knee-push-ups',
+  'decline-push-up',
+  'one-arm-push-up',
+  'inverted-row',
+  'scapular-pull-up',
+  'pull-ups',
+  'archer-pull-up',
+  'chest-to-bar-pull-up',
+  'high-pull-up',
+  'negative-pull-up',
+  'one-arm-pull-up',
+  'muscle-up',
+  'one-arm-muscle-up',
+  'parallel-bar-dips',
+  'straight-bar-dip',
+  'bench-dips',
+  'pike-push-up',
+  'handstand-push-up',
+  'wall-hspu',
+  'planche-press',
+  'tuck-planche-entry',
+  'bodyweight-squat',
+  'forward-lunge',
+  'jump-squats',
+  'pistol-squat',
+  'single-leg-glute-bridge',
+  'seated-wrist-flexor-stretch',
+  'seated-thoracic-extension-chest-opener',
+  'seated-shoulder-rolls-scapular-retraction',
+  'standing-wall-shoulder-opening-stretch',
+  'suspension-hamstring-stretch',
+  'band-shoulder-dislocates',
+]);
+
 function resolveThumbTtfId(kaiId?: string | null): string {
   if (!kaiId) return 'push-up';
   const cleaned = kaiId
@@ -31,7 +69,7 @@ function resolveThumbTtfId(kaiId?: string | null): string {
   );
 }
 
-const thumbCache = new Map<string, string>();
+const thumbCache = new Map<string, string[]>();
 let sharedPlayer: ExercisePlayer | null = null;
 let sharedCanvas: HTMLCanvasElement | null = null;
 let renderQueue: Promise<void> = Promise.resolve();
@@ -59,7 +97,7 @@ function getSharedPlayer(): { player: ExercisePlayer; canvas: HTMLCanvasElement 
   return { player: sharedPlayer, canvas: sharedCanvas };
 }
 
-function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string | null> {
+function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string[] | null> {
   const key = `${ttfId}:${sex}`;
   const cached = thumbCache.get(key);
   if (cached) return Promise.resolve(cached);
@@ -77,13 +115,25 @@ function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string | null> {
       const opacity = matched ? matched.muscles.map((m) => m.share) : [0.9];
       await shared.player.load(ttfId, sex, opacity);
       shared.player.pause();
-      const targetFrame = Math.max(0, Math.floor(shared.player.frames * 0.45));
-      shared.player.seek(targetFrame);
-      shared.player.renderNow();
-      const url = shared.canvas.toDataURL('image/png');
-      if (url && url.startsWith('data:image/png')) {
-        thumbCache.set(key, url);
-        return url;
+
+      const total = Math.max(1, shared.player.frames);
+      const isMovement = MOVEMENT_TTF_IDS.has(ttfId) && total > 8;
+      const ratios = isMovement ? [0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.94] : [0.45];
+      const framesOut: string[] = [];
+
+      for (const r of ratios) {
+        const targetFrame = Math.min(total - 1, Math.max(0, Math.floor(total * r)));
+        shared.player.seek(targetFrame);
+        shared.player.renderNow();
+        const url = shared.canvas.toDataURL('image/png');
+        if (url && url.startsWith('data:image/png')) {
+          framesOut.push(url);
+        }
+      }
+
+      if (framesOut.length > 0) {
+        thumbCache.set(key, framesOut);
+        return framesOut;
       }
       return null;
     } catch {
@@ -106,8 +156,8 @@ interface TalkToFitPoseThumbProps {
 }
 
 /**
- * Renders a crisp static pose snapshot of the TalkToFit 3D workout character
- * using a single shared offscreen WebGL context (cached per exercise + sex).
+ * Renders the TalkToFit 3D workout character on cards using a single shared offscreen WebGL context.
+ * Static holds render a single crisp pose; movement skills animate smoothly through key frames.
  */
 export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   kaiId,
@@ -117,12 +167,14 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   const ttfId = resolveThumbTtfId(kaiId);
   const [sex, setSex] = useState<Sex>(() => getPreferred3DSex());
   const cacheKey = `${ttfId}:${sex}`;
-  const [src, setSrc] = useState<string | null>(() => thumbCache.get(cacheKey) ?? null);
+  const [frames, setFrames] = useState<string[] | null>(() => thumbCache.get(cacheKey) ?? null);
+  const [frameIdx, setFrameIdx] = useState(0);
   const [prevKey, setPrevKey] = useState(cacheKey);
 
   if (cacheKey !== prevKey) {
     setPrevKey(cacheKey);
-    setSrc(thumbCache.get(cacheKey) ?? null);
+    setFrames(thumbCache.get(cacheKey) ?? null);
+    setFrameIdx(0);
   }
 
   useEffect(() => subscribe3DSex(setSex), []);
@@ -130,15 +182,29 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
   useEffect(() => {
     if (thumbCache.has(cacheKey)) return;
     let cancelled = false;
-    renderTalkToFitThumb(ttfId, sex).then((url) => {
-      if (!cancelled && url) setSrc(url);
+    renderTalkToFitThumb(ttfId, sex).then((urls) => {
+      if (!cancelled && urls) {
+        setFrames(urls);
+        setFrameIdx(0);
+      }
     });
     return () => {
       cancelled = true;
     };
   }, [ttfId, sex, cacheKey]);
 
-  if (!src) {
+  useEffect(() => {
+    if (!frames || frames.length <= 1) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      setFrameIdx((prev) => (prev + 1) % frames.length);
+    }, 180);
+    return () => window.clearInterval(id);
+  }, [frames]);
+
+  if (!frames || frames.length === 0) {
     return (
       <div className="w-full h-full flex items-center justify-center text-slate-300" aria-label={alt}>
         <Dumbbell className="w-5 h-5" />
@@ -146,5 +212,6 @@ export const TalkToFitPoseThumb: React.FC<TalkToFitPoseThumbProps> = ({
     );
   }
 
-  return <img src={src} alt={alt} loading="lazy" className={className} />;
+  const activeSrc = frames[frameIdx % frames.length] || frames[0];
+  return <img src={activeSrc} alt={alt} loading="lazy" className={className} />;
 };

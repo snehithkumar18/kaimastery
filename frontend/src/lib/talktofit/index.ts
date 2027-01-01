@@ -230,6 +230,7 @@ export class ExercisePlayer {
     this.renderer.setSize(this.canvas.width, this.canvas.height, false)
     this.camera.aspect = this.canvas.width / Math.max(1, this.canvas.height)
     this.camera.updateProjectionMatrix()
+    this.controls.update()
     this.renderer.render(this.scene, this.camera)
   }
 
