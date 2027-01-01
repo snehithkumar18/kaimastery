@@ -47,6 +47,9 @@ export default defineConfig({
           if (id.includes('node_modules/@sentry') || id.includes('node_modules/posthog-js')) {
             return 'vendor-telemetry';
           }
+          if (id.includes('node_modules/three')) {
+            return 'vendor-three';
+          }
         }
       }
     }

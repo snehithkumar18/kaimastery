@@ -310,6 +310,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
             onClick={onOpenLanguageModal}
             className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
             title="Change Language"
+            aria-label="Change Language"
           >
             <Globe className="w-4 h-4" />
           </button>
