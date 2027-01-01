@@ -34,7 +34,8 @@ import {
 import { AdBannerSlot } from './kai/AdBannerSlot';
 import { getHideNumbersPref, subscribeHideNumbersPref } from '../lib/prefs';
 import {
-  ALL_17_LEVEL_WORKOUTS,
+  ALL_24_LEVEL_WORKOUTS,
+  STAGES,
   buildPersonalizedLevelWorkout,
   loadAthleteProfile,
   mapSkillToRecommendedLevel
@@ -181,6 +182,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   };
 
   const [todayActivityPage, setTodayActivityPage] = useState(0); // 0 to 8 (9 dots)
+  const [activeStage, setActiveStage] = useState<number>(1);
 
   // Real 7-Day Date Strip anchored to today
   const weekDays = (() => {
@@ -337,16 +339,16 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
       <div className="px-4 space-y-6 pt-4">
 
         {/* ---------------------------------------------------- */}
-        {/* 2. LEVELS 1–17 CAROUSEL (3D Pose Thumbnails & Gating) */}
+        {/* 2. STAGES & 24 SKILL LEVELS (3D Pose Thumbnails)     */}
         {/* ---------------------------------------------------- */}
         <div>
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2.5">
             <div>
               <h2 className={`text-[20px] font-bold ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
                 Skill Levels
               </h2>
               <p className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                Free: Levels 1–{FREE_MAX_LEVEL} • Pro: Levels {FREE_MAX_LEVEL + 1}–17
+                Stage {activeStage}: {STAGES.find((s) => s.id === activeStage)?.title} • {STAGES.find((s) => s.id === activeStage)?.subtitle}
               </p>
             </div>
             <button
@@ -358,16 +360,39 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             </button>
           </div>
 
+          {/* Stage Selector Pills (1-4) */}
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+            {STAGES.map((st) => {
+              const isSelected = activeStage === st.id;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setActiveStage(st.id)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#111111] text-white border-[#111111] shadow-xs'
+                      : isDarkMode
+                      ? 'bg-[#1E293B] text-slate-300 border-slate-700 hover:border-slate-500'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  Stage {st.id}: {st.title}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x">
-            {ALL_17_LEVEL_WORKOUTS.map((lvl) => {
+            {ALL_24_LEVEL_WORKOUTS.filter((lvl) => (lvl.stage ?? 1) === activeStage).map((lvl) => {
               const unlocked = isLevelUnlocked(lvl.level, Boolean(user.is_pro));
-              const primaryExId = lvl.exercises[0]?.id;
+              const primaryExId = lvl.primaryPoseId || lvl.exercises[0]?.id;
               return (
                 <button
                   key={lvl.level}
                   type="button"
                   onClick={() => (unlocked ? onGoToWorkouts(lvl.level) : onOpenUpgradeModal())}
-                  className={`min-w-[168px] max-w-[168px] p-3.5 rounded-[22px] border text-left flex flex-col justify-between shrink-0 snap-start transition-all cursor-pointer relative overflow-hidden ${
+                  className={`min-w-[172px] max-w-[172px] p-3.5 rounded-[22px] border text-left flex flex-col justify-between shrink-0 snap-start transition-all cursor-pointer relative overflow-hidden ${
                     isDarkMode
                       ? 'bg-[#1E293B] border-slate-700/80 hover:border-purple-400'
                       : 'bg-white border-[#E5E5E5] hover:border-purple-400 shadow-xs'
@@ -402,8 +427,8 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                     <h3 className={`text-[13px] font-bold leading-snug line-clamp-1 ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
                       {lvl.shortTitle}
                     </h3>
-                    <span className={`text-[10px] font-semibold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                      {lvl.tier} • {unlocked ? 'Start' : 'Pro Required'}
+                    <span className={`text-[10px] font-semibold line-clamp-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {lvl.lowerBodyFocus || `${lvl.tier} • ${unlocked ? 'Start' : 'Pro Required'}`}
                     </span>
                   </div>
                 </button>
@@ -516,7 +541,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               }`}
             >
               <TalkToFitPoseThumb
-                kaiId={recommendedSession.exercises[0]?.id}
+                kaiId={recommendedSession.blueprint.primaryPoseId || recommendedSession.exercises[0]?.id}
                 alt={recommendedSession.blueprint.title}
                 className="w-full h-full object-contain p-0.5"
               />
@@ -553,14 +578,14 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             <span>Start Workout</span>
           </button>
 
-          {/* Direct 1-17 Level Picker Pills (Free: L1–L5 incl. Elbow Lever | Pro: L6–L17) */}
+          {/* Direct 1-24 Level Picker Pills */}
           <div className="mt-3 pt-3 border-t border-slate-100">
             <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
               <span>Free: L1–L{FREE_MAX_LEVEL} (L-Sit)</span>
-              <span className="text-[#6C5CE7]">Pro: L{FREE_MAX_LEVEL + 1}–17 🔒</span>
+              <span className="text-[#6C5CE7]">Pro: L{FREE_MAX_LEVEL + 1}–24 🔒</span>
             </div>
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              {ALL_17_LEVEL_WORKOUTS.map((lvl) => {
+              {ALL_24_LEVEL_WORKOUTS.map((lvl) => {
                 const unlocked = isLevelUnlocked(lvl.level, Boolean(user.is_pro));
                 const isFreeShowcase = lvl.level === FREE_MAX_LEVEL && !Boolean(user.is_pro);
                 return (

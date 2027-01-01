@@ -2,7 +2,7 @@
   {
     "id": "push_up",
     "level": 1,
-    "name": "The Kinetic Foundation (E-Rank Base)",
+    "name": "Push-Up & Kinetic Base",
     "category": "Full Body Kinetic Armor",
     "question": "Can you perform 20 strict Push-Ups, 45s Dead Hang, and 25 Deep Squats?",
     "formCriteria": [
@@ -130,7 +130,11 @@
           }
         ]
       }
-    }
+    },
+    "stage": 1,
+    "stageTitle": "The Foundation",
+    "shortTitle": "Push-Up",
+    "lowerBodyFocus": "+ Deep Squat & Dead Hang"
   },
   {
     "id": "scapular_conditioning",
@@ -255,7 +259,11 @@
           }
         ]
       }
-    }
+    },
+    "stage": 1,
+    "stageTitle": "The Foundation",
+    "shortTitle": "Inverted Row & Dips",
+    "lowerBodyFocus": "+ Cossack Squat & Scapular Pull"
   },
   {
     "id": "pull_up_and_dips",
@@ -380,7 +388,11 @@
           }
         ]
       }
-    }
+    },
+    "stage": 1,
+    "stageTitle": "The Foundation",
+    "shortTitle": "Pull-Up",
+    "lowerBodyFocus": "+ Bulgarian Split Squat & Leg Raise"
   },
   {
     "id": "crow_and_leverage",
@@ -505,137 +517,16 @@
           }
         ]
       }
-    }
-  },
-  {
-    "id": "elbow_lever_and_hang",
-    "level": 5,
-    "name": "Horizontal Equilibrium (Elbow Lever & German Hang)",
-    "category": "Horizontal Leverage & Shoulder Extension",
-    "question": "Can you hold the Elbow Lever for 15s and German Hang for 20s?",
-    "formCriteria": [
-      "Elbow Lever: Elbows firmly planted on anterior superior iliac crests (hip bones), body horizontal",
-      "German Hang: Deep passive shoulder extension without joint pain, controlled breathing",
-      "Straight-Bar Dips: Bar touches lower chest/sternum, smooth dip transition",
-      "Tuck Front Lever: Knees tucked tight to chest, horizontal torso parallel to earth"
-    ],
-    "masteryThreshold": "15s Clean Elbow Lever + 20s Decompressed German Hang + 8s Tuck FL",
-    "testBenchmark": {
-      "type": "seconds",
-      "target": 15,
-      "instructions": "Perform a clean 15-second horizontal Elbow Lever hold on the floor or parallettes."
     },
-    "workoutGuide": {
-      "tagline": "First taste of true horizontal flight. German hang opens the shoulders and bulletproofs tendons for Front & Back Levers.",
-      "focusMuscles": [
-        "Wrist Flexors",
-        "Posterior Deltoids",
-        "Bicep Tendons",
-        "Lower Back Extensors",
-        "Latissimus Dorsi"
-      ],
-      "foundation": {
-        "title": "Level 5 Equilibrium Foundation",
-        "whyFoundationFirst": "The elbow lever teaches whole-body tension and forearm fulcrum balance. German hang stretches the anterior deltoids and prepares connective tissue for front and back levers.",
-        "prerequisites": [
-          "Wrist extension flexibility on palms (3x45s)",
-          "Straight-Arm Bar Hang (60s hold)",
-          "Tuck Skin-the-Cat on Bar or Rings (3 reps)",
-          "Floor Back Extensions (3x15 reps)"
-        ],
-        "session": {
-          "title": "Level 5 Equilibrium Session",
-          "estimatedMinutes": 25,
-          "exercises": [
-            {
-              "name": "The Elbow Lever (Parallettes / Floor)",
-              "sets": 4,
-              "dose": "10-15s hold",
-              "rest": "60s",
-              "cue": "Dig elbows deep into hip bones; lean forward until legs float parallel."
-            },
-            {
-              "name": "German Hang (Bar or Rings)",
-              "sets": 3,
-              "dose": "15-20s hold",
-              "rest": "60s",
-              "cue": "Step or rotate through bar into deep extension; keep breathing calm."
-            },
-            {
-              "name": "Straight-Bar Dips",
-              "sets": 3,
-              "dose": "8-10 reps",
-              "rest": "75s",
-              "cue": "Lean over bar; lower chest to touch bar before pressing out."
-            },
-            {
-              "name": "Tuck Front Lever Hold",
-              "sets": 3,
-              "dose": "8-10s hold",
-              "rest": "60s",
-              "cue": "Straight arms; pull bar down towards hips until torso is horizontal."
-            }
-          ]
-        }
-      },
-      "progressionSteps": [
-        {
-          "step": 1,
-          "name": "Single-Leg Elbow Lever & Foot-Supported German Hangs"
-        },
-        {
-          "step": 2,
-          "name": "Straddle Elbow Lever (10s) & 15s German Hang"
-        },
-        {
-          "step": 3,
-          "name": "Tuck Front Lever Holds & Straight-Bar Dips"
-        },
-        {
-          "step": 4,
-          "name": "Graduation: 15s Full Elbow Lever + 20s German Hang + 8s Tuck FL"
-        }
-      ],
-      "session": {
-        "title": "Level 5 Mastery Session",
-        "estimatedMinutes": 25,
-        "exercises": [
-          {
-            "name": "The Elbow Lever",
-            "sets": 4,
-            "dose": "15s hold",
-            "rest": "60s",
-            "cue": "Locked knees, pointed toes, razor-sharp horizontal spear."
-          },
-          {
-            "name": "German Hang",
-            "sets": 3,
-            "dose": "20s hold",
-            "rest": "60s",
-            "cue": "Full shoulder extension decompression."
-          },
-          {
-            "name": "Straight-Bar Dips",
-            "sets": 3,
-            "dose": "10 reps",
-            "rest": "75s",
-            "cue": "Sternum to bar, crisp apex lockout."
-          },
-          {
-            "name": "Tuck Front Lever",
-            "sets": 4,
-            "dose": "10s hold",
-            "rest": "60s",
-            "cue": "Straight arm depression, horizontal torso."
-          }
-        ]
-      }
-    }
+    "stage": 1,
+    "stageTitle": "The Foundation",
+    "shortTitle": "Crow Pose",
+    "lowerBodyFocus": "+ Assisted Pistol & Pike Push-Up"
   },
   {
     "id": "l_sit_compression",
-    "level": 6,
-    "name": "Core Compression & Wall Handstand",
+    "level": 5,
+    "name": "Wall Handstand & Core Compression",
     "category": "Compression & Inversion",
     "question": "Can you hold a 15s Floor L-Sit and a 60s Chest-to-Wall Handstand?",
     "formCriteria": [
@@ -755,75 +646,79 @@
           }
         ]
       }
-    }
+    },
+    "stage": 1,
+    "stageTitle": "The Foundation",
+    "shortTitle": "Wall Handstand",
+    "lowerBodyFocus": "+ Glute Bridge & Calf Raises"
   },
   {
-    "id": "back_lever_and_pistol",
-    "level": 7,
-    "name": "Full Back Lever & Pistol Squat Mastery",
-    "category": "Full Lever & Unilateral Leg",
-    "question": "Can you hold a 10s Full Back Lever and perform 5 Full Pistol Squats per leg?",
+    "id": "elbow_lever_and_hang",
+    "level": 6,
+    "name": "L-Sit & Elbow Lever",
+    "category": "Horizontal Leverage & Shoulder Extension",
+    "question": "Can you hold the Elbow Lever for 15s and German Hang for 20s?",
     "formCriteria": [
-      "Back Lever: Full straight body horizontal (parallel to floor), arms straight, supinated or pronated grip",
-      "Pistol Squat: Working hip crease below knee crease, non-working leg extended straight forward without touching floor",
-      "Wall HSPU: Controlled descent until crown touches floor, press back to full lockout",
-      "Handstand Kick-Ups: Clean kick-up into 5-10s balance before bailing"
+      "Elbow Lever: Elbows firmly planted on anterior superior iliac crests (hip bones), body horizontal",
+      "German Hang: Deep passive shoulder extension without joint pain, controlled breathing",
+      "Straight-Bar Dips: Bar touches lower chest/sternum, smooth dip transition",
+      "Tuck Front Lever: Knees tucked tight to chest, horizontal torso parallel to earth"
     ],
-    "masteryThreshold": "10s Full Back Lever + 5 Pistol Squats / leg + 5 Wall HSPUs",
+    "masteryThreshold": "15s Clean Elbow Lever + 20s Decompressed German Hang + 8s Tuck FL",
     "testBenchmark": {
       "type": "seconds",
-      "target": 10,
-      "instructions": "Perform a clean 10-second Full Back Lever hold, rest 2 minutes, then perform 5 full-depth Pistol Squats on each leg."
+      "target": 15,
+      "instructions": "Perform a clean 15-second horizontal Elbow Lever hold on the floor or parallettes."
     },
     "workoutGuide": {
-      "tagline": "Your first complete straight-body lever mastered alongside full unilateral leg independence.",
+      "tagline": "First taste of true horizontal flight. German hang opens the shoulders and bulletproofs tendons for Front & Back Levers.",
       "focusMuscles": [
+        "Wrist Flexors",
+        "Posterior Deltoids",
         "Bicep Tendons",
-        "Anterior Deltoids",
-        "Latissimus Dorsi",
-        "Quadriceps",
-        "Gluteus Medius"
+        "Lower Back Extensors",
+        "Latissimus Dorsi"
       ],
       "foundation": {
-        "title": "Level 7 Lever & Pistol Foundation",
-        "whyFoundationFirst": "The Back Lever is the first full 180° horizontal lever an athlete conquers. It conditions bicep tendons under extreme elongation while Pistol Squats develop bulletproof unilateral knee stability.",
+        "title": "Level 5 Equilibrium Foundation",
+        "whyFoundationFirst": "The elbow lever teaches whole-body tension and forearm fulcrum balance. German hang stretches the anterior deltoids and prepares connective tissue for front and back levers.",
         "prerequisites": [
-          "Advanced Tuck Back Lever (3x15s)",
-          "Straddle Back Lever (3x8s)",
-          "Box Pistol Squats (3x8 / leg)",
-          "Wall Handstand Push-Ups (3x6 reps)"
+          "Wrist extension flexibility on palms (3x45s)",
+          "Straight-Arm Bar Hang (60s hold)",
+          "Tuck Skin-the-Cat on Bar or Rings (3 reps)",
+          "Floor Back Extensions (3x15 reps)"
         ],
         "session": {
-          "title": "Level 7 Lever & Leg Session",
-          "estimatedMinutes": 30,
+          "title": "Level 5 Equilibrium Session",
+          "estimatedMinutes": 25,
           "exercises": [
             {
-              "name": "Full Back Lever (or Straddle)",
+              "name": "The Elbow Lever (Parallettes / Floor)",
               "sets": 4,
-              "dose": "6-10s hold",
-              "rest": "75s",
-              "cue": "Rotate through German hang; extend straight body; squeeze glutes and point toes."
-            },
-            {
-              "name": "The Pistol Squat (Single-Leg)",
-              "sets": 4,
-              "dose": "5-6 reps / leg",
+              "dose": "10-15s hold",
               "rest": "60s",
-              "cue": "Extend non-working leg forward; descend deep into heel; press up smoothly."
+              "cue": "Dig elbows deep into hip bones; lean forward until legs float parallel."
             },
             {
-              "name": "Wall Handstand Push-Ups",
+              "name": "German Hang (Bar or Rings)",
               "sets": 3,
-              "dose": "5-6 reps",
-              "rest": "75s",
-              "cue": "Lower crown of head gently to floor; drive upward to lock out."
+              "dose": "15-20s hold",
+              "rest": "60s",
+              "cue": "Step or rotate through bar into deep extension; keep breathing calm."
             },
             {
-              "name": "Freestanding Handstand Kick-Ups",
-              "sets": 4,
-              "dose": "5 quality attempts",
-              "rest": "45s",
-              "cue": "Scissor kick; find the balance point with fingertip pressure."
+              "name": "Straight-Bar Dips",
+              "sets": 3,
+              "dose": "8-10 reps",
+              "rest": "75s",
+              "cue": "Lean over bar; lower chest to touch bar before pressing out."
+            },
+            {
+              "name": "Tuck Front Lever Hold",
+              "sets": 3,
+              "dose": "8-10s hold",
+              "rest": "60s",
+              "cue": "Straight arms; pull bar down towards hips until torso is horizontal."
             }
           ]
         }
@@ -831,60 +726,368 @@
       "progressionSteps": [
         {
           "step": 1,
-          "name": "Straddle Back Lever (8s) & Low Box Pistol Squats"
+          "name": "Single-Leg Elbow Lever & Foot-Supported German Hangs"
         },
         {
           "step": 2,
-          "name": "Single-Leg Extended Back Lever & Assisted Pistols"
+          "name": "Straddle Elbow Lever (10s) & 15s German Hang"
         },
         {
           "step": 3,
-          "name": "Full Back Lever Holds (5s) & Freestanding Pistol Squats"
+          "name": "Tuck Front Lever Holds & Straight-Bar Dips"
         },
         {
           "step": 4,
-          "name": "Graduation: 10s Full Back Lever + 5 Clean Pistols / leg"
+          "name": "Graduation: 15s Full Elbow Lever + 20s German Hang + 8s Tuck FL"
         }
       ],
       "session": {
-        "title": "Level 7 Mastery Session",
-        "estimatedMinutes": 30,
+        "title": "Level 5 Mastery Session",
+        "estimatedMinutes": 25,
         "exercises": [
           {
-            "name": "The Full Back Lever",
+            "name": "The Elbow Lever",
+            "sets": 4,
+            "dose": "15s hold",
+            "rest": "60s",
+            "cue": "Locked knees, pointed toes, razor-sharp horizontal spear."
+          },
+          {
+            "name": "German Hang",
+            "sets": 3,
+            "dose": "20s hold",
+            "rest": "60s",
+            "cue": "Full shoulder extension decompression."
+          },
+          {
+            "name": "Straight-Bar Dips",
+            "sets": 3,
+            "dose": "10 reps",
+            "rest": "75s",
+            "cue": "Sternum to bar, crisp apex lockout."
+          },
+          {
+            "name": "Tuck Front Lever",
             "sets": 4,
             "dose": "10s hold",
-            "rest": "75s",
-            "cue": "Straight body horizontal line, engaged posterior chain."
-          },
-          {
-            "name": "Full Pistol Squats",
-            "sets": 4,
-            "dose": "6-8 reps / leg",
             "rest": "60s",
-            "cue": "Deep ATG depth, zero wobble, locked knee at top."
-          },
-          {
-            "name": "Wall Handstand Push-Ups",
-            "sets": 3,
-            "dose": "6 reps",
-            "rest": "75s",
-            "cue": "Full vertical pressing volume."
-          },
-          {
-            "name": "Handstand Kick-Up Holds",
-            "sets": 4,
-            "dose": "5 attempts (5-10s hold)",
-            "rest": "45s",
-            "cue": "Fingertip active grip control."
+            "cue": "Straight arm depression, horizontal torso."
           }
         ]
       }
+    },
+    "stage": 1,
+    "stageTitle": "The Foundation",
+    "shortTitle": "L-Sit & Elbow Lever",
+    "lowerBodyFocus": "+ Nordic Negatives & German Hang"
+  },
+  {
+    "id": "one_arm_pushup_tuck_fl",
+    "level": 7,
+    "stage": 2,
+    "stageTitle": "Gravity Breakers",
+    "shortTitle": "One-Arm Push-Up",
+    "lowerBodyFocus": "+ Full Pistol Squat & Tuck FL",
+    "name": "One-Arm Push-Up & Tuck Front Lever",
+    "category": "Unilateral Push & Horizontal Pull Entry",
+    "question": "Can you perform 3 strict One-Arm Push-Ups per arm and hold an 8s Tuck Front Lever?",
+    "formCriteria": [
+      "One-Arm Push-Up: Hips square, zero torso twist, chest to fist",
+      "Tuck Front Lever: Arms locked straight, shoulders depressed"
+    ],
+    "masteryThreshold": "3 One-Arm Push-Ups / arm + 8s Tuck Front Lever + 5 Pistol Squats / leg",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 3,
+      "instructions": "Perform 3 strict narrow-stance One-Arm Push-Ups per side."
+    },
+    "workoutGuide": {
+      "tagline": "Bridge basic pushing into unilateral strength alongside Tuck Front Lever & Pistol Squats.",
+      "focusMuscles": [
+        "Pectorals",
+        "Triceps",
+        "Latissimus Dorsi",
+        "Core Anti-Rotation",
+        "Quadriceps"
+      ],
+      "foundation": {
+        "title": "One-Arm Push-Up Foundation",
+        "whyFoundationFirst": "Unilateral pushing builds anti-rotation core stiffness needed for advanced levers.",
+        "prerequisites": [
+          "20 Strict Push-Ups",
+          "10 Archer Push-Ups",
+          "15s Floor L-Sit"
+        ],
+        "session": {
+          "title": "One-Arm Push-Up Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "One-Arm Push-Up (or Elevated)",
+              "sets": 3,
+              "dose": "3-5 reps/arm",
+              "rest": "90s",
+              "cue": "Lock glutes and brace obliques to prevent hip twist."
+            },
+            {
+              "name": "Tuck Front Lever Hold",
+              "sets": 4,
+              "dose": "8-12s hold",
+              "rest": "90s",
+              "cue": "Push bar down with straight arms and tuck knees to chest."
+            },
+            {
+              "name": "The Pistol Squat (Single-Leg)",
+              "sets": 3,
+              "dose": "5 reps/leg",
+              "rest": "75s",
+              "cue": "Keep heel planted and drive smoothly out of the bottom."
+            },
+            {
+              "name": "Explosive High Bar Pull-Ups",
+              "sets": 3,
+              "dose": "5 reps",
+              "rest": "90s",
+              "cue": "Pull chest toward bar with explosive lat drive."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "One-Arm Push-Up Entry"
+        },
+        {
+          "step": 2,
+          "name": "One-Arm Push-Up Volume"
+        },
+        {
+          "step": 3,
+          "name": "One-Arm Push-Up Mastery"
+        }
+      ]
     }
   },
   {
-    "id": "handstand_and_dragon_flag",
+    "id": "one_arm_elbow_lever_back_lever",
     "level": 8,
+    "stage": 2,
+    "stageTitle": "Gravity Breakers",
+    "shortTitle": "One-Arm Elbow Lever",
+    "lowerBodyFocus": "+ Shrimp Squat & Back Lever",
+    "name": "One-Arm Elbow Lever & Back Lever",
+    "category": "Unilateral Balance & Posterior Lever",
+    "question": "Can you hold a 10s Back Lever and balance a 5s One-Arm Elbow Lever?",
+    "formCriteria": [
+      "One-Arm Elbow Lever: Elbow braced cleanly at navel, horizontal legs",
+      "Back Lever: Straight body parallel to floor, supinated/pronated grip"
+    ],
+    "masteryThreshold": "5s One-Arm Elbow Lever + 10s Full Back Lever + 6 Shrimp Squats / leg",
+    "testBenchmark": {
+      "type": "hold_seconds",
+      "target": 10,
+      "instructions": "Hold a clean horizontal Back Lever for 10 seconds."
+    },
+    "workoutGuide": {
+      "tagline": "Master single-arm leverage balance alongside full Back Lever shoulder strength.",
+      "focusMuscles": [
+        "Anterior Deltoids",
+        "Biceps Tendon",
+        "Lower Back",
+        "Quadriceps"
+      ],
+      "foundation": {
+        "title": "One-Arm Elbow Lever Foundation",
+        "whyFoundationFirst": "One-arm elbow lever teaches single-wrist balance while Back Lever conditions bicep tendons.",
+        "prerequisites": [
+          "15s Two-Arm Elbow Lever",
+          "20s German Hang",
+          "5 Pistol Squats / leg"
+        ],
+        "session": {
+          "title": "One-Arm Elbow Lever Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "One-Arm Elbow Lever",
+              "sets": 4,
+              "dose": "5-8s/arm",
+              "rest": "75s",
+              "cue": "Stack elbow under center of mass and extend free arm for counterbalance."
+            },
+            {
+              "name": "Full Back Lever (or Straddle)",
+              "sets": 4,
+              "dose": "8-12s hold",
+              "rest": "120s",
+              "cue": "Pull out of German hang into a flat horizontal line."
+            },
+            {
+              "name": "Airborne Shrimp Squats",
+              "sets": 3,
+              "dose": "6 reps/leg",
+              "rest": "75s",
+              "cue": "Tap rear knee gently without slamming."
+            },
+            {
+              "name": "Wall Handstand Push-Ups",
+              "sets": 3,
+              "dose": "5 reps",
+              "rest": "90s",
+              "cue": "Lower head forward of hands in a tripod."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "One-Arm Elbow Lever Entry"
+        },
+        {
+          "step": 2,
+          "name": "One-Arm Elbow Lever Volume"
+        },
+        {
+          "step": 3,
+          "name": "One-Arm Elbow Lever Mastery"
+        }
+      ]
+    }
+  },
+  {
+    "id": "muscle_up_and_straddle_fl",
+    "level": 9,
+    "name": "Bar Muscle-Up & Nordic Strength",
+    "category": "Explosive Transition & Lever Evolution",
+    "question": "Can you perform 3 Strict Bar Muscle-Ups and hold an 8s Straddle Front Lever?",
+    "formCriteria": [
+      "Muscle-Up: Zero chicken-winging (both elbows transit over bar at exact same instant), minimal kip",
+      "Straddle Front Lever: Body horizontal parallel to floor, legs spread wide with straight knees, straight arms",
+      "Tuck Planche: Hips at shoulder height, arms locked straight, scapula protracted",
+      "Shrimp Squat: Single leg deep squat holding back ankle behind glute, knee taps floor"
+    ],
+    "masteryThreshold": "3 Strict Bar Muscle-Ups + 8s Straddle Front Lever + 10s Tuck Planche",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 3,
+      "instructions": "Perform 3 continuous strict bar muscle-ups with both elbows transiting simultaneously, rest 2 minutes, then hold an 8s Straddle Front Lever."
+    },
+    "workoutGuide": {
+      "tagline": "The explosive gateway into elite street workout status, paired with straight-arm lat leverage.",
+      "focusMuscles": [
+        "Latissimus Dorsi",
+        "Pectoralis Major",
+        "Triceps Brachii",
+        "Bicep Tendons",
+        "Quadriceps"
+      ],
+      "foundation": {
+        "title": "Level 9 Muscle-Up & Lever Foundation",
+        "whyFoundationFirst": "The strict muscle-up requires rapid rate of force development and transit mechanics. The straddle front lever bridges 75% of the distance toward the full front lever.",
+        "prerequisites": [
+          "Chest-to-Bar High Pull-Ups (3x6 reps)",
+          "Deep Straight-Bar Dips (3x10 reps)",
+          "Banded Muscle-Up Transitions (3x5 reps)",
+          "Advanced Tuck Front Lever (3x12s hold)"
+        ],
+        "session": {
+          "title": "Level 9 Explosive & Lever Session",
+          "estimatedMinutes": 32,
+          "exercises": [
+            {
+              "name": "Strict Bar Muscle-Up",
+              "sets": 4,
+              "dose": "2-3 reps",
+              "rest": "90s",
+              "cue": "Pull curved trajectory towards chest; whip chest over bar; press out dip."
+            },
+            {
+              "name": "Straddle Front Lever",
+              "sets": 4,
+              "dose": "6-8s hold",
+              "rest": "75s",
+              "cue": "Lock elbows straight; pull down through lats; spread legs wide."
+            },
+            {
+              "name": "Tuck Planche Hold",
+              "sets": 3,
+              "dose": "10-12s hold",
+              "rest": "60s",
+              "cue": "Push floor away; tuck knees to chest; keep hips level with shoulders."
+            },
+            {
+              "name": "Airborne Shrimp Squats",
+              "sets": 3,
+              "dose": "5 reps / leg",
+              "rest": "60s",
+              "cue": "Hold back foot behind glute; descend until back knee touches deck."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Low-Bar Jumping Muscle-Up Transitions & Open Tuck Front Levers"
+        },
+        {
+          "step": 2,
+          "name": "Singular Muscle-Up Reps + Negative Muscle-Ups"
+        },
+        {
+          "step": 3,
+          "name": "Straddle Front Lever Holds (5s) & Tuck Planche (10s)"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 3 Clean Muscle-Ups + 8s Straddle Front Lever"
+        }
+      ],
+      "session": {
+        "title": "Level 9 Mastery Session",
+        "estimatedMinutes": 32,
+        "exercises": [
+          {
+            "name": "Strict Bar Muscle-Ups",
+            "sets": 4,
+            "dose": "3 reps",
+            "rest": "90s",
+            "cue": "Simultaneous elbow transit, crisp dip lockout."
+          },
+          {
+            "name": "Straddle Front Lever",
+            "sets": 4,
+            "dose": "8s hold",
+            "rest": "75s",
+            "cue": "Straight arms, level horizontal line."
+          },
+          {
+            "name": "Tuck Planche Hold",
+            "sets": 4,
+            "dose": "12s hold",
+            "rest": "60s",
+            "cue": "Protraction apex, elevated hips."
+          },
+          {
+            "name": "Airborne Shrimp Squats",
+            "sets": 3,
+            "dose": "6 reps / leg",
+            "rest": "60s",
+            "cue": "Unilateral quad isolator."
+          }
+        ]
+      }
+    },
+    "stage": 2,
+    "stageTitle": "Gravity Breakers",
+    "shortTitle": "Bar Muscle-Up",
+    "lowerBodyFocus": "+ Full Nordic Curl & Ring Dips"
+  },
+  {
+    "id": "handstand_and_dragon_flag",
+    "level": 10,
     "name": "Freestanding Handstand & Bruce Lee Core",
     "category": "Freestanding Balance & Midline Tension",
     "question": "Can you hold a 20s Freestanding Handstand and perform 5 clean Dragon Flags?",
@@ -1005,75 +1208,79 @@
           }
         ]
       }
-    }
+    },
+    "stage": 2,
+    "stageTitle": "Gravity Breakers",
+    "shortTitle": "Freestanding Handstand",
+    "lowerBodyFocus": "+ Dragon Flag & Ring Muscle-Up"
   },
   {
-    "id": "muscle_up_and_straddle_fl",
-    "level": 9,
-    "name": "The Bar Muscle-Up & Straddle Lever",
-    "category": "Explosive Transition & Lever Evolution",
-    "question": "Can you perform 3 Strict Bar Muscle-Ups and hold an 8s Straddle Front Lever?",
+    "id": "tuck_planche_dragon_pistol",
+    "level": 11,
+    "stage": 2,
+    "stageTitle": "Gravity Breakers",
+    "shortTitle": "Tuck Planche",
+    "lowerBodyFocus": "+ Dragon Pistol Squat & Korean Dips",
+    "name": "Tuck Planche & Dragon Pistol",
+    "category": "Straight-Arm Planche Entry",
+    "question": "Can you hold a 12s Tuck Planche with locked elbows and perform 4 Dragon Pistol Squats?",
     "formCriteria": [
-      "Muscle-Up: Zero chicken-winging (both elbows transit over bar at exact same instant), minimal kip",
-      "Straddle Front Lever: Body horizontal parallel to floor, legs spread wide with straight knees, straight arms",
-      "Tuck Planche: Hips at shoulder height, arms locked straight, scapula protracted",
-      "Shrimp Squat: Single leg deep squat holding back ankle behind glute, knee taps floor"
+      "Tuck Planche: Elbows 100% locked, scapulae protracted, hips level with shoulders",
+      "Dragon Pistol: Deep unilateral squat with rear leg wrapped"
     ],
-    "masteryThreshold": "3 Strict Bar Muscle-Ups + 8s Straddle Front Lever + 10s Tuck Planche",
+    "masteryThreshold": "12s Tuck Planche + 4 Dragon Pistols / leg + 5 Korean Dips",
     "testBenchmark": {
-      "type": "reps",
-      "target": 3,
-      "instructions": "Perform 3 continuous strict bar muscle-ups with both elbows transiting simultaneously, rest 2 minutes, then hold an 8s Straddle Front Lever."
+      "type": "hold_seconds",
+      "target": 12,
+      "instructions": "Hold a clean Tuck Planche on floor or parallettes for 12 seconds."
     },
     "workoutGuide": {
-      "tagline": "The explosive gateway into elite street workout status, paired with straight-arm lat leverage.",
+      "tagline": "True straight-arm planche levitation paired with rotational single-leg strength.",
       "focusMuscles": [
-        "Latissimus Dorsi",
-        "Pectoralis Major",
-        "Triceps Brachii",
-        "Bicep Tendons",
-        "Quadriceps"
+        "Anterior Deltoids",
+        "Serratus Anterior",
+        "Forearms",
+        "Glutes & Quads"
       ],
       "foundation": {
-        "title": "Level 9 Muscle-Up & Lever Foundation",
-        "whyFoundationFirst": "The strict muscle-up requires rapid rate of force development and transit mechanics. The straddle front lever bridges 75% of the distance toward the full front lever.",
+        "title": "Tuck Planche Foundation",
+        "whyFoundationFirst": "Protracted straight-arm strength in Tuck Planche is mandatory before Straddle or Full Planche.",
         "prerequisites": [
-          "Chest-to-Bar High Pull-Ups (3x6 reps)",
-          "Deep Straight-Bar Dips (3x10 reps)",
-          "Banded Muscle-Up Transitions (3x5 reps)",
-          "Advanced Tuck Front Lever (3x12s hold)"
+          "30s Pseudo-Planche Lean (45°)",
+          "20s Freestanding Handstand",
+          "5 Shrimp Squats / leg"
         ],
         "session": {
-          "title": "Level 9 Explosive & Lever Session",
-          "estimatedMinutes": 32,
+          "title": "Tuck Planche Session",
+          "estimatedMinutes": 30,
           "exercises": [
             {
-              "name": "Strict Bar Muscle-Up",
-              "sets": 4,
-              "dose": "2-3 reps",
-              "rest": "90s",
-              "cue": "Pull curved trajectory towards chest; whip chest over bar; press out dip."
-            },
-            {
-              "name": "Straddle Front Lever",
-              "sets": 4,
-              "dose": "6-8s hold",
-              "rest": "75s",
-              "cue": "Lock elbows straight; pull down through lats; spread legs wide."
-            },
-            {
               "name": "Tuck Planche Hold",
-              "sets": 3,
-              "dose": "10-12s hold",
-              "rest": "60s",
-              "cue": "Push floor away; tuck knees to chest; keep hips level with shoulders."
+              "sets": 5,
+              "dose": "10-15s hold",
+              "rest": "120s",
+              "cue": "Push floor away hard, protract shoulders, lean forward until toes float."
             },
             {
-              "name": "Airborne Shrimp Squats",
+              "name": "The Dragon Pistol Squat",
               "sets": 3,
-              "dose": "5 reps / leg",
-              "rest": "60s",
-              "cue": "Hold back foot behind glute; descend until back knee touches deck."
+              "dose": "4 reps/leg",
+              "rest": "90s",
+              "cue": "Thread free leg behind standing calf with upright torso."
+            },
+            {
+              "name": "Korean Dips (or Deep Ring Dips)",
+              "sets": 3,
+              "dose": "6 reps",
+              "rest": "90s",
+              "cue": "Control behind-the-back extension cleanly."
+            },
+            {
+              "name": "Pseudo Planche Push-Ups",
+              "sets": 3,
+              "dose": "8 reps",
+              "rest": "90s",
+              "cue": "Keep shoulders ahead of wrists throughout every rep."
             }
           ]
         }
@@ -1081,61 +1288,23 @@
       "progressionSteps": [
         {
           "step": 1,
-          "name": "Low-Bar Jumping Muscle-Up Transitions & Open Tuck Front Levers"
+          "name": "Tuck Planche Entry"
         },
         {
           "step": 2,
-          "name": "Singular Muscle-Up Reps + Negative Muscle-Ups"
+          "name": "Tuck Planche Volume"
         },
         {
           "step": 3,
-          "name": "Straddle Front Lever Holds (5s) & Tuck Planche (10s)"
-        },
-        {
-          "step": 4,
-          "name": "Graduation: 3 Clean Muscle-Ups + 8s Straddle Front Lever"
+          "name": "Tuck Planche Mastery"
         }
-      ],
-      "session": {
-        "title": "Level 9 Mastery Session",
-        "estimatedMinutes": 32,
-        "exercises": [
-          {
-            "name": "Strict Bar Muscle-Ups",
-            "sets": 4,
-            "dose": "3 reps",
-            "rest": "90s",
-            "cue": "Simultaneous elbow transit, crisp dip lockout."
-          },
-          {
-            "name": "Straddle Front Lever",
-            "sets": 4,
-            "dose": "8s hold",
-            "rest": "75s",
-            "cue": "Straight arms, level horizontal line."
-          },
-          {
-            "name": "Tuck Planche Hold",
-            "sets": 4,
-            "dose": "12s hold",
-            "rest": "60s",
-            "cue": "Protraction apex, elevated hips."
-          },
-          {
-            "name": "Airborne Shrimp Squats",
-            "sets": 3,
-            "dose": "6 reps / leg",
-            "rest": "60s",
-            "cue": "Unilateral quad isolator."
-          }
-        ]
-      }
+      ]
     }
   },
   {
     "id": "freestanding_hspu_and_vsit",
-    "level": 10,
-    "name": "Freestanding HSPU & The V-Sit",
+    "level": 12,
+    "name": "Freestanding HSPU & V-Sit",
     "category": "Overhead Pressing & Acute Compression",
     "question": "Can you perform 2 Freestanding HSPUs, hold a 10s V-Sit, and do 3 Ring Muscle-Ups?",
     "formCriteria": [
@@ -1255,12 +1424,233 @@
           }
         ]
       }
+    },
+    "stage": 2,
+    "stageTitle": "Gravity Breakers",
+    "shortTitle": "Handstand Push-Up",
+    "lowerBodyFocus": "+ Jump Pistol Squat & V-Sit"
+  },
+  {
+    "id": "back_lever_and_pistol",
+    "level": 13,
+    "name": "Straddle Front Lever & Adv. Planche",
+    "category": "Full Lever & Unilateral Leg",
+    "question": "Can you hold a 10s Full Back Lever and perform 5 Full Pistol Squats per leg?",
+    "formCriteria": [
+      "Back Lever: Full straight body horizontal (parallel to floor), arms straight, supinated or pronated grip",
+      "Pistol Squat: Working hip crease below knee crease, non-working leg extended straight forward without touching floor",
+      "Wall HSPU: Controlled descent until crown touches floor, press back to full lockout",
+      "Handstand Kick-Ups: Clean kick-up into 5-10s balance before bailing"
+    ],
+    "masteryThreshold": "10s Full Back Lever + 5 Pistol Squats / leg + 5 Wall HSPUs",
+    "testBenchmark": {
+      "type": "seconds",
+      "target": 10,
+      "instructions": "Perform a clean 10-second Full Back Lever hold, rest 2 minutes, then perform 5 full-depth Pistol Squats on each leg."
+    },
+    "workoutGuide": {
+      "tagline": "Your first complete straight-body lever mastered alongside full unilateral leg independence.",
+      "focusMuscles": [
+        "Bicep Tendons",
+        "Anterior Deltoids",
+        "Latissimus Dorsi",
+        "Quadriceps",
+        "Gluteus Medius"
+      ],
+      "foundation": {
+        "title": "Level 7 Lever & Pistol Foundation",
+        "whyFoundationFirst": "The Back Lever is the first full 180° horizontal lever an athlete conquers. It conditions bicep tendons under extreme elongation while Pistol Squats develop bulletproof unilateral knee stability.",
+        "prerequisites": [
+          "Advanced Tuck Back Lever (3x15s)",
+          "Straddle Back Lever (3x8s)",
+          "Box Pistol Squats (3x8 / leg)",
+          "Wall Handstand Push-Ups (3x6 reps)"
+        ],
+        "session": {
+          "title": "Level 7 Lever & Leg Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "Full Back Lever (or Straddle)",
+              "sets": 4,
+              "dose": "6-10s hold",
+              "rest": "75s",
+              "cue": "Rotate through German hang; extend straight body; squeeze glutes and point toes."
+            },
+            {
+              "name": "The Pistol Squat (Single-Leg)",
+              "sets": 4,
+              "dose": "5-6 reps / leg",
+              "rest": "60s",
+              "cue": "Extend non-working leg forward; descend deep into heel; press up smoothly."
+            },
+            {
+              "name": "Wall Handstand Push-Ups",
+              "sets": 3,
+              "dose": "5-6 reps",
+              "rest": "75s",
+              "cue": "Lower crown of head gently to floor; drive upward to lock out."
+            },
+            {
+              "name": "Freestanding Handstand Kick-Ups",
+              "sets": 4,
+              "dose": "5 quality attempts",
+              "rest": "45s",
+              "cue": "Scissor kick; find the balance point with fingertip pressure."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Straddle Back Lever (8s) & Low Box Pistol Squats"
+        },
+        {
+          "step": 2,
+          "name": "Single-Leg Extended Back Lever & Assisted Pistols"
+        },
+        {
+          "step": 3,
+          "name": "Full Back Lever Holds (5s) & Freestanding Pistol Squats"
+        },
+        {
+          "step": 4,
+          "name": "Graduation: 10s Full Back Lever + 5 Clean Pistols / leg"
+        }
+      ],
+      "session": {
+        "title": "Level 7 Mastery Session",
+        "estimatedMinutes": 30,
+        "exercises": [
+          {
+            "name": "The Full Back Lever",
+            "sets": 4,
+            "dose": "10s hold",
+            "rest": "75s",
+            "cue": "Straight body horizontal line, engaged posterior chain."
+          },
+          {
+            "name": "Full Pistol Squats",
+            "sets": 4,
+            "dose": "6-8 reps / leg",
+            "rest": "60s",
+            "cue": "Deep ATG depth, zero wobble, locked knee at top."
+          },
+          {
+            "name": "Wall Handstand Push-Ups",
+            "sets": 3,
+            "dose": "6 reps",
+            "rest": "75s",
+            "cue": "Full vertical pressing volume."
+          },
+          {
+            "name": "Handstand Kick-Up Holds",
+            "sets": 4,
+            "dose": "5 attempts (5-10s hold)",
+            "rest": "45s",
+            "cue": "Fingertip active grip control."
+          }
+        ]
+      }
+    },
+    "stage": 3,
+    "stageTitle": "Elite Levers",
+    "shortTitle": "Straddle Front Lever",
+    "lowerBodyFocus": "+ Plyo Split Squat & Adv. Tuck Planche"
+  },
+  {
+    "id": "hollowback_handstand_press",
+    "level": 14,
+    "stage": 3,
+    "stageTitle": "Elite Levers",
+    "shortTitle": "Hollowback Handstand",
+    "lowerBodyFocus": "+ Straddle Press & Box Jumps",
+    "name": "Hollowback Handstand & Straddle Press",
+    "category": "Elite Handbalance & Thoracic Control",
+    "question": "Can you hold a 10s Hollowback Handstand and execute a clean Straddle Press to Handstand?",
+    "formCriteria": [
+      "Hollowback: Deep shoulder opening with controlled head-through arch",
+      "Straddle Press: Straight arms, zero jump, hips stack over wrists"
+    ],
+    "masteryThreshold": "10s Hollowback Handstand + 1 Straddle Press + 5 Explosive Box Jumps",
+    "testBenchmark": {
+      "type": "hold_seconds",
+      "target": 10,
+      "instructions": "Hold a freestanding Hollowback Handstand for 10 seconds."
+    },
+    "workoutGuide": {
+      "tagline": "Showpiece handbalance control paired with straight-arm press strength and lower-body power.",
+      "focusMuscles": [
+        "Deltoids",
+        "Trapezius",
+        "Thoracic Extensors",
+        "Core",
+        "Explosive Quads/Calves"
+      ],
+      "foundation": {
+        "title": "Hollowback Handstand Foundation",
+        "whyFoundationFirst": "Combines extreme overhead shoulder mobility with active handbalance control.",
+        "prerequisites": [
+          "2 Freestanding HSPUs",
+          "20s Freestanding Handstand",
+          "10s V-Sit"
+        ],
+        "session": {
+          "title": "Hollowback Handstand Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "Hollowback Handstand",
+              "sets": 4,
+              "dose": "8-12s hold",
+              "rest": "90s",
+              "cue": "Push shoulders open past ears while balancing through fingertips."
+            },
+            {
+              "name": "Straddle Press to Handstand",
+              "sets": 4,
+              "dose": "1-3 reps",
+              "rest": "120s",
+              "cue": "Lean shoulders slightly forward, lift hips vertically with straight arms."
+            },
+            {
+              "name": "Explosive Jump Pistol Squats",
+              "sets": 3,
+              "dose": "4 reps/leg",
+              "rest": "90s",
+              "cue": "Drive explosively through midfoot and absorb softly."
+            },
+            {
+              "name": "Advanced Tuck Planche Hold",
+              "sets": 4,
+              "dose": "8-10s hold",
+              "rest": "120s",
+              "cue": "Open hip angle to 90° with flat lower back."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Hollowback Handstand Entry"
+        },
+        {
+          "step": 2,
+          "name": "Hollowback Handstand Volume"
+        },
+        {
+          "step": 3,
+          "name": "Hollowback Handstand Mastery"
+        }
+      ]
     }
   },
   {
     "id": "front_lever_and_human_flag",
-    "level": 11,
-    "name": "The Front Horizon & The Human Flag",
+    "level": 15,
+    "name": "Full Front Lever & FL Rows",
     "category": "Full Front Static & Lateral Flag",
     "question": "Can you hold a 5s Full Front Lever and a 5s Horizontal Human Flag?",
     "formCriteria": [
@@ -1380,12 +1770,16 @@
           }
         ]
       }
-    }
+    },
+    "stage": 3,
+    "stageTitle": "Elite Levers",
+    "shortTitle": "Full Front Lever",
+    "lowerBodyFocus": "+ Weighted Single-Leg Squat & FL Rows"
   },
   {
     "id": "straddle_planche_and_fl_rows",
-    "level": 12,
-    "name": "The Planche Awakening & Dynamic Lever",
+    "level": 16,
+    "name": "Human Flag & Lateral Power",
     "category": "Horizontal Straight Push & Dynamic Pull",
     "question": "Can you hold a 5s Straddle Planche and perform 3 Full Front Lever Pull-Ups?",
     "formCriteria": [
@@ -1505,12 +1899,16 @@
           }
         ]
       }
-    }
+    },
+    "stage": 3,
+    "stageTitle": "Elite Levers",
+    "shortTitle": "Human Flag",
+    "lowerBodyFocus": "+ Single-Leg Plyo Bounds & Flag Pulls"
   },
   {
     "id": "one_arm_pullup_and_manna",
-    "level": 13,
-    "name": "Unilateral Pull & Manna Compression",
+    "level": 17,
+    "name": "Straddle Planche & 90-Degree Push-Up",
     "category": "Unilateral Pull & Extreme Compression",
     "question": "Can you perform 1 clean One-Arm Pull-Up per arm and hold a 3s Manna?",
     "formCriteria": [
@@ -1630,11 +2028,103 @@
           }
         ]
       }
+    },
+    "stage": 3,
+    "stageTitle": "Elite Levers",
+    "shortTitle": "Straddle Planche",
+    "lowerBodyFocus": "+ 90° Push-Up & Loaded Pistol"
+  },
+  {
+    "id": "one_arm_pullup_elite",
+    "level": 18,
+    "stage": 3,
+    "stageTitle": "Elite Levers",
+    "shortTitle": "One-Arm Pull-Up",
+    "lowerBodyFocus": "+ Tiger Bend HSPU & Archer Pulls",
+    "name": "One-Arm Pull-Up (OAPU / OAC)",
+    "category": "Elite Unilateral Pulling",
+    "question": "Can you perform 1 strict dead-hang One-Arm Pull-Up per arm?",
+    "formCriteria": [
+      "Full dead-hang start with locked elbow",
+      "Chin clears bar cleanly without kipping"
+    ],
+    "masteryThreshold": "1 Clean One-Arm Pull-Up / arm + 2 Tiger Bend HSPUs",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 1,
+      "instructions": "Perform 1 strict dead-hang One-Arm Pull-Up on each arm."
+    },
+    "workoutGuide": {
+      "tagline": "Pure unilateral pulling dominance paired with elite overhead triceps/shoulder control.",
+      "focusMuscles": [
+        "Latissimus Dorsi",
+        "Brachialis",
+        "Biceps",
+        "Forearms",
+        "Scapular Depressors"
+      ],
+      "foundation": {
+        "title": "One-Arm Pull-Up Foundation",
+        "whyFoundationFirst": "Requires maximal unilateral tendon resilience built through weighted and archer pulls.",
+        "prerequisites": [
+          "5s Full Front Lever",
+          "3 Front Lever Rows",
+          "10s Human Flag"
+        ],
+        "session": {
+          "title": "One-Arm Pull-Up Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "The One-Arm Pull-Up (OAPU)",
+              "sets": 4,
+              "dose": "1-2 reps/arm",
+              "rest": "180s",
+              "cue": "Engage scapula first, pull elbow toward ribs."
+            },
+            {
+              "name": "Archer Pull-Ups (Weighted/Strict)",
+              "sets": 3,
+              "dose": "4 reps/side",
+              "rest": "120s",
+              "cue": "Keep assisting arm completely straight."
+            },
+            {
+              "name": "Tiger Bend Handstand Push-Up",
+              "sets": 3,
+              "dose": "2-3 reps",
+              "rest": "120s",
+              "cue": "Lower forearms to floor and press explosively back to handstand."
+            },
+            {
+              "name": "Explosive Jump Pistol Squats",
+              "sets": 3,
+              "dose": "5 reps/leg",
+              "rest": "90s",
+              "cue": "Maximize vertical drive on every rep."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "One-Arm Pull-Up Entry"
+        },
+        {
+          "step": 2,
+          "name": "One-Arm Pull-Up Volume"
+        },
+        {
+          "step": 3,
+          "name": "One-Arm Pull-Up Mastery"
+        }
+      ]
     }
   },
   {
     "id": "full_planche_and_hefesto",
-    "level": 14,
+    "level": 19,
     "name": "The Full Planche & The Hefesto",
     "category": "Full Horizontal Levitation & Reverse Curl",
     "question": "Can you hold a 3s Full Planche and perform 1 strict Hefesto?",
@@ -1755,11 +2245,95 @@
           }
         ]
       }
+    },
+    "stage": 4,
+    "stageTitle": "Olympic & Apex",
+    "shortTitle": "Full Planche",
+    "lowerBodyFocus": "+ Hefesto & Deficit HSPU"
+  },
+  {
+    "id": "planche_press_handstand",
+    "level": 20,
+    "stage": 4,
+    "stageTitle": "Olympic & Apex",
+    "shortTitle": "Planche Press to Handstand",
+    "lowerBodyFocus": "+ Stalder Press to Handstand",
+    "name": "Planche Press to Handstand",
+    "category": "Olympic Straight-Arm Transition",
+    "question": "Can you press smoothly from a Straddle or Full Planche straight up into a Handstand?",
+    "formCriteria": [
+      "Zero bent-arm cheat",
+      "Continuous straight-arm elevation from horizontal planche to vertical handstand"
+    ],
+    "masteryThreshold": "1 Clean Planche Press to Handstand + 1 Stalder Press",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 1,
+      "instructions": "Press from Straddle/Full Planche to Handstand with locked elbows."
+    },
+    "workoutGuide": {
+      "tagline": "The ultimate straight-arm pushing transition uniting Planche strength with Handstand balance.",
+      "focusMuscles": [
+        "Anterior Deltoids",
+        "Trapezius",
+        "Serratus Anterior",
+        "Core"
+      ],
+      "foundation": {
+        "title": "Planche Press to Handstand Foundation",
+        "whyFoundationFirst": "Links horizontal planche torque directly into vertical handstand alignment.",
+        "prerequisites": [
+          "3s Full Planche",
+          "5s Straddle Planche",
+          "Straddle Press to Handstand"
+        ],
+        "session": {
+          "title": "Planche Press to Handstand Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "Planche Press to Handstand",
+              "sets": 4,
+              "dose": "1-2 reps",
+              "rest": "180s",
+              "cue": "Hold planche for 1s, then push shoulders vertically over wrists."
+            },
+            {
+              "name": "Stalder Press to Handstand",
+              "sets": 3,
+              "dose": "2 reps",
+              "rest": "150s",
+              "cue": "Compress straddle legs through arms without touching floor."
+            },
+            {
+              "name": "90-Degree Push-Up",
+              "sets": 3,
+              "dose": "2-3 reps",
+              "rest": "150s",
+              "cue": "Lower from handstand to bent-arm planche and press back up."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "Planche Press to Handstand Entry"
+        },
+        {
+          "step": 2,
+          "name": "Planche Press to Handstand Volume"
+        },
+        {
+          "step": 3,
+          "name": "Planche Press to Handstand Mastery"
+        }
+      ]
     }
   },
   {
     "id": "iron_cross_and_planche_pushups",
-    "level": 15,
+    "level": 21,
     "name": "Ring Crosses & Planche Dynamics",
     "category": "Olympic Rings & Dynamic Planche",
     "question": "Can you hold a 5s Iron Cross on rings and perform 3 Full Planche Push-Ups?",
@@ -1880,75 +2454,73 @@
           }
         ]
       }
-    }
+    },
+    "stage": 4,
+    "stageTitle": "Olympic & Apex",
+    "shortTitle": "Iron Cross",
+    "lowerBodyFocus": "+ Full Planche Push-Ups & Inv. Cross"
   },
   {
-    "id": "maltese_and_two_finger_pushup",
-    "level": 16,
-    "name": "The Maltese & Bruce Lee Fingertip Armor",
-    "category": "Extreme Torque & Fingertip Conditioning",
-    "question": "Can you hold a 3s Maltese Cross and perform 3 Bruce Lee Two-Finger Push-Ups?",
+    "id": "one_arm_handstand_manna",
+    "level": 22,
+    "stage": 4,
+    "stageTitle": "Olympic & Apex",
+    "shortTitle": "One-Arm Handstand",
+    "lowerBodyFocus": "+ Full Manna",
+    "name": "One-Arm Handstand & Full Manna",
+    "category": "Apex Balance & Extreme Compression",
+    "question": "Can you hold a 5s freestanding One-Arm Handstand and a 3s Manna?",
     "formCriteria": [
-      "Maltese Cross: Body horizontal parallel to floor, arms spread ultra-wide like a cross, straight elbows",
-      "Bruce Lee Two-Finger Push-Up: Performed on thumb and index finger of single hand, straight body",
-      "One-Arm Front Lever: 3s horizontal lever held by a single arm on the bar",
-      "Inverted Cross: Suspended in handstand on rings with arms spread wide"
+      "One-Arm Handstand: Vertical stack over single wrist, zero wall assist",
+      "Manna: Hips elevated above shoulders, legs horizontal"
     ],
-    "masteryThreshold": "3s Maltese Hold + 3 Two-Finger Push-Ups + 3s One-Arm Front Lever",
+    "masteryThreshold": "5s One-Arm Handstand / arm + 3s Manna",
     "testBenchmark": {
-      "type": "seconds",
-      "target": 3,
-      "instructions": "Perform a clean 3-second Maltese Cross hold on rings or floor, followed by 3 Bruce Lee Two-Finger Push-Ups."
+      "type": "hold_seconds",
+      "target": 5,
+      "instructions": "Hold an unsupported One-Arm Handstand for 5 seconds."
     },
     "workoutGuide": {
-      "tagline": "Extreme shoulder joint torque meets the legendary martial arts fingertip conditioning of Bruce Lee.",
+      "tagline": "Master single-arm vertical balance alongside the rarest compression hold in gymnastics.",
       "focusMuscles": [
-        "Pectoralis Major",
-        "Anterior Deltoids",
-        "Fingertip Tendons",
-        "Wrist Flexors",
-        "Latissimus Dorsi"
+        "Rotator Cuff",
+        "Trapezius",
+        "Rear Deltoids",
+        "Triceps",
+        "Hip Flexors"
       ],
       "foundation": {
-        "title": "Level 16 Maltese & Fingertip Foundation",
-        "whyFoundationFirst": "The Maltese spreads the lever arm to its widest biomechanical point. Two-finger push-ups demand bone density and tendon tensile strength built over decades.",
+        "title": "One-Arm Handstand Foundation",
+        "whyFoundationFirst": "One-arm balance demands micro-adjustments through shoulder & wrist stacked on one side.",
         "prerequisites": [
-          "Iron Cross & Full Planche (Solid mastery)",
-          "Fingertip Push-Ups (10 reps on 5 fingers, then 3 fingers)",
-          "Banded Maltese Holds on rings",
-          "One-Arm Front Lever Finger Assists"
+          "20s Freestanding Handstand",
+          "10s Hollowback Handstand",
+          "10s V-Sit"
         ],
         "session": {
-          "title": "Level 16 Superhuman Session",
-          "estimatedMinutes": 40,
+          "title": "One-Arm Handstand Session",
+          "estimatedMinutes": 30,
           "exercises": [
             {
-              "name": "The Maltese Cross (Rings or Floor)",
+              "name": "One-Arm Handstand (OAHS)",
               "sets": 5,
-              "dose": "2-3s hold",
+              "dose": "5s/arm",
               "rest": "120s",
-              "cue": "Wide arms like a cross; body horizontal; extreme chest and delt torque."
+              "cue": "Shift weight cleanly over supporting shoulder before lifting free hand."
             },
             {
-              "name": "Bruce Lee Two-Finger Push-Ups",
+              "name": "The Manna",
               "sets": 4,
-              "dose": "2-3 reps",
-              "rest": "90s",
-              "cue": "Thumb and index finger locked like steel claws; rigid core plank."
+              "dose": "3-5s hold",
+              "rest": "150s",
+              "cue": "Drive hips up and forward behind extended triceps."
             },
             {
-              "name": "The One-Arm Front Lever",
-              "sets": 4,
-              "dose": "2-3s hold / arm",
-              "rest": "120s",
-              "cue": "Single-hand grip; body parallel to ground; lat clamped to ribcage."
-            },
-            {
-              "name": "Inverted Cross on Rings",
+              "name": "Full Planche Push-Ups",
               "sets": 3,
-              "dose": "3s hold",
-              "rest": "90s",
-              "cue": "Inverted handstand with wide cross arm spread."
+              "dose": "2-3 reps",
+              "rest": "180s",
+              "cue": "Maintain full horizontal body tension through the dip."
             }
           ]
         }
@@ -1956,61 +2528,104 @@
       "progressionSteps": [
         {
           "step": 1,
-          "name": "Three-Finger Push-Ups & Band-Assisted Maltese Holds"
+          "name": "One-Arm Handstand Entry"
         },
         {
           "step": 2,
-          "name": "Floor Maltese Leans on Parallettes"
+          "name": "One-Arm Handstand Volume"
         },
         {
           "step": 3,
-          "name": "Two-Finger Push-Up Holds & One-Arm FL Negatives"
+          "name": "One-Arm Handstand Mastery"
+        }
+      ]
+    }
+  },
+  {
+    "id": "one_arm_muscle_up_oaf",
+    "level": 23,
+    "stage": 4,
+    "stageTitle": "Olympic & Apex",
+    "shortTitle": "One-Arm Muscle-Up",
+    "lowerBodyFocus": "+ One-Arm Front Lever & 2-Finger Push-Up",
+    "name": "One-Arm Muscle-Up & One-Arm Lever",
+    "category": "Apex Unilateral Bar & Finger Power",
+    "question": "Can you execute a One-Arm Muscle-Up or hold a 3s One-Arm Front Lever?",
+    "formCriteria": [
+      "One-Arm Muscle-Up: Single-arm pull + transition + press out above bar",
+      "One-Arm Front Lever: Horizontal body on single-arm hang"
+    ],
+    "masteryThreshold": "1 One-Arm Muscle-Up + 3s One-Arm Front Lever + 3 Two-Finger Push-Ups",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 1,
+      "instructions": "Execute 1 One-Arm Muscle-Up or 3s One-Arm Front Lever."
+    },
+    "workoutGuide": {
+      "tagline": "Unilateral bar dominance combining explosive single-arm pull-over with extreme tendon armor.",
+      "focusMuscles": [
+        "Latissimus Dorsi",
+        "Biceps",
+        "Brachialis",
+        "Forearms",
+        "Pectorals"
+      ],
+      "foundation": {
+        "title": "One-Arm Muscle-Up Foundation",
+        "whyFoundationFirst": "Built on strict One-Arm Pull-Up and explosive high-pull foundations.",
+        "prerequisites": [
+          "1 One-Arm Pull-Up / arm",
+          "5s Full Front Lever",
+          "3 Ring Muscle-Ups"
+        ],
+        "session": {
+          "title": "One-Arm Muscle-Up Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "One-Arm Muscle-Up (or Assisted)",
+              "sets": 4,
+              "dose": "1 rep/arm",
+              "rest": "180s",
+              "cue": "Pull explosively high, turn wrist over fast into single-arm dip."
+            },
+            {
+              "name": "The One-Arm Front Lever",
+              "sets": 4,
+              "dose": "3s/arm",
+              "rest": "180s",
+              "cue": "Lock lat and oblique tension to resist rotation."
+            },
+            {
+              "name": "Bruce Lee Two-Finger Push-Ups",
+              "sets": 3,
+              "dose": "3-5 reps",
+              "rest": "120s",
+              "cue": "Stack thumb and index finger firmly; zero finger buckle."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "One-Arm Muscle-Up Entry"
         },
         {
-          "step": 4,
-          "name": "Graduation: 3s Maltese + 3 Clean Two-Finger Push-Ups"
+          "step": 2,
+          "name": "One-Arm Muscle-Up Volume"
+        },
+        {
+          "step": 3,
+          "name": "One-Arm Muscle-Up Mastery"
         }
-      ],
-      "session": {
-        "title": "Level 16 Mastery Session",
-        "estimatedMinutes": 40,
-        "exercises": [
-          {
-            "name": "The Maltese Cross",
-            "sets": 4,
-            "dose": "3s hold",
-            "rest": "120s",
-            "cue": "Ultra-wide crucifix hold, horizontal torso."
-          },
-          {
-            "name": "Bruce Lee Two-Finger Push-Ups",
-            "sets": 4,
-            "dose": "3 reps",
-            "rest": "90s",
-            "cue": "Thumb and index fingertip armor."
-          },
-          {
-            "name": "One-Arm Front Lever",
-            "sets": 4,
-            "dose": "3s hold / arm",
-            "rest": "120s",
-            "cue": "Single-arm horizontal lock."
-          },
-          {
-            "name": "Inverted Cross",
-            "sets": 3,
-            "dose": "3s hold",
-            "rest": "90s",
-            "cue": "Wide overhead crucifix balance."
-          }
-        ]
-      }
+      ]
     }
   },
   {
     "id": "shadow_monarch_apex",
-    "level": 17,
-    "name": "The Shadow Monarch Apex (Anime God-Tier)",
+    "level": 24,
+    "name": "Maltese, Victorian & Apex Feats",
     "category": "Mythical & Anime Pinnacle",
     "question": "Can you hold the Victorian Cross, Two-Finger Handstand, and One-Arm Planche?",
     "formCriteria": [
@@ -2115,6 +2730,10 @@
           }
         ]
       }
-    }
+    },
+    "stage": 4,
+    "stageTitle": "Olympic & Apex",
+    "shortTitle": "Maltese & Victorian Cross",
+    "lowerBodyFocus": "+ Two-Finger Handstand & One-Arm Planche"
   }
 ]

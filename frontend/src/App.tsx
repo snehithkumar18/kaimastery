@@ -41,7 +41,7 @@ export function App() {
     typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const levelParamRaw = urlParams ? Number(urlParams.get('level')) : NaN;
   const requestedLevel =
-    Number.isFinite(levelParamRaw) && levelParamRaw >= 1 && levelParamRaw <= 17
+    Number.isFinite(levelParamRaw) && levelParamRaw >= 1 && levelParamRaw <= 24
       ? Math.round(levelParamRaw)
       : undefined;
 

@@ -50,6 +50,10 @@ export interface SkillFoundation {
 export interface SkillLadderItem {
   id: string;
   level: number;
+  stage?: number;
+  stageTitle?: string;
+  shortTitle?: string;
+  lowerBodyFocus?: string;
   name: string;
   category: string;
   question: string;

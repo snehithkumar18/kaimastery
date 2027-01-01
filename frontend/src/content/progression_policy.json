@@ -91,6 +91,46 @@
       "minRepsOrSeconds": 2,
       "minSets": 1,
       "requireCleanForm": true
+    },
+    "one_arm_pushup_tuck_fl": {
+      "minRepsOrSeconds": 3,
+      "minSets": 1,
+      "requireCleanForm": true
+    },
+    "one_arm_elbow_lever_back_lever": {
+      "minRepsOrSeconds": 10,
+      "minSets": 1,
+      "requireCleanForm": true
+    },
+    "tuck_planche_dragon_pistol": {
+      "minRepsOrSeconds": 12,
+      "minSets": 1,
+      "requireCleanForm": true
+    },
+    "hollowback_handstand_press": {
+      "minRepsOrSeconds": 10,
+      "minSets": 1,
+      "requireCleanForm": true
+    },
+    "one_arm_pullup_elite": {
+      "minRepsOrSeconds": 1,
+      "minSets": 1,
+      "requireCleanForm": true
+    },
+    "planche_press_handstand": {
+      "minRepsOrSeconds": 1,
+      "minSets": 1,
+      "requireCleanForm": true
+    },
+    "one_arm_handstand_manna": {
+      "minRepsOrSeconds": 5,
+      "minSets": 1,
+      "requireCleanForm": true
+    },
+    "one_arm_muscle_up_oaf": {
+      "minRepsOrSeconds": 1,
+      "minSets": 1,
+      "requireCleanForm": true
     }
   }
 }

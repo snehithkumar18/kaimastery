@@ -1,4 +1,5 @@
-import type { User } from '../types';
+import type { User, SkillLadderItem } from '../types';
+import skillLadderData from '../content/skill_ladder.json';
 
 export type StretchAnimationType =
   | 'wrist_circles'
@@ -42,8 +43,12 @@ export interface LevelExerciseTemplate {
 
 export interface LevelWorkoutBlueprint {
   level: number;
+  stage?: number;
+  stageTitle?: string;
   title: string;
   shortTitle: string;
+  lowerBodyFocus?: string;
+  primaryPoseId?: string;
   tier: 'Foundation' | 'Intermediate' | 'Advanced' | 'Elite' | 'God Tier';
   badgeBg: string;
   heroImg: string;
@@ -1276,6 +1281,68 @@ export const ALL_17_LEVEL_WORKOUTS: LevelWorkoutBlueprint[] = [
   }
 ];
 
+export interface StageDefinition {
+  id: number;
+  title: string;
+  subtitle: string;
+}
+
+export const STAGES: StageDefinition[] = [
+  { id: 1, title: 'The Foundation', subtitle: 'Free • L1–L6' },
+  { id: 2, title: 'Gravity Breakers', subtitle: 'Pro • L7–L12' },
+  { id: 3, title: 'Elite Levers', subtitle: 'Pro • L13–L18' },
+  { id: 4, title: 'Olympic & Apex', subtitle: 'Pro • L19–L24' },
+];
+
+const LEVEL_TO_BASE_BLUEPRINT: Record<number, number> = {
+  1: 1, 2: 2, 3: 3, 4: 4, 5: 6, 6: 5,
+  7: 7, 8: 7, 9: 9, 10: 8, 11: 12, 12: 10,
+  13: 7, 14: 8, 15: 11, 16: 11, 17: 12, 18: 13,
+  19: 14, 20: 14, 21: 15, 22: 15, 23: 16, 24: 17,
+};
+
+const LEVEL_PRIMARY_POSE_ID: Record<number, string> = {
+  1: 'push_up',
+  2: 'inverted_row',
+  3: 'pull_up',
+  4: 'crow_pose',
+  5: 'wall_handstand',
+  6: 'l_sit',
+  7: 'tuck_front_lever',
+  8: 'back_lever',
+  9: 'muscle_up',
+  10: 'handstand',
+  11: 'tuck_planche',
+  12: 'hspu',
+  13: 'front_lever',
+  14: 'handstand',
+  15: 'front_lever',
+  16: 'human_flag',
+  17: 'straddle_planche',
+  18: 'archer_pullup',
+  19: 'planche',
+  20: 'planche',
+  21: 'iron_cross',
+  22: 'handstand',
+  23: 'muscle_up',
+  24: 'planche',
+};
+
+export const ALL_24_LEVEL_WORKOUTS: LevelWorkoutBlueprint[] = (skillLadderData as SkillLadderItem[]).map((item) => {
+  const baseLevel = LEVEL_TO_BASE_BLUEPRINT[item.level] ?? Math.min(17, item.level);
+  const base = ALL_17_LEVEL_WORKOUTS.find((b) => b.level === baseLevel) || ALL_17_LEVEL_WORKOUTS[0];
+  return {
+    ...base,
+    level: item.level,
+    stage: item.stage ?? 1,
+    stageTitle: item.stageTitle ?? 'The Foundation',
+    title: item.name,
+    shortTitle: item.shortTitle ?? base.shortTitle,
+    lowerBodyFocus: item.lowerBodyFocus ?? '',
+    primaryPoseId: LEVEL_PRIMARY_POSE_ID[item.level] ?? base.exercises[0]?.id ?? 'push_up',
+  };
+});
+
 export function mapSkillToRecommendedLevel(skillLevel?: string, primarySkill?: string): number {
   const skillLower = (primarySkill || '').toLowerCase();
   if (skillLower.includes('planche')) return 12;
@@ -1447,9 +1514,9 @@ export function buildPersonalizedLevelWorkout(
   profile: AthleteProfile,
   options?: { completedSessionsCount?: number; dayFocus?: 'A' | 'B' }
 ): PersonalizedLevelSession {
-  const clampedLevel = Math.max(1, Math.min(17, Math.round(level || 1)));
+  const clampedLevel = Math.max(1, Math.min(24, Math.round(level || 1)));
   const blueprint =
-    ALL_17_LEVEL_WORKOUTS.find((l) => l.level === clampedLevel) || ALL_17_LEVEL_WORKOUTS[0];
+    ALL_24_LEVEL_WORKOUTS.find((l) => l.level === clampedLevel) || ALL_24_LEVEL_WORKOUTS[0];
   const completedCount = options?.completedSessionsCount ?? getCompletedSessionsCount();
   const dayFocus: 'A' | 'B' = options?.dayFocus ?? (completedCount % 2 === 0 ? 'A' : 'B');
   const overloadRepBonus = Math.min(6, Math.floor(completedCount / 2));

@@ -551,6 +551,7 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     await clickEl(findButton(container, 'Level 6'));
     expect(onGoToWorkouts).toHaveBeenCalledWith(6);
 
+    await clickEl(findButton(container, 'Stage 2'));
     await clickEl(findButton(container, 'Level 7'));
     expect(onOpenUpgradeModal).toHaveBeenCalled();
   });

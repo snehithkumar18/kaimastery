@@ -43,10 +43,10 @@ export const ScientificSkillLadderView: React.FC<ScientificSkillLadderViewProps>
         <div className="flex items-center justify-between mb-2">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7C3AED]">
-              Progressive Ladder
+              4 Stages • Progressive Ladder
             </span>
             <h3 className="text-base font-black text-slate-900">
-              17 Progression Levels
+              {ladder.length} Progression Levels
             </h3>
           </div>
           <button

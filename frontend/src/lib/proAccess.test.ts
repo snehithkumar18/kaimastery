@@ -15,9 +15,10 @@ describe('Pro Access Enforcement (Item 1)', () => {
   });
 
   it('maps skill IDs to correct levels from skill_ladder.json', () => {
-    expect(getSkillLevel('elbow_lever_and_hang')).toBe(5);
-    expect(getSkillLevel('l_sit_compression')).toBe(6);
+    expect(getSkillLevel('l_sit_compression')).toBe(5);
+    expect(getSkillLevel('elbow_lever_and_hang')).toBe(6);
     expect(getSkillLevel('push_up')).toBe(1);
+    expect(getSkillLevel('shadow_monarch_apex')).toBe(24);
   });
 
   it('ignores localStorage kai_hunter_pro_pass on the client', () => {

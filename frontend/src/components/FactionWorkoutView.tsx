@@ -1388,13 +1388,13 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
   // Selected Curriculum Level (1–17)
   const [activeLevel, setActiveLevel] = useState<number>(() => {
-    if (selectedLevel && selectedLevel >= 1 && selectedLevel <= 17) return selectedLevel;
+    if (selectedLevel && selectedLevel >= 1 && selectedLevel <= 24) return selectedLevel;
     const prof = loadAthleteProfile(user);
     return mapSkillToRecommendedLevel(prof.skillLevel, prof.primarySkill);
   });
 
   useEffect(() => {
-    if (selectedLevel && selectedLevel >= 1 && selectedLevel <= 17) {
+    if (selectedLevel && selectedLevel >= 1 && selectedLevel <= 24) {
       setActiveLevel(selectedLevel);
       setViewState('list');
       setActiveExerciseIdx(0);
