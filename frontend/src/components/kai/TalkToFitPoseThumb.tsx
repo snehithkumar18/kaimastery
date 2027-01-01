@@ -13,8 +13,6 @@ const EXTRA_THUMB_MAP: Record<string, string> = {
   knuckle_pushup: 'push-up',
   two_finger_pushup: 'push-up',
   two_finger_handstand: 'handstand',
-  one_arm_pullup: 'pull-ups',
-  archer_pullup: 'archer-pull-up',
 };
 
 function resolveThumbTtfId(kaiId?: string | null): string {
@@ -79,7 +77,7 @@ function renderTalkToFitThumb(ttfId: string, sex: Sex): Promise<string | null> {
       const opacity = matched ? matched.muscles.map((m) => m.share) : [0.9];
       await shared.player.load(ttfId, sex, opacity);
       shared.player.pause();
-      const targetFrame = Math.max(0, Math.floor(shared.player.frames * 0.25));
+      const targetFrame = Math.max(0, Math.floor(shared.player.frames * 0.45));
       shared.player.seek(targetFrame);
       shared.player.renderNow();
       const url = shared.canvas.toDataURL('image/png');

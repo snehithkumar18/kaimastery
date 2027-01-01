@@ -5,7 +5,7 @@
     "muscles": [
       {
         "name": "Chest",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Triceps",
@@ -46,7 +46,7 @@
     "muscles": [
       {
         "name": "Chest",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Triceps",
@@ -87,7 +87,7 @@
     "muscles": [
       {
         "name": "Chest",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Triceps",
@@ -169,7 +169,7 @@
     "muscles": [
       {
         "name": "Triceps",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Front Delts",
@@ -206,7 +206,7 @@
     "muscles": [
       {
         "name": "Chest",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Triceps",
@@ -243,7 +243,7 @@
     "muscles": [
       {
         "name": "Upper Back",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Lats",
@@ -288,7 +288,7 @@
     "muscles": [
       {
         "name": "Forearms",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Lats",
@@ -324,7 +324,7 @@
       },
       {
         "name": "Upper Back",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Lats",
@@ -352,7 +352,7 @@
     "muscles": [
       {
         "name": "Lats",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Upper Back",
@@ -401,7 +401,7 @@
     "muscles": [
       {
         "name": "Lats",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Triceps",
@@ -450,7 +450,7 @@
     "muscles": [
       {
         "name": "Core",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Hip Flexors",
@@ -491,7 +491,7 @@
     "muscles": [
       {
         "name": "Core",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Hip Flexors",
@@ -527,7 +527,7 @@
     "muscles": [
       {
         "name": "Quads",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Glutes",
@@ -568,7 +568,7 @@
     "muscles": [
       {
         "name": "Quads",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Glutes",
@@ -613,7 +613,7 @@
     "muscles": [
       {
         "name": "Glutes",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Hamstrings",
@@ -654,7 +654,7 @@
     "muscles": [
       {
         "name": "Quads",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Glutes",
@@ -699,7 +699,7 @@
     "muscles": [
       {
         "name": "Quads",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Glutes",
@@ -740,7 +740,7 @@
     "muscles": [
       {
         "name": "Front Delts",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Side Delts",
@@ -780,7 +780,7 @@
     "muscles": [
       {
         "name": "Forearms",
-        "share": 1.0
+        "share": 1
       }
     ],
     "mistakes": [
@@ -809,7 +809,7 @@
     "muscles": [
       {
         "name": "Upper Back",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Chest",
@@ -846,7 +846,7 @@
     "muscles": [
       {
         "name": "Traps",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Upper Back",
@@ -879,7 +879,7 @@
     "muscles": [
       {
         "name": "Chest",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Front Delts",
@@ -916,7 +916,7 @@
     "muscles": [
       {
         "name": "Hamstrings",
-        "share": 1.0
+        "share": 1
       },
       {
         "name": "Calves",
@@ -1664,6 +1664,231 @@
     ],
     "mistakes": [],
     "frames": 96,
+    "fps": 30
+  },
+  "one_arm_pushup": {
+    "ttfId": "one-arm-push-up",
+    "name": "One-Arm Push-Up",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 0.9
+      },
+      {
+        "name": "Triceps",
+        "share": 0.85
+      },
+      {
+        "name": "Core",
+        "share": 0.8
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "sag",
+        "region": "hips",
+        "label": "Lower back sagging"
+      },
+      {
+        "id": "pike",
+        "region": "hips",
+        "label": "Hips piked high"
+      }
+    ],
+    "frames": 46,
+    "fps": 30
+  },
+  "one_arm_elbow_lever": {
+    "ttfId": "one-arm-elbow-lever",
+    "name": "One-Arm Elbow Lever",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.9
+      },
+      {
+        "name": "Core",
+        "share": 0.85
+      },
+      {
+        "name": "Forearms",
+        "share": 0.8
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "hip_drop",
+        "region": "hips",
+        "label": "Hips dropping below horizontal"
+      }
+    ],
+    "frames": 61,
+    "fps": 30
+  },
+  "hollowback_handstand": {
+    "ttfId": "hollowback-handstand",
+    "name": "Hollowback Handstand",
+    "muscles": [
+      {
+        "name": "Shoulders",
+        "share": 0.9
+      },
+      {
+        "name": "Upper Back",
+        "share": 0.8
+      },
+      {
+        "name": "Core",
+        "share": 0.75
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "overarch",
+        "region": "hips",
+        "label": "Excessive lower-back arch"
+      }
+    ],
+    "frames": 61,
+    "fps": 30
+  },
+  "one_arm_pullup": {
+    "ttfId": "one-arm-pull-up",
+    "name": "One-Arm Pull-Up",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 0.95
+      },
+      {
+        "name": "Biceps",
+        "share": 0.9
+      },
+      {
+        "name": "Forearms",
+        "share": 0.85
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "half",
+        "region": "elbow",
+        "label": "Incomplete range of motion"
+      },
+      {
+        "id": "kick",
+        "region": "legs",
+        "label": "Kipping with legs"
+      }
+    ],
+    "frames": 52,
+    "fps": 30
+  },
+  "planche_press": {
+    "ttfId": "planche-press",
+    "name": "Planche Press to Handstand",
+    "muscles": [
+      {
+        "name": "Front Delts",
+        "share": 0.95
+      },
+      {
+        "name": "Traps",
+        "share": 0.85
+      },
+      {
+        "name": "Core",
+        "share": 0.85
+      }
+    ],
+    "mistakes": [],
+    "frames": 61,
+    "fps": 30
+  },
+  "one_arm_handstand": {
+    "ttfId": "one-arm-handstand",
+    "name": "One-Arm Handstand",
+    "muscles": [
+      {
+        "name": "Shoulders",
+        "share": 0.95
+      },
+      {
+        "name": "Traps",
+        "share": 0.85
+      },
+      {
+        "name": "Core",
+        "share": 0.85
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "hip_twist",
+        "region": "hips",
+        "label": "Torso & hips twisting"
+      }
+    ],
+    "frames": 61,
+    "fps": 30
+  },
+  "one_arm_muscle_up": {
+    "ttfId": "one-arm-muscle-up",
+    "name": "One-Arm Muscle-Up",
+    "muscles": [
+      {
+        "name": "Lats",
+        "share": 0.95
+      },
+      {
+        "name": "Triceps",
+        "share": 0.9
+      },
+      {
+        "name": "Forearms",
+        "share": 0.85
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "kick",
+        "region": "legs",
+        "label": "Kipping legs"
+      },
+      {
+        "id": "tempo",
+        "region": "elbow",
+        "label": "Rushed transition"
+      }
+    ],
+    "frames": 66,
+    "fps": 30
+  },
+  "maltese": {
+    "ttfId": "maltese",
+    "name": "Maltese Cross",
+    "muscles": [
+      {
+        "name": "Chest",
+        "share": 0.95
+      },
+      {
+        "name": "Front Delts",
+        "share": 0.95
+      },
+      {
+        "name": "Biceps",
+        "share": 0.85
+      }
+    ],
+    "mistakes": [
+      {
+        "id": "high_hips",
+        "region": "hips",
+        "label": "Hips raised above shoulder line"
+      }
+    ],
+    "frames": 61,
     "fps": 30
   }
 }
