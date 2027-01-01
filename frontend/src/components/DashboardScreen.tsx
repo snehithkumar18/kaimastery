@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import type { User } from '../types';
-import { Home, Dumbbell, Utensils, Users, User as UserIcon, ChevronRight, Crown } from 'lucide-react';
+import { Home, Dumbbell, Activity, Utensils, Users, User as UserIcon, ChevronRight, Crown } from 'lucide-react';
 import { audioEngine } from '../lib/audioEngine';
 import { logWorkoutApi, getWorkoutHistoryApi } from '../api';
 import { trackEvent } from '../lib/telemetry';
@@ -12,6 +12,9 @@ const FactionHomeScreen = lazy(() =>
 );
 const FactionWorkoutView = lazy(() =>
   import('./FactionWorkoutView').then((m) => ({ default: m.FactionWorkoutView }))
+);
+const FactionActivityView = lazy(() =>
+  import('./FactionActivityView').then((m) => ({ default: m.FactionActivityView }))
 );
 const FactionDietView = lazy(() =>
   import('./FactionDietView').then((m) => ({ default: m.FactionDietView }))
@@ -52,7 +55,7 @@ interface DashboardScreenProps {
   user: User;
   onLogout: () => void;
   initialSelectedLevel?: number;
-  initialTab?: 'home' | 'workouts' | 'diet' | 'community' | 'profile';
+  initialTab?: 'home' | 'workouts' | 'activity' | 'diet' | 'community' | 'profile';
 }
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({
@@ -62,7 +65,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   initialTab = 'home'
 }) => {
   const [user, setUser] = useState<User>(initialUser);
-  const [activeTab, setActiveTab] = useState<'home' | 'workouts' | 'diet' | 'community' | 'profile'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'home' | 'workouts' | 'activity' | 'diet' | 'community' | 'profile'>(initialTab);
   const [selectedLevel, setSelectedLevel] = useState<number>(() => {
     if (initialSelectedLevel) return initialSelectedLevel;
     const prof = loadAthleteProfile(initialUser);
@@ -204,6 +207,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                 const targetLvl = lvl || selectedLevel;
                 openLevelOrUpgrade(targetLvl, true);
               }}
+              onGoToActivity={() => setActiveTab('activity')}
               onGoToDiet={() => setActiveTab('diet')}
               onOpenUpgradeModal={() => setIsUpgradeOpen(true)}
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
@@ -220,6 +224,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
               onBack={() => setActiveTab('home')}
               onWorkoutComplete={handleWorkoutComplete}
+            />
+          )}
+
+          {activeTab === 'activity' && (
+            <FactionActivityView
+              user={user}
+              profileVersion={profileVersion}
+              onBack={() => setActiveTab('home')}
             />
           )}
 
@@ -289,8 +301,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       {/* Solid red #ED1C24, 5 tabs: Home, Workouts, Diet, Community, Profile */}
       {/* White line icons + 12px white labels; active icon filled */}
       {/* ---------------------------------------------------- */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#ED1C24] pt-2 pb-[max(12px,env(safe-area-inset-bottom,16px))] px-2 shadow-2xl select-none">
-        <div className="max-w-md mx-auto grid grid-cols-5 items-center">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#ED1C24] pt-2 pb-[max(12px,env(safe-area-inset-bottom,16px))] px-1.5 shadow-2xl select-none">
+        <div className="max-w-md mx-auto grid grid-cols-6 items-center">
           
           {/* Tab 1: Home */}
           <button
@@ -342,7 +354,32 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             </span>
           </button>
 
-          {/* Tab 3: Diet */}
+          {/* Tab 3: Activity */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('activity');
+              audioEngine.playChime();
+            }}
+            title="Activity"
+            aria-label="Activity"
+            className="flex flex-col items-center justify-center py-1 transition-all cursor-pointer group"
+          >
+            <Activity
+              className={`w-5 h-5 text-white transition-transform ${
+                activeTab === 'activity' ? 'scale-110 stroke-[2.5]' : 'stroke-white opacity-85 group-hover:opacity-100'
+              }`}
+            />
+            <span
+              className={`text-[11px] text-white mt-1 leading-none ${
+                activeTab === 'activity' ? 'font-bold' : 'font-normal opacity-90'
+              }`}
+            >
+              Activity
+            </span>
+          </button>
+
+          {/* Tab 4: Diet */}
           <button
             type="button"
             onClick={() => {

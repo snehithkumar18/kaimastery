@@ -329,6 +329,7 @@ vi.mock('../components/ClerkAuthComponents', () => ({
 }));
 
 import { FactionHomeScreen } from '../components/FactionHomeScreen';
+import { FactionActivityView } from '../components/FactionActivityView';
 import { AuthScreen } from '../components/AuthScreen';
 import { UpgradeProModal, NotificationSettingsModal } from '../components/FactionModals';
 import { FactionWorkoutView } from '../components/FactionWorkoutView';
@@ -391,14 +392,7 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
   });
 
   it('3. Water history shows empty state, then persists +250 ml and shows Saved on this device', async () => {
-    await renderComponent(
-      <FactionHomeScreen
-        user={mockUser}
-        onGoToWorkouts={vi.fn()}
-        onGoToDiet={vi.fn()}
-        onOpenUpgradeModal={vi.fn()}
-      />
-    );
+    await renderComponent(<FactionActivityView user={mockUser} />);
     await clickEl(findButton(container, 'Water history'));
     expect(container.textContent).toContain('No water logged yet.');
     await clickEl(findButton(container, 'Close water history'));
@@ -411,27 +405,13 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
   });
 
   it('4. Workout History shows empty state when no workouts are logged', async () => {
-    await renderComponent(
-      <FactionHomeScreen
-        user={mockUser}
-        onGoToWorkouts={vi.fn()}
-        onGoToDiet={vi.fn()}
-        onOpenUpgradeModal={vi.fn()}
-      />
-    );
+    await renderComponent(<FactionActivityView user={mockUser} />);
     await clickEl(findButton(container, 'History'));
     expect(container.textContent).toContain('No workouts logged yet.');
   });
 
   it('5. Enter Your Weight saves to localStorage and persists across reload into Weight History', async () => {
-    await renderComponent(
-      <FactionHomeScreen
-        user={mockUser}
-        onGoToWorkouts={vi.fn()}
-        onGoToDiet={vi.fn()}
-        onOpenUpgradeModal={vi.fn()}
-      />
-    );
+    await renderComponent(<FactionActivityView user={mockUser} />);
     await clickEl(findButton(container, 'Enter Your Weight'));
     expect(container.textContent).toContain('Log your weight');
     await clickEl(findButton(container, 'Done'));
@@ -447,14 +427,7 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     const container2 = doc.createElement('div');
     const root2 = createRoot(container2);
     await act(async () => {
-      root2.render(
-        <FactionHomeScreen
-          user={mockUser}
-          onGoToWorkouts={vi.fn()}
-          onGoToDiet={vi.fn()}
-          onOpenUpgradeModal={vi.fn()}
-        />
-      );
+      root2.render(<FactionActivityView user={mockUser} />);
     });
     await clickEl(findButton(container2, 'Weight history'));
     expect(container2.textContent).toContain(`${stored[0].weight} kg`);
@@ -607,5 +580,20 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     );
     expect(container.textContent).not.toContain('Watch Video to Restore Streak');
     expect(container.textContent).toContain('9d');
+  });
+
+  it('14. Today Activity See All navigates to Activity tab via onGoToActivity', async () => {
+    const onGoToActivity = vi.fn();
+    await renderComponent(
+      <FactionHomeScreen
+        user={mockUser}
+        onGoToWorkouts={vi.fn()}
+        onGoToActivity={onGoToActivity}
+        onGoToDiet={vi.fn()}
+        onOpenUpgradeModal={vi.fn()}
+      />
+    );
+    await clickEl(findButton(container, 'See all today activity'));
+    expect(onGoToActivity).toHaveBeenCalledTimes(1);
   });
 });
