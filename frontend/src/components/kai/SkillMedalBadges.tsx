@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Lock, CheckCircle2, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import React from 'react';
+import { Sparkles } from 'lucide-react';
 import { ALL_24_LEVEL_WORKOUTS, STAGES } from '../../lib/personalizedWorkoutEngine';
 import type { User } from '../../types';
 
@@ -43,41 +43,51 @@ const STAGE_MEDAL_THEMES: Record<
     tierLabel: string;
     gradientFrom: string;
     gradientTo: string;
+    accentColor: string;
     ringColor: string;
     textColor: string;
+    cardGlow: string;
   }
 > = {
   1: {
     badgeTitle: 'Bronze Vanguard',
-    tierLabel: 'Foundation',
+    tierLabel: 'Stage 1 • Foundation',
     gradientFrom: '#D97706',
-    gradientTo: '#92400E',
-    ringColor: 'border-amber-400/70',
+    gradientTo: '#78350F',
+    accentColor: '#FDE68A',
+    ringColor: 'border-amber-500/40',
     textColor: 'text-amber-700 dark:text-amber-300',
+    cardGlow: 'from-amber-500/10 via-transparent to-transparent',
   },
   2: {
     badgeTitle: 'Cobalt Striker',
-    tierLabel: 'Gravity',
-    gradientFrom: '#3B82F6',
-    gradientTo: '#1E40AF',
-    ringColor: 'border-blue-400/70',
-    textColor: 'text-blue-700 dark:text-blue-300',
+    tierLabel: 'Stage 2 • Gravity Breakers',
+    gradientFrom: '#38BDF8',
+    gradientTo: '#1E3A8A',
+    accentColor: '#BAE6FD',
+    ringColor: 'border-sky-400/50',
+    textColor: 'text-sky-700 dark:text-sky-300',
+    cardGlow: 'from-sky-500/15 via-blue-500/5 to-transparent',
   },
   3: {
     badgeTitle: 'Solar Sovereign',
-    tierLabel: 'Elite Levers',
-    gradientFrom: '#F59E0B',
+    tierLabel: 'Stage 3 • Elite Levers',
+    gradientFrom: '#FACC15',
     gradientTo: '#B45309',
-    ringColor: 'border-yellow-400/80',
+    accentColor: '#FEF08A',
+    ringColor: 'border-yellow-400/60',
     textColor: 'text-yellow-700 dark:text-yellow-300',
+    cardGlow: 'from-yellow-500/15 via-amber-500/5 to-transparent',
   },
   4: {
     badgeTitle: 'Apex Immortal',
-    tierLabel: 'Olympic',
-    gradientFrom: '#EC4899',
-    gradientTo: '#7C3AED',
-    ringColor: 'border-fuchsia-400/80',
+    tierLabel: 'Stage 4 • Olympic & Apex',
+    gradientFrom: '#F43F5E',
+    gradientTo: '#6D28D9',
+    accentColor: '#FBCFE8',
+    ringColor: 'border-fuchsia-400/70',
     textColor: 'text-fuchsia-700 dark:text-fuchsia-300',
+    cardGlow: 'from-rose-500/20 via-purple-500/10 to-amber-500/10',
   },
 };
 
@@ -168,41 +178,167 @@ export function computeUserMedalProgress(user: User, fallbackLevel = 1): UserMed
   };
 }
 
-/** Custom SVG Medal Emblem with ribbon + metallic shield */
-const MedalSvg: React.FC<{
+/**
+ * Progressive SVG Medal Artwork:
+ * - Stage 1 (L1-6): Clean classic bronze medal with level pips
+ * - Stage 2 (L7-12): Winged cobalt-silver shield medal with faceted gem border
+ * - Stage 3 (L13-18): Ornate gold sunburst + laurel wreath sovereign medal
+ * - Stage 4 (L19-24): Mythic crowned diamond-prism apex crest with golden wings & star rays
+ */
+const EvolutionMedalSvg: React.FC<{
   stageId: number;
-  from: string;
-  to: string;
-  active: boolean;
+  level: number;
   size?: number;
-}> = ({ stageId, from, to, active, size = 44 }) => {
-  const gradId = `medal-grad-${stageId}-${active ? 'on' : 'off'}`;
+}> = ({ stageId, level, size = 72 }) => {
+  const theme = STAGE_MEDAL_THEMES[stageId] || STAGE_MEDAL_THEMES[1];
+  const gradId = `evo-medal-${stageId}-${level}`;
+  const rimGradId = `evo-rim-${stageId}-${level}`;
+  const stageLevelIdx = ((level - 1) % 6) + 1; // 1..6 within stage
+
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id={gradId} x1="8" y1="10" x2="40" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={active ? from : '#94A3B8'} />
-          <stop offset="100%" stopColor={active ? to : '#475569'} />
+        <linearGradient id={gradId} x1="16" y1="14" x2="64" y2="70" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={theme.gradientFrom} />
+          <stop offset="100%" stopColor={theme.gradientTo} />
+        </linearGradient>
+        <linearGradient id={rimGradId} x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+          <stop offset="50%" stopColor={theme.accentColor} />
+          <stop offset="100%" stopColor={theme.gradientFrom} />
         </linearGradient>
       </defs>
-      {/* Ribbon */}
-      <path d="M15 4H22L24 14H18L15 4Z" fill={active ? '#EF4444' : '#64748B'} opacity={active ? 0.9 : 0.45} />
-      <path d="M33 4H26L24 14H30L33 4Z" fill={active ? '#DC2626' : '#475569'} opacity={active ? 0.9 : 0.45} />
-      {/* Outer Medal Ring */}
-      <circle cx="24" cy="28" r="15" fill={`url(#${gradId})`} stroke={active ? '#FEF3C7' : '#CBD5E1'} strokeWidth="2" />
-      <circle cx="24" cy="28" r="11" stroke="white" strokeOpacity={active ? 0.45 : 0.2} strokeWidth="1.2" strokeDasharray="2 2" />
-      {/* Stage Emblem */}
+
+      {/* Stage 4: Celestial Star Rays & Aura */}
+      {stageId === 4 && (
+        <g opacity="0.85">
+          <path d="M40 2L43 14L40 18L37 14Z" fill="#FDE047" />
+          <path d="M40 78L43 66L40 62L37 66Z" fill="#F43F5E" />
+          <path d="M4 44L16 41L20 44L16 47Z" fill="#C084FC" />
+          <path d="M76 44L64 41L60 44L64 47Z" fill="#C084FC" />
+        </g>
+      )}
+
+      {/* Stage 2, 3, 4: Winged Crest Accents (bigger & sharper at higher stages) */}
+      {stageId >= 2 && (
+        <g>
+          <path
+            d={
+              stageId === 4
+                ? 'M18 36C9 31 5 23 4 17C10 21 15 24 21 27Z'
+                : 'M20 38C13 34 9 28 8 23C13 26 17 28 22 31Z'
+            }
+            fill={`url(#${rimGradId})`}
+            opacity="0.9"
+          />
+          <path
+            d={
+              stageId === 4
+                ? 'M62 36C71 31 75 23 76 17C70 21 65 24 59 27Z'
+                : 'M60 38C67 34 71 28 72 23C67 26 63 28 58 31Z'
+            }
+            fill={`url(#${rimGradId})`}
+            opacity="0.9"
+          />
+        </g>
+      )}
+
+      {/* Ribbon (V-drape) */}
+      <path d="M26 8H36L40 24H31L26 8Z" fill={stageId >= 3 ? '#DC2626' : '#EF4444'} />
+      <path d="M54 8H44L40 24H49L54 8Z" fill={stageId >= 3 ? '#991B1B' : '#B91C1C'} />
+      {stageId >= 3 && (
+        <path d="M35 8H45L42 22H38L35 8Z" fill="#FACC15" opacity="0.85" />
+      )}
+
+      {/* Stage 3 & 4: Laurel Wreath */}
+      {stageId >= 3 && (
+        <g stroke={stageId === 4 ? '#FDE047' : '#FEF08A'} strokeWidth="2.2" strokeLinecap="round">
+          <path d="M18 50C14 42 15 32 21 25" />
+          <path d="M62 50C66 42 65 32 59 25" />
+          <path d="M20 56C25 63 32 67 40 67C48 67 55 63 60 56" />
+        </g>
+      )}
+
+      {/* Stage 4: Top Apex Crown */}
+      {stageId === 4 && (
+        <path
+          d="M29 22L32 13L37 18L40 11L43 18L48 13L51 22Z"
+          fill="#FACC15"
+          stroke="#FEF08A"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+      )}
+
+      {/* Medal Body: Circle (S1), Octagon Shield (S2), Sunburst Medallion (S3), Diamond Crest (S4) */}
+      {stageId === 1 && (
+        <circle cx="40" cy="44" r="21" fill={`url(#${gradId})`} stroke={`url(#${rimGradId})`} strokeWidth="2.5" />
+      )}
+      {stageId === 2 && (
+        <polygon
+          points="40,21 57,28 63,44 57,60 40,67 23,60 17,44 23,28"
+          fill={`url(#${gradId})`}
+          stroke={`url(#${rimGradId})`}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+      )}
+      {stageId === 3 && (
+        <>
+          <circle cx="40" cy="44" r="22" fill={`url(#${gradId})`} stroke={`url(#${rimGradId})`} strokeWidth="3" />
+          <circle cx="40" cy="44" r="17" stroke="#FEF9C3" strokeWidth="1.3" strokeDasharray="3 2" />
+        </>
+      )}
+      {stageId === 4 && (
+        <>
+          <polygon
+            points="40,19 59,29 64,45 55,63 40,69 25,63 16,45 21,29"
+            fill={`url(#${gradId})`}
+            stroke={`url(#${rimGradId})`}
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="40,25 53,33 56,45 49,57 40,61 31,57 24,45 27,33"
+            stroke="#FDE047"
+            strokeOpacity="0.65"
+            strokeWidth="1.3"
+          />
+        </>
+      )}
+
+      {/* Inner Emblem Level Number */}
       <text
-        x="24"
-        y="32"
+        x="40"
+        y="47"
         textAnchor="middle"
         fill="#FFFFFF"
-        fontSize="12"
+        fontSize={stageId >= 3 ? '15' : '14'}
         fontWeight="900"
         fontFamily="system-ui, sans-serif"
       >
-        S{stageId}
+        L{level}
       </text>
+
+      {/* Level Progress Pips (1..6 within current stage) */}
+      <g>
+        {Array.from({ length: 6 }).map((_, idx) => {
+          const angle = ((-140 + idx * 56) * Math.PI) / 180;
+          const px = 40 + Math.cos(angle) * 14.5;
+          const py = 44 + Math.sin(angle) * 14.5;
+          const lit = idx < stageLevelIdx;
+          return (
+            <circle
+              key={idx}
+              cx={px}
+              cy={py}
+              r={lit ? 1.8 : 1.2}
+              fill={lit ? '#FEF08A' : '#FFFFFF'}
+              fillOpacity={lit ? 0.95 : 0.25}
+            />
+          );
+        })}
+      </g>
     </svg>
   );
 };
@@ -213,134 +349,34 @@ interface SkillMedalShowcaseProps {
 }
 
 export const SkillMedalShowcase: React.FC<SkillMedalShowcaseProps> = ({ user, recommendedLevel = 1 }) => {
-  const [showAllLevels, setShowAllLevels] = useState(false);
   const progress = computeUserMedalProgress(user, recommendedLevel);
-  const activeStageMedal =
-    progress.stageMedals.find((s) => s.stageId === progress.currentStageId) || progress.stageMedals[0];
+  const theme = STAGE_MEDAL_THEMES[progress.currentStageId] || STAGE_MEDAL_THEMES[1];
 
   return (
     <div
       data-testid="profile-medals-card"
-      className="p-4 rounded-[22px] bg-white dark:bg-[#1E293B] border border-[#E5E5E5] dark:border-slate-700/80 shadow-xs space-y-3.5"
+      className={`p-4 rounded-[22px] bg-gradient-to-br ${theme.cardGlow} bg-white dark:bg-[#1E293B] border ${theme.ringColor} shadow-xs flex items-center gap-3.5`}
     >
-      {/* Current Active Rank Medal Banner */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="shrink-0">
-            <MedalSvg
-              stageId={activeStageMedal.stageId}
-              from={activeStageMedal.gradientFrom}
-              to={activeStageMedal.gradientTo}
-              active={true}
-              size={48}
-            />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
-                Level {progress.currentLevel} Medal
-              </span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            </div>
-            <h3 className="text-[15px] font-extrabold text-[#111111] dark:text-white truncate mt-0.5">
-              {activeStageMedal.badgeTitle} • {progress.currentLevelTitle}
-            </h3>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {progress.masteredCount}/24 Level Medals Earned
-            </p>
-          </div>
-        </div>
+      <div className="shrink-0 drop-shadow-sm">
+        <EvolutionMedalSvg stageId={progress.currentStageId} level={progress.currentLevel} size={68} />
       </div>
 
-      {/* 4 Stage Medals Grid */}
-      <div className="grid grid-cols-2 gap-2.5">
-        {progress.stageMedals.map((sm) => (
-          <div
-            key={sm.stageId}
-            className={`p-2.5 rounded-2xl border flex items-center gap-2.5 transition-all ${
-              sm.earned
-                ? `bg-slate-50/90 dark:bg-slate-900/70 ${sm.ringColor}`
-                : 'bg-slate-50/40 dark:bg-slate-900/30 border-slate-200/70 dark:border-slate-800 opacity-70'
-            }`}
-          >
-            <div className="shrink-0">
-              <MedalSvg
-                stageId={sm.stageId}
-                from={sm.gradientFrom}
-                to={sm.gradientTo}
-                active={sm.earned}
-                size={38}
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-1">
-                <span className={`text-[10px] font-black uppercase ${sm.earned ? sm.textColor : 'text-slate-400'}`}>
-                  Stage {sm.stageId}
-                </span>
-                {sm.completed ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                ) : !sm.earned ? (
-                  <Lock className="w-3 h-3 text-slate-400 shrink-0" />
-                ) : null}
-              </div>
-              <div className="text-[12px] font-bold text-[#111111] dark:text-white truncate">
-                {sm.badgeTitle}
-              </div>
-              <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                {sm.masteredInStage}/{sm.totalInStage} levels
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Expandable All 24 Level Medals */}
-      <button
-        type="button"
-        onClick={() => setShowAllLevels((v) => !v)}
-        className="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between cursor-pointer transition-colors"
-      >
-        <span>All 24 Level Medals ({progress.masteredCount} Earned)</span>
-        {showAllLevels ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-      </button>
-
-      {showAllLevels && (
-        <div className="grid grid-cols-4 gap-2 pt-1">
-          {progress.levelMedals.map((lm) => {
-            const stTheme = STAGE_MEDAL_THEMES[lm.stageId] || STAGE_MEDAL_THEMES[1];
-            const isActive = lm.status === 'active';
-            const isMastered = lm.status === 'mastered';
-            return (
-              <div
-                key={lm.level}
-                title={`Level ${lm.level}: ${lm.shortTitle}`}
-                className={`p-2 rounded-xl border text-center flex flex-col items-center justify-center gap-0.5 ${
-                  isMastered
-                    ? 'bg-amber-50/70 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40'
-                    : isActive
-                    ? 'bg-red-50 dark:bg-red-500/15 border-[#ED1C24]'
-                    : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200/70 dark:border-slate-800 opacity-55'
-                }`}
-              >
-                <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black text-white shadow-xs"
-                  style={{
-                    background:
-                      isMastered || isActive
-                        ? `linear-gradient(135deg, ${stTheme.gradientFrom}, ${stTheme.gradientTo})`
-                        : '#64748B',
-                  }}
-                >
-                  L{lm.level}
-                </div>
-                <span className="text-[9px] font-bold text-[#111111] dark:text-slate-200 line-clamp-1 w-full">
-                  {lm.shortTitle}
-                </span>
-              </div>
-            );
-          })}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <span className={`text-[10px] font-black uppercase tracking-wider ${theme.textColor}`}>
+            {theme.tierLabel}
+          </span>
+          <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
         </div>
-      )}
+
+        <h3 className="text-[16px] font-extrabold text-[#111111] dark:text-white truncate mt-0.5">
+          {theme.badgeTitle}
+        </h3>
+
+        <p className="text-[12px] font-semibold text-slate-600 dark:text-slate-300 truncate">
+          Level {progress.currentLevel} • {progress.currentLevelTitle}
+        </p>
+      </div>
     </div>
   );
 };

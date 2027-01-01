@@ -618,7 +618,7 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     expect(container.textContent).toContain('20 min');
   });
 
-  it('16. FactionProfileView renders Stage & Level Medals and updates with mastered skills', async () => {
+  it('16. FactionProfileView renders only the active evolving badge and updates through Stage 4', async () => {
     await renderComponent(
       <FactionProfileView
         user={{ ...mockUser, active_skill_id: 'muscle-up', mastered_skills: ['push-up', 'pull-ups'] }}
@@ -629,12 +629,21 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
         onLogout={vi.fn()}
       />
     );
-    expect(container.textContent).toContain('Level 9 Medal');
     expect(container.textContent).toContain('Cobalt Striker');
-    expect(container.textContent).toContain('8/24 Level Medals Earned');
+    expect(container.textContent).toContain('Level 9 • Bar Muscle-Up');
+    expect(container.textContent).not.toContain('All 24 Level Medals');
 
-    await clickEl(findButton(container, 'All 24 Level Medals'));
-    expect(container.textContent).toContain('L1');
-    expect(container.textContent).toContain('L24');
+    await renderComponent(
+      <FactionProfileView
+        user={{ ...mockUser, active_skill_id: 'maltese', mastered_skills: ['one-arm-muscle-up'] }}
+        onOpenUpgradeModal={vi.fn()}
+        onOpenNotificationsModal={vi.fn()}
+        onOpenLanguageModal={vi.fn()}
+        onOpenOnboarding={vi.fn()}
+        onLogout={vi.fn()}
+      />
+    );
+    expect(container.textContent).toContain('Apex Immortal');
+    expect(container.textContent).toContain('Level 24 • Maltese & Victorian Cross');
   });
 });
