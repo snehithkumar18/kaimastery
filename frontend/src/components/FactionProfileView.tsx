@@ -21,7 +21,8 @@ import {
   ExternalLink,
   Trash2
 } from 'lucide-react';
-import { loadAthleteProfile } from '../lib/personalizedWorkoutEngine';
+import { loadAthleteProfile, mapSkillToRecommendedLevel } from '../lib/personalizedWorkoutEngine';
+import { SkillMedalShowcase } from './kai/SkillMedalBadges';
 import type { User } from '../types';
 
 interface ProfilePost {
@@ -77,6 +78,37 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
   onLogout,
 }) => {
   const athleteProfile = loadAthleteProfile(user);
+  const recommendedLevel = mapSkillToRecommendedLevel(
+    athleteProfile.skillLevel,
+    athleteProfile.primarySkill
+  );
+
+  const localWorkoutCount = (() => {
+    try {
+      const raw = localStorage.getItem('kai_mastery_workout_history');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.length : 0;
+    } catch {
+      return 0;
+    }
+  })();
+  const effectiveWorkoutCount = Math.max(workoutCount ?? 0, localWorkoutCount);
+
+  const effectiveStreakDays = (() => {
+    const base = user.streak_days ?? 0;
+    try {
+      const raw = localStorage.getItem(`kai_streak_state_${user.id || 'guest'}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.streakDays === 'number' && parsed.streakDays > base) {
+          return parsed.streakDays;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return base;
+  })();
 
   const [isPublicProfile, setIsPublicProfile] = useState(() => {
     try {
@@ -353,7 +385,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
           <div className="flex-1 grid grid-cols-3 text-center gap-1">
             <div className="p-2 rounded-2xl bg-white border border-[#E5E5E5] shadow-2xs">
               <span className="text-[17px] font-black text-[#111111] block leading-tight">
-                {user.streak_days ?? 0}
+                {effectiveStreakDays}
               </span>
               <span className="text-[11px] font-semibold text-[#9A9A9A]">
                 Streak 🔥
@@ -362,7 +394,7 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
 
             <div className="p-2 rounded-2xl bg-white border border-[#E5E5E5] shadow-2xs">
               <span className="text-[17px] font-black text-[#111111] block leading-tight">
-                {workoutCount ?? 0}
+                {effectiveWorkoutCount}
               </span>
               <span className="text-[11px] font-semibold text-[#9A9A9A]">
                 Workouts
@@ -403,6 +435,13 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
               <span>{athleteProfile.skillLevel} • {athleteProfile.primarySkill}</span>
             </div>
           </div>
+        </div>
+
+        {/* 3B. STAGE & LEVEL MEDALS SHOWCASE */}
+        <SkillMedalShowcase user={user} recommendedLevel={recommendedLevel} />
+
+        {/* 3C. BIO LINK */}
+        <div className="space-y-1.5">
 
           {socialLink && !showLinkEditor && (
             <a

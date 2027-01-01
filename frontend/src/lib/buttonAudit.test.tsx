@@ -330,6 +330,7 @@ vi.mock('../components/ClerkAuthComponents', () => ({
 
 import { FactionHomeScreen } from '../components/FactionHomeScreen';
 import { FactionActivityView } from '../components/FactionActivityView';
+import { FactionProfileView } from '../components/FactionProfileView';
 import { AuthScreen } from '../components/AuthScreen';
 import { UpgradeProModal, NotificationSettingsModal } from '../components/FactionModals';
 import { FactionWorkoutView } from '../components/FactionWorkoutView';
@@ -615,5 +616,25 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     expect(container.textContent).toContain('Level 3: Pull-Up');
     expect(container.textContent).toContain('5 sets');
     expect(container.textContent).toContain('20 min');
+  });
+
+  it('16. FactionProfileView renders Stage & Level Medals and updates with mastered skills', async () => {
+    await renderComponent(
+      <FactionProfileView
+        user={{ ...mockUser, active_skill_id: 'muscle-up', mastered_skills: ['push-up', 'pull-ups'] }}
+        onOpenUpgradeModal={vi.fn()}
+        onOpenNotificationsModal={vi.fn()}
+        onOpenLanguageModal={vi.fn()}
+        onOpenOnboarding={vi.fn()}
+        onLogout={vi.fn()}
+      />
+    );
+    expect(container.textContent).toContain('Level 9 Medal');
+    expect(container.textContent).toContain('Cobalt Striker');
+    expect(container.textContent).toContain('8/24 Level Medals Earned');
+
+    await clickEl(findButton(container, 'All 24 Level Medals'));
+    expect(container.textContent).toContain('L1');
+    expect(container.textContent).toContain('L24');
   });
 });
