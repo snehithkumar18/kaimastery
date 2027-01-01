@@ -77,7 +77,7 @@ export const PRO_TIERS: PricingPlan[] = [
     },
     features: [
       'Full 1-Year Access (365 Days) — Zero auto-renewal traps',
-      'Unlock Levels 6–17 (L-Sit, Back Lever, Handstand, Muscle-Up, Planche & Iron Cross)',
+      'Unlock Levels 7–17 (Back Lever, Handstand, Muscle-Up, Planche & Iron Cross)',
       'Ad-Free Experience across all workouts & screens (free tier includes banner & rewarded ads)',
       '17-Track Neural AI Voice Coach in real-time sets',
       'Interactive 3D Biomechanics & Muscle Activation Radar',
@@ -160,11 +160,11 @@ const LOCAL_STORAGE_PRO_TIER_KEY = 'kai_hunter_pro_tier';
 
 /**
  * Freemium Tier Gate:
- * Foundation Levels 1–4 PLUS Level 5 (The Elbow Lever — a real calisthenics skill)
+ * Foundation Levels 1–4 PLUS Level 5 (Elbow Lever) and Level 6 (L-Sit)
  * are 100% free so athletes build real trust before upgrading.
- * Levels 6–17 require KAI Pro.
+ * Levels 7–17 require KAI Pro.
  */
-export const FREE_MAX_LEVEL = 5;
+export const FREE_MAX_LEVEL = 6;
 
 export function isLevelUnlocked(level: number, userIsPro?: boolean | number): boolean {
   if (level <= FREE_MAX_LEVEL) return true;

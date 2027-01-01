@@ -556,8 +556,8 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           {/* Direct 1-17 Level Picker Pills (Free: L1–L5 incl. Elbow Lever | Pro: L6–L17) */}
           <div className="mt-3 pt-3 border-t border-slate-100">
             <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              <span>Free: L1–L{FREE_MAX_LEVEL} (Elbow Lever)</span>
-              <span className="text-[#6C5CE7]">Pro: L6–L17 🔒</span>
+              <span>Free: L1–L{FREE_MAX_LEVEL} (L-Sit)</span>
+              <span className="text-[#6C5CE7]">Pro: L{FREE_MAX_LEVEL + 1}–17 🔒</span>
             </div>
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               {ALL_17_LEVEL_WORKOUTS.map((lvl) => {
@@ -1224,7 +1224,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               </button>
             </div>
             <p className={`text-xs leading-relaxed mb-4 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-              Train one skill progression daily and verify clean reps to unlock the next calisthenics tier (Levels 1–5 are free; Levels 6–17 require Pro).
+              Train one skill progression daily and verify clean reps to unlock the next calisthenics tier (Levels 1–{FREE_MAX_LEVEL} are free; Levels {FREE_MAX_LEVEL + 1}–17 require Pro).
             </p>
             <div className="space-y-2 text-xs">
               <a

@@ -8,10 +8,10 @@ describe('Pro Access Enforcement (Item 1)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('allows level 5 for free user and rejects level 6 on server helper', () => {
-    expect(isLevelAllowedForUser(5, { is_pro: 0 })).toBe(true);
-    expect(isLevelAllowedForUser(6, { is_pro: 0 })).toBe(false);
-    expect(isLevelAllowedForUser(6, { is_pro: 1, pro_tier: 'monarch_lifetime' })).toBe(true);
+  it('allows level 6 (L-Sit) for free user and rejects level 7 on server helper', () => {
+    expect(isLevelAllowedForUser(6, { is_pro: 0 })).toBe(true);
+    expect(isLevelAllowedForUser(7, { is_pro: 0 })).toBe(false);
+    expect(isLevelAllowedForUser(7, { is_pro: 1, pro_tier: 'monarch_lifetime' })).toBe(true);
   });
 
   it('maps skill IDs to correct levels from skill_ladder.json', () => {
@@ -33,11 +33,11 @@ describe('Pro Access Enforcement (Item 1)', () => {
     expect(isLevelUnlocked(FREE_MAX_LEVEL + 1, true)).toBe(true);
   });
 
-  it('keeps level 5 unlocked and level 6 locked at the FREE_MAX_LEVEL boundary', () => {
-    expect(FREE_MAX_LEVEL).toBe(5);
-    expect(5 > FREE_MAX_LEVEL).toBe(false);
-    expect(6 > FREE_MAX_LEVEL).toBe(true);
-    expect(isLevelUnlocked(5, false)).toBe(true);
-    expect(isLevelUnlocked(6, false)).toBe(false);
+  it('keeps level 6 (L-Sit) unlocked and level 7 locked at the FREE_MAX_LEVEL boundary', () => {
+    expect(FREE_MAX_LEVEL).toBe(6);
+    expect(6 > FREE_MAX_LEVEL).toBe(false);
+    expect(7 > FREE_MAX_LEVEL).toBe(true);
+    expect(isLevelUnlocked(6, false)).toBe(true);
+    expect(isLevelUnlocked(7, false)).toBe(false);
   });
 });

@@ -155,11 +155,11 @@ export function getTalkToFitName(kaiId: string): string {
 
 /**
  * Checks if the given exercise has both a TalktoFit model AND is within
- * the free tier (Levels 1-5). Pro-level exercises (6-17) will have the model
+ * the free tier (Levels 1-6). Pro-level exercises (7-17) will have the model
  * available but gated behind the Pro pass.
  */
 export function hasFreeTalkToFitModel(kaiId: string, level: number): boolean {
   if (!hasTalkToFitModel(kaiId)) return false;
-  // Levels 1-5 are free; Levels 6-17 are Pro-only
-  return level <= 5;
+  // Levels 1-6 are free; Levels 7-17 are Pro-only
+  return level <= 6;
 }

@@ -155,7 +155,7 @@ export function verifyRequestUser(req) {
   }
 }
 
-export const FREE_MAX_LEVEL = 5;
+export const FREE_MAX_LEVEL = 6;
 
 export function isProActive(user) {
   if (!user || !user.is_pro) return false;
