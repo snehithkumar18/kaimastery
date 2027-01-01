@@ -377,11 +377,7 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
                     <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">
                       Level {lvl.level}
                     </span>
-                    {unlocked ? (
-                      <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        FREE
-                      </span>
-                    ) : (
+                    {!unlocked && (
                       <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-0.5">
                         <Lock className="w-2.5 h-2.5" />
                         <span>PRO</span>
