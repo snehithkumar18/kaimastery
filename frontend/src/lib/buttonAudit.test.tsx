@@ -596,4 +596,24 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     await clickEl(findButton(container, 'See all today activity'));
     expect(onGoToActivity).toHaveBeenCalledTimes(1);
   });
+
+  it('15. FactionActivityView displays stored workout history sessions with timestamps', async () => {
+    localStorageMock.setItem(
+      'kai_mastery_workout_history',
+      JSON.stringify([
+        {
+          id: 'w-1',
+          level: 3,
+          title: 'Level 3: Pull-Up',
+          date: new Date().toISOString(),
+          durationMinutes: 20,
+          setsCompleted: 5,
+        },
+      ])
+    );
+    await renderComponent(<FactionActivityView user={mockUser} />);
+    expect(container.textContent).toContain('Level 3: Pull-Up');
+    expect(container.textContent).toContain('5 sets');
+    expect(container.textContent).toContain('20 min');
+  });
 });

@@ -9,15 +9,31 @@ import {
   mapSkillToRecommendedLevel,
 } from '../lib/personalizedWorkoutEngine';
 
+interface WorkoutHistoryEntry {
+  id?: string | number;
+  level?: number;
+  title?: string;
+  template_name?: string;
+  date?: string;
+  completed_at?: string;
+  created_at?: string;
+  durationMinutes?: number;
+  duration_seconds?: number;
+  setsCompleted?: number;
+  sets_completed?: number;
+}
+
 interface FactionActivityViewProps {
   user: User;
   profileVersion?: number;
+  workoutHistory?: WorkoutHistoryEntry[];
   onBack?: () => void;
 }
 
 export const FactionActivityView: React.FC<FactionActivityViewProps> = ({
   user,
   profileVersion = 0,
+  workoutHistory: externalHistory = [],
   onBack,
 }) => {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
@@ -113,6 +129,65 @@ export const FactionActivityView: React.FC<FactionActivityViewProps> = ({
   };
 
   const waterPercent = Math.min(100, Math.round((waterLiters / 3) * 100));
+
+  const allWorkoutSessions = useMemo(() => {
+    let localSessions: WorkoutHistoryEntry[] = [];
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem('kai_mastery_workout_history');
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) localSessions = parsed;
+      } catch {
+        localSessions = [];
+      }
+    }
+    const merged = [...localSessions, ...externalHistory].map((item, idx) => {
+      const isoDate = item.date || item.completed_at || item.created_at || new Date().toISOString();
+      const title = item.title || item.template_name || (item.level ? `Level ${item.level} Workout` : 'Workout Session');
+      const durationMin =
+        item.durationMinutes ?? (item.duration_seconds ? Math.max(1, Math.round(item.duration_seconds / 60)) : undefined);
+      const sets = item.setsCompleted ?? item.sets_completed;
+      return {
+        key: String(item.id || `${isoDate}-${title}-${idx}`),
+        title,
+        isoDate,
+        dayKey: isoDate.slice(0, 10),
+        durationMin,
+        sets,
+      };
+    });
+    const seen = new Set<string>();
+    return merged
+      .filter((s) => {
+        const dedupKey = `${s.isoDate.slice(0, 16)}-${s.title}`;
+        if (seen.has(dedupKey)) return false;
+        seen.add(dedupKey);
+        return true;
+      })
+      .sort((a, b) => Date.parse(b.isoDate) - Date.parse(a.isoDate));
+  }, [externalHistory]);
+
+  const last7DaysBars = useMemo(() => {
+    const countsByDay = new Map<string, number>();
+    for (const s of allWorkoutSessions) {
+      countsByDay.set(s.dayKey, (countsByDay.get(s.dayKey) || 0) + 1);
+    }
+    const bars: Array<{ dayKey: string; label: string; target: number; done: number }> = [];
+    const now = new Date();
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date(now.getTime() - offset * 86_400_000);
+      const key = d.toISOString().slice(0, 10);
+      bars.push({
+        dayKey: key,
+        label: String(d.getDate()),
+        target: 1,
+        done: countsByDay.get(key) || 0,
+      });
+    }
+    return bars;
+  }, [allWorkoutSessions]);
+
+  const maxBarVal = Math.max(2, ...last7DaysBars.map((b) => Math.max(b.target, b.done)));
 
   return (
     <div
@@ -262,29 +337,21 @@ export const FactionActivityView: React.FC<FactionActivityViewProps> = ({
           </div>
 
           <div className="h-36 flex items-end justify-between gap-2 pt-4 pb-2 border-b border-slate-100">
-            {[
-              { date: '20-11', total: 10, done: 8 },
-              { date: '21-11', total: 12, done: 12 },
-              { date: '22-11', total: 8, done: 6 },
-              { date: '23-11', total: 14, done: 10 },
-              { date: '24-11', total: 10, done: 0 },
-              { date: '25-11', total: 12, done: 0 },
-              { date: '26-11', total: 10, done: 0 },
-            ].map((col) => (
-              <div key={col.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+            {last7DaysBars.map((col) => (
+              <div key={col.dayKey} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
                 <div className="w-full flex items-end justify-center gap-1 h-28">
                   <div
                     className="w-2.5 rounded-t-md bg-[#F0A05A] transition-all duration-500"
-                    style={{ height: `${(col.total / 15) * 100}%` }}
-                    title={`Total: ${col.total}`}
+                    style={{ height: `${(col.target / maxBarVal) * 100}%` }}
+                    title={`Daily Goal: ${col.target}`}
                   />
                   <div
                     className="w-2.5 rounded-t-md bg-[#5CC8C0] transition-all duration-500"
-                    style={{ height: `${(col.done / 15) * 100}%` }}
+                    style={{ height: `${(col.done / maxBarVal) * 100}%` }}
                     title={`Completed: ${col.done}`}
                   />
                 </div>
-                <span className="text-[10px] text-slate-400 font-medium">{col.date.slice(0, 2)}</span>
+                <span className="text-[10px] text-slate-400 font-medium">{col.label}</span>
               </div>
             ))}
           </div>
@@ -292,13 +359,75 @@ export const FactionActivityView: React.FC<FactionActivityViewProps> = ({
           <div className="flex items-center justify-center gap-4 mt-3 text-[11px] font-medium">
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-sm bg-[#F0A05A]" />
-              <span className="text-slate-500">Total Workouts</span>
+              <span className="text-slate-500">Daily Goal</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-sm bg-[#5CC8C0]" />
-              <span className="text-slate-500">Completed Workouts</span>
+              <span className="text-slate-500">Completed ({allWorkoutSessions.length})</span>
             </div>
           </div>
+        </div>
+
+        {/* Full Workout History Log (Every Day, Every Session) */}
+        <div
+          className={`p-5 rounded-[24px] border shadow-xs ${
+            isDarkMode ? 'bg-[#1E293B] border-slate-700/80' : 'bg-white border-[#E5E5E5]'
+          }`}
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h3 className={`font-bold text-[15px] ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+                Workout History
+              </h3>
+              <span className="text-[12px] text-slate-400">
+                Every completed session • {allWorkoutSessions.length} total
+              </span>
+            </div>
+          </div>
+
+          {allWorkoutSessions.length === 0 ? (
+            <p className={`py-5 text-center text-xs font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+              No workouts logged yet. Complete a workout to record it here.
+            </p>
+          ) : (
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+              {allWorkoutSessions.map((session) => {
+                const dt = new Date(session.isoDate);
+                const dateLabel = Number.isNaN(dt.getTime())
+                  ? session.dayKey
+                  : dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+                const timeLabel = Number.isNaN(dt.getTime())
+                  ? ''
+                  : dt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+                return (
+                  <div
+                    key={session.key}
+                    className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-2 ${
+                      isDarkMode ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50 border-slate-200/80'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold truncate">{session.title}</div>
+                      <div className={`text-[10px] mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                        {dateLabel}
+                        {timeLabel ? ` • ${timeLabel}` : ''}
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-bold">
+                        {session.sets ? `${session.sets} sets` : 'Completed'}
+                      </span>
+                      {session.durationMin && (
+                        <div className={`text-[10px] mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {session.durationMin} min
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Daily Weight Report Line Chart */}

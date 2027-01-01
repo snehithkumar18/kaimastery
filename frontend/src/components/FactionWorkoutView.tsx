@@ -2688,12 +2688,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 onClick={() => handleStartStretchPlayer(sIdx)}
                 className={`p-3.5 rounded-[20px] border shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 ${
                   isStDone
-                    ? 'bg-emerald-50/50 border-emerald-200'
-                    : 'bg-white border-[#E5E5E5] hover:border-slate-300'
+                    ? 'bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-700/60'
+                    : 'bg-white dark:bg-[#1E293B] border-[#E5E5E5] dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-500'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-14 h-14 rounded-2xl bg-rose-50/60 border border-rose-100 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                  <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-slate-900 border border-rose-200/80 dark:border-rose-500/30 flex items-center justify-center p-1 shrink-0 overflow-hidden">
                     <TalkToFitPoseThumb
                       kaiId={st.id}
                       alt={st.name}
@@ -2701,10 +2701,10 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-bold text-[14px] text-[#111111] leading-snug truncate">
+                    <h3 className="font-bold text-[14px] text-[#111111] dark:text-white leading-snug truncate">
                       {st.name}
                     </h3>
-                    <p className="text-xs font-semibold text-rose-600 mt-0.5">
+                    <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-0.5">
                       Warm-Up • {st.sets} × {st.personalizedSeconds}s
                     </p>
                   </div>
@@ -2716,9 +2716,9 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     e.stopPropagation();
                     handleStartStretchPlayer(sIdx);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#111111] text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-rose-600 dark:hover:bg-rose-500 text-[#111111] dark:text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
                 >
-                  <Play className="w-3 h-3 fill-[#111111]" />
+                  <Play className="w-3 h-3 fill-[#111111] dark:fill-white" />
                   <span>Start</span>
                 </button>
               </div>

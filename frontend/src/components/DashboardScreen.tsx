@@ -48,7 +48,7 @@ function TabSkeleton() {
   );
 }
 
-import { loadAthleteProfile, mapSkillToRecommendedLevel } from '../lib/personalizedWorkoutEngine';
+import { ALL_24_LEVEL_WORKOUTS, loadAthleteProfile, mapSkillToRecommendedLevel } from '../lib/personalizedWorkoutEngine';
 import { isLevelUnlocked, isUserPro } from '../lib/paymentConfig';
 
 interface DashboardScreenProps {
@@ -114,13 +114,34 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
     audioEngine.playSuccessFanfare();
     trackEvent('workout_completed', { skillId: user.active_skill_id || 'push_up' });
     setIsLevelUpExplainerOpen(true);
+
+    const lvlMeta = ALL_24_LEVEL_WORKOUTS.find((l) => l.level === selectedLevel);
+    const completedEntry = {
+      id: `${Date.now()}`,
+      level: selectedLevel,
+      title: lvlMeta ? `Level ${lvlMeta.level}: ${lvlMeta.shortTitle}` : `Level ${selectedLevel} Workout`,
+      date: new Date().toISOString(),
+      durationMinutes: 20,
+      setsCompleted: lvlMeta?.exercises.length || 5,
+    };
+
+    try {
+      const raw = localStorage.getItem('kai_mastery_workout_history');
+      const existing = raw ? JSON.parse(raw) : [];
+      const updated = [completedEntry, ...(Array.isArray(existing) ? existing : [])];
+      localStorage.setItem('kai_mastery_workout_history', JSON.stringify(updated));
+    } catch {
+      // ignore storage errors
+    }
+    setHistory((prev) => [completedEntry, ...prev]);
+
     if (hasValidJwt) {
       logWorkoutApi(token, {
         skillId: user.active_skill_id || 'push_up',
         stageId: user.active_skill_id || 'push_up',
-        templateName: 'Calisthenics Foundation Routine',
-        durationSeconds: 1800,
-        setsCompleted: 8,
+        templateName: completedEntry.title,
+        durationSeconds: 1200,
+        setsCompleted: completedEntry.setsCompleted,
       })
         .then(() => {
           getWorkoutHistoryApi(token).then((res) => {
@@ -231,6 +252,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <FactionActivityView
               user={user}
               profileVersion={profileVersion}
+              workoutHistory={history}
               onBack={() => setActiveTab('home')}
             />
           )}
