@@ -164,7 +164,7 @@ const LOCAL_STORAGE_PRO_TIER_KEY = 'kai_hunter_pro_tier';
  * are 100% free so athletes build real trust before upgrading.
  * Levels 7–17 require KAI Pro.
  */
-export const FREE_MAX_LEVEL = 6;
+export const FREE_MAX_LEVEL = 5;
 
 export function isLevelUnlocked(level: number, userIsPro?: boolean | number): boolean {
   if (level <= FREE_MAX_LEVEL) return true;
