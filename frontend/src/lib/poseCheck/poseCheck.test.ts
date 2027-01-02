@@ -123,6 +123,24 @@ describe('poseCheck engine (Step 2)', () => {
     expect(resLowConf.reason).toBe('Video review or self-report coming soon.');
   });
 
+  it('rejects every disabled low-confidence level (11-12, 14-24) even with long valid holds', () => {
+    const kp = makePlankKeypoints();
+    const longFrames: PoseFrame[] = [
+      { timestampMs: 0, keypoints: kp },
+      { timestampMs: 10_000, keypoints: kp },
+    ];
+    const disabledLevels = Object.values(POSE_CHECK_TARGETS).filter(
+      (t) => t.level === 11 || t.level === 12 || (t.level >= 14 && t.level <= 24)
+    );
+    expect(disabledLevels).toHaveLength(13);
+    for (const target of disabledLevels) {
+      const res = evaluatePoseHoldSequence(longFrames, target);
+      expect(res.passed).toBe(false);
+      expect(res.heldSeconds).toBe(0);
+      expect(res.reason).toBe('Video review or self-report coming soon.');
+    }
+  });
+
   it('smooths keypoint jitter via EMA filter', () => {
     const smoother = new KeypointSmoother(0.65);
     const f1 = smoother.smoothKeypoints(makePlankKeypoints());
