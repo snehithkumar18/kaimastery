@@ -22,7 +22,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { loadAthleteProfile, mapSkillToRecommendedLevel } from '../lib/personalizedWorkoutEngine';
-import { SkillMedalShowcase } from './kai/SkillMedalBadges';
+import { SkillMedalShowcase, computeUserMedalProgress } from './kai/SkillMedalBadges';
 import type { User } from '../types';
 
 interface ProfilePost {
@@ -81,6 +81,10 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
   const recommendedLevel = mapSkillToRecommendedLevel(
     athleteProfile.skillLevel,
     athleteProfile.primarySkill
+  );
+  const medalProgress = computeUserMedalProgress(user, recommendedLevel);
+  const activeStageMeta = medalProgress.stageMedals.find(
+    (s) => s.stageId === medalProgress.currentStageId
   );
 
   const localWorkoutCount = (() => {
@@ -432,7 +436,9 @@ export const FactionProfileView: React.FC<FactionProfileViewProps> = ({
           <div className="flex items-center gap-2 pt-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-[#ED1C24] border border-red-200/60 text-xs font-bold">
               <Medal className="w-3.5 h-3.5" />
-              <span>{athleteProfile.skillLevel} • {athleteProfile.primarySkill}</span>
+              <span>
+                {activeStageMeta?.title || 'The Foundation'} (Level {medalProgress.currentLevel}) • {medalProgress.currentLevelTitle}
+              </span>
             </div>
           </div>
         </div>
