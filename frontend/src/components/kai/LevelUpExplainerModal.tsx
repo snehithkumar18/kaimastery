@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { CheckCircle2, X, Flame } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { CheckCircle2, X, Flame, Trophy, Sparkles } from 'lucide-react';
 import { AdBannerSlot } from './AdBannerSlot';
+import { audioEngine } from '../../lib/audioEngine';
 
 interface LevelUpExplainerModalProps {
   isOpen: boolean;
@@ -24,26 +25,77 @@ export const LevelUpExplainerModal: React.FC<LevelUpExplainerModalProps> = ({
   const [hadPain, setHadPain] = useState(false);
   const [rpe, setRpe] = useState(7);
 
+  useEffect(() => {
+    if (isOpen) {
+      audioEngine.playSuccessFanfare();
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const confettiParticles = [
+    { left: '10%', delay: '0s', color: '#10B981', size: 8 },
+    { left: '22%', delay: '0.08s', color: '#F59E0B', size: 10 },
+    { left: '35%', delay: '0.04s', color: '#EF4444', size: 7 },
+    { left: '48%', delay: '0.12s', color: '#3B82F6', size: 9 },
+    { left: '62%', delay: '0.06s', color: '#EC4899', size: 8 },
+    { left: '75%', delay: '0.1s', color: '#10B981', size: 10 },
+    { left: '88%', delay: '0.03s', color: '#FACC15', size: 7 },
+  ];
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
+      <style>{`
+        @keyframes kaiModalPop {
+          0% { opacity: 0; transform: scale(0.9) translateY(18px); }
+          65% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+          100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes kaiConfettiBurst {
+          0% { opacity: 0; transform: translateY(20px) scale(0.4) rotate(0deg); }
+          25% { opacity: 1; }
+          100% { opacity: 0; transform: translateY(-90px) scale(1.1) rotate(240deg); }
+        }
+      `}</style>
       <div
-        className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-6 space-y-5 shadow-2xl border border-slate-100"
+        className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-6 space-y-5 shadow-2xl border border-slate-100 relative overflow-hidden"
+        style={{ animation: 'kaiModalPop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Celebratory Confetti Particles */}
+        <div className="pointer-events-none absolute inset-x-0 top-12 h-28 overflow-visible">
+          {confettiParticles.map((p, idx) => (
+            <span
+              key={idx}
+              className="absolute rounded-sm"
+              style={{
+                left: p.left,
+                top: '55%',
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                backgroundColor: p.color,
+                animation: `kaiConfettiBurst 1.35s ease-out ${p.delay} forwards`,
+              }}
+            />
+          ))}
+        </div>
+
         {/* Header */}
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-6 h-6" />
+        <div className="flex items-start justify-between relative z-10">
+          <div className="flex items-center gap-3.5">
+            <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/30 animate-bounce">
+              <Trophy className="w-6 h-6" />
+              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center shadow-xs">
+                <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
+              </span>
             </div>
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 block">
-                WORKOUT LOGGED
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 inline-flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>WORKOUT LOGGED</span>
               </span>
               <h3 className="text-xl font-black text-slate-900 leading-tight">
                 Session Complete!
