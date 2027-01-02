@@ -1843,14 +1843,11 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </button>
             </div>
 
-            {/* Exercise Title */}
-            <div className="text-center mt-1 mb-3">
+            {/* Exercise Title (Clean, matching Warm-Up header; cue sits in bottom card) */}
+            <div className="text-center mt-1 mb-2">
               <h2 className="text-xl font-black tracking-tight text-[#111111] leading-tight">
                 {currentExercise.name}
               </h2>
-              <p className="text-xs text-slate-500 mt-1 line-clamp-2">
-                {currentExercise.instruction}
-              </p>
             </div>
 
             {/* 2. EXERCISE VIDEO / 3D VISUAL STAGE (Big, clean, gap-free white canvas) */}
@@ -1900,67 +1897,58 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
             )}
           </div>
 
-          {/* 3. CENTER FOCUS: ACTIVE TARGET OR REST COUNTDOWN */}
-          <div className="py-5 flex flex-col items-center justify-center">
+          {/* 3. UNIFIED WARM-UP-STYLE BOTTOM CARD (Rest / Timed Hold / Reps + 1-Line Cue) */}
+          <div className="pt-3 pb-3">
             {isRestingInterval ? (
-              <>
-                <div className="relative w-44 h-44 flex items-center justify-center">
-                  <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="44" className="stroke-slate-200" strokeWidth="7" fill="none" />
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="44"
-                      className="stroke-[#2563EB] transition-all duration-1000"
-                      strokeWidth="7"
-                      strokeDasharray="276.46"
-                      strokeDashoffset={276.46 - (276.46 * timerPercent) / 100}
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-4xl font-black font-mono tracking-tight text-[#111111]">
-                      {formatTimer(timerSeconds)}
-                    </span>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2563EB] mt-1">
-                      REST TIME
-                    </span>
-                  </div>
+              <div className="w-full bg-blue-50/70 border border-blue-200 rounded-[24px] p-4 space-y-3 text-center">
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#2563EB]">
+                    Rest Time
+                  </span>
+                  <span className="text-5xl font-black font-mono tabular-nums tracking-tight text-[#111111] mt-0.5">
+                    {formatTimer(timerSeconds)}
+                  </span>
                 </div>
-
-                <div className="flex items-center gap-3 mt-3">
+                <div className="w-full h-2 rounded-full bg-blue-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#2563EB] transition-all duration-700"
+                    style={{ width: `${Math.max(0, Math.min(100, timerPercent))}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-center gap-2 pt-0.5">
                   <button
                     type="button"
                     onClick={() => setTimerSeconds((prev) => Math.max(5, prev - 10))}
-                    className="px-3.5 py-1.5 rounded-full bg-slate-100 text-xs font-bold cursor-pointer"
+                    className="px-3.5 py-1 rounded-full bg-white border border-blue-200 text-xs font-bold text-slate-700 cursor-pointer"
                   >
                     -10s
                   </button>
                   <button
                     type="button"
                     onClick={() => setTimerSeconds((prev) => prev + 10)}
-                    className="px-3.5 py-1.5 rounded-full bg-slate-100 text-xs font-bold cursor-pointer"
+                    className="px-3.5 py-1 rounded-full bg-white border border-blue-200 text-xs font-bold text-slate-700 cursor-pointer"
                   >
                     +10s
                   </button>
                 </div>
-              </>
+              </div>
             ) : currentExercise.isIsometric ? (
-              <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-5 text-center space-y-3">
-                <div className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
-                  {isTimerRunning
-                    ? 'Active Hold'
-                    : timerSeconds < (currentTargetReps || 45)
-                    ? 'Paused'
-                    : 'Ready to Hold'}
-                </div>
-                <div
-                  className={`text-5xl font-black font-mono tabular-nums tracking-tight transition-colors ${
-                    isTimerRunning ? 'text-[#16A34A]' : 'text-[#111111]'
-                  }`}
-                >
-                  {timerSeconds}s
+              <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-3 text-center">
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                    {isTimerRunning
+                      ? 'Active Hold'
+                      : timerSeconds < (currentTargetReps || 45)
+                      ? 'Paused'
+                      : 'Ready to Hold'}
+                  </span>
+                  <span
+                    className={`text-5xl font-black font-mono tabular-nums tracking-tight mt-0.5 transition-colors ${
+                      isTimerRunning ? 'text-[#16A34A]' : 'text-[#111111]'
+                    }`}
+                  >
+                    {timerSeconds}s
+                  </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                   <div
@@ -1975,15 +1963,23 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     }}
                   />
                 </div>
+                <p className="text-xs font-medium text-slate-600 leading-snug line-clamp-2">
+                  {currentExercise.instruction}
+                </p>
               </div>
             ) : (
-              <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-5 text-center space-y-1">
-                <div className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
-                  Target For This Set
+              <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-2.5 text-center">
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                    Target For This Set
+                  </span>
+                  <div className="text-5xl font-black tracking-tight text-[#111111] mt-0.5">
+                    {currentTargetReps} <span className="text-xl font-bold text-slate-400">REPS</span>
+                  </div>
                 </div>
-                <div className="text-5xl font-black tracking-tight text-[#111111]">
-                  {currentTargetReps} <span className="text-xl font-bold text-slate-400">REPS</span>
-                </div>
+                <p className="text-xs font-medium text-slate-600 leading-snug line-clamp-2">
+                  {currentExercise.instruction}
+                </p>
               </div>
             )}
           </div>
