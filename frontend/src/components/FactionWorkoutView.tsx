@@ -1857,6 +1857,10 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   kaiId={currentExercise.id}
                   heightClass="h-72 sm:h-80"
                 />
+                <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111]/85 backdrop-blur-xs text-white text-sm font-black font-mono tabular-nums shadow-md pointer-events-none">
+                  <span className={`w-2 h-2 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
+                  <span>{isRestingInterval || isTimerRunning ? `${timerSeconds}s` : `${currentExercise.sets[activeSetIdx]?.reps || 10} reps`}</span>
+                </div>
               </div>
             ) : (
               <div className="w-full h-72 sm:h-80 bg-white rounded-[24px] flex items-center justify-center relative overflow-hidden">
@@ -1887,6 +1891,11 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     className="w-full h-full object-contain transition-all"
                   />
                 )}
+
+                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111]/85 backdrop-blur-xs text-white text-sm font-black font-mono tabular-nums shadow-md">
+                  <span className={`w-2 h-2 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
+                  <span>{isRestingInterval || isTimerRunning ? `${timerSeconds}s` : `${currentExercise.sets[activeSetIdx]?.reps || 10} reps`}</span>
+                </div>
 
                 <div className="absolute bottom-2 right-2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-bold">
                   <span className={`w-1.5 h-1.5 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
@@ -3183,28 +3192,26 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   </h2>
                 </div>
 
-                {/* Big, Clean Character Stage (Pure White, Zero Badge Clutter) */}
-                <div className="bg-white rounded-[24px] overflow-hidden">
+                {/* Big, Clean Character Stage with Live Countdown Overlay */}
+                <div className="bg-white rounded-[24px] overflow-hidden relative">
                   <StretchAnimationVisual
                     animationType={currentStretch.animationType}
                     gender={athleteProfile.gender}
                     musclePart={currentStretch.musclePart}
                     heroOnly={true}
                   />
+                  <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111]/90 backdrop-blur-xs text-white shadow-lg">
+                    <span className={`w-2 h-2 rounded-full ${isStretchRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
+                    <span className="text-xl font-black font-mono tabular-nums leading-none">
+                      {stretchTimerSec}s
+                    </span>
+                  </div>
                 </div>
               </div>
 
               <div className="pt-3 space-y-3">
-                {/* Single Organized Card: Timer + Breath + Form Cue */}
-                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-2.5">
-                  <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
-                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
-                      Hold Remaining
-                    </span>
-                    <span className="text-3xl font-black font-mono tabular-nums text-[#111111]">
-                      {stretchTimerSec}s
-                    </span>
-                  </div>
+                {/* Cue Card (Breath + Form Cue) */}
+                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-2">
                   <p className="text-xs font-bold text-[#6C5CE7]">
                     Breath: {currentStretch.breathCue}
                   </p>
