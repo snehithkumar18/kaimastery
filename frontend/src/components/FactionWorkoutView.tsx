@@ -1857,7 +1857,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   kaiId={currentExercise.id}
                   heightClass="h-72 sm:h-80"
                 />
-                <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111]/85 backdrop-blur-xs text-white text-sm font-black font-mono tabular-nums shadow-md pointer-events-none">
+                <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111]/85 backdrop-blur-xs text-white text-sm font-black font-mono tabular-nums shadow-md pointer-events-none">
                   <span className={`w-2 h-2 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
                   <span>{isRestingInterval || isTimerRunning ? `${timerSeconds}s` : `${currentExercise.sets[activeSetIdx]?.reps || 10} reps`}</span>
                 </div>
@@ -1892,7 +1892,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   />
                 )}
 
-                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111]/85 backdrop-blur-xs text-white text-sm font-black font-mono tabular-nums shadow-md">
+                <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111]/85 backdrop-blur-xs text-white text-sm font-black font-mono tabular-nums shadow-md pointer-events-none">
                   <span className={`w-2 h-2 rounded-full ${isRestingInterval ? 'bg-blue-400 animate-pulse' : isTimerRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
                   <span>{isRestingInterval || isTimerRunning ? `${timerSeconds}s` : `${currentExercise.sets[activeSetIdx]?.reps || 10} reps`}</span>
                 </div>
@@ -3200,7 +3200,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     musclePart={currentStretch.musclePart}
                     heroOnly={true}
                   />
-                  <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111]/90 backdrop-blur-xs text-white shadow-lg">
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111]/90 backdrop-blur-xs text-white shadow-lg pointer-events-none">
                     <span className={`w-2 h-2 rounded-full ${isStretchRunning ? 'bg-[#22C55E] animate-ping' : 'bg-amber-400'}`} />
                     <span className="text-xl font-black font-mono tabular-nums leading-none">
                       {stretchTimerSec}s
