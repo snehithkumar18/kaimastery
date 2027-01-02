@@ -26,7 +26,6 @@ import {
   FREE_MAX_LEVEL,
   isLevelUnlocked,
   isUserPro,
-  getRewardedPasses,
   watchRewardedAd
 } from '../lib/paymentConfig';
 import { AdBannerSlot } from './kai/AdBannerSlot';
@@ -60,8 +59,6 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
   onOpenUpgradeModal,
   onOpenOnboarding,
 }) => {
-  const [streakFreezes, setStreakFreezes] = useState(() => getRewardedPasses('streak_freeze'));
-  const [isEarningFreeze, setIsEarningFreeze] = useState(false);
   const [hideNumbers, setHideNumbers] = useState(() => getHideNumbersPref(user));
   useEffect(() => subscribeHideNumbersPref(setHideNumbers), []);
   const hasPro = isUserPro(user.is_pro);
@@ -177,18 +174,6 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
     }
   };
 
-  const handleEarnStreakFreeze = async () => {
-    setIsEarningFreeze(true);
-    try {
-      const ok = await watchRewardedAd('streak_freeze');
-      if (ok) {
-        setStreakFreezes(getRewardedPasses('streak_freeze'));
-        audioEngine.playSuccessFanfare();
-      }
-    } finally {
-      setIsEarningFreeze(false);
-    }
-  };
   const athleteProfile = useMemo(
     () => loadAthleteProfile(user),
     [user, profileVersion]
@@ -789,45 +774,6 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           </div>
         </div>
 
-        {/* Streak Freeze / Recovery Save (Rewarded Ad for Free tier, Auto-Protected for Pro) */}
-        {!hideNumbers && (
-        <div className="p-3.5 rounded-[20px] bg-white border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <Shield className="w-4.5 h-4.5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-extrabold text-[#111111] flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-[#ED1C24] fill-[#ED1C24] shrink-0" />
-                <span className="truncate">
-                  {streakCount}d Streak •{' '}
-                  {hasPro ? 'Auto-Protected' : `${streakFreezes} Freeze${streakFreezes === 1 ? '' : 's'}`}
-                </span>
-              </div>
-              <p className="text-[10px] text-slate-500 font-medium truncate">
-                {hasPro
-                  ? 'KAI Pro keeps your streak safe automatically.'
-                  : 'Miss a day? A freeze saves your streak.'}
-              </p>
-            </div>
-          </div>
-          {hasPro ? (
-            <span className="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase">
-              Pro ✓
-            </span>
-          ) : (
-            <button
-              type="button"
-              disabled={isEarningFreeze}
-              onClick={handleEarnStreakFreeze}
-              className="shrink-0 px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black text-[11px] font-extrabold flex items-center gap-1 cursor-pointer disabled:opacity-60"
-            >
-              <Play className="w-3 h-3 fill-black" />
-              <span>{isEarningFreeze ? 'Loading...' : '+1 Freeze (Ad)'}</span>
-            </button>
-          )}
-        </div>
-        )}
         {/* 6. TODAY ACTIVITY CAROUSEL (9 DOTS) (#19)             */}
         {/* Paired cards: Workout & Water                        */}
         {/* ---------------------------------------------------- */}
