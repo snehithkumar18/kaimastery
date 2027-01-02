@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { User } from '../types';
 import { TalkToFitPoseThumb } from './kai/TalkToFitPoseThumb';
+import { computeUserMedalProgress } from './kai/SkillMedalBadges';
 import { audioEngine } from '../lib/audioEngine';
 import {
   FREE_MAX_LEVEL,
@@ -178,10 +179,11 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
     () => loadAthleteProfile(user),
     [user, profileVersion]
   );
-  const recommendedLevel = mapSkillToRecommendedLevel(
+  const onboardingLevel = mapSkillToRecommendedLevel(
     athleteProfile.skillLevel,
     athleteProfile.primarySkill
   );
+  const recommendedLevel = computeUserMedalProgress(user, onboardingLevel).currentLevel;
   const recommendedSession = useMemo(
     () => buildPersonalizedLevelWorkout(recommendedLevel, athleteProfile),
     [recommendedLevel, athleteProfile]
@@ -599,9 +601,9 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
           }`}
         >
           {/* Top Label & Progress Pill */}
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] bg-purple-50 px-2.5 py-0.5 rounded-full">
-              TAILORED FOR YOU • LEVEL {recommendedLevel}
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] bg-purple-50 dark:bg-purple-500/15 dark:text-purple-300 px-2.5 py-0.5 rounded-full">
+              CURRENT LEVEL • LEVEL {recommendedLevel}
             </span>
             {onOpenOnboarding && (
               <button
@@ -615,12 +617,12 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             )}
           </div>
 
-          <div className="flex items-center justify-between mt-1">
-            <div>
-              <h3 className={`text-[19px] font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
+          <div className="flex items-center justify-between gap-3 mt-1">
+            <div className="min-w-0 flex-1">
+              <h3 className={`text-[19px] font-bold tracking-tight leading-snug ${isDarkMode ? 'text-white' : 'text-[#111111]'}`}>
                 {recommendedSession.blueprint.title}
               </h3>
-              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                 <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
                   {recommendedSession.personalization.goalMode}
                 </span>
@@ -630,16 +632,16 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
               </div>
             </div>
 
-            {/* Workout Illustration / Thumbnail (3D Character) */}
+            {/* Current Level Pose Thumbnail (3D Character) */}
             <div
-              className={`w-16 h-16 rounded-2xl border overflow-hidden flex items-center justify-center shadow-xs shrink-0 ${
-                isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100'
+              className={`w-24 h-24 rounded-2xl border overflow-hidden flex items-center justify-center shadow-xs shrink-0 ${
+                isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-slate-50 border-slate-200/80'
               }`}
             >
               <TalkToFitPoseThumb
                 kaiId={recommendedSession.blueprint.primaryPoseId || recommendedSession.exercises[0]?.id}
                 alt={recommendedSession.blueprint.title}
-                className="w-full h-full object-contain p-0.5"
+                className="w-full h-full object-contain p-1"
               />
             </div>
           </div>
@@ -673,44 +675,6 @@ export const FactionHomeScreen: React.FC<FactionHomeScreenProps> = ({
             <Play className="w-4 h-4 fill-white" />
             <span>Start Workout</span>
           </button>
-
-          {/* Direct 1-24 Level Picker Pills */}
-          <div className="mt-3 pt-3 border-t border-slate-100">
-            <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              <span>Free: L1–L{FREE_MAX_LEVEL} (L-Sit)</span>
-              <span className="text-[#6C5CE7]">Pro: L{FREE_MAX_LEVEL + 1}–24 🔒</span>
-            </div>
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              {ALL_24_LEVEL_WORKOUTS.map((lvl) => {
-                const unlocked = isLevelUnlocked(lvl.level, Boolean(user.is_pro));
-                const isFreeShowcase = lvl.level === FREE_MAX_LEVEL && !Boolean(user.is_pro);
-                return (
-                  <button
-                    key={lvl.level}
-                    type="button"
-                    onClick={() => (unlocked ? onGoToWorkouts(lvl.level) : onOpenUpgradeModal())}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition-all cursor-pointer inline-flex items-center gap-1 ${
-                      lvl.level === recommendedLevel && unlocked
-                        ? 'bg-[#111111] text-white border-[#111111]'
-                        : isFreeShowcase
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:border-emerald-500'
-                        : unlocked
-                        ? 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-400'
-                        : 'bg-slate-100/80 text-slate-400 border-slate-200 hover:border-amber-400 hover:text-amber-700'
-                    }`}
-                  >
-                    {!unlocked && <Lock className="w-3 h-3 shrink-0" />}
-                    <span>L{lvl.level}: {lvl.shortTitle}</span>
-                    {isFreeShowcase && (
-                      <span className="text-[9px] font-black uppercase tracking-wide text-emerald-700 ml-0.5">
-                        Free
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </div>
 
         {/* ---------------------------------------------------- */}
