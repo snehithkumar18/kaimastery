@@ -3195,35 +3195,61 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </div>
 
               <div className="pt-3 space-y-3">
-                {/* Clean Card: Timer + Form Cue (no Breath clutter) */}
-                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-2">
-                  <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
-                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
-                      Hold Remaining
+                {/* Thenx / Freeletics Style: Centered Large Timer + Progress Bar + 1-Line Cue */}
+                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-3 text-center">
+                  <div className="flex flex-col items-center">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                      {isStretchRunning ? 'Active Hold' : 'Ready to Hold'}
                     </span>
-                    <span className="text-3xl font-black font-mono tabular-nums text-[#111111]">
+                    <span
+                      className={`text-5xl font-black font-mono tabular-nums tracking-tight mt-0.5 transition-colors ${
+                        isStretchRunning ? 'text-[#16A34A]' : 'text-[#111111]'
+                      }`}
+                    >
                       {stretchTimerSec}s
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-slate-700 leading-relaxed">
+
+                  {/* Visual Burn-Down Progress Bar */}
+                  <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-700 ${
+                        isStretchRunning ? 'bg-[#16A34A]' : 'bg-[#111111]'
+                      }`}
+                      style={{
+                        width: `${Math.max(
+                          0,
+                          Math.min(
+                            100,
+                            Math.round(
+                              (stretchTimerSec / Math.max(1, currentStretch.personalizedSeconds)) * 100
+                            )
+                          )
+                        )}%`,
+                      }}
+                    />
+                  </div>
+
+                  <p className="text-xs font-medium text-slate-600 leading-snug line-clamp-2">
                     {currentStretch.formCue}
                   </p>
                 </div>
 
-                <div className="flex gap-3">
-                  {!isStretchRunning ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsStretchRunning(true);
-                        audioEngine.playTone(520, 0.12, 'sine');
-                      }}
-                      className="flex-1 h-14 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
-                    >
-                      <Play className="w-5 h-5 fill-white" />
-                      <span>Start</span>
-                    </button>
-                  ) : (
+                {/* Single Primary CTA before starting -> Pause + Next/Done while active */}
+                {!isStretchRunning ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsStretchRunning(true);
+                      audioEngine.playTone(520, 0.12, 'sine');
+                    }}
+                    className="w-full h-14 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+                  >
+                    <Play className="w-5 h-5 fill-white" />
+                    <span>Start</span>
+                  </button>
+                ) : (
+                  <div className="flex gap-3">
                     <button
                       type="button"
                       onClick={() => setIsStretchRunning(false)}
@@ -3232,35 +3258,35 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     >
                       <Pause className="w-5 h-5" />
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleToggleStretchDone(currentStretch.id);
-                      if (activeStretchIdx < totalStretches - 1) {
-                        const nxt = activeStretchIdx + 1;
-                        setActiveStretchIdx(nxt);
-                        setStretchTimerSec(personalizedSession.stretches[nxt].personalizedSeconds);
-                        setIsStretchRunning(false);
-                      } else if (flowToWorkoutAfterWarmup) {
-                        goToMainWorkout();
-                      } else {
-                        setIsStretchRunning(false);
-                        setActiveStretchIdx(null);
-                      }
-                    }}
-                    className={`${isStretchRunning ? 'flex-1' : 'px-5'} h-14 rounded-2xl bg-[#16A34A] hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all shrink-0`}
-                  >
-                    <Check className="w-5 h-5 stroke-[3]" />
-                    <span>
-                      {activeStretchIdx < totalStretches - 1
-                        ? 'Next'
-                        : flowToWorkoutAfterWarmup
-                        ? 'Start Workout'
-                        : 'Done'}
-                    </span>
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleToggleStretchDone(currentStretch.id);
+                        if (activeStretchIdx < totalStretches - 1) {
+                          const nxt = activeStretchIdx + 1;
+                          setActiveStretchIdx(nxt);
+                          setStretchTimerSec(personalizedSession.stretches[nxt].personalizedSeconds);
+                          setIsStretchRunning(false);
+                        } else if (flowToWorkoutAfterWarmup) {
+                          goToMainWorkout();
+                        } else {
+                          setIsStretchRunning(false);
+                          setActiveStretchIdx(null);
+                        }
+                      }}
+                      className="flex-1 h-14 rounded-2xl bg-[#16A34A] hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all shrink-0"
+                    >
+                      <Check className="w-5 h-5 stroke-[3]" />
+                      <span>
+                        {activeStretchIdx < totalStretches - 1
+                          ? 'Next'
+                          : flowToWorkoutAfterWarmup
+                          ? 'Start Workout'
+                          : 'Done'}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
