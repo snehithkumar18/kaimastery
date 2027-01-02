@@ -618,7 +618,7 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
     expect(container.textContent).toContain('20 min');
   });
 
-  it('16. FactionProfileView renders only the active evolving badge and updates through Stage 4', async () => {
+  it('16. FactionProfileView renders only the evolving medal SVG badge (no text beside it) and updates through Stage 4', async () => {
     await renderComponent(
       <FactionProfileView
         user={{ ...mockUser, active_skill_id: 'muscle-up', mastered_skills: ['push-up', 'pull-ups'] }}
@@ -629,9 +629,11 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
         onLogout={vi.fn()}
       />
     );
-    expect(container.textContent).toContain('Cobalt Striker');
-    expect(container.textContent).toContain('Level 9 • Bar Muscle-Up');
-    expect(container.textContent).not.toContain('All 24 Level Medals');
+    const badgeEl = findAll(container, (n) => n.getAttribute('data-testid') === 'profile-medals-card')[0];
+    expect(badgeEl).toBeTruthy();
+    expect(badgeEl.getAttribute('aria-label')).toContain('Cobalt Striker');
+    expect(badgeEl.getAttribute('aria-label')).toContain('Level 7 (Bar Muscle-Up)');
+    expect(container.textContent).not.toContain('Cobalt Striker');
 
     await renderComponent(
       <FactionProfileView
@@ -643,7 +645,8 @@ describe('Button Audit Click-Verify Tests (Stage 2)', () => {
         onLogout={vi.fn()}
       />
     );
-    expect(container.textContent).toContain('Apex Immortal');
-    expect(container.textContent).toContain('Level 24 • Maltese & Victorian Cross');
+    const badgeEl4 = findAll(container, (n) => n.getAttribute('data-testid') === 'profile-medals-card')[0];
+    expect(badgeEl4.getAttribute('aria-label')).toContain('Apex Immortal');
+    expect(badgeEl4.getAttribute('aria-label')).toContain('Level 24 (Maltese & Victorian Cross)');
   });
 });

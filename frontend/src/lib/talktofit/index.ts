@@ -200,6 +200,9 @@ export class ExercisePlayer {
     this.muscle = 0
     this.opacity = opacity.map((o) => 0.8 * o)
     this.home = this.view(clip.header.camera)
+    if (id === 'wall-handstand') {
+      this.home.from.applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(145)).normalize()
+    }
     this.controls.autoRotate = !still()
     this.look(this.home)
     this.draw()

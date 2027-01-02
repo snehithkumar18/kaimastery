@@ -70,11 +70,11 @@ describe('personalizedWorkoutEngine', () => {
       ...baseProfile,
       equipment: ['Floor / Zero Equipment'],
     });
-    const withRingsAndBands = buildPersonalizedLevelWorkout(9, {
+    const withRingsAndBands = buildPersonalizedLevelWorkout(7, {
       ...baseProfile,
       equipment: ['Pull-Up Bar', 'Gymnastic Rings', 'Resistance Bands'],
     });
-    const withParallettes = buildPersonalizedLevelWorkout(12, {
+    const withParallettes = buildPersonalizedLevelWorkout(10, {
       ...baseProfile,
       equipment: ['Parallettes / Dip Handles'],
     });

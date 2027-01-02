@@ -1,5 +1,4 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
 import { ALL_24_LEVEL_WORKOUTS, STAGES } from '../../lib/personalizedWorkoutEngine';
 import type { User } from '../../types';
 
@@ -351,32 +350,16 @@ interface SkillMedalShowcaseProps {
 export const SkillMedalShowcase: React.FC<SkillMedalShowcaseProps> = ({ user, recommendedLevel = 1 }) => {
   const progress = computeUserMedalProgress(user, recommendedLevel);
   const theme = STAGE_MEDAL_THEMES[progress.currentStageId] || STAGE_MEDAL_THEMES[1];
+  const label = `${theme.tierLabel} • ${theme.badgeTitle} • Level ${progress.currentLevel} (${progress.currentLevelTitle})`;
 
   return (
     <div
       data-testid="profile-medals-card"
-      className={`p-4 rounded-[22px] bg-gradient-to-br ${theme.cardGlow} bg-white dark:bg-[#1E293B] border ${theme.ringColor} shadow-xs flex items-center gap-3.5`}
+      title={label}
+      aria-label={label}
+      className="inline-flex items-center justify-center drop-shadow-sm"
     >
-      <div className="shrink-0 drop-shadow-sm">
-        <EvolutionMedalSvg stageId={progress.currentStageId} level={progress.currentLevel} size={68} />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span className={`text-[10px] font-black uppercase tracking-wider ${theme.textColor}`}>
-            {theme.tierLabel}
-          </span>
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-        </div>
-
-        <h3 className="text-[16px] font-extrabold text-[#111111] dark:text-white truncate mt-0.5">
-          {theme.badgeTitle}
-        </h3>
-
-        <p className="text-[12px] font-semibold text-slate-600 dark:text-slate-300 truncate">
-          Level {progress.currentLevel} • {progress.currentLevelTitle}
-        </p>
-      </div>
+      <EvolutionMedalSvg stageId={progress.currentStageId} level={progress.currentLevel} size={76} />
     </div>
   );
 };

@@ -782,183 +782,8 @@
     "lowerBodyFocus": "+ Nordic Negatives & German Hang"
   },
   {
-    "id": "one_arm_pushup_tuck_fl",
-    "level": 7,
-    "stage": 2,
-    "stageTitle": "Gravity Breakers",
-    "shortTitle": "One-Arm Push-Up",
-    "lowerBodyFocus": "+ Full Pistol Squat & Tuck FL",
-    "name": "One-Arm Push-Up & Tuck Front Lever",
-    "category": "Unilateral Push & Horizontal Pull Entry",
-    "question": "Can you perform 3 strict One-Arm Push-Ups per arm and hold an 8s Tuck Front Lever?",
-    "formCriteria": [
-      "One-Arm Push-Up: Hips square, zero torso twist, chest to fist",
-      "Tuck Front Lever: Arms locked straight, shoulders depressed"
-    ],
-    "masteryThreshold": "3 One-Arm Push-Ups / arm + 8s Tuck Front Lever + 5 Pistol Squats / leg",
-    "testBenchmark": {
-      "type": "reps",
-      "target": 3,
-      "instructions": "Perform 3 strict narrow-stance One-Arm Push-Ups per side."
-    },
-    "workoutGuide": {
-      "tagline": "Bridge basic pushing into unilateral strength alongside Tuck Front Lever & Pistol Squats.",
-      "focusMuscles": [
-        "Pectorals",
-        "Triceps",
-        "Latissimus Dorsi",
-        "Core Anti-Rotation",
-        "Quadriceps"
-      ],
-      "foundation": {
-        "title": "One-Arm Push-Up Foundation",
-        "whyFoundationFirst": "Unilateral pushing builds anti-rotation core stiffness needed for advanced levers.",
-        "prerequisites": [
-          "20 Strict Push-Ups",
-          "10 Archer Push-Ups",
-          "15s Floor L-Sit"
-        ],
-        "session": {
-          "title": "One-Arm Push-Up Session",
-          "estimatedMinutes": 30,
-          "exercises": [
-            {
-              "name": "One-Arm Push-Up (or Elevated)",
-              "sets": 3,
-              "dose": "3-5 reps/arm",
-              "rest": "90s",
-              "cue": "Lock glutes and brace obliques to prevent hip twist."
-            },
-            {
-              "name": "Tuck Front Lever Hold",
-              "sets": 4,
-              "dose": "8-12s hold",
-              "rest": "90s",
-              "cue": "Push bar down with straight arms and tuck knees to chest."
-            },
-            {
-              "name": "The Pistol Squat (Single-Leg)",
-              "sets": 3,
-              "dose": "5 reps/leg",
-              "rest": "75s",
-              "cue": "Keep heel planted and drive smoothly out of the bottom."
-            },
-            {
-              "name": "Explosive High Bar Pull-Ups",
-              "sets": 3,
-              "dose": "5 reps",
-              "rest": "90s",
-              "cue": "Pull chest toward bar with explosive lat drive."
-            }
-          ]
-        }
-      },
-      "progressionSteps": [
-        {
-          "step": 1,
-          "name": "One-Arm Push-Up Entry"
-        },
-        {
-          "step": 2,
-          "name": "One-Arm Push-Up Volume"
-        },
-        {
-          "step": 3,
-          "name": "One-Arm Push-Up Mastery"
-        }
-      ]
-    }
-  },
-  {
-    "id": "one_arm_elbow_lever_back_lever",
-    "level": 8,
-    "stage": 2,
-    "stageTitle": "Gravity Breakers",
-    "shortTitle": "One-Arm Elbow Lever",
-    "lowerBodyFocus": "+ Shrimp Squat & Back Lever",
-    "name": "One-Arm Elbow Lever & Back Lever",
-    "category": "Unilateral Balance & Posterior Lever",
-    "question": "Can you hold a 10s Back Lever and balance a 5s One-Arm Elbow Lever?",
-    "formCriteria": [
-      "One-Arm Elbow Lever: Elbow braced cleanly at navel, horizontal legs",
-      "Back Lever: Straight body parallel to floor, supinated/pronated grip"
-    ],
-    "masteryThreshold": "5s One-Arm Elbow Lever + 10s Full Back Lever + 6 Shrimp Squats / leg",
-    "testBenchmark": {
-      "type": "hold_seconds",
-      "target": 10,
-      "instructions": "Hold a clean horizontal Back Lever for 10 seconds."
-    },
-    "workoutGuide": {
-      "tagline": "Master single-arm leverage balance alongside full Back Lever shoulder strength.",
-      "focusMuscles": [
-        "Anterior Deltoids",
-        "Biceps Tendon",
-        "Lower Back",
-        "Quadriceps"
-      ],
-      "foundation": {
-        "title": "One-Arm Elbow Lever Foundation",
-        "whyFoundationFirst": "One-arm elbow lever teaches single-wrist balance while Back Lever conditions bicep tendons.",
-        "prerequisites": [
-          "15s Two-Arm Elbow Lever",
-          "20s German Hang",
-          "5 Pistol Squats / leg"
-        ],
-        "session": {
-          "title": "One-Arm Elbow Lever Session",
-          "estimatedMinutes": 30,
-          "exercises": [
-            {
-              "name": "One-Arm Elbow Lever",
-              "sets": 4,
-              "dose": "5-8s/arm",
-              "rest": "75s",
-              "cue": "Stack elbow under center of mass and extend free arm for counterbalance."
-            },
-            {
-              "name": "Full Back Lever (or Straddle)",
-              "sets": 4,
-              "dose": "8-12s hold",
-              "rest": "120s",
-              "cue": "Pull out of German hang into a flat horizontal line."
-            },
-            {
-              "name": "Airborne Shrimp Squats",
-              "sets": 3,
-              "dose": "6 reps/leg",
-              "rest": "75s",
-              "cue": "Tap rear knee gently without slamming."
-            },
-            {
-              "name": "Wall Handstand Push-Ups",
-              "sets": 3,
-              "dose": "5 reps",
-              "rest": "90s",
-              "cue": "Lower head forward of hands in a tripod."
-            }
-          ]
-        }
-      },
-      "progressionSteps": [
-        {
-          "step": 1,
-          "name": "One-Arm Elbow Lever Entry"
-        },
-        {
-          "step": 2,
-          "name": "One-Arm Elbow Lever Volume"
-        },
-        {
-          "step": 3,
-          "name": "One-Arm Elbow Lever Mastery"
-        }
-      ]
-    }
-  },
-  {
     "id": "muscle_up_and_straddle_fl",
-    "level": 9,
+    "level": 7,
     "name": "Bar Muscle-Up & Nordic Strength",
     "category": "Explosive Transition & Lever Evolution",
     "question": "Can you perform 3 Strict Bar Muscle-Ups and hold an 8s Straddle Front Lever?",
@@ -1087,7 +912,7 @@
   },
   {
     "id": "handstand_and_dragon_flag",
-    "level": 10,
+    "level": 8,
     "name": "Freestanding Handstand & Bruce Lee Core",
     "category": "Freestanding Balance & Midline Tension",
     "question": "Can you hold a 20s Freestanding Handstand and perform 5 clean Dragon Flags?",
@@ -1216,7 +1041,7 @@
   },
   {
     "id": "tuck_planche_dragon_pistol",
-    "level": 11,
+    "level": 9,
     "stage": 2,
     "stageTitle": "Gravity Breakers",
     "shortTitle": "Tuck Planche",
@@ -1303,7 +1128,7 @@
   },
   {
     "id": "freestanding_hspu_and_vsit",
-    "level": 12,
+    "level": 10,
     "name": "Freestanding HSPU & V-Sit",
     "category": "Overhead Pressing & Acute Compression",
     "question": "Can you perform 2 Freestanding HSPUs, hold a 10s V-Sit, and do 3 Ring Muscle-Ups?",
@@ -1432,7 +1257,7 @@
   },
   {
     "id": "back_lever_and_pistol",
-    "level": 13,
+    "level": 11,
     "name": "Straddle Front Lever & Adv. Planche",
     "category": "Full Lever & Unilateral Leg",
     "question": "Can you hold a 10s Full Back Lever and perform 5 Full Pistol Squats per leg?",
@@ -1554,16 +1379,16 @@
         ]
       }
     },
-    "stage": 3,
-    "stageTitle": "Elite Levers",
+    "stage": 2,
+    "stageTitle": "Gravity Breakers",
     "shortTitle": "Straddle Front Lever",
     "lowerBodyFocus": "+ Plyo Split Squat & Adv. Tuck Planche"
   },
   {
     "id": "hollowback_handstand_press",
-    "level": 14,
-    "stage": 3,
-    "stageTitle": "Elite Levers",
+    "level": 12,
+    "stage": 2,
+    "stageTitle": "Gravity Breakers",
     "shortTitle": "Hollowback Handstand",
     "lowerBodyFocus": "+ Straddle Press & Box Jumps",
     "name": "Hollowback Handstand & Straddle Press",
@@ -1643,6 +1468,181 @@
         {
           "step": 3,
           "name": "Hollowback Handstand Mastery"
+        }
+      ]
+    }
+  },
+  {
+    "id": "one_arm_pushup_tuck_fl",
+    "level": 13,
+    "stage": 3,
+    "stageTitle": "One-Arm & Elite Levers",
+    "shortTitle": "One-Arm Push-Up",
+    "lowerBodyFocus": "+ Full Pistol Squat & Tuck FL",
+    "name": "One-Arm Push-Up & Tuck Front Lever",
+    "category": "Unilateral Push & Horizontal Pull Entry",
+    "question": "Can you perform 3 strict One-Arm Push-Ups per arm and hold an 8s Tuck Front Lever?",
+    "formCriteria": [
+      "One-Arm Push-Up: Hips square, zero torso twist, chest to fist",
+      "Tuck Front Lever: Arms locked straight, shoulders depressed"
+    ],
+    "masteryThreshold": "3 One-Arm Push-Ups / arm + 8s Tuck Front Lever + 5 Pistol Squats / leg",
+    "testBenchmark": {
+      "type": "reps",
+      "target": 3,
+      "instructions": "Perform 3 strict narrow-stance One-Arm Push-Ups per side."
+    },
+    "workoutGuide": {
+      "tagline": "Bridge basic pushing into unilateral strength alongside Tuck Front Lever & Pistol Squats.",
+      "focusMuscles": [
+        "Pectorals",
+        "Triceps",
+        "Latissimus Dorsi",
+        "Core Anti-Rotation",
+        "Quadriceps"
+      ],
+      "foundation": {
+        "title": "One-Arm Push-Up Foundation",
+        "whyFoundationFirst": "Unilateral pushing builds anti-rotation core stiffness needed for advanced levers.",
+        "prerequisites": [
+          "20 Strict Push-Ups",
+          "10 Archer Push-Ups",
+          "15s Floor L-Sit"
+        ],
+        "session": {
+          "title": "One-Arm Push-Up Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "One-Arm Push-Up (or Elevated)",
+              "sets": 3,
+              "dose": "3-5 reps/arm",
+              "rest": "90s",
+              "cue": "Lock glutes and brace obliques to prevent hip twist."
+            },
+            {
+              "name": "Tuck Front Lever Hold",
+              "sets": 4,
+              "dose": "8-12s hold",
+              "rest": "90s",
+              "cue": "Push bar down with straight arms and tuck knees to chest."
+            },
+            {
+              "name": "The Pistol Squat (Single-Leg)",
+              "sets": 3,
+              "dose": "5 reps/leg",
+              "rest": "75s",
+              "cue": "Keep heel planted and drive smoothly out of the bottom."
+            },
+            {
+              "name": "Explosive High Bar Pull-Ups",
+              "sets": 3,
+              "dose": "5 reps",
+              "rest": "90s",
+              "cue": "Pull chest toward bar with explosive lat drive."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "One-Arm Push-Up Entry"
+        },
+        {
+          "step": 2,
+          "name": "One-Arm Push-Up Volume"
+        },
+        {
+          "step": 3,
+          "name": "One-Arm Push-Up Mastery"
+        }
+      ]
+    }
+  },
+  {
+    "id": "one_arm_elbow_lever_back_lever",
+    "level": 14,
+    "stage": 3,
+    "stageTitle": "One-Arm & Elite Levers",
+    "shortTitle": "One-Arm Elbow Lever",
+    "lowerBodyFocus": "+ Shrimp Squat & Back Lever",
+    "name": "One-Arm Elbow Lever & Back Lever",
+    "category": "Unilateral Balance & Posterior Lever",
+    "question": "Can you hold a 10s Back Lever and balance a 5s One-Arm Elbow Lever?",
+    "formCriteria": [
+      "One-Arm Elbow Lever: Elbow braced cleanly at navel, horizontal legs",
+      "Back Lever: Straight body parallel to floor, supinated/pronated grip"
+    ],
+    "masteryThreshold": "5s One-Arm Elbow Lever + 10s Full Back Lever + 6 Shrimp Squats / leg",
+    "testBenchmark": {
+      "type": "hold_seconds",
+      "target": 10,
+      "instructions": "Hold a clean horizontal Back Lever for 10 seconds."
+    },
+    "workoutGuide": {
+      "tagline": "Master single-arm leverage balance alongside full Back Lever shoulder strength.",
+      "focusMuscles": [
+        "Anterior Deltoids",
+        "Biceps Tendon",
+        "Lower Back",
+        "Quadriceps"
+      ],
+      "foundation": {
+        "title": "One-Arm Elbow Lever Foundation",
+        "whyFoundationFirst": "One-arm elbow lever teaches single-wrist balance while Back Lever conditions bicep tendons.",
+        "prerequisites": [
+          "15s Two-Arm Elbow Lever",
+          "20s German Hang",
+          "5 Pistol Squats / leg"
+        ],
+        "session": {
+          "title": "One-Arm Elbow Lever Session",
+          "estimatedMinutes": 30,
+          "exercises": [
+            {
+              "name": "One-Arm Elbow Lever",
+              "sets": 4,
+              "dose": "5-8s/arm",
+              "rest": "75s",
+              "cue": "Stack elbow under center of mass and extend free arm for counterbalance."
+            },
+            {
+              "name": "Full Back Lever (or Straddle)",
+              "sets": 4,
+              "dose": "8-12s hold",
+              "rest": "120s",
+              "cue": "Pull out of German hang into a flat horizontal line."
+            },
+            {
+              "name": "Airborne Shrimp Squats",
+              "sets": 3,
+              "dose": "6 reps/leg",
+              "rest": "75s",
+              "cue": "Tap rear knee gently without slamming."
+            },
+            {
+              "name": "Wall Handstand Push-Ups",
+              "sets": 3,
+              "dose": "5 reps",
+              "rest": "90s",
+              "cue": "Lower head forward of hands in a tripod."
+            }
+          ]
+        }
+      },
+      "progressionSteps": [
+        {
+          "step": 1,
+          "name": "One-Arm Elbow Lever Entry"
+        },
+        {
+          "step": 2,
+          "name": "One-Arm Elbow Lever Volume"
+        },
+        {
+          "step": 3,
+          "name": "One-Arm Elbow Lever Mastery"
         }
       ]
     }
@@ -1772,7 +1772,7 @@
       }
     },
     "stage": 3,
-    "stageTitle": "Elite Levers",
+    "stageTitle": "One-Arm & Elite Levers",
     "shortTitle": "Full Front Lever",
     "lowerBodyFocus": "+ Weighted Single-Leg Squat & FL Rows"
   },
@@ -1901,7 +1901,7 @@
       }
     },
     "stage": 3,
-    "stageTitle": "Elite Levers",
+    "stageTitle": "One-Arm & Elite Levers",
     "shortTitle": "Human Flag",
     "lowerBodyFocus": "+ Single-Leg Plyo Bounds & Flag Pulls"
   },
@@ -2030,7 +2030,7 @@
       }
     },
     "stage": 3,
-    "stageTitle": "Elite Levers",
+    "stageTitle": "One-Arm & Elite Levers",
     "shortTitle": "Straddle Planche",
     "lowerBodyFocus": "+ 90° Push-Up & Loaded Pistol"
   },
@@ -2038,7 +2038,7 @@
     "id": "one_arm_pullup_elite",
     "level": 18,
     "stage": 3,
-    "stageTitle": "Elite Levers",
+    "stageTitle": "One-Arm & Elite Levers",
     "shortTitle": "One-Arm Pull-Up",
     "lowerBodyFocus": "+ Tiger Bend HSPU & Archer Pulls",
     "name": "One-Arm Pull-Up (OAPU / OAC)",

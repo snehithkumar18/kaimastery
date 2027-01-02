@@ -1290,14 +1290,14 @@ export interface StageDefinition {
 export const STAGES: StageDefinition[] = [
   { id: 1, title: 'The Foundation', subtitle: 'Free • L1–L6' },
   { id: 2, title: 'Gravity Breakers', subtitle: 'Pro • L7–L12' },
-  { id: 3, title: 'Elite Levers', subtitle: 'Pro • L13–L18' },
+  { id: 3, title: 'One-Arm & Elite Levers', subtitle: 'Pro • L13–L18' },
   { id: 4, title: 'Olympic & Apex', subtitle: 'Pro • L19–L24' },
 ];
 
 const LEVEL_TO_BASE_BLUEPRINT: Record<number, number> = {
   1: 1, 2: 2, 3: 3, 4: 4, 5: 6, 6: 5,
-  7: 7, 8: 7, 9: 9, 10: 8, 11: 12, 12: 10,
-  13: 7, 14: 8, 15: 11, 16: 11, 17: 12, 18: 13,
+  7: 9, 8: 8, 9: 12, 10: 10, 11: 7, 12: 8,
+  13: 7, 14: 7, 15: 11, 16: 11, 17: 12, 18: 13,
   19: 14, 20: 14, 21: 15, 22: 15, 23: 16, 24: 17,
 };
 
@@ -1308,14 +1308,14 @@ const LEVEL_PRIMARY_POSE_ID: Record<number, string> = {
   4: 'crow_pose',
   5: 'wall_handstand',
   6: 'l_sit',
-  7: 'one_arm_pushup',
-  8: 'one_arm_elbow_lever',
-  9: 'muscle_up',
-  10: 'handstand',
-  11: 'tuck_planche',
-  12: 'hspu',
-  13: 'front_lever',
-  14: 'hollowback_handstand',
+  7: 'muscle_up',
+  8: 'handstand',
+  9: 'tuck_planche',
+  10: 'hspu',
+  11: 'front_lever',
+  12: 'hollowback_handstand',
+  13: 'one_arm_pushup',
+  14: 'one_arm_elbow_lever',
   15: 'front_lever',
   16: 'human_flag',
   17: 'straddle_planche',
@@ -1345,11 +1345,11 @@ export const ALL_24_LEVEL_WORKOUTS: LevelWorkoutBlueprint[] = (skillLadderData a
 
 export function mapSkillToRecommendedLevel(skillLevel?: string, primarySkill?: string): number {
   const skillLower = (primarySkill || '').toLowerCase();
-  if (skillLower.includes('planche')) return 12;
-  if (skillLower.includes('human flag')) return 11;
-  if (skillLower.includes('muscle')) return 9;
+  if (skillLower.includes('planche')) return 9;
+  if (skillLower.includes('human flag')) return 16;
+  if (skillLower.includes('muscle')) return 7;
   if (skillLower.includes('handstand')) return 8;
-  if (skillLower.includes('front lever') || skillLower.includes('back lever')) return 7;
+  if (skillLower.includes('front lever') || skillLower.includes('back lever')) return 11;
   if (skillLower.includes('l-sit') || skillLower.includes('l sit')) return 6;
   if (skillLower.includes('pull')) return 3;
 
