@@ -17,7 +17,6 @@ import {
   Check,
   X,
   Dumbbell,
-  Timer,
   Flame,
   RotateCcw,
   Clock,
@@ -84,6 +83,7 @@ interface Exercise {
   animClass?: string;
   loopGif?: string;
   videoUrl?: string;
+  isIsometric?: boolean;
   sets: ExerciseSet[];
   instruction: string;
   alternatives: ExerciseAlternative[];
@@ -1464,6 +1464,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
         animClass: ref.animClass,
         loopGif: ref.loopGif,
         videoUrl: pex.videoUrl,
+        isIsometric: Boolean(pex.isIsometric),
         sets: pex.sets,
         instruction: pex.instruction,
         alternatives: ref.alternatives,
@@ -1687,11 +1688,12 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
       onOpenUpgradeModal?.();
       return;
     }
+    const targetIdx = typeof exerciseIdx === 'number' ? exerciseIdx : activeExerciseIdx;
     if (typeof exerciseIdx === 'number') {
       setActiveExerciseIdx(exerciseIdx);
       setActiveSetIdx(0);
     }
-    setTimerSeconds(45);
+    setTimerSeconds(exercises[targetIdx]?.sets[0]?.reps || 45);
     setIsRestingInterval(false);
     setIsTimerRunning(false);
     setViewState('player');
@@ -1779,16 +1781,18 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
 
     const handleSkipRestNow = () => {
       setIsRestingInterval(false);
-      setIsTimerRunning(true);
+      setIsTimerRunning(false);
       if (activeSetIdx < currentExercise.sets.length - 1) {
-        setActiveSetIdx((prev) => prev + 1);
-        setTimerSeconds(45);
+        const nextSetIdx = activeSetIdx + 1;
+        setActiveSetIdx(nextSetIdx);
+        setTimerSeconds(currentExercise.sets[nextSetIdx]?.reps || 45);
       } else if (activeExerciseIdx < exercises.length - 1) {
-        setActiveExerciseIdx((prev) => prev + 1);
+        const nextExIdx = activeExerciseIdx + 1;
+        const nextEx = exercises[nextExIdx];
+        setActiveExerciseIdx(nextExIdx);
         setActiveSetIdx(0);
-        setTimerSeconds(45);
+        setTimerSeconds(nextEx?.sets[0]?.reps || 45);
       } else {
-        setIsTimerRunning(false);
         setViewState('list');
         if (onWorkoutComplete) onWorkoutComplete();
       }
@@ -1942,17 +1946,43 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   </button>
                 </div>
               </>
+            ) : currentExercise.isIsometric ? (
+              <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-5 text-center space-y-3">
+                <div className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
+                  {isTimerRunning
+                    ? 'Active Hold'
+                    : timerSeconds < (currentTargetReps || 45)
+                    ? 'Paused'
+                    : 'Ready to Hold'}
+                </div>
+                <div
+                  className={`text-5xl font-black font-mono tabular-nums tracking-tight transition-colors ${
+                    isTimerRunning ? 'text-[#16A34A]' : 'text-[#111111]'
+                  }`}
+                >
+                  {timerSeconds}s
+                </div>
+                <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-700 ${
+                      isTimerRunning ? 'bg-[#16A34A]' : 'bg-[#111111]'
+                    }`}
+                    style={{
+                      width: `${Math.max(
+                        0,
+                        Math.min(100, Math.round((timerSeconds / Math.max(1, currentTargetReps || 45)) * 100))
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </div>
             ) : (
-              <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-5 text-center space-y-2">
+              <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-5 text-center space-y-1">
                 <div className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
                   Target For This Set
                 </div>
                 <div className="text-5xl font-black tracking-tight text-[#111111]">
                   {currentTargetReps} <span className="text-xl font-bold text-slate-400">REPS</span>
-                </div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-mono font-bold text-slate-600">
-                  <Timer className="w-3.5 h-3.5 text-[#ED1C24]" />
-                  <span>{formatTimer(timerSeconds)}</span>
                 </div>
               </div>
             )}
@@ -1969,28 +1999,27 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 <span>Skip Rest & Start Next Set</span>
                 <ChevronRight className="w-5 h-5" />
               </button>
+            ) : !currentExercise.isIsometric ? (
+              <button
+                type="button"
+                onClick={handleCompleteSetNow}
+                className="w-full h-14 rounded-2xl bg-[#16A34A] hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+              >
+                <Check className="w-5 h-5 stroke-[3]" />
+                <span>Complete Set</span>
+              </button>
             ) : !isTimerRunning ? (
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsTimerRunning(true);
-                    audioEngine.playTone(520, 0.12, 'sine');
-                  }}
-                  className="flex-1 h-14 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
-                >
-                  <Play className="w-5 h-5 fill-white" />
-                  <span>Start</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCompleteSetNow}
-                  className="px-5 h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#111111] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-                >
-                  <Check className="w-4 h-4 stroke-[3]" />
-                  <span>Done</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsTimerRunning(true);
+                  audioEngine.playTone(520, 0.12, 'sine');
+                }}
+                className="w-full h-14 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+              >
+                <Play className="w-5 h-5 fill-white" />
+                <span>{timerSeconds < (currentTargetReps || 45) ? 'Continue' : 'Start'}</span>
+              </button>
             ) : (
               <div className="flex gap-3">
                 <button
@@ -2019,7 +2048,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                   setIsRestingInterval(false);
                   setActiveExerciseIdx(activeExerciseIdx + 1);
                   setActiveSetIdx(0);
-                  setTimerSeconds(45);
+                  setTimerSeconds(exercises[activeExerciseIdx + 1]?.sets[0]?.reps || 45);
                 }}
                 className="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-left cursor-pointer hover:border-slate-300"
               >
@@ -2768,7 +2797,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                       {exIdx + 1}. {ex.name}
                     </h3>
                     <p className="text-xs font-bold text-[#2563EB] mt-0.5">
-                      {ex.sets.length} sets × {ex.sets[0]?.reps || 10} reps
+                      {ex.sets.length} sets × {ex.sets[0]?.reps || (ex.isIsometric ? 30 : 10)}{ex.isIsometric ? 's hold' : ' reps'}
                     </p>
                   </div>
                 </div>
@@ -3199,7 +3228,11 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                 <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-3 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
-                      {isStretchRunning ? 'Active Hold' : 'Ready to Hold'}
+                      {isStretchRunning
+                        ? 'Active Hold'
+                        : stretchTimerSec < currentStretch.personalizedSeconds
+                        ? 'Paused'
+                        : 'Ready to Hold'}
                     </span>
                     <span
                       className={`text-5xl font-black font-mono tabular-nums tracking-tight mt-0.5 transition-colors ${
@@ -3246,7 +3279,9 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                     className="w-full h-14 rounded-2xl bg-[#111111] hover:bg-black text-white font-extrabold text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
                   >
                     <Play className="w-5 h-5 fill-white" />
-                    <span>Start</span>
+                    <span>
+                      {stretchTimerSec < currentStretch.personalizedSeconds ? 'Continue' : 'Start'}
+                    </span>
                   </button>
                 ) : (
                   <div className="flex gap-3">
