@@ -3195,8 +3195,8 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
               </div>
 
               <div className="pt-3 space-y-3">
-                {/* Single Organized Card: Timer + Breath + Form Cue */}
-                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-2.5">
+                {/* Clean Card: Timer + Form Cue (no Breath clutter) */}
+                <div className="w-full bg-slate-50 border border-slate-200 rounded-[24px] p-4 space-y-2">
                   <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
                     <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
                       Hold Remaining
@@ -3205,10 +3205,7 @@ export const FactionWorkoutView: React.FC<FactionWorkoutViewProps> = ({
                       {stretchTimerSec}s
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-[#6C5CE7]">
-                    Breath: {currentStretch.breathCue}
-                  </p>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs font-medium text-slate-700 leading-relaxed">
                     {currentStretch.formCue}
                   </p>
                 </div>
