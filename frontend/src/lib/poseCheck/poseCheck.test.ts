@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { calculateJointAngle, evaluatePoseHoldSequence } from './angles';
 import { KeypointSmoother } from './smoothing';
 import { POSE_CHECK_TARGETS } from './targets';
@@ -149,5 +151,13 @@ describe('poseCheck engine (Step 2)', () => {
     );
     expect(f1.nose.x).toBe(0.2);
     expect(f2.nose.x).toBeCloseTo(0.33, 2);
+  });
+
+  it('confirms POST /api/skills/pose-check handler is not created yet', () => {
+    const handlerPath = path.resolve(
+      process.cwd(),
+      'api/_handlers/skills/pose-check.js'
+    );
+    expect(fs.existsSync(handlerPath)).toBe(false);
   });
 });
